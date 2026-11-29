@@ -45,6 +45,32 @@ const RC={rise:.172,run:.29,n:9,foot:-5.2,land:-7.8,yL:1.548,yC:3.1,cw:1.45,sz0:
 function rcSign(lines,w,h){return ctex(w||512,h||128,(c,W,H)=>{const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#e3c983');gr.addColorStop(.5,'#c4a45c');gr.addColorStop(1,'#9c7c3c');
  c.fillStyle=gr;c.fillRect(0,0,W,H);c.strokeStyle='#6b5326';c.lineWidth=5;c.strokeRect(6,6,W-12,H-12);c.fillStyle='#2a1d0c';c.textAlign='center';c.textBaseline='middle';
  lines.forEach((l,i)=>{let fz=Math.round(H/(lines.length+1)*(i?.62:.78));do{c.font=(i?'500 ':'700 ')+fz+'px Georgia,serif';}while(c.measureText(l).width>W-44&&--fz>8);c.fillText(l,W/2,H*(i+1)/(lines.length+1));});});}
+/* pintura em perspectiva (trompe-l'oeil) da Grande Escadaria continuando para cima, na parede do topo dos lances:
+   só indica a subida; ilustração do museu, não fotografia nem reconstrução exata */
+function rcStairArt(){return ctex(768,512,(c,W,H)=>{const vx=W/2,vy=H*.30;
+ const wall=c.createLinearGradient(0,0,0,H);wall.addColorStop(0,'#5a3a1e');wall.addColorStop(1,'#8a5a2c');c.fillStyle=wall;c.fillRect(0,0,W,H);
+ /* painéis de carvalho nas paredes laterais */
+ c.strokeStyle='rgba(40,22,8,.55)';c.lineWidth=3;for(let i=0;i<4;i++){const x0=10+i*42,x1=W-52-i*42;c.strokeRect(x0,40+i*18,30,H*.5-i*30);c.strokeRect(x1,40+i*18,30,H*.5-i*30);}
+ /* cúpula de vidro iluminada ao fundo */
+ const dm=c.createRadialGradient(vx,vy-70,10,vx,vy-70,190);dm.addColorStop(0,'rgba(255,246,214,.95)');dm.addColorStop(.5,'rgba(240,214,150,.45)');dm.addColorStop(1,'rgba(240,214,150,0)');c.fillStyle=dm;c.fillRect(0,0,W,vy+40);
+ c.strokeStyle='rgba(120,90,40,.5)';c.lineWidth=2;for(let i=-5;i<=5;i++){c.beginPath();c.moveTo(vx,vy-150);c.lineTo(vx+i*36,vy-10);c.stroke();}c.beginPath();c.ellipse(vx,vy-10,190,26,0,PI,0);c.stroke();
+ /* lance central subindo até o patamar, com degraus em perspectiva */
+ const n=16,yb=H,yt=vy+40,wb=W*.62,wt=W*.20;
+ for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,y0=yb-(yb-yt)*Math.pow(t0,.8),y1=yb-(yb-yt)*Math.pow(t1,.8),w0=wb-(wb-wt)*Math.pow(t0,.8),w1=wb-(wb-wt)*Math.pow(t1,.8),ym=(y0+y1)/2;
+  c.fillStyle=i%2?'#a4733e':'#b8864c';c.beginPath();c.moveTo(vx-w0/2,y0);c.lineTo(vx+w0/2,y0);c.lineTo(vx+w1/2,ym);c.lineTo(vx-w1/2,ym);c.fill();
+  c.fillStyle='#6e4520';c.beginPath();c.moveTo(vx-w1/2,ym);c.lineTo(vx+w1/2,ym);c.lineTo(vx+w1/2,y1);c.lineTo(vx-w1/2,y1);c.fill();
+  c.fillStyle='rgba(212,170,90,.55)';c.fillRect(vx-w0/2,y0-2,w0,2);}
+ /* patamar com o relógio entalhado */
+ c.fillStyle='#6a4220';c.fillRect(vx-wt*.9,yt-70,wt*1.8,70);c.fillStyle='#3e2610';c.fillRect(vx-34,yt-64,68,58);c.fillStyle='#f1ead6';c.beginPath();c.arc(vx,yt-40,16,0,PI*2);c.fill();c.strokeStyle='#c9a24a';c.lineWidth=3;c.stroke();
+ c.strokeStyle='#222';c.lineWidth=2;c.beginPath();c.moveTo(vx,yt-40);c.lineTo(vx,yt-51);c.moveTo(vx,yt-40);c.lineTo(vx+8,yt-40);c.stroke();
+ /* balaustradas de ferro forjado com corrimão de carvalho, dos dois lados */
+ [-1,1].forEach(sd=>{const xb=vx+sd*wb/2,xt=vx+sd*wt/2;c.strokeStyle='#1d1914';c.lineWidth=2;
+  for(let k=0;k<=14;k++){const t=k/14,x=xb+(xt-xb)*Math.pow(t,.8),y=yb-(yb-yt)*Math.pow(t,.8),h=110*(1-t*.75);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h);c.stroke();
+   if(k<14){c.beginPath();c.arc(x+sd*6*(1-t),y-h*.55,8*(1-t*.7),0,PI*2);c.stroke();}}
+  c.strokeStyle='#5a3414';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(xb,yb-112);c.lineTo(xt,yt-28);c.stroke();
+  c.fillStyle='#6a3e18';c.fillRect(xb-sd*12-10,yb-150,20,150);c.fillStyle='#c9a24a';c.beginPath();c.arc(xb-sd*12,yb-158,10,0,PI*2);c.fill();});
+ /* vinheta para fundir com a parede */
+ const vg=c.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,2,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);});}
 function rcPlaque(g,lines,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:rcSign(lines,512,Math.round(512*h/w)),metalness:.5,roughness:.4}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m;}
 /* tapeçaria (os temas exatos não estão documentados com segurança: paisagem pastoril genérica, no estilo das tapeçarias francesas da época) */
 function rcTapestry(){return ctex(512,360,(c,W,H)=>{c.fillStyle='#6a4a2a';c.fillRect(0,0,W,H);c.fillStyle='#b99a62';c.fillRect(14,14,W-28,H-28);
@@ -117,7 +143,9 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
   pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
  /* placas: identificam a transição de museu e o que não foi reconstruído */
- rcPlaque(g,['Subir pela Grande Escadaria','transição do museu: conveses C e B não reconstruídos'],R.foot+.97,R.yC+1.7,0,-PI/2,1.5,.32);
+ {const pa=new T.Mesh(new T.PlaneGeometry(3.6,2.4),new T.MeshStandardMaterial({map:rcStairArt(),roughness:.8}));pa.position.set(R.foot+.97,R.yC+1.25,0);pa.rotation.y=-PI/2;g.add(pa);
+  pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);}
+ rcPlaque(g,['Subir pela Grande Escadaria','transição do museu: conveses C e B não reconstruídos'],R.foot+.96,R.yC+2.78,0,-PI/2,1.5,.32);
  rcPlaque(g,['Escada para o convés E','lance estreito — não reconstruído'],-7.1,1.6,-R.well-.02,PI,1.1,.26);
  rcPlaque(g,['Elevadores da 1ª classe','posição aproximada'],-8.97,2.55,4.55,PI/2,1.1,.24);
  /* poltronas de vime, sofás, mesinhas e palmeiras */
