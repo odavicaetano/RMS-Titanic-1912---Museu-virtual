@@ -2059,6 +2059,10 @@ const PSONGS=[
  {id:'entertainer',name:'The Entertainer',year:1902,beat:.24,notes:pianoExcerpt([86,88,84,81,81,83,79,74,76,72,69,69,71,67,74,76,72,69,69,71,67,74,75,76,72,76,72,76,72,74,75,76,72,74,76,76,71,74,72],48)},
  {id:'maple',name:'Maple Leaf Rag',year:1899,beat:.22,notes:pianoExcerpt([68,63,68,72,63,67,63,67,70,63,63,68,63,68,72,63,67,63,67,70,63,63,63,68,71,76,75,75,68,71,76,75,68,71,68,68,71,68],44)},
  {id:'elise',name:'Für Elise',year:1810,midi:true},
+ {id:'barcarolle',name:'Barcarolle, Op. 60',year:1846,midi:true},
+ {id:'bluedanube',name:'The Blue Danube',year:1867,midi:true},
+ {id:'wedding',name:'Wedding Dance',year:1905,midi:true},
+ {id:'septembre',name:'Valse Septembre',year:1909,midi:true},
  {id:'portrait',name:'The Portrait (Titanic)',year:1997,midi:true},
  {id:'rose',name:'Rose (Titanic)',year:1997,midi:true},
  {id:'myheart',name:'My Heart Will Go On',year:1997,midi:true}
@@ -2289,8 +2293,16 @@ function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.ke
   const go=()=>{if(g)pianoEnter(g);};if(set&&S.visit!==set){fadeDo(()=>{visit(set);setTimeout(go,60);});}else go();}
  else{const go=()=>{if(typeof strEnter==='function')strEnter();};if(S.visit!=='recepcao'){fadeDo(()=>{visit('recepcao');setTimeout(go,80);});}else go();}}
 /* lista de músicas: repertório anterior a 1912 separado das trilhas do filme de 1997 (interpretações modernas, não música de bordo) */
-function trkOptions(sel){const o=s=>'<option value="'+s.id+'"'+(s.id===sel?' selected':'')+'>'+s.name+' ('+s.year+')</option>';
- return '<optgroup label="Repertório anterior a 1912">'+PSONGS.filter(s=>s.year<1912).map(o).join('')+'</optgroup><optgroup label="Filme Titanic (1997) — interpretação moderna">'+PSONGS.filter(s=>s.year>=1912).map(o).join('')+'</optgroup>';}
+function trkMenuText(k){const lang=window.TitanicI18n?.lang||'pt';const d={history:{pt:'Repertório anterior a 1912',en:'Repertoire before 1912',es:'Repertorio anterior a 1912',ga:'Stór ceoil roimh 1912'},film:{pt:'Filme Titanic (1997) — interpretação moderna',en:'Titanic film (1997) — modern interpretation',es:'Película Titanic (1997) — interpretación moderna',ga:'Scannán Titanic (1997) — léiriú nua-aimseartha'},choose:{pt:'Escolher música',en:'Choose a song',es:'Elegir música',ga:'Roghnaigh ceol'}};return d[k][lang]||d[k].pt;}
+function trkOptions(sel){const s=PSONGS.find(q=>q.id===sel)||PSONGS[0];
+ const o=q=>'<button type="button" class="pl-song-opt'+(q.id===sel?' selected':'')+'" data-pl="pick-song" data-song="'+q.id+'" aria-pressed="'+(q.id===sel?'true':'false')+'"><span>'+q.name+'</span><span class="pl-year">'+q.year+'</span></button>';
+ const g=(key,songs)=>'<div class="pl-song-group"><div class="pl-group-title" data-lang>'+trkMenuText(key)+'</div>'+songs.map(o).join('')+'</div>';
+ return '<div class="pl-song-picker"><button type="button" class="pl-song-toggle" data-pl="menu-song" aria-expanded="false" aria-controls="pl-song-list" aria-label="'+trkMenuText('choose')+'"><span class="pl-song-current">'+s.name+' ('+s.year+')</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="pl-song-list" class="pl-song-list" hidden>'+g('history',PSONGS.filter(q=>q.year<1912).sort((a,b)=>a.year-b.year))+g('film',PSONGS.filter(q=>q.year>=1912))+'</div></div>';}
+function trkMenuOpen(p,open,focus){if(!p)return;const b=p.querySelector('.pl-song-toggle'),list=p.querySelector('.pl-song-list');if(!b||!list)return;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const item=list.querySelector('.selected')||list.querySelector('button');if(item){list.scrollTop=Math.max(0,item.offsetTop-list.clientHeight/2);if(focus)item.focus({preventScroll:true});}}else if(focus)b.focus({preventScroll:true});}
+function trkPickSong(id){if(!PSONGS.some(s=>s.id===id))return;
+ if(S.pianoLock){if(PNO.songId===id)return;const was=PNO.songPlaying;pianoSongStop();PNO.songId=id;pianoUI('lock');if(was)pianoSongPlay();}
+ else if(S.strLock){if(STR.songId===id)return;const was=MUS.state==='playing'&&MUS.inst!=='piano';if(MUS.inst!=='piano')trkStop();STR.songId=id;strUI();if(was)strPlay();}}
+
 
 /* ---- player dos instrumentos (piano e cordas): cartão arredondado com a música, progresso e tempos, botão redondo grande de
    tocar/pausar, botão de parar e saídas em pílula com ícone (continuar ouvindo ao explorar, ou parar) ---- */
@@ -2303,6 +2315,20 @@ function trkOptions(sel){const o=s=>'<option value="'+s.id+'"'+(s.id===sel?' sel
  #pnoUI.plm .pl-ic{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(217,179,106,.16);color:#d9b36a}
  #pnoUI.plm .pl-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  #pnoUI.plm select{flex:1;min-width:0;max-width:none;border-radius:999px;padding:6px 12px;min-height:34px;background:#16202e;border:1px solid rgba(201,162,74,.45);font:600 14px Barlow,system-ui,sans-serif}
+ #pnoUI.plm .pl-song-picker{flex:1;min-width:0;position:static}
+ #pnoUI.plm button.pl-song-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:7px;min-height:38px;padding:7px 10px;border:1px solid rgba(201,162,74,.45);border-radius:999px;background:#16202e;color:#efe6cc;font:600 14px Barlow,system-ui,sans-serif;text-align:left}
+ #pnoUI.plm .pl-song-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #pnoUI.plm .pl-song-toggle svg{width:16px;height:16px;flex:none;fill:none;stroke:#d9b36a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+ #pnoUI.plm .pl-song-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+ #pnoUI.plm .pl-song-list{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;max-height:min(48vh,330px);max-height:min(48dvh,330px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#101a29;border:1px solid rgba(201,162,74,.6);border-radius:18px;padding:7px;box-shadow:0 12px 34px rgba(0,0,0,.55);scrollbar-width:thin;color:#efe6cc}
+ #pnoUI.plm .pl-song-list[hidden]{display:none}
+ #pnoUI.plm .pl-group-title{padding:9px 10px 6px;color:#e1bb72;font:700 12px Barlow,system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;border-bottom:1px solid rgba(201,162,74,.22);margin:0 3px 3px;background:#101a29;position:sticky;top:-7px;z-index:1}
+ #pnoUI.plm .pl-song-group+.pl-song-group{margin-top:10px;padding-top:5px;border-top:1px solid rgba(201,162,74,.45)}
+ #pnoUI.plm button.pl-song-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;min-height:42px;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#efe6cc;font:500 14px Barlow,system-ui,sans-serif}
+ #pnoUI.plm button.pl-song-opt:hover,#pnoUI.plm button.pl-song-opt:focus-visible{background:rgba(217,179,106,.12);outline:1px solid #d9b36a}
+ #pnoUI.plm button.pl-song-opt.selected{background:rgba(217,179,106,.16);border-color:rgba(217,179,106,.48);color:#f6dda2}
+ #pnoUI.plm .pl-year{flex:none;color:#b9a57f;font:500 11px "IBM Plex Mono",monospace}
+ @media(max-height:460px){#pnoUI.plm .pl-song-list{max-height:40vh;max-height:40dvh}}
  #pnoUI.plm .pl-prog{display:flex;align-items:center;gap:8px;font:500 11px "IBM Plex Mono",monospace;color:#9fb0c3}
  #pnoUI.plm .pl-bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#pnoUI.plm .pl-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#b88a3e,#e8c77e)}
  #pnoUI.plm .pl-ctl{display:flex;align-items:center;justify-content:center;gap:10px}
@@ -2324,7 +2350,7 @@ const plSvg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I[k]+'</svg>';
 function plTime(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 /* kind: 'piano' ou 'cordas'; sel = música escolhida */
 function trkPlayer(kind,sel,hint){const mine=kind==='piano'?MUS.inst==='piano':MUS.inst!=='piano',act=mine&&MUS.state!=='idle'&&MUS.song===sel,pl=act&&(MUS.state==='playing'||MUS.state==='loading');
- return '<div class="pl-top"><span class="pl-ic">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I.note+'</svg></span><select data-pl="song" aria-label="Escolher música">'+trkOptions(sel)+'</select></div>'+
+ return '<div class="pl-top"><span class="pl-ic">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I.note+'</svg></span>'+trkOptions(sel)+'</div>'+
   '<div class="pl-prog"><span class="pl-t0">'+plTime(act?trkNow():0)+'</span><div class="pl-bar"><i style="width:'+(act&&MUS.dur?Math.min(100,trkNow()/MUS.dur*100):0).toFixed(1)+'%"></i></div><span class="pl-t1">'+(act&&MUS.dur?plTime(MUS.dur):'--:--')+'</span></div>'+
   '<div class="pl-ctl"><button class="pl-rb pl-main" data-pl="toggle" aria-label="'+(pl?'Pausar':'Tocar')+'" title="'+(pl?'Pausar':'Tocar')+'">'+plSvg(pl?'pause':'play')+'</button>'+
   '<button class="pl-rb pl-sm" data-pl="stop" aria-label="Parar" title="Parar"'+(act?'':' disabled')+'>'+plSvg('stop')+'</button></div>'+
@@ -2334,11 +2360,15 @@ function trkPlayerProg(){const u=PNO.ui;if(!u||!u.classList.contains('plm'))retu
  b.style.width=(act&&MUS.dur?Math.min(100,trkNow()/MUS.dur*100):0).toFixed(1)+'%';const t0=u.querySelector('.pl-t0');if(t0)t0.textContent=plTime(act?trkNow():0);}
 setTimeout(()=>{const u=PNO.ui;if(!u)return;
  u.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b||b.tagName==='SELECT'||b.disabled)return;const k=b.dataset.pl;
+  if(k==='menu-song'){const p=b.closest('.pl-song-picker');trkMenuOpen(p,b.getAttribute('aria-expanded')!=='true',e.detail===0);return;}
+  if(k==='pick-song'){const p=b.closest('.pl-song-picker');trkMenuOpen(p,false,false);trkPickSong(b.dataset.song);u.querySelector('.pl-song-toggle')?.focus({preventScroll:true});return;}
+  trkMenuOpen(u.querySelector('.pl-song-picker'),false,false);
   if(S.pianoLock){if(k==='toggle'){if(MUS.inst==='piano'&&MUS.state==='playing')pianoSongPause();else pianoSongPlay();}else if(k==='stop'){pianoSongStop();pianoUI('lock');}else if(k==='exit')pianoExit();else if(k==='exitk'){pianoExit(false,true);trkUI();}}
   else if(S.strLock){if(k==='toggle'){if(MUS.inst!=='piano'&&MUS.state==='playing')trkPause();else strPlay();}else if(k==='stop'){if(MUS.inst!=='piano')trkStop();strUI();}else if(k==='exit')strExit();else if(k==='exitk')strExit(false,true);}});
- u.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.pl!=='song')return;
-  if(S.pianoLock){const was=PNO.songPlaying;pianoSongStop();PNO.songId=t.value;pianoUI('lock');if(was)pianoSongPlay();}
-  else if(S.strLock){const was=MUS.state==='playing'&&MUS.inst!=='piano';if(MUS.inst!=='piano')trkStop();STR.songId=t.value;strUI();if(was)strPlay();}});},0);
+ u.addEventListener('keydown',e=>{const p=e.target.closest('.pl-song-picker');if(!p)return;const list=p.querySelector('.pl-song-list');if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();trkMenuOpen(p,false,true);return;}if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;e.preventDefault();if(list.hidden){trkMenuOpen(p,true,true);return;}const a=Array.from(list.querySelectorAll('button')),i=a.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?a.length-1:e.key==='ArrowDown'?Math.min(a.length-1,i+1):Math.max(0,i-1);a[n]?.focus();});
+ document.addEventListener('pointerdown',e=>{const p=u.querySelector('.pl-song-picker');if(p&&!p.contains(e.target))trkMenuOpen(p,false,false);},true);
+ u.addEventListener('focusout',e=>{const p=e.target.closest('.pl-song-picker');if(p&&e.relatedTarget&&!p.contains(e.relatedTarget))trkMenuOpen(p,false,false);});
+},0);
 
 /* ===== MÓDULO 3f — conjunto de cordas na sala de recepção da 1ª classe (convés D) =====
    Homenagem aos músicos do Titanic: dois violinos, um violoncelo, arcos, estantes com partituras e cadeiras, como se os músicos
