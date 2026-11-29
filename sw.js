@@ -1,7 +1,7 @@
 /* Service Worker — Titanic 3D. A página (navegação) vem da rede primeiro, para que uma publicação nova apareça já na primeira visita,
    inclusive nos navegadores internos de aplicativos; sem rede em 4 s, usa a cópia guardada. Os demais arquivos (modelos, sons,
    imagens, bibliotecas) vêm do cache primeiro (carregamento imediato e uso offline). Para publicar uma nova versão, altere VERSION. */
-const VERSION='v42';
+const VERSION='v43';
 const CACHE='titanic3d-'+VERSION;
 const CORE=['./','index.html','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
  'assets/models/titanic_glb.js','assets/models/querubim_glb.js','assets/models/conves_nav.js','assets/models/iceberg.js','assets/models/foguista.js',
@@ -24,15 +24,15 @@ async function ranged(req,res){const m=/bytes=(\d*)-(\d*)/.exec(req.headers.get(
  let s=m[1]===''?Math.max(0,n-+m[2]):+m[1],e=m[1]!==''&&m[2]!==''?Math.min(+m[2],n-1):n-1;if(s>e||s>=n)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+n}});
  return new Response(b.slice(s,e+1),{status:206,statusText:'Partial Content',headers:{'Content-Type':res.headers.get('Content-Type')||'application/octet-stream','Content-Length':String(e-s+1),'Content-Range':'bytes '+s+'-'+e+'/'+n}});}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.protocol!=='http:'&&u.protocol!=='https:')return;
- e.respondWith((async()=>{const c=await caches.open(CACHE);
+ e.respondWith((async()=>{const c=await caches.open(CACHE),isTicket=/\/ingresso\/(?:index\.html)?$/.test(u.pathname),isMain=u.pathname===new URL('./',self.registration.scope).pathname||u.pathname===new URL('index.html',self.registration.scope).pathname;
   if(r.mode==='navigate'){try{const res=await Promise.race([fetch(r,{cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('lento')),4000))]);
-    if(res&&res.ok){try{await c.put(r.url,res.clone());await c.put('index.html',res.clone());}catch(_){}return res;}}catch(_){}}
+    if(res&&res.ok){try{await c.put(r.url,res.clone());if(isMain)await c.put('index.html',res.clone());else if(isTicket)await c.put('ingresso/index.html',res.clone());}catch(_){}return res;}}catch(_){}}
   let hit=await c.match(r,{ignoreSearch:r.mode==='navigate'});
-  if(!hit&&r.mode==='navigate')hit=await c.match('index.html')||await c.match('./');
+  if(!hit&&r.mode==='navigate')hit=isTicket?await c.match('ingresso/index.html'):isMain?(await c.match('index.html')||await c.match('./')):null;
   if(hit)return r.headers.has('range')?ranged(r,hit):hit;
   try{const res=await fetch(r.headers.has('range')?new Request(r,{headers:new Headers()}):r);
    /* guarda o que veio da rede (inclui imagens do Commons e fontes do Google, inclusive respostas opacas) */
    if(res&&(res.ok||res.type==='opaque')&&res.status!==206){try{await c.put(r.url,res.clone());}catch(_){}}
    return r.headers.has('range')?ranged(r,res):res;
-  }catch(err){if(r.mode==='navigate'){const i=await c.match('index.html');if(i)return i;}return new Response('Sem conexão e recurso ainda não guardado.',{status:503,statusText:'Offline',headers:{'Content-Type':'text/plain; charset=utf-8'}});}
+  }catch(err){if(r.mode==='navigate'){const i=isTicket?await c.match('ingresso/index.html'):isMain?await c.match('index.html'):null;if(i)return i;}return new Response('Sem conexão e recurso ainda não guardado.',{status:503,statusText:'Offline',headers:{'Content-Type':'text/plain; charset=utf-8'}});}
  })());});
