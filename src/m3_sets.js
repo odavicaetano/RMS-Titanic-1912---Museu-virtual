@@ -260,10 +260,31 @@ cabines:{n:'Cabines das três classes',c:[0,1,6],r:24,spawn:[1.6,0,0,PI/2],build
  /* 2ª classe */
  room(3,2.4,2.6,pineT,linoT,g,0,7);const c2=part(G(),'cab2');[.45,1.35].forEach(y=>{box(1.95,.18,.78,M(0xf2efe6),-.45,y+.12,5.95+.2,c2);box(2,.12,.82,M(0x6e2f1c),-.45,y,6.15,c2);});[-1.42,.52].forEach(x=>box(.06,1.7,.82,M(0x6e2f1c),x,.85,6.15,c2));
  box(1.7,.4,.6,M(0x4a3a5a),-.3,.28,7.9,c2);box(.55,1.15,.4,M(0x6e2f1c),1.15,.58,6.1,c2);box(.5,.5,.04,M(0xbcd0d8,{metalness:.9,roughness:.1}),1.15,1.5,5.74,c2);g.add(c2);lamp(0,2.1,7,g,.5,6);
- /* 3ª classe */
- room(2.8,2.3,2.2,pineT,redFlT,g,0,12.5);const c3=part(G(),'cab3');[-.95,.95].forEach(x=>{[.4,1.3].forEach(y=>{box(.7,.12,1.9,M(0xe9e6dc),x,y+.1,12.5,c3);box(.74,.05,1.94,M(0xdcdcd6),x,y,12.5,c3);});[[-.36,-.95],[.36,-.95],[-.36,.95],[.36,.95]].forEach(o=>cyl(.022,.022,1.75,M(0xdcdcd6),x+o[0],.875,12.5+o[1],c3,null,6));});
- box(.4,.12,.3,M(0xffffff),0,.85,11.55,c3);box(.03,.5,.4,M(0xdcdcd6),0,1.6,11.42,c3);g.add(c3);lamp(0,2,12.5,g,.4,5);},
- surf:[[-2.3,2.3,-1.9,1.9,0],[-1.3,1.3,5.9,8.1,0],[-.5,.5,11.6,13.4,0]]},
+ /* 3ª classe — cabine de quatro leitos (havia cabines de 2, 4 e 6 leitos; esta é uma configuração entre várias).
+    Dois beliches de ferro em “L”: um na antepara norte (ao longo do comprimento) e outro na antepara oeste, deixando livres a área
+    junto às portas (leste, para a sala geral; sul, para o corredor da tripulação) e o centro da cabine. Disposição aproximada. */
+ room(2.8,2.3,2.2,pineT,redFlT,g,0,12.5);const c3=part(G(),'cab3');
+ {const iron=M(0xcfcbc2,{metalness:.35,roughness:.5}),spring=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#3a3b3d';c.fillRect(0,0,w,h);c.strokeStyle='#8d8f92';c.lineWidth=2;for(let i=0;i<=w;i+=8){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke();c.beginPath();c.moveTo(0,i);c.lineTo(w,i);c.stroke();}},6,2),metalness:.4,roughness:.6}),
+  tick=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#eeeadf';c.fillRect(0,0,w,h);c.fillStyle='#5d6f8a';for(let x=0;x<w;x+=16)c.fillRect(x,0,5,h);c.fillStyle='#9aa7ba';for(let x=8;x<w;x+=16)c.fillRect(x,0,1,h);},5,1),roughness:.9}),
+  sheet=M(0xf4f1e8,{roughness:.95}),wool=M(0x6f5a46,{roughness:1}),wool2=M(0x5c4a3a,{roughness:1}),pil=M(0xf7f4ec,{roughness:.95});
+  /* beliche de comprimento L ao longo do eixo x local, centrado em (x,z), girado ry */
+  const bunk=(x,z,ry)=>{const b=G();b.position.set(x,0,z);b.rotation.y=ry;const Lh=.95,W=.37;
+   [[-Lh,-W],[Lh,-W],[-Lh,W],[Lh,W]].forEach(p=>{cyl(.019,.019,1.72,iron,p[0],.86,p[1],b,null,8);sph(.026,iron,p[0],1.73,p[1],b);});
+   [.3,1.22].forEach(y=>{[-W,W].forEach(z2=>cyl(.016,.016,2*Lh,iron,0,y,z2,b,'x',6));[-Lh,Lh].forEach(x2=>{cyl(.016,.016,2*W,iron,x2,y,0,b,'z',6);cyl(.012,.012,2*W,iron,x2,y+.3,0,b,'z',6);});
+    const sp=new T.Mesh(new T.BoxGeometry(2*Lh-.04,.012,2*W-.04),spring);sp.position.set(0,y+.005,0);b.add(sp);
+    box(2*Lh-.08,.13,2*W-.08,tick,0,y+.075,0,b);
+    box(2*Lh-.5,.012,2*W-.06,sheet,.2,y+.146,0,b);
+    /* cobertor de lã dobrado aos pés e travesseiro à cabeceira */
+    box(.42,.05,2*W-.1,wool,Lh-.28,y+.17,0,b);box(.42,.012,2*W-.08,wool2,Lh-.28,y+.2,0,b);
+    const p=new T.Mesh(new T.SphereGeometry(.2,14,8),pil);p.scale.set(1,.26,1.6);p.position.set(-Lh+.25,y+.2,0);b.add(p);});
+   /* placa de número do leito */
+   box(.07,.04,.005,M(0x8a6a3a,{metalness:.6,roughness:.4}),Lh-.1,1.55,W+.02,b);c3.add(b);};
+  bunk(.43,11.81,0);bunk(-1.0,12.6,PI/2);
+  /* espelho pequeno e cabide na antepara sul, entre o beliche e a porta */
+  box(.3,.4,.02,M(0x6e4a2a,{roughness:.6}),-.32,1.55,13.585,c3);box(.24,.32,.01,M(0xbcd0d8,{metalness:.9,roughness:.1}),-.32,1.55,13.57,c3);
+  [-.5,-.14].forEach(x=>cyl(.012,.012,.08,M(0x8a6a3a,{metalness:.6}),x,1.85,13.55,c3,'z',6));
+  g.add(c3);lamp(.2,2,12.6,g,.45,5);}},
+ surf:[[-2.3,2.3,-1.9,1.9,0],[-1.3,1.3,5.9,8.1,0],[-.58,1.33,12.24,13.52,0]]},
 jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0,PI/2],build(g){
  const tabs=(list,w,d,col)=>{const im=new T.InstancedMesh(new T.BoxGeometry(w,.06,d),M(col),list.length),lg=new T.InstancedMesh(new T.BoxGeometry(w*.5,.72,d*.3),M(0x3a2414),list.length),m4=new T.Matrix4();list.forEach((p,i)=>{m4.makeTranslation(p[0],.76,p[1]);im.setMatrixAt(i,m4);m4.makeTranslation(p[0],.36,p[1]);lg.setMatrixAt(i,m4);});g.add(im,lg);};
  /* 1ª: jacobino branco, mesas pequenas, cadeiras de couro verde, vitrais */

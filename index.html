@@ -1305,10 +1305,31 @@ cabines:{n:'Cabines das três classes',c:[0,1,6],r:24,spawn:[1.6,0,0,PI/2],build
  /* 2ª classe */
  room(3,2.4,2.6,pineT,linoT,g,0,7);const c2=part(G(),'cab2');[.45,1.35].forEach(y=>{box(1.95,.18,.78,M(0xf2efe6),-.45,y+.12,5.95+.2,c2);box(2,.12,.82,M(0x6e2f1c),-.45,y,6.15,c2);});[-1.42,.52].forEach(x=>box(.06,1.7,.82,M(0x6e2f1c),x,.85,6.15,c2));
  box(1.7,.4,.6,M(0x4a3a5a),-.3,.28,7.9,c2);box(.55,1.15,.4,M(0x6e2f1c),1.15,.58,6.1,c2);box(.5,.5,.04,M(0xbcd0d8,{metalness:.9,roughness:.1}),1.15,1.5,5.74,c2);g.add(c2);lamp(0,2.1,7,g,.5,6);
- /* 3ª classe */
- room(2.8,2.3,2.2,pineT,redFlT,g,0,12.5);const c3=part(G(),'cab3');[-.95,.95].forEach(x=>{[.4,1.3].forEach(y=>{box(.7,.12,1.9,M(0xe9e6dc),x,y+.1,12.5,c3);box(.74,.05,1.94,M(0xdcdcd6),x,y,12.5,c3);});[[-.36,-.95],[.36,-.95],[-.36,.95],[.36,.95]].forEach(o=>cyl(.022,.022,1.75,M(0xdcdcd6),x+o[0],.875,12.5+o[1],c3,null,6));});
- box(.4,.12,.3,M(0xffffff),0,.85,11.55,c3);box(.03,.5,.4,M(0xdcdcd6),0,1.6,11.42,c3);g.add(c3);lamp(0,2,12.5,g,.4,5);},
- surf:[[-2.3,2.3,-1.9,1.9,0],[-1.3,1.3,5.9,8.1,0],[-.5,.5,11.6,13.4,0]]},
+ /* 3ª classe — cabine de quatro leitos (havia cabines de 2, 4 e 6 leitos; esta é uma configuração entre várias).
+    Dois beliches de ferro em “L”: um na antepara norte (ao longo do comprimento) e outro na antepara oeste, deixando livres a área
+    junto às portas (leste, para a sala geral; sul, para o corredor da tripulação) e o centro da cabine. Disposição aproximada. */
+ room(2.8,2.3,2.2,pineT,redFlT,g,0,12.5);const c3=part(G(),'cab3');
+ {const iron=M(0xcfcbc2,{metalness:.35,roughness:.5}),spring=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#3a3b3d';c.fillRect(0,0,w,h);c.strokeStyle='#8d8f92';c.lineWidth=2;for(let i=0;i<=w;i+=8){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke();c.beginPath();c.moveTo(0,i);c.lineTo(w,i);c.stroke();}},6,2),metalness:.4,roughness:.6}),
+  tick=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#eeeadf';c.fillRect(0,0,w,h);c.fillStyle='#5d6f8a';for(let x=0;x<w;x+=16)c.fillRect(x,0,5,h);c.fillStyle='#9aa7ba';for(let x=8;x<w;x+=16)c.fillRect(x,0,1,h);},5,1),roughness:.9}),
+  sheet=M(0xf4f1e8,{roughness:.95}),wool=M(0x6f5a46,{roughness:1}),wool2=M(0x5c4a3a,{roughness:1}),pil=M(0xf7f4ec,{roughness:.95});
+  /* beliche de comprimento L ao longo do eixo x local, centrado em (x,z), girado ry */
+  const bunk=(x,z,ry)=>{const b=G();b.position.set(x,0,z);b.rotation.y=ry;const Lh=.95,W=.37;
+   [[-Lh,-W],[Lh,-W],[-Lh,W],[Lh,W]].forEach(p=>{cyl(.019,.019,1.72,iron,p[0],.86,p[1],b,null,8);sph(.026,iron,p[0],1.73,p[1],b);});
+   [.3,1.22].forEach(y=>{[-W,W].forEach(z2=>cyl(.016,.016,2*Lh,iron,0,y,z2,b,'x',6));[-Lh,Lh].forEach(x2=>{cyl(.016,.016,2*W,iron,x2,y,0,b,'z',6);cyl(.012,.012,2*W,iron,x2,y+.3,0,b,'z',6);});
+    const sp=new T.Mesh(new T.BoxGeometry(2*Lh-.04,.012,2*W-.04),spring);sp.position.set(0,y+.005,0);b.add(sp);
+    box(2*Lh-.08,.13,2*W-.08,tick,0,y+.075,0,b);
+    box(2*Lh-.5,.012,2*W-.06,sheet,.2,y+.146,0,b);
+    /* cobertor de lã dobrado aos pés e travesseiro à cabeceira */
+    box(.42,.05,2*W-.1,wool,Lh-.28,y+.17,0,b);box(.42,.012,2*W-.08,wool2,Lh-.28,y+.2,0,b);
+    const p=new T.Mesh(new T.SphereGeometry(.2,14,8),pil);p.scale.set(1,.26,1.6);p.position.set(-Lh+.25,y+.2,0);b.add(p);});
+   /* placa de número do leito */
+   box(.07,.04,.005,M(0x8a6a3a,{metalness:.6,roughness:.4}),Lh-.1,1.55,W+.02,b);c3.add(b);};
+  bunk(.43,11.81,0);bunk(-1.0,12.6,PI/2);
+  /* espelho pequeno e cabide na antepara sul, entre o beliche e a porta */
+  box(.3,.4,.02,M(0x6e4a2a,{roughness:.6}),-.32,1.55,13.585,c3);box(.24,.32,.01,M(0xbcd0d8,{metalness:.9,roughness:.1}),-.32,1.55,13.57,c3);
+  [-.5,-.14].forEach(x=>cyl(.012,.012,.08,M(0x8a6a3a,{metalness:.6}),x,1.85,13.55,c3,'z',6));
+  g.add(c3);lamp(.2,2,12.6,g,.45,5);}},
+ surf:[[-2.3,2.3,-1.9,1.9,0],[-1.3,1.3,5.9,8.1,0],[-.58,1.33,12.24,13.52,0]]},
 jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0,PI/2],build(g){
  const tabs=(list,w,d,col)=>{const im=new T.InstancedMesh(new T.BoxGeometry(w,.06,d),M(col),list.length),lg=new T.InstancedMesh(new T.BoxGeometry(w*.5,.72,d*.3),M(0x3a2414),list.length),m4=new T.Matrix4();list.forEach((p,i)=>{m4.makeTranslation(p[0],.76,p[1]);im.setMatrixAt(i,m4);m4.makeTranslation(p[0],.36,p[1]);lg.setMatrixAt(i,m4);});g.add(im,lg);};
  /* 1ª: jacobino branco, mesas pequenas, cadeiras de couro verde, vitrais */
@@ -1455,7 +1476,7 @@ SETS.tripulacao={n:'Áreas da tripulação — Scotland Road, refeitório e aloj
  const det=new T.Mesh(new T.PlaneGeometry(.53,.38),pn(.53,.38,(c,w,h)=>{c.fillStyle='#4a2c12';c.fillRect(0,0,w,h);c.strokeStyle='#2a1808';c.lineWidth=4;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#d6c38a';c.font='600 14px Georgia';c.textAlign='center';c.fillText('MAGNETIC DETECTOR',w/2,26);[.33,.67].forEach(q=>{c.fillStyle='#b88a3a';c.beginPath();c.arc(q*w,h*.6,h*.17,0,7);c.fill();c.fillStyle='#6a4a1a';c.beginPath();c.arc(q*w,h*.6,h*.07,0,7);c.fill();});}));det.position.set(.85,1.03,-1.148);g.add(det);
  const tx=new T.Mesh(new T.PlaneGeometry(.88,.68),pn(.88,.68,(c,w,h)=>{c.fillStyle='#24392d';c.fillRect(0,0,w,h);c.strokeStyle='#c9a35a';c.lineWidth=3;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#e6d6a6';c.font='600 16px Georgia';c.textAlign='center';c.fillText('MARCONI',w/2,34);c.font='12px Georgia';c.fillText('5 kW  ROTARY  DISC  DISCHARGER',w/2,54);[.25,.5,.75].forEach(q=>{c.fillStyle='#f0ead6';c.beginPath();c.arc(q*w,h*.62,22,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=2;c.beginPath();c.moveTo(q*w,h*.62);c.lineTo(q*w+14,h*.62-12);c.stroke();});}));tx.position.set(3.6,.36,-.69);g.add(tx);});
  wrap('tripulacao',(g,s)=>{addDoor(g,s,0,0,-1.3,0,1,'jantar');addDoor(g,s,12,0,0,-1,0,'cabines');});
- wrap('cabines',(g,s)=>{addDoor(g,s,-1.4,0,12.5,1,0,'tripulacao');addDoor(g,s,2.5,0,1,-1,0,'corredor');addDoor(g,s,1.5,0,7.6,-1,0,'biblioteca');addDoor(g,s,1.4,0,13,-1,0,'geral3');});
+ wrap('cabines',(g,s)=>{addDoor(g,s,.35,0,13.6,0,-1,'tripulacao');addDoor(g,s,2.5,0,1,-1,0,'corredor');addDoor(g,s,1.5,0,7.6,-1,0,'biblioteca');addDoor(g,s,1.4,0,13,-1,0,'geral3');});
  wrap('jantar',(g,s)=>{addDoor(g,s,-6,0,24,1,0,'tripulacao');addDoor(g,s,7,0,2.5,-1,0,'lift');addDoor(g,s,6,0,13,-1,0,'biblioteca');addDoor(g,s,6,0,24,-1,0,'geral3');});}
 if(GL){SETS.ponte={n:'Ponte de comando',ship:true};
  /* pisos caminháveis: ponte de navegação e asas; os dois recantos ao lado da casa do leme; a casa do leme, atrás do timão principal */
@@ -2213,7 +2234,7 @@ function mergeStatic(g){const keep=new Set();Object.values(g.userData).forEach(v
   const mg=new T.BufferGeometry();mg.setAttribute('position',new T.BufferAttribute(P,3));mg.setAttribute('normal',new T.BufferAttribute(N,3));if(U)mg.setAttribute('uv',new T.BufferAttribute(U,2));mg.setIndex(new T.BufferAttribute(I,1));mg.computeBoundingSphere();
   const mm=new T.Mesh(mg,list[0].material);mm.castShadow=list[0].castShadow;mm.receiveShadow=list[0].receiveShadow;g.add(mm);n1++;});return [n0,n1];}
 /* Visitas individuais: reutiliza os modelos originais, mas separa a geometria antes da fusão. */
-const CLASS_ROOM={cabines:{z:[0,7,12.5],sp:[[1.6,0,0,PI/2],[.65,0,7,PI/2],[0,0,12.5,0]]},jantar:{z:[0,13,24],sp:[[5.5,0,0,PI/2],[5,0,13,PI/2],[5,0,24,PI/2]]}};
+const CLASS_ROOM={cabines:{z:[0,7,12.5],sp:[[1.6,0,0,PI/2],[.65,0,7,PI/2],[.62,0,13.1,.89]]},jantar:{z:[0,13,24],sp:[[5.5,0,0,PI/2],[5,0,13,PI/2],[5,0,24,PI/2]]}};
 function classBase(id){return id&&id.replace(/_(?:1|2|3|compare)$/,'');}
 function classNumber(id,focus,from){const m=String(focus||'').match(/(?:cab|jan)([123])$/)||String(focus||'').match(/(?:cab[A-Z]|jan)([123])$/);if(m)return +m[1];if(from==='biblioteca')return 2;if(['geral3','fumar3','tripulacao'].includes(from))return 3;const f=String(from||'').match(/_([123])$/);return f?+f[1]:1;}
 function classRoom(id,focus,from){return CLASS_ROOM[id]?id+'_'+classNumber(id,focus,from):id;}
@@ -2227,12 +2248,15 @@ Object.keys(CLASS_ROOM).forEach((id,bi)=>{const base=SETS[id],cfg=CLASS_ROOM[id]
 function buildSet(id){const s=SETS[id];if(s.g)return s;const g=G();g.position.copy(s.O);s.build(g);s.merged=mergeStatic(g);setsG.add(g);s.g=g;s.meshes=[];g.traverse(o=>{if(o.isMesh)s.meshes.push(o);});return s;}
 function visit(id,focus){const explicit=/_compare$/.test(id);id=explicit?classBase(id):classRoom(id,focus,S.visit||S.walk);if(SETS[id].ship){walk('ponte');return;}const s=buildSet(id);leave();if(S.tab==='deck'||S.tab==='flood'||S.tab==='sink'||(window.innerWidth<900&&S.tab&&S.tab!=='ficha'&&!focus))closeSheet();S.visit=id;S.bp=false;S.cut=false;S.exT=0;S.ex=0;Object.keys(SETS).forEach(k=>{if(SETS[k].g)SETS[k].g.visible=k===id;});applyLook();
  const c=focus&&P[focus]?V(P[focus].a[0],P[focus].a[1],P[focus].a[2]):V(s.c[0],s.c[1],s.c[2]);zoomCancel();C.t.copy(s.O).add(c);C.r=focus?Math.max(6,rFor(5)):Math.max(s.r,rFor(s.r)*.8);C.th=focus==='cab2'||focus==='cab3'||focus==='cab1'?1.57:.9;C.ph=1.0;tween=null;if(/_(1|2|3)$/.test(id))startFP();}
-function startFP(from){F.fovT=40;if(window.innerWidth<900&&S.tab&&S.tab!=='lift')closeSheet();if(S.visit){const s=SETS[S.visit],sp=s.spawn,d=from&&s.doors&&s.doors.find(q=>q.t===classBase(from));
+/* campo de visão em primeira pessoa pela proporção da tela: busca um ângulo horizontal confortável (interiores ~92°, conveses ~84°)
+   sem passar de 80° na vertical (evita efeito olho de peixe no celular em pé) */
+function fpFov(k){const a=Math.max(.3,cam.aspect||1),hz=(k==='deck'?84:92)*PI/360,v=2*Math.atan(Math.tan(hz)/a)*180/PI;return Math.max(k==='deck'?50:58,Math.min(80,v));}
+function startFP(from){F.fovT=fpFov('in');if(window.innerWidth<900&&S.tab&&S.tab!=='lift')closeSheet();if(S.visit){const s=SETS[S.visit],sp=s.spawn,d=from&&s.doors&&s.doors.find(q=>q.t===classBase(from));
  if(d){let x=d.p[0]+d.n[0]*1.3,z=d.p[2]+d.n[1]*1.3;if(/_(1|2|3)$/.test(S.visit)){const a=s.surf[0];x=Math.max(a[0]+.03,Math.min(a[1]-.03,x));z=Math.max(a[2]+.03,Math.min(a[3]-.03,z));}F.p.set(s.O.x+x,s.O.y+d.p[1],s.O.z+z);F.yaw=Math.atan2(-d.n[0],-d.n[1]);pLock=true;}else{F.p.set(s.O.x+sp[0],s.O.y+sp[1],s.O.z+sp[2]);F.yaw=sp[3];}F.pitch=0;S.fp=true;applyLook();}}
 function fadeDo(fn){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),160);},260);}
 function travel(t,from){from=from||S.walk;if(t==='lift'){pLock=true;S.liftFrom=from;openTab('lift');return;}const fp=S.fp,lm=t==='leme';if(lm)t='ponte';t=classRoom(t,null,from);fadeDo(()=>{visit(t);if(fp)startFP(from);if(SETS[t]&&SETS[t].ship&&S.walk&&WALK[S.walk].doors){const d=WALK[S.walk].doors.find(q=>q.t===from&&(!!q.k===lm));if(d){F.p.set(d.p[0]+d.n[0]*1.3,d.p[1],d.p[2]+d.n[1]*1.3);F.yaw=Math.atan2(-d.n[0],-d.n[1]);pLock=true;F.ys=undefined;applyLook();}}if(S.tab==='lift')closeSheet();});}
-function portals(){const s=S.visit?SETS[S.visit]:WALK[S.walk],O=S.visit?s.O:Z0;if(!s||!s.doors)return;let near=false;for(let i=0;i<s.doors.length;i++){const d=s.doors[i],dx=F.p.x-(O.x+d.p[0]),dz=F.p.z-(O.z+d.p[2]),dy=Math.abs(F.p.y-(O.y+d.p[1])),r=Math.hypot(dx,dz),reach=S.visit==='cabines_3'?1.12:.8;if(dy>1)continue;if(r<1.5)near=true;if(r<reach&&!pLock){travel(d.t,d.k?'leme':(S.visit||S.walk));return;}}if(!near)pLock=false;}
-function walk(id){const q=(id||'').split(':');id=q[0];F.fovT=40;if(window.innerWidth<900&&S.tab)closeSheet();setMode(id==='ponte'?'navio':'maq',true);S.walk=id;const sp=WALK[id].spawn;F.p.set(sp[0],sp[1],sp[2]);F.yaw=sp[3];F.pitch=0;F.ys=undefined;S.fp=true;
+function portals(){const s=S.visit?SETS[S.visit]:WALK[S.walk],O=S.visit?s.O:Z0;if(!s||!s.doors)return;let near=false;for(let i=0;i<s.doors.length;i++){const d=s.doors[i],dx=F.p.x-(O.x+d.p[0]),dz=F.p.z-(O.z+d.p[2]),dy=Math.abs(F.p.y-(O.y+d.p[1])),r=Math.hypot(dx,dz),reach=.8;if(dy>1)continue;if(r<1.5)near=true;if(r<reach&&!pLock){travel(d.t,d.k?'leme':(S.visit||S.walk));return;}}if(!near)pLock=false;}
+function walk(id){const q=(id||'').split(':');id=q[0];F.fovT=fpFov('deck');if(window.innerWidth<900&&S.tab)closeSheet();setMode(id==='ponte'?'navio':'maq',true);S.walk=id;const sp=WALK[id].spawn;F.p.set(sp[0],sp[1],sp[2]);F.yaw=sp[3];F.pitch=0;F.ys=undefined;S.fp=true;
  if(id==='ponte')navLoad(()=>{navMarkers();if(q[1]&&S.walk==='ponte')navSpawn(q[1]);applyLook();});applyLook();}
 function gavea(){setMode('navio',true);S.gavea=true;S.fp=true;F.p.set(NEST.x,NEST.y-.4,0);F.yaw=-PI/2;F.pitch=-.12;applyLook();openTab('gavea');}
 function exitAll(){const was=S.visit||S.walk||S.gavea;if(S.tab==='gavea')closeSheet();leave();if(was){S.mode='navio';setMode('navio');}}
@@ -3063,7 +3087,7 @@ function animate(dt,time){const run=S.run;bergFadeStep(dt);
 const VO={x:0,y:0,tx:0,ty:0,snap:true};
 function voApply(){const w=window.innerWidth,h=window.innerHeight;if(Math.abs(VO.x)<.5&&Math.abs(VO.y)<.5)cam.clearViewOffset();else cam.setViewOffset(w,h,VO.x,VO.y,w,h);}
 function voStep(dt){if(VO.x===VO.tx&&VO.y===VO.ty)return;const k=1-Math.exp(-Math.min(dt,.1)/.12);VO.x+=(VO.tx-VO.x)*k;VO.y+=(VO.ty-VO.y)*k;if(Math.abs(VO.tx-VO.x)<.5&&Math.abs(VO.ty-VO.y)<.5){VO.x=VO.tx;VO.y=VO.ty;}voApply();}
-function resize(){const w=window.innerWidth,h=window.innerHeight;R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
+function resize(){const w=window.innerWidth,h=window.innerHeight;if(S.fp&&!S.pianoLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
  /* deslocamento da vista quando o painel abre: só define o alvo; voStep leva a câmera até lá aos poucos */
  if(!S.zen&&S.tab&&sheet.classList.contains('show')&&!S.fp){const r=sheet.getBoundingClientRect();if(r.width<w*.7){VO.tx=r.width/2;VO.ty=0;}else{VO.tx=0;VO.ty=Math.min(r.height,h*.5)/2;}}else{VO.tx=0;VO.ty=0;}
  if(S.fp||VO.snap){VO.x=VO.tx;VO.y=VO.ty;VO.snap=false;}voApply();
