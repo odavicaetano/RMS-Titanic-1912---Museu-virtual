@@ -1732,6 +1732,67 @@ function rcStairArt(){return ctex(768,512,(c,W,H)=>{const vx=W/2,vy=H*.30;
  /* vinheta para fundir com a parede */
  const vg=c.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,2,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);});}
 function rcPlaque(g,lines,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:rcSign(lines,512,Math.round(512*h/w)),metalness:.5,roughness:.4}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m;}
+/* Portal com perspectiva fora do eixo: o retângulo é uma janela para uma pequena cena independente.
+   Nenhuma laje, degrau ou parede dessa cena existe fora do vão no cenário principal. */
+function rcParallaxBuild(g,x,y){
+ const W=3.6,H=2.4,D=3.15,st=new T.Scene(),eye=new T.PerspectiveCamera();
+ st.background=new T.Color(0x292018);
+ const target=new T.WebGLRenderTarget(window.innerWidth<900?480:768,window.innerWidth<900?320:512,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});
+ target.texture.generateMipmaps=false;
+ const portal=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:target.texture,side:T.FrontSide,toneMapped:false}));
+ portal.position.set(x,y+H/2,0);portal.rotation.y=-PI/2;portal.visible=false;g.add(portal);
+ g.userData.rcPortal=portal;g.userData.rcParallax={scene:st,camera:eye,target,x,y,W,H,D,last:null};
+ const wood=triMat(woodGrainT('#a87a44',1,1),.55,{roughness:.45,metalness:.04}),
+       tread=triMat(woodGrainT('#b88a52',1,1),.7,{roughness:.38,metalness:.04}),
+       dark=triMat(woodGrainT('#694827',1,1),.55,{roughness:.65}),
+       panel=mT(oakT,2,1,{roughness:.65}),gold=M(0xb99654,{roughness:.42,metalness:.4}),iron=M(0x28211b,{roughness:.6});
+ const n=7,run=.29,rise=.172,lead=.22,sw=2.78,top=n*rise;
+ // caixa interna com faces voltadas para dentro; o plano de renderização corta tudo no vão.
+ const floor=new T.Mesh(new T.PlaneGeometry(D,W),dark);floor.rotation.x=-PI/2;floor.position.set(D/2,-.012,0);st.add(floor);
+ const ceil=new T.Mesh(new T.PlaneGeometry(D,W),M(0x8d7254,{roughness:.9}));ceil.rotation.x=PI/2;ceil.position.set(D/2,3.25,0);st.add(ceil);
+ wall(W,3.28,panel,D,1.62,0,-PI/2,st);
+ [-1,1].forEach(sd=>{wall(D,3.28,panel,D/2,1.62,sd*W/2,sd>0?PI:0,st);
+  pc(st,bx(D,.09,.10),wood,D/2,2.36,sd*(W/2-.05));
+ });
+ for(let i=0;i<n;i++){const h=(i+1)*rise,xx=lead+(i+.5)*run;
+  pc(st,bx(run,h,sw),wood,xx,h/2,0);
+  pc(st,bx(run+.018,.023,sw+.04),tread,xx-.008,h+.0115,0);
+ }
+ const land=D-lead-n*run;
+ pc(st,bx(land,top,sw),wood,D-land/2,top/2,0);
+ pc(st,bx(land,.025,sw),tread,D-land/2,top+.0125,0);
+ [-1,1].forEach(sd=>{const z=sd*(sw/2-.06);
+  rod(V(lead,.92,z),V(lead+n*run,top+.92,z),.048,.048,wood,st,8);
+  rod(V(lead+n*run,top+.92,z),V(D-.12,top+.92,z),.048,.048,wood,st,8);
+  for(let i=0;i<n;i++){const xx=lead+(i+.5)*run,yy=(i+1)*rise;cyl(.021,.025,.79,iron,xx,yy+.395,z,st,null,8);sph(.037,gold,xx,yy+.40,z,st);}
+ });
+ pc(st,bx(.06,1.45,2.25),dark,D-.06,top+.73,0);
+ pc(st,bx(.07,1.30,2.10),wood,D-.095,top+.73,0);
+ const clock=new T.Mesh(new T.CircleGeometry(.22,32),new T.MeshStandardMaterial({map:clockFace(),roughness:.55}));
+ cyl(.26,.26,.055,gold,D-.15,top+1.02,0,st,'x',24);clock.position.set(D-.183,top+1.02,0);clock.rotation.y=-PI/2;st.add(clock);
+ st.add(new T.HemisphereLight(0xfff1d4,0x483320,1.0));
+ const key=new T.PointLight(0xffdfad,1.5,7,2);key.position.set(.55,2.8,0);st.add(key);
+ const fill=new T.PointLight(0xffdfab,.5,5,2);fill.position.set(2.45,2.8,0);st.add(fill);
+}
+function rcPortalFrustum(x,y,z,W,H,D){
+ const n=-x;if(n<.06)return null;
+ return {left:-W/2-z,right:W/2-z,top:H-y,bottom:-y,near:n,far:n+D+4};
+}
+function rcParallaxView(){
+ const s=SETS.recepcao;if(!s.g)return;const p=s.g.userData.rcPortal,v=s.g.userData.rcParallax;if(!p||!v)return;
+ const x=cam.position.x-s.O.x-v.x,y=cam.position.y-s.O.y-v.y,z=cam.position.z-s.O.z;
+ // Fora da primeira pessoa, volta a aparecer somente a antepara original, sem desenho da escada.
+ const f=S.visit==='recepcao'&&S.fp?rcPortalFrustum(x,y,z,v.W,v.H,v.D):null;
+ if(!f){p.visible=false;return;}
+ if(v.last&&Math.hypot(x-v.last[0],y-v.last[1],z-v.last[2])<.012){p.visible=true;return;}
+ const eye=v.camera;eye.position.set(x,y,z);eye.up.set(0,1,0);eye.lookAt(x+1,y,z);
+ eye.near=f.near;eye.far=f.far;eye.projectionMatrix.makePerspective(f.left,f.right,f.top,f.bottom,f.near,f.far);
+ eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();eye.updateMatrixWorld(true);
+ const prev=R.getRenderTarget(),auto=R.autoClear,shadow=R.shadowMap.autoUpdate;
+ try{R.autoClear=true;R.shadowMap.autoUpdate=false;R.setRenderTarget(v.target);R.render(v.scene,eye);v.last=[x,y,z];p.visible=true;}
+ catch(err){p.visible=false;console.warn('Parallax da recepção indisponível',err);}
+ finally{R.setRenderTarget(prev);R.autoClear=auto;R.shadowMap.autoUpdate=shadow;}
+}
 /* tapeçaria (os temas exatos não estão documentados com segurança: paisagem pastoril genérica, no estilo das tapeçarias francesas da época) */
 function rcTapestry(){return ctex(512,360,(c,W,H)=>{c.fillStyle='#6a4a2a';c.fillRect(0,0,W,H);c.fillStyle='#b99a62';c.fillRect(14,14,W-28,H-28);
  const sk=c.createLinearGradient(0,24,0,H*.55);sk.addColorStop(0,'#c9c4a4');sk.addColorStop(1,'#e2d5ae');c.fillStyle=sk;c.fillRect(28,28,W-56,H*.5);
@@ -1768,7 +1829,7 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach(p=>floorOver(g,2.8,2.4,p[0],p[1],carpetG,1.6));
  [-6,-2,2,6].forEach(x=>{win(g,x,1.8,d/2-.03,PI,1.3,1.8);win(g,x,1.8,-d/2+.03,0,1.3,1.8);});
  /* ---- escadaria ---- */
- const oak=km(0x6a4220),oakD=km(0x4a2c14),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
+ const oak=triMat(woodGrainT('#80552f',1,1),.55,{roughness:.48,metalness:.04}),oakD=triMat(woodGrainT('#65401f',1,1),.55,{roughness:.48,metalness:.04}),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
  const wallM=new T.MeshStandardMaterial({map:wm,side:DS,roughness:.7});wm.repeat.set(3.2,4);
  /* lance central: 9 degraus de 17,2 cm, do piso (x −5,2) até o patamar (x −7,8), largura 2,9 m */
  for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.cw*2),oak,R.foot-R.run*(i+.5),hh/2,0);pc(g,bx(R.run+.02,.012,R.cw*2+.02),oakD,R.foot-R.run*(i+.5)+.01,hh+.006,0);}
@@ -1803,8 +1864,9 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
   pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
  /* placas: identificam a transição de museu e o que não foi reconstruído */
- {const pa=new T.Mesh(new T.PlaneGeometry(3.6,2.4),new T.MeshStandardMaterial({map:rcStairArt(),roughness:.8}));pa.position.set(R.foot+.97,R.yC+1.25,0);pa.rotation.y=-PI/2;g.add(pa);
-  pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);}
+ /* Janela de parallax: geometria em uma cena isolada, nunca no volume da recepção. */
+ rcParallaxBuild(g,R.foot+.97,R.yC+.05);
+ pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);
  rcPlaque(g,['Subir pela Grande Escadaria','transição do museu: conveses C e B não reconstruídos'],R.foot+.96,R.yC+2.78,0,-PI/2,1.5,.32);
  rcPlaque(g,['Escada para o convés E','lance estreito — não reconstruído'],-7.1,1.6,-R.well-.02,PI,1.1,.26);
  rcPlaque(g,['Elevadores da 1ª classe','posição aproximada'],-8.97,2.55,4.55,PI/2,1.1,.24);
@@ -3845,7 +3907,7 @@ if(SHD.want){R.shadowMap.enabled=true;R.shadowMap.type=SHD.mob?T.PCFShadowMap:T.
  meshes.forEach(m=>{if(m.userData.keep||m.userData.fire||m.userData.glow)return;m.castShadow=true;m.receiveShadow=true;});}
 function shdSet(){const on=SHD.want&&!SHD.off&&GL&&!S.bp&&!S.ghost&&!S.cut&&S.mode!=='conveses'&&S.tab!=='sink'&&!S.visit&&!S.walk;if(sun.castShadow!==on)sun.castShadow=on;}
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.min(.3,(now-last)/1000),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);camUpdate(rdt);root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else R.render(scene,cam);}
+function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.min(.3,(now-last)/1000),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);camUpdate(rdt);rcParallaxView();root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else R.render(scene,cam);}
 resize();C.r=Math.max(185,rFor(105));applyLook();camUpdate(0);
 /* pré-aquecimento do fundo do mar: compila os shaders e envia à GPU leito, destroços, partículas e sedimentos ainda na tela de carga */
 function uwWarm(){const L=[bedG,snow].concat(sedi),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
