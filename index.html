@@ -1768,19 +1768,14 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach(p=>floorOver(g,2.8,2.4,p[0],p[1],carpetG,1.6));
  [-6,-2,2,6].forEach(x=>{win(g,x,1.8,d/2-.03,PI,1.3,1.8);win(g,x,1.8,-d/2+.03,0,1.3,1.8);});
  /* ---- escadaria ---- */
- /* Mesmos veios, tonalidades e projeção triplanar da Grande Escadaria (A/B).
-    O acabamento é contínuo também nos espelhos, laterais e faces inferiores de madeira. */
- const oak=triMat(woodGrainT('#a87a44',1,1),.55,{roughness:.4,metalness:.04}),
-       oakD=triMat(woodGrainT('#916137',1,1),.55,{roughness:.48,metalness:.04}),
-       tread=triMat(woodGrainT('#b88a52',1,1),.7,{roughness:.36,metalness:.04}),
-       pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
+ const oak=km(0x6a4220),oakD=km(0x4a2c14),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
  const wallM=new T.MeshStandardMaterial({map:wm,side:DS,roughness:.7});wm.repeat.set(3.2,4);
  /* lance central: 9 degraus de 17,2 cm, do piso (x −5,2) até o patamar (x −7,8), largura 2,9 m */
- for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.cw*2),oak,R.foot-R.run*(i+.5),hh/2,0);pc(g,bx(R.run+.02,.012,R.cw*2+.02),tread,R.foot-R.run*(i+.5)+.01,hh+.006,0);}
+ for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.cw*2),oak,R.foot-R.run*(i+.5),hh/2,0);pc(g,bx(R.run+.02,.012,R.cw*2+.02),oakD,R.foot-R.run*(i+.5)+.01,hh+.006,0);}
  /* patamar junto à antepara de vante */
- pc(g,bx(9+R.land,R.yL-.06,R.sz1*2),pan,(-9+R.land)/2,(R.yL-.06)/2,0);pc(g,bx(9+R.land,.06,R.sz1*2),tread,(-9+R.land)/2,R.yL-.03,0);
+ pc(g,bx(9+R.land,R.yL-.06,R.sz1*2),pan,(-9+R.land)/2,(R.yL-.06)/2,0);pc(g,bx(9+R.land,.06,R.sz1*2),oak,(-9+R.land)/2,R.yL-.03,0);
  /* lances laterais: do patamar sobem em direção à popa até o convés C */
- [-1,1].forEach(sd=>{const zc=sd*(R.sz0+R.sz1)/2,wz=R.sz1-R.sz0;for(let i=0;i<R.n;i++){const hh=R.yL+R.rise*(i+1),xx=R.land+R.run*(i+.5);pc(g,bx(R.run,hh-R.rise,wz),pan,xx,(hh-R.rise)/2,zc);pc(g,bx(R.run,R.rise,wz),oak,xx,hh-R.rise/2,zc);pc(g,bx(R.run+.02,.012,wz+.02),tread,R.land+R.run*(i+.5)-.01,hh+.006,zc);}
+ [-1,1].forEach(sd=>{const zc=sd*(R.sz0+R.sz1)/2,wz=R.sz1-R.sz0;for(let i=0;i<R.n;i++){const hh=R.yL+R.rise*(i+1),xx=R.land+R.run*(i+.5);pc(g,bx(R.run,hh-R.rise,wz),pan,xx,(hh-R.rise)/2,zc);pc(g,bx(R.run,R.rise,wz),oak,xx,hh-R.rise/2,zc);pc(g,bx(R.run+.02,.012,wz+.02),oakD,R.land+R.run*(i+.5)-.01,hh+.006,zc);}
   /* vão entre o lance central e o lateral: fechado por baixo, como na escada real */
   for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.sz0-R.cw),oakD,R.foot-R.run*(i+.5),hh/2,sd*(R.cw+R.sz0)/2);}
  });
@@ -1789,11 +1784,7 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  /* paredes do poço da escada (painéis brancos), abertas até o forro do convés C */
  [-1,1].forEach(sd=>{wall(9+R.foot,R.top,wallM,(-9+R.foot)/2,R.top/2,sd*R.well,0,g);wall(1,R.top-R.yC,wallM,R.foot+.5,R.yC+(R.top-R.yC)/2,sd*R.well,0,g);});
  wall(R.well*2,R.top-h,wallM,-9+.01,h+(R.top-h)/2,0,PI/2,g);
- /* Portal central aberto para uma extensão cenográfica 3D; as faixas laterais continuam fechadas. */
- {const px=R.foot+1,hh=R.top-R.yC,opening=3.6,side=R.well-opening/2;
-  [-1,1].forEach(sd=>wall(side,hh,wallM,px,R.yC+hh/2,sd*(opening/2+side/2),-PI/2,g));
-  wall(opening,hh-2.48,wallM,px,R.yC+(hh+2.48)/2,0,-PI/2,g);
- }
+ wall(R.well*2,R.top-R.yC,wallM,R.foot+1,R.yC+(R.top-R.yC)/2,0,-PI/2,g);
  {const c=new T.Mesh(new T.PlaneGeometry(9+R.foot+1,R.well*2),M(0xf2eee2));c.rotation.x=PI/2;c.position.set((-9+R.foot+1)/2,R.top,0);g.add(c);}
  /* borda do piso do convés C vista de baixo (viga) */
  pc(g,bx(.25,.3,R.well*2),km(0xeeeae0),R.foot+.12,h-.15,0);
@@ -1812,60 +1803,8 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
   pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
  /* placas: identificam a transição de museu e o que não foi reconstruído */
- /* Extensão cenográfica: degraus, corrimãos e paredes com profundidade real.
-    Não altera a malha de caminhada nem as duas transições laterais já existentes. */
- {const px=R.foot+1,y=R.yC,ww=3.6,dep=2.75,back=px+dep,steps=7,run=.28,rise=.172,lead=.28,stW=2.86,topY=y+steps*rise;
-  const deepOak=oak,trim=tread,dark=oakD,ivory=km(0xd8cdb5),brass=km(0xb8934c);
-  const a=G();g.add(a);g.userData.rcScenery=a;a.visible=false;
-  /* A cenografia só existe visualmente quando vista do poço. Sem laje sólida:
-     piso de face única, acima do forro de D (y=3.08), invisível por baixo.
-     Teto e anteparas também são planos orientados para dentro do nicho. */
-  const floor=new T.Mesh(new T.PlaneGeometry(dep,ww),tread);
-  floor.rotation.x=-PI/2;floor.position.set(px+dep/2,y+.008,0);a.add(floor);
-  const ceiling=new T.Mesh(new T.PlaneGeometry(dep,ww),ivory);
-  ceiling.rotation.x=PI/2;ceiling.position.set(px+dep/2,R.top-.012,0);a.add(ceiling);
-  wall(ww,R.top-y,deepOak,back,y+(R.top-y)/2,0,-PI/2,a);
-  /* Fechamento de parede, sem volume saliente, para a vista de fora do poço/órbita. */
-  const maskMat=new T.MeshStandardMaterial({map:wm,roughness:.7,side:T.FrontSide});
-  const mask=wall(ww,2.48,maskMat,px+.012,y+1.24,0,-PI/2,g);
-  g.userData.rcSceneryMask=mask;
-  [-1,1].forEach(sd=>{
-   const zz=sd*(ww/2-.045);
-   wall(dep,R.top-y,deepOak,px+dep/2,y+(R.top-y)/2,zz,sd>0?PI:0,a);
-   for(let i=0;i<3;i++){const xx=px+.47+i*.82;
-    pc(a,bx(.66,1.52,.055),dark,xx,y+1.65,zz-sd*.06);
-    pc(a,bx(.59,1.43,.06),trim,xx,y+1.65,zz-sd*.095);
-    pc(a,bx(.51,1.33,.065),deepOak,xx,y+1.65,zz-sd*.13);
-   }
-   pc(a,bx(dep,.11,.08),trim,px+dep/2,y+2.44,zz-sd*.065);
-   pc(a,bx(.15,2.48,.16),ivory,px-.04,y+1.24,sd*(ww/2-.08));
-  });
-  pc(a,bx(.16,.12,ww+.12),ivory,px-.04,y+2.48,0);
-  pc(a,bx(.18,.045,ww+.18),trim,px-.085,y+2.55,0);
-  for(let i=0;i<steps;i++){const ht=rise*(i+1),xx=px+lead+run*(i+.5);
-   pc(a,bx(run,ht,stW),deepOak,xx,y+ht/2,0);
-   pc(a,bx(run+.025,.025,stW+.055),trim,xx-.012,y+ht+.0125,0);
-  }
-  const landing=dep-lead-run*steps;
-  pc(a,bx(landing,steps*rise,stW),deepOak,back-landing/2,y+steps*rise/2,0);
-  pc(a,bx(landing,.028,stW),trim,back-landing/2,topY+.014,0);
-  [-1,1].forEach(sd=>{const zz=sd*(stW/2-.045);
-   rod(V(px+lead,y+.92,zz),V(px+lead+steps*run,topY+.92,zz),.045,.045,trim,a,8);
-   rod(V(px+lead+steps*run,topY+.92,zz),V(back-.16,topY+.92,zz),.045,.045,trim,a,8);
-   for(let i=0;i<steps;i++){const xx=px+lead+run*(i+.5),yy=y+rise*(i+1);
-    cyl(.019,.026,.79,dark,xx,yy+.40,zz,a,null,6);
-    sph(.033,brass,xx,yy+.38,zz,a);
-   }
-  });
-  /* Fundo discreto: painel e relógio em relevo, em vez da pintura de perspectiva. */
-  const bx0=back-.075;
-  pc(a,bx(.04,1.42,2.45),dark,bx0,topY+.71,0);
-  pc(a,bx(.05,1.31,2.33),deepOak,bx0-.03,topY+.71,0);
-  const clock=ctex(128,128,(ctx,W,H)=>{ctx.fillStyle='#efe5ce';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#48331e';ctx.lineWidth=3;for(let i=0;i<12;i++){const t=i*PI/6;ctx.beginPath();ctx.moveTo(64+Math.sin(t)*48,64-Math.cos(t)*48);ctx.lineTo(64+Math.sin(t)*55,64-Math.cos(t)*55);ctx.stroke();}ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(64,37);ctx.lineTo(64,64);ctx.lineTo(85,71);ctx.stroke();});
-  const rim=cyl(.235,.235,.045,brass,bx0-.075,topY+1.01,0,a,'x',24);
-  const face=new T.Mesh(new T.CircleGeometry(.2,24),new T.MeshStandardMaterial({map:clock,roughness:.65}));face.position.set(bx0-.105,topY+1.01,0);face.rotation.y=-PI/2;a.add(face);
-  const light=new T.PointLight(0xffd9a1,.55,4,2);light.position.set(px+.8,R.top-.38,0);a.add(light);
- }
+ {const pa=new T.Mesh(new T.PlaneGeometry(3.6,2.4),new T.MeshStandardMaterial({map:rcStairArt(),roughness:.8}));pa.position.set(R.foot+.97,R.yC+1.25,0);pa.rotation.y=-PI/2;g.add(pa);
+  pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);}
  rcPlaque(g,['Subir pela Grande Escadaria','transição do museu: conveses C e B não reconstruídos'],R.foot+.96,R.yC+2.78,0,-PI/2,1.5,.32);
  rcPlaque(g,['Escada para o convés E','lance estreito — não reconstruído'],-7.1,1.6,-R.well-.02,PI,1.1,.26);
  rcPlaque(g,['Elevadores da 1ª classe','posição aproximada'],-8.97,2.55,4.55,PI/2,1.1,.24);
@@ -2979,12 +2918,12 @@ Object.keys(CLASS_ROOM).forEach((id,bi)=>{const base=SETS[id],cfg=CLASS_ROOM[id]
 function buildSet(id){const s=SETS[id];if(s.g)return s;const g=G();g.position.copy(s.O);s.build(g);s.merged=mergeStatic(g);setsG.add(g);s.g=g;s.meshes=[];g.traverse(o=>{if(o.isMesh)s.meshes.push(o);});return s;}
 function visit(id,focus){const explicit=/_compare$/.test(id);id=explicit?classBase(id):classRoom(id,focus,S.visit||S.walk);if(SETS[id].ship){walk('ponte');return;}const s=buildSet(id);leave();if(S.tab==='deck'||S.tab==='flood'||S.tab==='sink'||(window.innerWidth<900&&S.tab&&S.tab!=='ficha'&&!focus))closeSheet();S.visit=id;S.bp=false;S.cut=false;S.exT=0;S.ex=0;Object.keys(SETS).forEach(k=>{if(SETS[k].g)SETS[k].g.visible=k===id;});applyLook();
  /* uma zona da planta (aberta pela busca) tem coordenadas do navio, não da sala: nesse caso enquadra a sala inteira */
- const fk=focus&&P[focus]&&P[focus].g!=='z'?focus:null;const c=fk?V(P[fk].a[0],P[fk].a[1],P[fk].a[2]):V(s.c[0],s.c[1],s.c[2]);zoomCancel();C.t.copy(s.O).add(c);C.r=fk?Math.max(6,rFor(5)):Math.max(s.r,rFor(s.r)*.8);C.th=focus==='cab2'||focus==='cab3'||focus==='cab1'?1.57:.9;C.ph=1.0;tween=null;if(/_(1|2|3)$/.test(id))startFP();}
+ const fk=focus&&P[focus]&&P[focus].g!=='z'?focus:null;const c=fk?V(P[fk].a[0],P[fk].a[1],P[fk].a[2]):V(s.c[0],s.c[1],s.c[2]);zoomCancel();C.t.copy(s.O).add(c);C.r=fk?Math.max(6,rFor(5)):Math.max(s.r,rFor(s.r)*.8);C.th=focus==='cab2'||focus==='cab3'||focus==='cab1'?1.57:.9;C.ph=1.0;tween=null;if(!explicit)startFP();}
 /* campo de visão em primeira pessoa pela proporção da tela: busca um ângulo horizontal confortável (interiores ~92°, conveses ~84°)
    sem passar de 80° na vertical (evita efeito olho de peixe no celular em pé) */
 function fpFov(k){const a=Math.max(.3,cam.aspect||1),hz=(k==='deck'?84:92)*PI/360,v=2*Math.atan(Math.tan(hz)/a)*180/PI;return Math.max(k==='deck'?50:58,Math.min(80,v));}
 function startFP(from){F.fovT=fpFov('in');if(window.innerWidth<900&&S.tab&&S.tab!=='lift')closeSheet();if(S.visit){const s=SETS[S.visit],sp=s.spawn,d=from&&s.doors&&s.doors.find(q=>q.t===classBase(from));
- if(d){let x=d.p[0]+d.n[0]*1.3,z=d.p[2]+d.n[1]*1.3;if(/_(1|2|3)$/.test(S.visit)){const a=s.surf[0];x=Math.max(a[0]+.03,Math.min(a[1]-.03,x));z=Math.max(a[2]+.03,Math.min(a[3]-.03,z));}F.p.set(s.O.x+x,s.O.y+d.p[1],s.O.z+z);F.yaw=Math.atan2(-d.n[0],-d.n[1]);pLock=true;}else{F.p.set(s.O.x+sp[0],s.O.y+sp[1],s.O.z+sp[2]);F.yaw=sp[3];}F.pitch=0;S.fp=true;applyLook();}}
+ if(d){let x=d.p[0]+d.n[0]*1.3,z=d.p[2]+d.n[1]*1.3;if(/_(1|2|3)$/.test(S.visit)){const a=s.surf[0];x=Math.max(a[0]+.03,Math.min(a[1]-.03,x));z=Math.max(a[2]+.03,Math.min(a[3]-.03,z));}F.p.set(s.O.x+x,s.O.y+d.p[1],s.O.z+z);F.yaw=Math.atan2(-d.n[0],-d.n[1]);pLock=true;}else{F.p.set(s.O.x+sp[0],s.O.y+sp[1],s.O.z+sp[2]);F.yaw=sp[3];}F.pitch=0;F.ys=undefined;S.fp=true;applyLook();}}
 function fadeDo(fn){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),160);},260);}
 function travel(t,from){from=from||S.walk;if(t==='lift'){pLock=true;S.liftFrom=from;openTab('lift');return;}const fp=S.fp,lm=t==='leme';if(lm)t='ponte';t=classRoom(t,null,from);fadeDo(()=>{visit(t);if(fp)startFP(from);if(SETS[t]&&SETS[t].ship&&S.walk&&WALK[S.walk].doors){const d=WALK[S.walk].doors.find(q=>q.t===from&&(!!q.k===lm));if(d){F.p.set(d.p[0]+d.n[0]*1.3,d.p[1],d.p[2]+d.n[1]*1.3);F.yaw=Math.atan2(-d.n[0],-d.n[1]);pLock=true;F.ys=undefined;applyLook();}}if(S.tab==='lift')closeSheet();});}
 function portals(){const s=S.visit?SETS[S.visit]:WALK[S.walk],O=S.visit?s.O:Z0;if(!s||!s.doors)return;let near=false;for(let i=0;i<s.doors.length;i++){const d=s.doors[i],dx=F.p.x-(O.x+d.p[0]),dz=F.p.z-(O.z+d.p[2]),dy=Math.abs(F.p.y-(O.y+d.p[1])),r=Math.hypot(dx,dz),reach=.8;if(dy>1)continue;if(r<1.5)near=true;if(r<reach&&!pLock){travel(d.t,d.k?'leme':(S.visit||S.walk));return;}}if(!near)pLock=false;}
@@ -3077,7 +3016,7 @@ function goto(id,room){const p=P[id];if(!p)return;
  /* instalações técnicas já navegáveis: busca direta, sem abrir o corte como destino. */
  if(room&&(id==='salaMaq'||id==='salaCald')){walk(id==='salaMaq'?'maquinas':'caldeiras');S.sel=[id];if(window.innerWidth>=900)openTab('ficha');return;}
  /* na busca, um ambiente que tem cenário 3D abre direto o cenário (a planta continua acessível pela ficha) */
- if(room&&p.set&&SETS[p.set]){visit(p.set,id);S.sel=[id];if(!S.fp||window.innerWidth>=900)openTab('ficha');return;}
+ if((room||S.tab==='deck'||S.mode==='conveses')&&p.set&&SETS[p.set]){visit(p.set,id);S.sel=[id];if(!S.fp||window.innerWidth>=900)openTab('ficha');return;}
  if(p.g==='s'){visit(p.set,id);S.sel=[id];if(!S.fp||window.innerWidth>=900)openTab('ficha');return;}
  if(p.g==='z'){S.deck=p.deck;setMode('conveses',true);S.sel=[id];applyLook();openTab('ficha');fly({t:anchor(p),th:cam.aspect<1?-PI/2:.001,ph:.45,r:Math.max(p.r*1.7,rFor(p.r)*.9)},800);return;}
  if(S.visit||S.walk||S.gavea||S.mode==='conveses')setMode(p.g==='m'?'maq':'navio',true);
@@ -3282,7 +3221,14 @@ $('#bWalk').addEventListener('click',toggleRoomWalk);
 $$('#cutbar [data-ax]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.ax;if(a==='none'){S.cut=false;applyLook();fly(preset(S.mode));return;}S.ax=a;S.cut=true;S.cutV=50;$('#cut').value=50;applyLook();fly(preset('corte'));}));
 $('#cut').addEventListener('input',e=>{S.cutV=+e.target.value;applyLook();});
 $('#deckbar').innerHTML=DECKS.slice().reverse().map(d=>'<button class="chip" data-d="'+d[0]+'">'+(d[0]==='BT'?'Botes':d[0]==='T'?'Fundo':d[0]==='O'?'Orlop':d[0])+'</button>').join('');
-$$('#deckbar .chip').forEach(b=>b.addEventListener('click',()=>{S.deck=b.dataset.d;S.sel=[];applyLook();fly(preset('conveses'));if(cam.aspect>=1)openTab('deck');else if(S.tab)closeSheet();}));
+/* Seleção de convés: abre um ambiente real já reconstruído, sem inventar corredores contínuos.
+   O modo CONVESES permanece uma planta técnica acessível separadamente. Orlop não tem ambiente navegável. */
+const DECK_ENTRY={BT:'z_ponte',A:'z_lounge',B:'z_corr',C:'z_cabC',D:'z_recep',E:'z_cabE1',F:'z_pisc',G:'z_squash'};
+function selectDeck(d){S.deck=d;S.sel=[];
+ if(d==='T'){walk('maquinas');return;}
+ const id=DECK_ENTRY[d],p=id&&P[id];if(p&&p.set&&SETS[p.set]){visit(p.set,id);S.sel=[id];return;}
+ applyLook();fly(preset('conveses'));if(cam.aspect>=1)openTab('deck');else if(S.tab)closeSheet();}
+$$('#deckbar .chip').forEach(b=>b.addEventListener('click',()=>selectDeck(b.dataset.d)));
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function dial(id,cap){let s='<figure'+(id==='dp'?' class="tint"':'')+'><svg viewBox="0 0 120 120"'+(id==='dp'?' id="dpSvg" role="slider" aria-label="Alavanca do telégrafo da ponte" aria-valuemin="0" aria-valuemax="8" tabindex="0"':'')+'><circle cx="60" cy="60" r="56" fill="#caa25a"/><circle cx="60" cy="60" r="50" fill="#f4f0e2"/>';
@@ -3899,14 +3845,7 @@ if(SHD.want){R.shadowMap.enabled=true;R.shadowMap.type=SHD.mob?T.PCFShadowMap:T.
  meshes.forEach(m=>{if(m.userData.keep||m.userData.fire||m.userData.glow)return;m.castShadow=true;m.receiveShadow=true;});}
 function shdSet(){const on=SHD.want&&!SHD.off&&GL&&!S.bp&&!S.ghost&&!S.cut&&S.mode!=='conveses'&&S.tab!=='sink'&&!S.visit&&!S.walk;if(sun.castShadow!==on)sun.castShadow=on;}
 let last=performance.now();
-/* A extensão da escada é uma cenografia de vista interior, não outro cômodo.
-   Em vista orbital ou fora do poço, usa apenas a parede plana de fechamento. */
-function rcSceneryView(){const s=SETS.recepcao;if(!s.g)return;const a=s.g.userData.rcScenery,mask=s.g.userData.rcSceneryMask;if(!a||!mask)return;
- const x=cam.position.x-s.O.x,y=cam.position.y-s.O.y,z=cam.position.z-s.O.z;
- const show=S.visit==='recepcao'&&S.fp&&x>=-9.12&&x<=RC.foot+.60&&y>=1.3&&y<=RC.top+.05&&Math.abs(z)<=RC.well+.25;
- a.visible=show;mask.visible=!show;
-}
-function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.min(.3,(now-last)/1000),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);camUpdate(rdt);rcSceneryView();root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else R.render(scene,cam);}
+function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.min(.3,(now-last)/1000),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);camUpdate(rdt);root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else R.render(scene,cam);}
 resize();C.r=Math.max(185,rFor(105));applyLook();camUpdate(0);
 /* pré-aquecimento do fundo do mar: compila os shaders e envia à GPU leito, destroços, partículas e sedimentos ainda na tela de carga */
 function uwWarm(){const L=[bedG,snow].concat(sedi),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
