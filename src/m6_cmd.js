@@ -91,7 +91,7 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   slab(X0,X1,Y0,Y0+.12,oz-s*.035,oz-s*.025,mSk);slab(X0,68.2,Y0,Y0+.12,iz+s*.025,iz+s*.035,mSk);
   const dr=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6}));dr.position.set(X0+.03,Y0+1.02,zd);dr.rotation.y=PI/2;dr.userData.door=s<0?'radio':'capitao';rg.add(dr);
   const pq=new T.Mesh(new T.PlaneGeometry(.26,.054),new T.MeshStandardMaterial({map:plaqueT(s<0?'ALOJAMENTO DOS OFICIAIS':'COMANDANTE'),metalness:.55,roughness:.4}));pq.position.set(X0+.035,Y0+1.6,zd);pq.rotation.y=PI/2;pq.userData.door=dr.userData.door;rg.add(pq);
-  knob(rg,X0+.03,Y0+1.02,zd,1,0,.275,0);
+  knob(rg,X0+.03,Y0+1.052,zd,1,0,.275,0);
   CMD.lights.push(ceilLamp(66.7,YC-.01,Z(5.1),rg,.7,7));
   const f=G();f.position.set(0,Y0,0);rg.add(f);
   if(s<0){/* sala de cartas: mesa de cartas sob a janela, gaveteiro, cronômetros, dois relógios-mestre, livros de sinais */
