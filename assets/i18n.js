@@ -4541,6 +4541,951 @@ const catalog={
   "Russian jeweller",
   "Joyero ruso",
   "Seodóir Rúiseach"
+ ],
+ "Dona de casa": [
+  "Homemaker",
+  "Ama de casa",
+  "Bean tí"
+ ],
+ "Motorista / Chauffeur": [
+  "Driver / Chauffeur",
+  "Conductor / Chófer",
+  "Tiománaí / Seoféar"
+ ],
+ "Engenheiro eletricista": [
+  "Electrical engineer",
+  "Ingeniero electricista",
+  "Innealtóir leictreach"
+ ],
+ "Estudante argentino": [
+  "Argentine student",
+  "Estudiante argentino",
+  "Mac léinn Airgintíneach"
+ ],
+ "Construtor e Empresário": [
+  "Builder and businessman",
+  "Constructor y empresario",
+  "Tógálaí agus fear gnó"
+ ],
+ "Vendedor viajante": [
+  "Travelling salesman",
+  "Vendedor viajante",
+  "Díoltóir taistil"
+ ],
+ "Missionária do Exército da Salvação": [
+  "Salvation Army missionary",
+  "Misionera del Ejército de Salvación",
+  "Misinéir in Arm an tSlánaithe"
+ ],
+ "Mineiro": [
+  "Miner",
+  "Minero",
+  "Mianadóir"
+ ],
+ "Padre / Pastor metodista": [
+  "Priest / Methodist minister",
+  "Sacerdote / Pastor metodista",
+  "Sagart / Ministir Meitidisteach"
+ ],
+ "Pedreiro": [
+  "Bricklayer",
+  "Albañil",
+  "Bríceadóir"
+ ],
+ "Dona de casa / Recém-casada": [
+  "Homemaker / Newlywed",
+  "Ama de casa / Recién casada",
+  "Bean tí / Nuaphósta"
+ ],
+ "Encanador": [
+  "Plumber",
+  "Fontanero",
+  "Pluiméir"
+ ],
+ "Esposa de missionário": [
+  "Missionary’s wife",
+  "Esposa de misionero",
+  "Bean chéile misinéara"
+ ],
+ "Bebê": [
+  "Baby",
+  "Bebé",
+  "Naíonán"
+ ],
+ "Professor de ciências e Escritor": [
+  "Science teacher and writer",
+  "Profesor de ciencias y escritor",
+  "Múinteoir eolaíochta agus scríbhneoir"
+ ],
+ "Governanta / Professora": [
+  "Governess / Teacher",
+  "Institutriz / Profesora",
+  "Múinteoir baile / Múinteoir"
+ ],
+ "Trabalhador da indústria ferroviária": [
+  "Railway industry worker",
+  "Trabajador ferroviario",
+  "Oibrí iarnróid"
+ ],
+ "Empregada doméstica": [
+  "Domestic servant",
+  "Empleada doméstica",
+  "Seirbhíseach tí"
+ ],
+ "Proprietário de hotel": [
+  "Hotel owner",
+  "Propietario de hotel",
+  "Úinéir óstáin"
+ ],
+ "Hoteleira": [
+  "Hotelkeeper",
+  "Hotelera",
+  "Óstánaí"
+ ],
+ "Agricultor sueco": [
+  "Swedish farmer",
+  "Agricultor sueco",
+  "Feirmeoir Sualannach"
+ ],
+ "Costureira": [
+  "Seamstress",
+  "Costurera",
+  "Fuálaí"
+ ],
+ "Trabalhador rural": [
+  "Farm labourer",
+  "Trabajador rural",
+  "Oibrí feirme"
+ ],
+ "Padre católico": [
+  "Catholic priest",
+  "Sacerdote católico",
+  "Sagart Caitliceach"
+ ],
+ "Cozinheira": [
+  "Cook",
+  "Cocinera",
+  "Cócaire"
+ ],
+ "Missionário e Professor": [
+  "Missionary and teacher",
+  "Misionero y profesor",
+  "Misinéir agus múinteoir"
+ ],
+ "Missionária": [
+  "Missionary",
+  "Misionera",
+  "Misinéir"
+ ],
+ "Vendedor": [
+  "Salesman",
+  "Vendedor",
+  "Díoltóir"
+ ],
+ "Joalheiro": [
+  "Jeweller",
+  "Joyero",
+  "Seodóir"
+ ],
+ "Operador de telégrafo e Jornalista": [
+  "Telegraph operator and journalist",
+  "Operador de telégrafo y periodista",
+  "Oibreoir teileagraif agus iriseoir"
+ ],
+ "Agricultor": [
+  "Farmer",
+  "Agricultor",
+  "Feirmeoir"
+ ],
+ "Operário": [
+  "Labourer",
+  "Obrero",
+  "Oibrí"
+ ],
+ "Merceeiro e Agricultor": [
+  "Grocer and farmer",
+  "Tendero y agricultor",
+  "Grósaeir agus feirmeoir"
+ ],
+ "Mecânico": [
+  "Mechanic",
+  "Mecánico",
+  "Meicneoir"
+ ],
+ "Comerciante italiano": [
+  "Italian merchant",
+  "Comerciante italiano",
+  "Ceannaí Iodálach"
+ ],
+ "Comerciante búlgaro": [
+  "Bulgarian merchant",
+  "Comerciante búlgaro",
+  "Ceannaí Bulgárach"
+ ],
+ "Trabalhador de pedreira": [
+  "Quarry worker",
+  "Trabajador de cantera",
+  "Oibrí cairéil"
+ ],
+ "Governanta / Professora espanhola": [
+  "Spanish governess / Teacher",
+  "Institutriz / Profesora española",
+  "Múinteoir baile / Múinteoir Spáinneach"
+ ],
+ "Pintor de automóveis": [
+  "Motor vehicle painter",
+  "Pintor de automóviles",
+  "Péintéir gluaisteán"
+ ],
+ "Estudante norueguês": [
+  "Norwegian student",
+  "Estudiante noruego",
+  "Mac léinn Ioruach"
+ ],
+ "Contador": [
+  "Accountant",
+  "Contable",
+  "Cuntasóir"
+ ],
+ "Carpinteiro": [
+  "Carpenter",
+  "Carpintero",
+  "Siúinéir"
+ ],
+ "Engenheiro dos estaleiros Harland & Wolff": [
+  "Engineer at Harland & Wolff",
+  "Ingeniero de Harland & Wolff",
+  "Innealtóir ag Harland & Wolff"
+ ],
+ "Missionária na Índia": [
+  "Missionary in India",
+  "Misionera en India",
+  "Misinéir san India"
+ ],
+ "Professora": [
+  "Teacher",
+  "Profesora",
+  "Múinteoir"
+ ],
+ "Aprendiz de mecânico": [
+  "Apprentice mechanic",
+  "Aprendiz de mecánico",
+  "Printíseach meicneora"
+ ],
+ "Comerciante": [
+  "Merchant",
+  "Comerciante",
+  "Ceannaí"
+ ],
+ "Marinheiro / Operário": [
+  "Sailor / Labourer",
+  "Marinero / Obrero",
+  "Mairnéalach / Oibrí"
+ ],
+ "Comerciante de roupas": [
+  "Clothing merchant",
+  "Comerciante de ropa",
+  "Ceannaí éadaí"
+ ],
+ "Dona de casa finlandesa": [
+  "Finnish homemaker",
+  "Ama de casa finlandesa",
+  "Bean tí Fhionlannach"
+ ],
+ "Pastor batista": [
+  "Baptist minister",
+  "Pastor bautista",
+  "Ministir Baiste"
+ ],
+ "Construtor": [
+  "Builder",
+  "Constructor",
+  "Tógálaí"
+ ],
+ "Criança / Famosa sobrevivente": [
+  "Child / Famous survivor",
+  "Niña / Famosa superviviente",
+  "Páiste / Marthanóir cáiliúil"
+ ],
+ "Enfermeira / Dona de casa": [
+  "Nurse / Homemaker",
+  "Enfermera / Ama de casa",
+  "Altra / Bean tí"
+ ],
+ "Dona de casa / Gêmea de Alice": [
+  "Homemaker / Alice’s twin",
+  "Ama de casa / Gemela de Alice",
+  "Bean tí / Cúpla Alice"
+ ],
+ "Trabalhadora doméstica finlandesa": [
+  "Finnish domestic worker",
+  "Trabajadora doméstica finlandesa",
+  "Oibrí tí Fionlannach"
+ ],
+ "Construtor de instrumentos musicais": [
+  "Musical instrument maker",
+  "Constructor de instrumentos musicales",
+  "Déantóir uirlisí ceoil"
+ ],
+ "Aprendiz de maquinista": [
+  "Apprentice engineer",
+  "Aprendiz de maquinista",
+  "Printíseach innealtóra"
+ ],
+ "Funcionário público japonês": [
+  "Japanese civil servant",
+  "Funcionario público japonés",
+  "Státseirbhíseach Seapánach"
+ ],
+ "Engenheiro aposentado": [
+  "Retired engineer",
+  "Ingeniero jubilado",
+  "Innealtóir ar scor"
+ ],
+ "Dona de casa suíça": [
+  "Swiss homemaker",
+  "Ama de casa suiza",
+  "Bean tí Eilvéiseach"
+ ],
+ "Comerciante russo": [
+  "Russian merchant",
+  "Comerciante ruso",
+  "Ceannaí Rúiseach"
+ ],
+ "Padre / Religioso irlandês": [
+  "Irish priest / Cleric",
+  "Sacerdote / Religioso irlandés",
+  "Sagart / Cléireach Éireannach"
+ ],
+ "Professora irlandesa": [
+  "Irish teacher",
+  "Profesora irlandesa",
+  "Múinteoir Éireannach"
+ ],
+ "Governanta": [
+  "Governess",
+  "Institutriz",
+  "Múinteoir baile"
+ ],
+ "Pastor presbiteriano": [
+  "Presbyterian minister",
+  "Pastor presbiteriano",
+  "Ministir Preispitéireach"
+ ],
+ "Pastor luterano finlandês": [
+  "Finnish Lutheran minister",
+  "Pastor luterano finlandés",
+  "Ministir Liútarach Fionlannach"
+ ],
+ "Esposa de pastor": [
+  "Minister’s wife",
+  "Esposa de pastor",
+  "Bean chéile ministir"
+ ],
+ "Engenheiro haitiano": [
+  "Haitian engineer",
+  "Ingeniero haitiano",
+  "Innealtóir Háítíoch"
+ ],
+ "Dona de casa francesa": [
+  "French homemaker",
+  "Ama de casa francesa",
+  "Bean tí Fhrancach"
+ ],
+ "Químico francês": [
+  "French chemist",
+  "Químico francés",
+  "Ceimiceoir Francach"
+ ],
+ "Enfermeira": [
+  "Nurse",
+  "Enfermera",
+  "Altra"
+ ],
+ "Comerciante francês": [
+  "French merchant",
+  "Comerciante francés",
+  "Ceannaí Francach"
+ ],
+ "Carpinteiro francês": [
+  "French carpenter",
+  "Carpintero francés",
+  "Siúinéir Francach"
+ ],
+ "Chef de cozinha italiano": [
+  "Italian chef",
+  "Chef de cocina italiano",
+  "Cócaire Iodálach"
+ ],
+ "Padre lituano": [
+  "Lithuanian priest",
+  "Sacerdote lituano",
+  "Sagart Liotuánach"
+ ],
+ "Engenheiro de minas australiano": [
+  "Australian mining engineer",
+  "Ingeniero de minas australiano",
+  "Innealtóir mianadóireachta Astrálach"
+ ],
+ "Comerciante alemão": [
+  "German merchant",
+  "Comerciante alemán",
+  "Ceannaí Gearmánach"
+ ],
+ "Agricultor dinamarquês": [
+  "Danish farmer",
+  "Agricultor danés",
+  "Feirmeoir Danmhargach"
+ ],
+ "Mecânico aposentado": [
+  "Retired mechanic",
+  "Mecánico jubilado",
+  "Meicneoir ar scor"
+ ],
+ "Médico e Dentista": [
+  "Doctor and dentist",
+  "Médico y dentista",
+  "Dochtúir agus fiaclóir"
+ ],
+ "Joalheiro e Comerciante": [
+  "Jeweller and merchant",
+  "Joyero y comerciante",
+  "Seodóir agus ceannaí"
+ ],
+ "Agricultor finlandês": [
+  "Finnish farmer",
+  "Agricultor finlandés",
+  "Feirmeoir Fionlannach"
+ ],
+ "Comerciante libanês": [
+  "Lebanese merchant",
+  "Comerciante libanés",
+  "Ceannaí Liobánach"
+ ],
+ "Dona de casa libanesa": [
+  "Lebanese homemaker",
+  "Ama de casa libanesa",
+  "Bean tí Liobánach"
+ ],
+ "Alfaiate": [
+  "Tailor",
+  "Sastre",
+  "Táilliúir"
+ ],
+ "Estudante e Dândi alemão": [
+  "German student and dandy",
+  "Estudiante y dandi alemán",
+  "Mac léinn agus dandai Gearmánach"
+ ],
+ "Comerciante espanhol": [
+  "Spanish merchant",
+  "Comerciante español",
+  "Ceannaí Spáinneach"
+ ],
+ "Aprendiz de engenheiro da Harland & Wolff": [
+  "Apprentice engineer at Harland & Wolff",
+  "Aprendiz de ingeniero de Harland & Wolff",
+  "Printíseach innealtóra ag Harland & Wolff"
+ ],
+ "Padre beneditino alemão": [
+  "German Benedictine priest",
+  "Sacerdote benedictino alemán",
+  "Sagart Beinidicteach Gearmánach"
+ ],
+ "Pintor / Decorador": [
+  "Painter / Decorator",
+  "Pintor / Decorador",
+  "Péintéir / Maisitheoir"
+ ],
+ "Filha de Escott Phillips": [
+  "Daughter of Escott Phillips",
+  "Hija de Escott Phillips",
+  "Iníon Escott Phillips"
+ ],
+ "Dona de casa russa": [
+  "Russian homemaker",
+  "Ama de casa rusa",
+  "Bean tí Rúiseach"
+ ],
+ "Escultor em mármore italiano": [
+  "Italian marble sculptor",
+  "Escultor de mármol italiano",
+  "Dealbhóir marmair Iodálach"
+ ],
+ "Mecânico alemão": [
+  "German mechanic",
+  "Mecánico alemán",
+  "Meicneoir Gearmánach"
+ ],
+ "Governanta espanhola": [
+  "Spanish governess",
+  "Institutriz española",
+  "Múinteoir baile Spáinneach"
+ ],
+ "Operário francês": [
+  "French labourer",
+  "Obrero francés",
+  "Oibrí Francach"
+ ],
+ "Empregada doméstica finlandesa": [
+  "Finnish domestic servant",
+  "Empleada doméstica finlandesa",
+  "Seirbhíseach tí Fionlannach"
+ ],
+ "Operário sueco": [
+  "Swedish labourer",
+  "Obrero sueco",
+  "Oibrí Sualannach"
+ ],
+ "Artista marítimo e Historiador naval": [
+  "Maritime artist and naval historian",
+  "Artista marítimo e historiador naval",
+  "Ealaíontóir muirí agus staraí cabhlaigh"
+ ],
+ "Relojoeiro russo": [
+  "Russian watchmaker",
+  "Relojero ruso",
+  "Déantóir uaireadóirí Rúiseach"
+ ],
+ "Professora / Dona de casa": [
+  "Teacher / Homemaker",
+  "Profesora / Ama de casa",
+  "Múinteoir / Bean tí"
+ ],
+ "Escultor belga": [
+  "Belgian sculptor",
+  "Escultor belga",
+  "Dealbhóir Beilgeach"
+ ],
+ "Bebê / Última sobrevivente americana": [
+  "Baby / Last American survivor",
+  "Bebé / Última superviviente estadounidense",
+  "Naíonán / Marthanóir Meiriceánach deireanach"
+ ],
+ "Ferramenteiro aposentado": [
+  "Retired toolmaker",
+  "Fabricante de herramientas jubilado",
+  "Déantóir uirlisí ar scor"
+ ],
+ "Campeão mundial de squash": [
+  "World squash champion",
+  "Campeón mundial de squash",
+  "Curadh scuaise an domhain"
+ ],
+ "Governanta francesa": [
+  "French governess",
+  "Institutriz francesa",
+  "Múinteoir baile Francach"
+ ],
+ "Joalheiro aprendiz": [
+  "Apprentice jeweller",
+  "Aprendiz de joyero",
+  "Printíseach seodóra"
+ ],
+ "Agricultor norueguês": [
+  "Norwegian farmer",
+  "Agricultor noruego",
+  "Feirmeoir Ioruach"
+ ],
+ "Trabalhadora doméstica": [
+  "Domestic worker",
+  "Trabajadora doméstica",
+  "Oibrí tí"
+ ],
+ "Ferreiro": [
+  "Blacksmith",
+  "Herrero",
+  "Gabha"
+ ],
+ "Dona de casa sueca": [
+  "Swedish homemaker",
+  "Ama de casa sueca",
+  "Bean tí Shualannach"
+ ],
+ "Operário finlandês": [
+  "Finnish labourer",
+  "Obrero finlandés",
+  "Oibrí Fionlannach"
+ ],
+ "Marinheiro norueguês": [
+  "Norwegian sailor",
+  "Marinero noruego",
+  "Mairnéalach Ioruach"
+ ],
+ "Trabalhador rural sueco": [
+  "Swedish farm labourer",
+  "Trabajador rural sueco",
+  "Oibrí feirme Sualannach"
+ ],
+ "Operário búlgaro": [
+  "Bulgarian labourer",
+  "Obrero búlgaro",
+  "Oibrí Bulgárach"
+ ],
+ "Trabalhador libanês": [
+  "Lebanese worker",
+  "Trabajador libanés",
+  "Oibrí Liobánach"
+ ],
+ "Jovem libanesa": [
+  "Young Lebanese woman",
+  "Joven libanesa",
+  "Bean óg Liobánach"
+ ],
+ "Operário croata": [
+  "Croatian labourer",
+  "Obrero croata",
+  "Oibrí Crótach"
+ ],
+ "Trabalhadora doméstica irlandesa": [
+  "Irish domestic worker",
+  "Trabajadora doméstica irlandesa",
+  "Oibrí tí Éireannach"
+ ],
+ "Trabalhador rural irlandês": [
+  "Irish farm labourer",
+  "Trabajador rural irlandés",
+  "Oibrí feirme Éireannach"
+ ],
+ "Dona de casa irlandesa": [
+  "Irish homemaker",
+  "Ama de casa irlandesa",
+  "Bean tí Éireannach"
+ ],
+ "Trabalhadora croata": [
+  "Croatian worker",
+  "Trabajadora croata",
+  "Oibrí Crótach"
+ ],
+ "Operário irlandês": [
+  "Irish labourer",
+  "Obrero irlandés",
+  "Oibrí Éireannach"
+ ],
+ "Marinheiro chinês": [
+  "Chinese sailor",
+  "Marinero chino",
+  "Mairnéalach Síneach"
+ ],
+ "Operário aposentado": [
+  "Retired labourer",
+  "Obrero jubilado",
+  "Oibrí ar scor"
+ ],
+ "Carpinteiro norueguês": [
+  "Norwegian carpenter",
+  "Carpintero noruego",
+  "Siúinéir Ioruach"
+ ],
+ "Trabalhadora doméstica sueca": [
+  "Swedish domestic worker",
+  "Trabajadora doméstica sueca",
+  "Oibrí tí Sualannach"
+ ],
+ "Costureira russa": [
+  "Russian seamstress",
+  "Costurera rusa",
+  "Fuálaí Rúiseach"
+ ],
+ "Estudante libanês": [
+  "Lebanese student",
+  "Estudiante libanés",
+  "Mac léinn Liobánach"
+ ],
+ "Operário italiano": [
+  "Italian labourer",
+  "Obrero italiano",
+  "Oibrí Iodálach"
+ ],
+ "Serralheiro": [
+  "Locksmith",
+  "Cerrajero",
+  "Gabha glas"
+ ],
+ "Eletricista": [
+  "Electrician",
+  "Electricista",
+  "Leictreoir"
+ ],
+ "Bebê / \"A Criança Desconhecida\"": [
+  "Baby / “The Unknown Child”",
+  "Bebé / «El niño desconocido»",
+  "Naíonán / “An Páiste Anaithnid”"
+ ],
+ "Operário belga": [
+  "Belgian labourer",
+  "Obrero belga",
+  "Oibrí Beilgeach"
+ ],
+ "Trabalhador rural dinamarquês": [
+  "Danish farm labourer",
+  "Trabajador rural danés",
+  "Oibrí feirme Danmhargach"
+ ],
+ "Carpinteiro sueco": [
+  "Swedish carpenter",
+  "Carpintero sueco",
+  "Siúinéir Sualannach"
+ ],
+ "Trabalhador rural finlandês": [
+  "Finnish farm labourer",
+  "Trabajador rural finlandés",
+  "Oibrí feirme Fionlannach"
+ ],
+ "Operário suíço": [
+  "Swiss labourer",
+  "Obrero suizo",
+  "Oibrí Eilvéiseach"
+ ],
+ "Trabalhador rural norueguês": [
+  "Norwegian farm labourer",
+  "Trabajador rural noruego",
+  "Oibrí feirme Ioruach"
+ ],
+ "Estudante libanesa": [
+  "Lebanese student",
+  "Estudiante libanesa",
+  "Mac léinn Liobánach"
+ ],
+ "Trabalhadora doméstica croata": [
+  "Croatian domestic worker",
+  "Trabajadora doméstica croata",
+  "Oibrí tí Crótach"
+ ],
+ "Trabalhador rural belga": [
+  "Belgian farm labourer",
+  "Trabajador rural belga",
+  "Oibrí feirme Beilgeach"
+ ],
+ "Ferreiro e Agricultor sueco": [
+  "Swedish blacksmith and farmer",
+  "Herrero y agricultor sueco",
+  "Gabha agus feirmeoir Sualannach"
+ ],
+ "Operário russo": [
+  "Russian labourer",
+  "Obrero ruso",
+  "Oibrí Rúiseach"
+ ],
+ "Operário sérvio": [
+  "Serbian labourer",
+  "Obrero serbio",
+  "Oibrí Seirbiach"
+ ],
+ "Agricultor aposentado sueco / Um dos mais velhos": [
+  "Retired Swedish farmer / One of the oldest",
+  "Agricultor sueco jubilado / Uno de los mayores",
+  "Feirmeoir Sualannach ar scor / Duine de na daoine ba shine"
+ ],
+ "Bebê / Um dos mais jovens": [
+  "Baby / One of the youngest",
+  "Bebé / Uno de los más pequeños",
+  "Naíonán / Duine de na daoine ab óige"
+ ],
+ "Comerciante de diamantes": [
+  "Diamond merchant",
+  "Comerciante de diamantes",
+  "Ceannaí diamant"
+ ],
+ "Dona de casa belga": [
+  "Belgian homemaker",
+  "Ama de casa belga",
+  "Bean tí Bheilgeach"
+ ],
+ "Trabalhadora doméstica belga": [
+  "Belgian domestic worker",
+  "Trabajadora doméstica belga",
+  "Oibrí tí Beilgeach"
+ ],
+ "Agricultor belga": [
+  "Belgian farmer",
+  "Agricultor belga",
+  "Feirmeoir Beilgeach"
+ ],
+ "Operário armênio": [
+  "Armenian labourer",
+  "Obrero armenio",
+  "Oibrí Airméanach"
+ ],
+ "Estudante sueca": [
+  "Swedish student",
+  "Estudiante sueca",
+  "Mac léinn Sualannach"
+ ],
+ "Operário esloveno": [
+  "Slovenian labourer",
+  "Obrero esloveno",
+  "Oibrí Slóivéanach"
+ ],
+ "Capitão / Comandante do Titanic": [
+  "Captain / Commander of Titanic",
+  "Capitán / Comandante del Titanic",
+  "Captaen / Ceannasaí an Titanic"
+ ],
+ "Oficial Chefe / Segundo no comando": [
+  "Chief Officer / Second in command",
+  "Oficial jefe / Segundo al mando",
+  "Príomhoifigeach / Leascheannasaí"
+ ],
+ "Primeiro Oficial / Oficial de guarda no impacto": [
+  "First Officer / Officer of the watch at impact",
+  "Primer oficial / Oficial de guardia en el impacto",
+  "Céad oifigeach / Oifigeach faire tráth an imbhuailte"
+ ],
+ "Segundo Oficial / Oficial mais graduado a sobreviver": [
+  "Second Officer / Highest-ranking officer to survive",
+  "Segundo oficial / Oficial de mayor rango que sobrevivió",
+  "Dara hoifigeach / An t-oifigeach ab airde céim a mhair"
+ ],
+ "Terceiro Oficial / Comandou o bote salva-vidas nº 5": [
+  "Third Officer / Commanded lifeboat No. 5",
+  "Tercer oficial / Mandó el bote salvavidas n.º 5",
+  "Tríú hoifigeach / Bhí sé i gceannas ar bhád tarrthála Uimh. 5"
+ ],
+ "Quarto Oficial / Navegação e sinalização de socorro": [
+  "Fourth Officer / Navigation and distress signalling",
+  "Cuarto oficial / Navegación y señales de socorro",
+  "Ceathrú hoifigeach / Loingseoireacht agus comharthaíocht anacra"
+ ],
+ "Quinto Oficial / Retornou para resgatar sobreviventes": [
+  "Fifth Officer / Returned to rescue survivors",
+  "Quinto oficial / Regresó para rescatar supervivientes",
+  "Cúigiú hoifigeach / D'fhill chun marthanóirí a tharrtháil"
+ ],
+ "Sexto Oficial / Recebeu o alerta do iceberg na ponte": [
+  "Sixth Officer / Received the iceberg warning on the bridge",
+  "Sexto oficial / Recibió el aviso del iceberg en el puente",
+  "Séú hoifigeach / Fuair rabhadh an chnoic oighir ar an droichead"
+ ],
+ "Engenheiro Chefe / Manteve as luzes e bombas funcionando até o fim": [
+  "Chief Engineer / Kept the lights and pumps operating until the end",
+  "Jefe de máquinas / Mantuvo las luces y bombas hasta el final",
+  "Príomhinnealtóir / Choinnigh na soilse agus na caidéil ag obair go deireadh"
+ ],
+ "Segundo Engenheiro Sênior": [
+  "Senior Second Engineer",
+  "Segundo ingeniero sénior",
+  "Dara hinnealtóir sinsearach"
+ ],
+ "Foguista Chefe / Líder das caldeiras": [
+  "Chief Fireman / Boiler room leader",
+  "Fogonero jefe / Responsable de las calderas",
+  "Príomhstócálaí / Ceannaire na gcoirí"
+ ],
+ "Foguista Líder": [
+  "Leading fireman",
+  "Fogonero principal",
+  "Stócálaí ceannais"
+ ],
+ "Foguista / Trabalhava na sala das caldeiras": [
+  "Fireman / Worked in the boiler room",
+  "Fogonero / Trabajaba en la sala de calderas",
+  "Stócálaí / D'oibrigh i seomra na gcoirí"
+ ],
+ "Foguista": [
+  "Fireman",
+  "Fogonero",
+  "Stócálaí"
+ ],
+ "Carvoeiro / Trimador - abastecia as fornalhas com carvão": [
+  "Coal trimmer / Supplied coal to the furnaces",
+  "Carbonero / Abastecía los hogares con carbón",
+  "Oibrí guail / Sholáthair gual do na foirnéisí"
+ ],
+ "Lubrificador / Greaser - cuidava da lubrificação dos motores": [
+  "Greaser / Maintained engine lubrication",
+  "Engrasador / Se ocupaba de lubricar los motores",
+  "Bealaitheoir / Choinnigh na hinnill bealaithe"
+ ],
+ "Comissário Chefe / Gerente geral de hotelaria e atendimento": [
+  "Chief Purser / General manager of hospitality and service",
+  "Sobrecargo jefe / Director de hotelería y atención",
+  "Príomhphursar / Bainisteoir ginearálta fáilteachais agus seirbhíse"
+ ],
+ "Operador Chefe de Telégrafo Marconi / Enviou os pedidos de SOS": [
+  "Chief Marconi wireless operator / Sent distress calls",
+  "Operador jefe Marconi / Envió llamadas de socorro",
+  "Príomhoibreoir raidió Marconi / Sheol glaonna anacra"
+ ],
+ "Segundo Operador de Telégrafo Marconi": [
+  "Second Marconi wireless operator",
+  "Segundo operador de telegrafía Marconi",
+  "Dara hoibreoir raidió Marconi"
+ ],
+ "Comissária de Bordo / Stewardess da 1ª Classe": [
+  "First-class stewardess",
+  "Camarera de primera clase",
+  "Maoir mná den chéad rang"
+ ],
+ "Comissária de Bordo / Stewardess": [
+  "Stewardess",
+  "Camarera de a bordo",
+  "Maoir mná ar bord"
+ ],
+ "Comissário de Bordo / Steward de refeitório": [
+  "Dining-room steward",
+  "Camarero de comedor",
+  "Maor seomra bia"
+ ],
+ "Comissário Assistente do Comissário Chefe": [
+  "Assistant purser to the chief purser",
+  "Sobrecargo asistente del jefe",
+  "Pursar cúnta don phríomhphursar"
+ ],
+ "Comissário de Salão da 1ª Classe": [
+  "First-class saloon steward",
+  "Camarero de salón de primera clase",
+  "Maor salúin den chéad rang"
+ ],
+ "Comissário de Quarto da 1ª Classe": [
+  "First-class bedroom steward",
+  "Camarero de camarotes de primera clase",
+  "Maor cábán den chéad rang"
+ ],
+ "Comissário de Banho / Atendente dos banhos turcos": [
+  "Bath steward / Turkish baths attendant",
+  "Camarero de baños / Encargado de baños turcos",
+  "Maor folctha / Freastalaí folcadán Turcach"
+ ],
+ "Violinista e Líder da Banda": [
+  "Violinist and bandleader",
+  "Violinista y director de la banda",
+  "Veidhleadóir agus ceannaire banna ceoil"
+ ],
+ "Pianista": [
+  "Pianist",
+  "Pianista",
+  "Pianódóir"
+ ],
+ "Violoncelista francês": [
+  "French cellist",
+  "Violonchelista francés",
+  "Dordveidhleadóir Francach"
+ ],
+ "Contrabaixista / Violoncelista": [
+  "Double bassist / Cellist",
+  "Contrabajista / Violonchelista",
+  "Dordveidhleadóir mór / Dordveidhleadóir"
+ ],
+ "Violinista belga": [
+  "Belgian violinist",
+  "Violinista belga",
+  "Veidhleadóir Beilgeach"
+ ],
+ "Violoncelista / Pianista": [
+  "Cellist / Pianist",
+  "Violonchelista / Pianista",
+  "Dordveidhleadóir / Pianódóir"
+ ],
+ "Violoncelista": [
+  "Cellist",
+  "Violonchelista",
+  "Dordveidhleadóir"
+ ],
+ "Violinista escocês": [
+  "Scottish violinist",
+  "Violinista escocés",
+  "Veidhleadóir Albanach"
  ]
 };
 const codes=['en','es','ga'], supported=['pt',...codes];
