@@ -43,7 +43,7 @@ const NAV_LINKS=[
 let navG=null,navLock=true;
 function navMarkers(){if(navG||!NAV.d)return;navG=G();navG.visible=false;
  const rm=new T.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.75,depthWrite:false,side:DS}),rg=new T.RingGeometry(.42,.55,40);
- const lab=t=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(10,17,32,.82)';x.fillRect(0,0,512,128);x.strokeStyle='#7fd0ff';x.lineWidth=4;x.strokeRect(2,2,508,124);x.fillStyle='#e8f4ff';x.font='600 40px Barlow, sans-serif';x.textAlign='center';x.fillText(t,256,58);x.fillStyle='#9fc3d6';x.font='28px Barlow, sans-serif';x.fillText('acesso do museu (não histórico)',256,100);
+ const lab=t=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(10,17,32,.82)';x.fillRect(0,0,512,128);x.strokeStyle='#7fd0ff';x.lineWidth=4;x.strokeRect(2,2,508,124);x.fillStyle='#e8f4ff';x.font='600 40px Barlow, sans-serif';x.textAlign='center';x.fillText(window.TitanicI18n?.tr(t)||t,256,58,480);x.fillStyle='#9fc3d6';x.font='28px Barlow, sans-serif';x.fillText(window.TitanicI18n?.tr('acesso do museu (não histórico)')||'acesso do museu (não histórico)',256,100,480);
   const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:true,transparent:true}));s.scale.set(1.6,.4,1);return s;};
  NAV.pts=[];NAV_LINKS.forEach((L,i)=>{['a','b'].forEach(k=>{const p=navNear(L[k][0][0],L[k][0][1],L[k][0][2],4);if(!p)return;L[k+'p']=p;const r=new T.Mesh(rg,rm);r.rotation.x=-PI/2;r.position.set(p[0],p[1]+.03,p[2]);r.userData.noPick=true;navG.add(r);
   const s=lab(k==='a'?L.la:L.lb);s.position.set(p[0],p[1]+1.9,p[2]);navG.add(s);NAV.pts.push({p,L,k});});});

@@ -10,7 +10,7 @@ const hemi=new T.HemisphereLight(0xd6e6ff,0x2a3440,.95);scene.add(hemi);
 const sun=new T.DirectionalLight(0xffecd4,1.0);sun.position.set(160,220,180);scene.add(sun);
 const fillL=new T.DirectionalLight(0x88aaff,.35);fillL.position.set(-140,80,-160);scene.add(fillL);
 const clip=new T.Plane(V(0,0,-1),1e4),CLIP=[clip],NOCLIP=[];
-function ctex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=4;return t;}
+function ctex(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),tr=window.TitanicI18n?.tr||((v)=>v);const ft=ctx.fillText.bind(ctx),mt=ctx.measureText.bind(ctx);ctx.fillText=(v,...a)=>ft(tr(v),...a);ctx.measureText=v=>mt(tr(v));fn(ctx,w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=4;return t;}
 function M(color,o){return new T.MeshStandardMaterial(Object.assign({color:color,roughness:.72,metalness:.15},o||{}));}
 const G=()=>new T.Group(),DS=T.DoubleSide;
 function box(w,h,d,m,x,y,z,p){const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x||0,y||0,z||0);if(p)p.add(b);return b;}
