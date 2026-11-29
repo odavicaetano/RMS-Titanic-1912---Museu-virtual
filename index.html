@@ -1784,7 +1784,11 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  /* paredes do poço da escada (painéis brancos), abertas até o forro do convés C */
  [-1,1].forEach(sd=>{wall(9+R.foot,R.top,wallM,(-9+R.foot)/2,R.top/2,sd*R.well,0,g);wall(1,R.top-R.yC,wallM,R.foot+.5,R.yC+(R.top-R.yC)/2,sd*R.well,0,g);});
  wall(R.well*2,R.top-h,wallM,-9+.01,h+(R.top-h)/2,0,PI/2,g);
- wall(R.well*2,R.top-R.yC,wallM,R.foot+1,R.yC+(R.top-R.yC)/2,0,-PI/2,g);
+ /* Portal central aberto para uma extensão cenográfica 3D; as faixas laterais continuam fechadas. */
+ {const px=R.foot+1,hh=R.top-R.yC,opening=3.6,side=R.well-opening/2;
+  [-1,1].forEach(sd=>wall(side,hh,wallM,px,R.yC+hh/2,sd*(opening/2+side/2),-PI/2,g));
+  wall(opening,hh-2.48,wallM,px,R.yC+(hh+2.48)/2,0,-PI/2,g);
+ }
  {const c=new T.Mesh(new T.PlaneGeometry(9+R.foot+1,R.well*2),M(0xf2eee2));c.rotation.x=PI/2;c.position.set((-9+R.foot+1)/2,R.top,0);g.add(c);}
  /* borda do piso do convés C vista de baixo (viga) */
  pc(g,bx(.25,.3,R.well*2),km(0xeeeae0),R.foot+.12,h-.15,0);
@@ -1803,8 +1807,52 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
   pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
  /* placas: identificam a transição de museu e o que não foi reconstruído */
- {const pa=new T.Mesh(new T.PlaneGeometry(3.6,2.4),new T.MeshStandardMaterial({map:rcStairArt(),roughness:.8}));pa.position.set(R.foot+.97,R.yC+1.25,0);pa.rotation.y=-PI/2;g.add(pa);
-  pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);}
+ /* Extensão cenográfica: degraus, corrimãos e paredes com profundidade real.
+    Não altera a malha de caminhada nem as duas transições laterais já existentes. */
+ {const px=R.foot+1,y=R.yC,ww=3.6,dep=2.75,back=px+dep,steps=7,run=.28,rise=.172,lead=.28,stW=2.86,topY=y+steps*rise;
+  const deepOak=km(0x624326),trim=km(0x946537),dark=km(0x37281d),ivory=km(0xd8cdb5),brass=km(0xb8934c);
+  const a=G();g.add(a);
+  /* Caixa opaca, fechada no fundo e no teto: não revela o cenário externo quando a câmera se desloca. */
+  pc(a,bx(dep,.08,ww),dark,px+dep/2,y-.04,0);
+  pc(a,bx(dep,.08,ww),ivory,px+dep/2,R.top-.04,0);
+  pc(a,bx(.09,R.top-y,ww),deepOak,back,R.yC+(R.top-y)/2,0);
+  [-1,1].forEach(sd=>{
+   const zz=sd*(ww/2-.045);
+   pc(a,bx(dep,R.top-y,.09),deepOak,px+dep/2,y+(R.top-y)/2,zz);
+   for(let i=0;i<3;i++){const xx=px+.47+i*.82;
+    pc(a,bx(.66,1.52,.055),dark,xx,y+1.65,zz-sd*.06);
+    pc(a,bx(.59,1.43,.06),trim,xx,y+1.65,zz-sd*.095);
+    pc(a,bx(.51,1.33,.065),deepOak,xx,y+1.65,zz-sd*.13);
+   }
+   pc(a,bx(dep,.11,.08),trim,px+dep/2,y+2.44,zz-sd*.065);
+   pc(a,bx(.15,2.48,.16),ivory,px-.04,y+1.24,sd*(ww/2-.08));
+  });
+  pc(a,bx(.16,.12,ww+.12),ivory,px-.04,y+2.48,0);
+  pc(a,bx(.18,.045,ww+.18),trim,px-.085,y+2.55,0);
+  for(let i=0;i<steps;i++){const ht=rise*(i+1),xx=px+lead+run*(i+.5);
+   pc(a,bx(run,ht,stW),deepOak,xx,y+ht/2,0);
+   pc(a,bx(run+.025,.025,stW+.055),trim,xx-.012,y+ht+.0125,0);
+  }
+  const landing=dep-lead-run*steps;
+  pc(a,bx(landing,steps*rise,stW),deepOak,back-landing/2,y+steps*rise/2,0);
+  pc(a,bx(landing,.028,stW),trim,back-landing/2,topY+.014,0);
+  [-1,1].forEach(sd=>{const zz=sd*(stW/2-.045);
+   rod(V(px+lead,y+.92,zz),V(px+lead+steps*run,topY+.92,zz),.045,.045,trim,a,8);
+   rod(V(px+lead+steps*run,topY+.92,zz),V(back-.16,topY+.92,zz),.045,.045,trim,a,8);
+   for(let i=0;i<steps;i++){const xx=px+lead+run*(i+.5),yy=y+rise*(i+1);
+    cyl(.019,.026,.79,dark,xx,yy+.40,zz,a,null,6);
+    sph(.033,brass,xx,yy+.38,zz,a);
+   }
+  });
+  /* Fundo discreto: painel e relógio em relevo, em vez da pintura de perspectiva. */
+  const bx0=back-.075;
+  pc(a,bx(.04,1.42,2.45),dark,bx0,topY+.71,0);
+  pc(a,bx(.05,1.31,2.33),deepOak,bx0-.03,topY+.71,0);
+  const clock=ctex(128,128,(ctx,W,H)=>{ctx.fillStyle='#efe5ce';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#48331e';ctx.lineWidth=3;for(let i=0;i<12;i++){const t=i*PI/6;ctx.beginPath();ctx.moveTo(64+Math.sin(t)*48,64-Math.cos(t)*48);ctx.lineTo(64+Math.sin(t)*55,64-Math.cos(t)*55);ctx.stroke();}ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(64,37);ctx.lineTo(64,64);ctx.lineTo(85,71);ctx.stroke();});
+  const rim=cyl(.235,.235,.045,brass,bx0-.075,topY+1.01,0,a,'x',24);
+  const face=new T.Mesh(new T.CircleGeometry(.2,24),new T.MeshStandardMaterial({map:clock,roughness:.65}));face.position.set(bx0-.105,topY+1.01,0);face.rotation.y=-PI/2;a.add(face);
+  const light=new T.PointLight(0xffd9a1,.55,4,2);light.position.set(px+.8,R.top-.38,0);a.add(light);
+ }
  rcPlaque(g,['Subir pela Grande Escadaria','transição do museu: conveses C e B não reconstruídos'],R.foot+.96,R.yC+2.78,0,-PI/2,1.5,.32);
  rcPlaque(g,['Escada para o convés E','lance estreito — não reconstruído'],-7.1,1.6,-R.well-.02,PI,1.1,.26);
  rcPlaque(g,['Elevadores da 1ª classe','posição aproximada'],-8.97,2.55,4.55,PI/2,1.1,.24);
@@ -2104,7 +2152,17 @@ function pianoSongPlay(){if(!PNO.cur)return;if(MUS.inst==='piano'&&MUS.state==='
 const MUS={state:'idle',song:null,inst:'piano',ev:[],ix:0,t0:0,pos:0,dur:0,token:0,tm:0,vol:.8,bus:null,voices:[],grp:null,name:'',
  INST:{piano:'Piano',violino:'Violino solo',violoncelo:'Violoncelo solo',cordas:'Conjunto de cordas'}};
 function trkBus(){if(!ac())return null;if(!MUS.bus){MUS.bus=AC.createGain();MUS.bus.gain.value=MUS.vol;MUS.bus.connect(bus());}return MUS.bus;}
-function trkSetVol(v){MUS.vol=Math.max(0,Math.min(1,v));if(MUS.bus&&AC)MUS.bus.gain.setTargetAtTime(MUS.vol,AC.currentTime,.05);}
+function trkSetVol(v){MUS.vol=Math.max(0,Math.min(1,v));if(MUS.bus&&AC&&!MUS.dismissed)MUS.bus.gain.setTargetAtTime(MUS.vol,AC.currentTime,.05);}
+function trkRestoreGain(){if(!MUS.dismissed)return;clearTimeout(MUS.dismissTimer);MUS.dismissTimer=0;trkSilence();MUS.dismissed=false;if(MUS.bus&&AC){const p=MUS.bus.gain,t=AC.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(0,t);p.linearRampToValueAtTime(MUS.vol,t+.09);}}
+/* Pausa com fade de 380 ms, mantendo a posição; só a saída explícita permite música em segundo plano. */
+function trkDismiss(){const active=MUS.state!=='idle'&&(S.pianoLock?MUS.inst==='piano':S.strLock&&MUS.inst!=='piano');
+ if(active){if(MUS.state==='loading'){trkStop();}else{
+  if(MUS.state==='playing'){MUS.pos=trkNow();MUS.state='paused';MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;}
+  MUS.dismissed=true;clearTimeout(MUS.dismissTimer);
+  if(AC&&MUS.bus){const p=MUS.bus.gain,t=AC.currentTime;if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t);else{const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t);}p.linearRampToValueAtTime(0,t+.38);}
+  const tok=MUS.token;MUS.dismissTimer=setTimeout(()=>{if(MUS.dismissed&&tok===MUS.token)trkSilence();},420);
+ }}
+ if(S.pianoLock)pianoExit(false,true);else if(S.strLock)strExit(false,true);musOpen(false);}
 function trkNow(){return AC&&MUS.state==='playing'?Math.max(0,AC.currentTime-MUS.t0):MUS.pos;}
 function trkSongName(id){const s=PSONGS.find(q=>q.id===id);return s?s.name:'';}
 /* eventos da partitura: [ms, nota MIDI] — os mesmos dados do piano (arquivos MIDI e excertos), sem duplicar o repertório */
@@ -2209,9 +2267,9 @@ function strNote(role,m,at,dur,dest,phr){const a=AC;if(!a||!dest)return;const in
 /* ---- reprodução ---- */
 function trkSilence(){if(!AC)return;const now=AC.currentTime;MUS.voices.forEach(v=>{if(v.end<=now)return;try{v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,.04);}catch(_){}});MUS.voices=[];
  PNO.voices.forEach(v=>{if(v.end<=now||!v.mus)return;try{v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,.02);}catch(_){}});}
-function trkStop(){MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;if(MUS.state!=='idle')trkSilence();MUS.state='idle';MUS.pos=0;MUS.ix=0;MUS.ev=[];MUS.song=null;trkUI();}
+function trkStop(){trkRestoreGain();MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;if(MUS.state!=='idle')trkSilence();MUS.state='idle';MUS.pos=0;MUS.ix=0;MUS.ev=[];MUS.song=null;trkUI();}
 function trkPause(){if(MUS.state!=='playing')return;MUS.pos=trkNow();MUS.state='paused';MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;trkSilence();trkUI();}
-function trkResume(){if(MUS.state!=='paused'||!trkBus())return;MUS.state='playing';MUS.t0=AC.currentTime-MUS.pos+.06;MUS.ix=MUS.ev.findIndex(e=>e[0]/1000>=MUS.pos);if(MUS.ix<0)MUS.ix=MUS.ev.length;trkTick(++MUS.token);trkUI();}
+function trkResume(){if(MUS.state!=='paused'||!trkBus())return;trkRestoreGain();MUS.state='playing';MUS.t0=AC.currentTime-MUS.pos+.06;MUS.ix=MUS.ev.findIndex(e=>e[0]/1000>=MUS.pos);if(MUS.ix<0)MUS.ix=MUS.ev.length;trkTick(++MUS.token);trkUI();}
 async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound');return;}const busN=trkBus();if(!busN){trkMusicError('audio');return;}const unlock=AC.state==='running'?Promise.resolve():AC.resume().catch(()=>{});trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.name=trkSongName(id);trkUI();
  let ev=null;try{ev=await trkEvents(id);}catch(e){console.warn('Partitura indisponível',e);}if(tok!==MUS.token)return;if(!ev){trkStop();trkMusicError('score');return;}await unlock;if(tok!==MUS.token)return;if(AC.state!=='running'){trkStop();trkMusicError('audio');return;}
  /* piano: eventos como estão; cordas: notas com duração por linha, juntas numa lista [s, nota, duração, papel] */
@@ -2285,7 +2343,7 @@ function musOpen(v){const el=MUS.el,pn=MUS.pn;if(!el||!pn)return;el.classList.to
 function trkLocked(){return S.pianoLock||S.strLock;}
 /* o botão agora mora no menu lateral; nada a posicionar */
 function trkPlace(){const el=MUS.el;if(el)el.classList.toggle('playing',MUS.state==='playing');}
-function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!trkLocked();el.classList.toggle('show',on);el.classList.toggle('paused',MUS.state==='paused');if(!on)musOpen(false);
+function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS.dismissed&&!trkLocked();el.classList.toggle('show',on);el.classList.toggle('paused',MUS.state==='paused');if(!on)musOpen(false);
  const play='<svg viewBox="0 0 24 24"><path d="M8 4v16l12-8z"/></svg>',pause='<svg viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
  MUS.pn.querySelector('.mt').textContent=MUS.name||'';MUS.pn.querySelector('.mi').textContent=(MUS.INST[MUS.inst]||'')+(MUS.state==='paused'?' · pausado':MUS.state==='loading'?' · carregando':'');
  MUS.pn.querySelector('[data-m="pp"]').innerHTML=MUS.state==='playing'?pause:play;MUS.pn.querySelector('[data-m="vol"]').value=Math.round(MUS.vol*100);
@@ -2366,10 +2424,15 @@ setTimeout(()=>{const u=PNO.ui;if(!u)return;
   if(k==='menu-song'){const p=b.closest('.pl-song-picker');trkMenuOpen(p,b.getAttribute('aria-expanded')!=='true',e.detail===0);return;}
   if(k==='pick-song'){const p=b.closest('.pl-song-picker');trkMenuOpen(p,false,false);trkPickSong(b.dataset.song);u.querySelector('.pl-song-toggle')?.focus({preventScroll:true});return;}
   trkMenuOpen(u.querySelector('.pl-song-picker'),false,false);
-  if(S.pianoLock){if(k==='toggle'){if(MUS.inst==='piano'&&MUS.state==='loading'){trkStop();}else if(MUS.inst==='piano'&&MUS.state==='playing')pianoSongPause();else pianoSongPlay();}else if(k==='stop'){pianoSongStop();pianoUI('lock');}else if(k==='exit')pianoExit();else if(k==='exitk'){pianoExit(false,true);trkUI();}}
-  else if(S.strLock){if(k==='toggle'){if(MUS.inst!=='piano'&&MUS.state==='loading'){trkStop();}else if(MUS.inst!=='piano'&&MUS.state==='playing')trkPause();else strPlay();}else if(k==='stop'){if(MUS.inst!=='piano')trkStop();strUI();}else if(k==='exit')strExit();else if(k==='exitk')strExit(false,true);}});
+  if(S.pianoLock){if(k==='toggle'){if(MUS.inst==='piano'&&MUS.state==='loading'){trkStop();}else if(MUS.inst==='piano'&&MUS.state==='playing')pianoSongPause();else pianoSongPlay();}else if(k==='stop'){pianoSongStop();pianoUI('lock');}else if(k==='exit')pianoExit();else if(k==='exitk'){trkRestoreGain();pianoExit(false,true);trkUI();}}
+  else if(S.strLock){if(k==='toggle'){if(MUS.inst!=='piano'&&MUS.state==='loading'){trkStop();}else if(MUS.inst!=='piano'&&MUS.state==='playing')trkPause();else strPlay();}else if(k==='stop'){if(MUS.inst!=='piano')trkStop();strUI();}else if(k==='exit')strExit();else if(k==='exitk'){trkRestoreGain();strExit(false,true);}}});
  u.addEventListener('keydown',e=>{const p=e.target.closest('.pl-song-picker');if(!p)return;const list=p.querySelector('.pl-song-list');if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();trkMenuOpen(p,false,true);return;}if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;e.preventDefault();if(list.hidden){trkMenuOpen(p,true,true);return;}const a=Array.from(list.querySelectorAll('button')),i=a.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?a.length-1:e.key==='ArrowDown'?Math.min(a.length-1,i+1):Math.max(0,i-1);a[n]?.focus();});
- document.addEventListener('pointerdown',e=>{const p=u.querySelector('.pl-song-picker');if(p&&!p.contains(e.target))trkMenuOpen(p,false,false);},true);
+ document.addEventListener('pointerdown',e=>{const p=u.querySelector('.pl-song-picker');if(p&&!p.contains(e.target))trkMenuOpen(p,false,false);
+  if(!e.isPrimary||e.button!==0||!u.classList.contains('show')||!u.classList.contains('plm')||!trkLocked()||u.contains(e.target))return;
+  /* Teclas reais do piano continuam interativas; toque no resto da cena fecha o instrumento. */
+  if(S.pianoLock&&e.target===cv&&PNO.cur&&pianoRay(e))return;
+  if(e.target===cv){e.preventDefault();e.stopImmediatePropagation();}trkDismiss();
+ },true);
  u.addEventListener('focusout',e=>{const p=e.target.closest('.pl-song-picker');if(p&&e.relatedTarget&&!p.contains(e.relatedTarget))trkMenuOpen(p,false,false);});
 },0);
 
