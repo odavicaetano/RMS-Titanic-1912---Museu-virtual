@@ -44,7 +44,7 @@ enrich('jantar',g=>{
 const RC={rise:.172,run:.29,n:9,foot:-5.2,land:-7.8,yL:1.548,yC:3.1,cw:1.45,sz0:1.95,sz1:3.25,well:3.3,top:6.2};
 function rcSign(lines,w,h){return ctex(w||512,h||128,(c,W,H)=>{const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#e3c983');gr.addColorStop(.5,'#c4a45c');gr.addColorStop(1,'#9c7c3c');
  c.fillStyle=gr;c.fillRect(0,0,W,H);c.strokeStyle='#6b5326';c.lineWidth=5;c.strokeRect(6,6,W-12,H-12);c.fillStyle='#2a1d0c';c.textAlign='center';c.textBaseline='middle';
- lines.forEach((l,i)=>{c.font=(i?'500 ':'700 ')+Math.round(H/(lines.length+1)*(i?.62:.78))+'px Georgia,serif';c.fillText(l,W/2,H*(i+1)/(lines.length+1));});});}
+ lines.forEach((l,i)=>{let fz=Math.round(H/(lines.length+1)*(i?.62:.78));do{c.font=(i?'500 ':'700 ')+fz+'px Georgia,serif';}while(c.measureText(l).width>W-44&&--fz>8);c.fillText(l,W/2,H*(i+1)/(lines.length+1));});});}
 function rcPlaque(g,lines,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:rcSign(lines,512,Math.round(512*h/w)),metalness:.5,roughness:.4}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m;}
 /* tapeçaria (os temas exatos não estão documentados com segurança: paisagem pastoril genérica, no estilo das tapeçarias francesas da época) */
 function rcTapestry(){return ctex(512,360,(c,W,H)=>{c.fillStyle='#6a4a2a';c.fillRect(0,0,W,H);c.fillStyle='#b99a62';c.fillRect(14,14,W-28,H-28);
@@ -117,7 +117,7 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
   pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
  /* placas: identificam a transição de museu e o que não foi reconstruído */
- rcPlaque(g,['Convés C — Grande Escadaria','transição do museu: siga para subir'],R.foot+.97,R.yC+1.7,0,-PI/2,1.5,.32);
+ rcPlaque(g,['Subir pela Grande Escadaria','transição do museu: conveses C e B não reconstruídos'],R.foot+.97,R.yC+1.7,0,-PI/2,1.5,.32);
  rcPlaque(g,['Escada para o convés E','lance estreito — não reconstruído'],-7.1,1.6,-R.well-.02,PI,1.1,.26);
  rcPlaque(g,['Elevadores da 1ª classe','posição aproximada'],-8.97,2.55,4.55,PI/2,1.1,.24);
  /* poltronas de vime, sofás, mesinhas e palmeiras */
@@ -139,6 +139,56 @@ enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,-2.2,-1,0,'jantar');addDoor(g,s,9,0,2.
  [-1,1].forEach(sd=>s.doors.push({p:[-4.4,2.9,sd*2.55],n:[-1,0],t:'escadaria'}));});
 {const i=Object.keys(SETS).indexOf('recepcao');SETS.recepcao.O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);}
 DLBL.recepcao='Sala de recepção';
+/* ---- Grande Escadaria: as três grades de elevador (nos dois níveis) levam ao painel do elevador, e os poços ficam bloqueados
+   (antes só a grade do meio funcionava e dava para atravessar as outras). Abertura no piso, ao lado dos lances, com a escada
+   que desce aos conveses inferiores: transição do museu para a sala de recepção do convés D. ---- */
+enrich('escadaria',(g,s)=>{[-2.4,2.4].forEach(z=>[0,3.2].forEach(y=>s.doors.push({p:[6.2,y,z],n:[-1,0],t:'lift'})));
+ (s.surf.blk=s.surf.blk||[]).push([6.45,8.1,-3.4,3.4]);
+ const oak=km(0x6a4220),dark=M(0x120c08,{roughness:1});
+ [-1,1].forEach(sd=>{const zc=sd*3.62,x0=-.6,x1=.9,hw=.66;
+  /* degraus descendo em direção à proa, sumindo na penumbra */
+  for(let i=0;i<7;i++){const y=-(i+1)*.178;pc(g,bx(.29,.06,hw*2-.04),oak,x1-.145-i*.29,y-.03,zc);}
+  /* paredes do poço abaixo do piso */
+  pc(g,bx(x1-x0,3,.04),dark,(x0+x1)/2,-1.5,zc-sd*hw);pc(g,bx(x1-x0,3,.04),dark,(x0+x1)/2,-1.5,zc+sd*hw);pc(g,bx(.04,3,hw*2),dark,x0,-1.5,zc);
+  pc(g,bx(x1-x0,.04,hw*2),dark,(x0+x1)/2,-3,zc);
+  /* balaustrada em três lados; a ré fica aberta, por onde se desce */
+  balustrade([[x0,0,zc-hw,x1,0,zc-hw],[x0,0,zc+hw,x1,0,zc+hw],[x0,0,zc-hw,x0,0,zc+hw]],g,km(0x8a5a2c));
+  rcPlaque(g,['Escada para os conveses B, C e D','sala de recepção · transição do museu'],x0+.06,.62,zc,PI/2,1.1,.26);
+  s.doors.push({p:[.55,0,zc],n:[1,0],t:'recepcao'});});});
+/* ---- viagem de elevador em primeira pessoa: a tela escurece como o interior da cabine (grade de latão correndo no sentido
+   do movimento), o indicador de andar passa pelos conveses até o destino, um zumbido acompanha a subida ou descida e uma
+   campainha marca a chegada; o ambiente de destino é carregado enquanto a cabine "anda". ---- */
+{const st=document.createElement('style');st.textContent=`
+ #liftRide{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .3s ease;
+  background:radial-gradient(ellipse at 50% 40%,rgba(70,46,22,.55),rgba(5,8,13,.97) 70%),#05080d;color:#efe6cc;font-family:Barlow,system-ui,sans-serif;overflow:hidden}
+ #liftRide.on{opacity:1;pointer-events:auto}
+ #liftRide .gr{position:absolute;inset:-80px 0;background:repeating-linear-gradient(90deg,rgba(201,162,74,.16) 0 3px,transparent 3px 34px),repeating-linear-gradient(0deg,rgba(201,162,74,.12) 0 4px,transparent 4px 160px);opacity:.75}
+ #liftRide.down .gr{animation:lrDown .9s linear infinite}#liftRide.up .gr{animation:lrUp .9s linear infinite}
+ @keyframes lrDown{from{transform:translateY(0)}to{transform:translateY(-160px)}}@keyframes lrUp{from{transform:translateY(-160px)}to{transform:translateY(0)}}
+ #liftRide svg{position:relative;width:min(78vw,340px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+ #liftRide .t1{position:relative;font:600 13px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#d9b36a}
+ #liftRide .t2{position:relative;font:600 20px Barlow,system-ui,sans-serif;text-align:center;max-width:86vw}
+ #liftRide .t3{position:relative;font-size:13px;color:#9fb0c3;text-align:center;max-width:86vw}`;document.head.appendChild(st);}
+function liftRide(t,done){const L=LIFT,to=L.findIndex(l=>l[2]===t);let cur=L.findIndex(l=>l[2]===classBase(S.visit||''));
+ if(to<0){fadeDo(done);return;}if(cur<0)cur=to;
+ let ov=document.getElementById('liftRide');if(!ov){ov=document.createElement('div');ov.id='liftRide';document.body.appendChild(ov);}
+ const n=L.length,R=118,cx=150,cy=140,ang=i=>Math.PI*(1-(n<2?.5:i/(n-1)))*.8+Math.PI*.1;
+ let marks='';L.forEach((l,i)=>{const a=ang(i),x=cx+Math.cos(a)*R,y=cy-Math.sin(a)*R;marks+='<circle cx="'+(cx+Math.cos(a)*(R-22)).toFixed(1)+'" cy="'+(cy-Math.sin(a)*(R-22)).toFixed(1)+'" r="3" fill="#6d5424"/><text data-i="'+i+'" x="'+x.toFixed(1)+'" y="'+(y+7).toFixed(1)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#3a2a10">'+l[0]+'</text>';});
+ ov.className=to>cur?'down':to<cur?'up':'';
+ ov.innerHTML='<div class="gr"></div><div class="t1">Elevador da 1ª classe</div><svg viewBox="0 0 300 170" aria-hidden="true"><defs><radialGradient id="lrB" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".55" stop-color="#c99a45"/><stop offset="1" stop-color="#7e5a22"/></radialGradient></defs>'+
+  '<path d="M10 150 A140 140 0 0 1 290 150 Z" fill="url(#lrB)" stroke="#5a4218" stroke-width="3"/><path d="M28 150 A122 122 0 0 1 272 150" fill="none" stroke="#7d6430" stroke-width="1.5"/>'+marks+
+  '<g id="lrN"><path d="M'+cx+' '+cy+' L'+(cx-5)+' '+(cy-8)+' L'+cx+' '+(cy-92)+' L'+(cx+5)+' '+(cy-8)+' Z" fill="#1d150a"/></g><circle cx="'+cx+'" cy="'+cy+'" r="11" fill="#2a1d0a" stroke="#c9a24a" stroke-width="2"/></svg>'+
+  '<div class="t2"></div><div class="t3">'+(to===cur?'Mesmo convés':(to>cur?'Descendo':'Subindo')+' · transição do museu')+'</div>';
+ const N=ov.querySelector('#lrN'),T2=ov.querySelector('.t2'),labs=ov.querySelectorAll('text[data-i]');
+ const set=p=>{const a=ang(p),deg=90-a*180/Math.PI;N.setAttribute('transform','rotate('+deg.toFixed(2)+' '+cx+' '+cy+')');const k=Math.round(p);
+  labs.forEach(e=>e.setAttribute('fill',+e.dataset.i===k?'#fff6dc':'#3a2a10'));T2.textContent='Convés '+L[k][0]+(k===to?' — '+L[to][1].replace(/^Convés [A-Z] — /,''):'');};
+ set(cur);void ov.offsetWidth;ov.classList.add('on');
+ const steps=Math.abs(to-cur),dur=Math.max(1200,900+steps*750),t0=performance.now()+350;
+ try{ac();tone(70,dur/1000+.3,'sawtooth',.025);tone(105,dur/1000+.3,'triangle',.02);}catch(_){}
+ let loaded=false;const tick=now=>{const q=Math.min(1,Math.max(0,(now-t0)/dur)),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;set(cur+(to-cur)*e);
+  if(!loaded&&q>.35){loaded=true;try{done();}catch(err){console.error(err);}}
+  if(q<1)requestAnimationFrame(tick);else{try{tone(1318,.5,'sine',.06);tone(1046,.7,'sine',.05,.18);}catch(_){}setTimeout(()=>ov.classList.remove('on'),450);}};
+ requestAnimationFrame(tick);}
 LIFT.forEach(q=>{if(q[0]==='D'){q[1]='Convés D — sala de recepção e salão de jantar';q[2]='recepcao';}});
 /* o salão de jantar ganha uma porta de volta para a recepção */
 enrich('jantar',(g,s)=>addDoor(g,s,-7,0,2.5,1,0,'recepcao'));

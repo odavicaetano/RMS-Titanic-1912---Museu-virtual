@@ -122,7 +122,9 @@ const oakH=panelTex('#b8884e','#7a5228','#d6aa6c'),tileW=ctex(64,64,(c,w,h)=>{c.
 const SETS={
 escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,PI/2+.1],build(g){
  const oak=mT(oakT,1,1),oakS=triMat(woodGrainT('#a87a44',1,1),.55,{roughness:.4,metalness:.04}),tread=triMat(woodGrainT('#b88a52',1,1),.7,{roughness:.36,metalness:.04}),marble=M(0xe9e4d6,{roughness:.3}),brs=new T.MeshStandardMaterial({color:0xc9a447,metalness:.85,roughness:.3});
- const f=new T.Mesh(new T.PlaneGeometry(16,18),mT(tileW,16,18));f.rotation.x=-PI/2;g.add(f);
+ /* piso com as duas aberturas da escada que desce aos conveses inferiores (ao lado do pé dos lances) */
+ const fs_=new T.Shape();fs_.moveTo(-8,-9);fs_.lineTo(8,-9);fs_.lineTo(8,9);fs_.lineTo(-8,9);fs_.lineTo(-8,-9);[-1,1].forEach(sd=>{const h=new T.Path(),z0=sd*3.62-.66,z1=sd*3.62+.66;h.moveTo(-.6,z0);h.lineTo(-.6,z1);h.lineTo(.9,z1);h.lineTo(.9,z0);h.lineTo(-.6,z0);fs_.holes.push(h);});
+ const f=new T.Mesh(new T.ShapeGeometry(fs_),mT(tileW,1,1));f.rotation.x=-PI/2;g.add(f);
  wall(18,6.3,mT(oakH,12,3),8,3.15,0,-PI/2,g);wall(18,6.3,mT(oakH,12,3),-8,3.15,0,PI/2,g);wall(16,6.3,mT(oakH,10,3),0,3.15,9,PI,g);wall(16,6.3,mT(oakH,10,3),0,3.15,-9,0,g);
  const cs=new T.Shape();cs.moveTo(-8,-9);cs.lineTo(8,-9);cs.lineTo(8,9);cs.lineTo(-8,9);cs.lineTo(-8,-9);const hp=new T.Path();hp.absarc(-1,0,4,0,PI*2,true);cs.holes.push(hp);const ce=new T.Mesh(new T.ShapeGeometry(cs,32),M(0xf2ecdc,{side:T.BackSide}));ce.rotation.x=-PI/2;ce.position.y=6.3;g.add(ce);
  const dm=part(new T.Mesh(new T.SphereGeometry(4,32,12,0,PI*2,0,PI/2),new T.MeshStandardMaterial({map:tx(domeT,2,1),side:DS,emissive:0xfff0c8,emissiveMap:tx(domeT,2,1),emissiveIntensity:.75})),'cupula');dm.scale.y=.55;dm.position.set(-1,6.3,0);g.add(dm);

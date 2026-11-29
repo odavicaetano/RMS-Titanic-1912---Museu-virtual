@@ -94,7 +94,7 @@ const ZD=[
 ['z_geral3','C',-116,-106,0,9,3,'Sala geral da 3ª classe','Sob o tombadilho, a boreste. Bancos de teca, paredes de pinho esmaltado de branco e um piano. Ao lado, a bombordo, a sala de fumar.','D','geral3'],
 ['z_fum3','C',-116,-106,-9,0,3,'Sala de fumar da 3ª classe','A bombordo, sob o tombadilho: painéis de carvalho, bancos de teca e mesas.','D','fumar3'],
 ['z_trip','C',100,124,-9,9,'t','Alojamento da tripulação','Marinheiros e foguistas ficavam na proa, com escadas próprias até as caldeiras.','D'],
-['z_recep','D',26,41,-13,13,1,'Salão de recepção','Ao pé da Grande Escadaria; ponto de encontro antes do jantar, com orquestra.','D'],
+['z_recep','D',26,41,-13,13,1,'Sala de recepção da 1ª classe','Também chamada salão de recepção. Ao pé da Grande Escadaria, ponto de encontro antes do jantar, com orquestra.','D','recepcao'],
 ['z_jan1','D',-9,25,-13.5,13.5,1,'Salão de jantar da 1ª classe','554 lugares, de bordo a bordo.','D','jantar'],
 ['z_coz','D',-30,-10,-13.5,13.5,'t','Cozinhas','Uma única cozinha servia a 1ª e a 2ª classes, entre os dois salões.','D'],
 ['z_jan2','D',-54,-32,-13,13,2,'Salão de jantar da 2ª classe','Painéis de carvalho, mesas longas e cadeiras giratórias fixas ao piso; 394 lugares.','D','jantar'],

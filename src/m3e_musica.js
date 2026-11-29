@@ -89,10 +89,11 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  #musMini.playing .mb>svg:not(.ring){animation:musBob 1.6s ease-in-out infinite}
  @keyframes musBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) rotate(-4deg)}}
  #musMini.paused .mb{filter:saturate(.6) brightness(.9)}
- #musPanel{position:fixed;z-index:60;top:0;left:0;width:min(236px,calc(100vw - 120px));padding:9px 12px 10px;border-radius:26px;
+ #musPanel{position:fixed;z-index:60;left:50%;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:min(94vw,420px);padding:10px 14px 11px;border-radius:28px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'hd' 'bar' 'row';
   background:rgba(10,17,32,.95);border:1px solid rgba(201,162,74,.55);box-shadow:0 6px 24px rgba(0,0,0,.45);color:#efe6cc;font-family:Barlow,system-ui,sans-serif;
-  opacity:0;transform:translateX(10px) scale(.96);transform-origin:right center;pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.9,.25,1.2)}
- #musPanel.open{opacity:1;transform:none;pointer-events:auto}
+  opacity:0;transform:translate(-50%,14px) scale(.97);transform-origin:center bottom;pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.9,.25,1.2)}
+ #musPanel.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+ #musPanel .hd{grid-area:hd}#musPanel .bar{grid-area:bar}#musPanel .row{grid-area:row}
  #musPanel .hd{display:flex;align-items:baseline;gap:8px;min-width:0;padding:0 4px}
  #musPanel .mt{flex:1;min-width:0;font:600 13.5px Barlow,system-ui,sans-serif;color:#f4ecd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #musPanel .mi{flex:none;font-size:11.5px;color:#b9c3d0}
@@ -107,7 +108,7 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  #musPanel .vol{flex:1;display:flex;align-items:center;gap:5px;min-width:60px;color:#b9c3d0}
  #musPanel .vol svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  #musPanel input[type=range]{flex:1;min-width:0;width:100%;margin:0;accent-color:#d9b36a}
- @media (min-width:900px){#musPanel{width:300px;transform-origin:left center;transform:translateX(-10px) scale(.96)}}
+ @media (min-width:700px){#musPanel{width:min(94vw,620px);border-radius:999px;padding:9px 20px 9px 10px;column-gap:14px;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'row hd' 'row bar'}#musPanel .bar{margin:6px 4px 0}#musPanel .vol{width:130px;flex:none}}
  body.zen #musPanel{display:none}body.zen #musMini{opacity:0!important;pointer-events:none!important}`;document.head.appendChild(st);
  const el=document.createElement('div');el.id='musMini';el.innerHTML=`<button type="button" class="mb" data-m="tog" title="Música tocando" aria-label="Música tocando: abrir controles"><svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5"/></svg><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
  <div class="mp" role="dialog" aria-label="Música em reprodução"><div class="hd"><div class="mt"></div><div class="mi"></div></div><div class="bar"><i></i></div>
@@ -117,17 +118,15 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  const side=document.getElementById('side'),tk=document.getElementById('tkW');if(side){if(tk&&tk.parentNode===side)tk.after(el);else side.prepend(el);}else document.body.appendChild(el);
  const pn=el.querySelector('.mp');pn.id='musPanel';document.body.appendChild(pn);MUS.pn=pn;MUS.el=el;const ring=el.querySelector('.ring circle'),C=2*Math.PI*22.5;ring.style.strokeDasharray=C;
  [el,pn].forEach(n=>n.addEventListener('pointerdown',e=>e.stopPropagation()));
- window.addEventListener('pointerdown',()=>musOpen(false));window.addEventListener('resize',()=>musOpen(false));
- const sd=document.getElementById('side');if(sd)sd.addEventListener('scroll',()=>musOpen(false),{passive:true});
+ window.addEventListener('pointerdown',()=>musOpen(false));
+ 
  const clk=e=>{const b=e.target.closest('[data-m]');if(!b)return;e.stopPropagation();const k=b.dataset.m;
   if(k==='tog')musOpen(!el.classList.contains('open'));else if(k==='pp'){if(MUS.state==='playing')trkPause();else if(MUS.state==='paused')trkResume();}
   else if(k==='stop'){trkStop();}else if(k==='back'){musOpen(false);trkBack();}};el.addEventListener('click',clk);pn.addEventListener('click',clk);
  pn.querySelector('[data-m="vol"]').addEventListener('input',e=>trkSetVol(e.target.value/100));
  MUS.prog=()=>{trkPlayerProg();const p=MUS.dur?Math.min(1,trkNow()/MUS.dur):0;ring.style.strokeDashoffset=C*(1-p);pn.querySelector('.bar i').style.width=(p*100).toFixed(1)+'%';};}
-/* abre/fecha o painel da música ao lado do botão (fora da coluna do menu, que tem máscara de degradê) */
-function musOpen(v){const el=MUS.el,pn=MUS.pn;if(!el||!pn)return;el.classList.toggle('open',!!v);if(!v){pn.classList.remove('open');return;}
- const r=el.getBoundingClientRect(),W=pn.offsetWidth,H=pn.offsetHeight,left=window.innerWidth>=900?r.right+10:r.left-10-W;
- pn.style.left=Math.max(6,Math.min(window.innerWidth-W-6,left))+'px';pn.style.top=Math.max(6,Math.min(window.innerHeight-H-6,r.top-4))+'px';pn.classList.add('open');}
+/* abre/fecha o painel da música embaixo, no mesmo lugar do player dos instrumentos */
+function musOpen(v){const el=MUS.el,pn=MUS.pn;if(!el||!pn)return;el.classList.toggle('open',!!v);pn.classList.toggle('open',!!v);}
 function trkLocked(){return S.pianoLock||S.strLock;}
 /* o botão agora mora no menu lateral; nada a posicionar */
 function trkPlace(){const el=MUS.el;if(el)el.classList.toggle('playing',MUS.state==='playing');}
