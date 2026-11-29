@@ -174,7 +174,16 @@ a{color:var(--line)}
 .tint svg{cursor:grab;touch-action:none}.tint svg.grab{cursor:grabbing}.tint svg.grab #dpa{transition:transform .12s}.tint{box-shadow:inset 0 0 0 1px rgba(217,179,106,.35)}
 .tslide{margin-top:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:rgba(127,209,255,.04)}
 .tsv{text-align:center;margin-bottom:6px}.tsv b{display:block;font:600 16px Barlow,sans-serif;color:var(--brass)}.tsv small{font:500 11px "IBM Plex Mono",monospace;color:var(--dim)}
-#tsR{width:100%;margin:4px 0 2px;accent-color:#d9b36a;height:28px}
+/* cursor visual independente do input nativo: desliza suavemente e encaixa nas ordens reais */
+.tsTrack{position:relative;height:34px;margin:4px 0 2px}
+.tsRail{position:absolute;left:12px;right:12px;top:50%;height:4px;border-radius:4px;background:var(--line2);transform:translateY(-50%);pointer-events:none}
+.tsRail:before{content:'';position:absolute;left:0;top:0;height:100%;width:var(--pos,50%);background:linear-gradient(90deg,#b7863e,#e8c582);border-radius:4px;transition:width .18s cubic-bezier(.2,.7,.25,1)}
+.tsKnob{position:absolute;left:var(--pos,50%);top:50%;width:22px;height:22px;border:1px solid #f5dba0;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 28%,#f8e2aa,#c29649 58%,#8b6027);box-shadow:inset 0 1px 1px #fff3d0,0 2px 5px #0008;transition:left .18s cubic-bezier(.2,.7,.25,1);pointer-events:none}
+.tsTrack.drag .tsKnob{transition-duration:.075s}.tsTrack.drag .tsRail:before{transition-duration:.075s}
+#tsR{position:relative;z-index:1;width:100%;height:34px;margin:0;cursor:grab;touch-action:none;opacity:0}
+#tsR:active{cursor:grabbing}#tsR::-webkit-slider-thumb{width:24px;height:24px;margin-top:-10px}#tsR::-moz-range-thumb{width:24px;height:24px}
+.tsTrack:focus-within .tsKnob{outline:2px solid var(--line);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.tsKnob,.tsRail:before{transition:none!important}}
 .tsk{display:flex;justify-content:space-between;padding:0 9px}.tsk i{width:2px;height:7px;background:var(--dim)}.tsk i.r{background:#c0503c}.tsk i.a{background:#6fa8dc}.tsk i.z{height:10px;background:var(--ink)}
 .tsl{display:flex;justify-content:space-between;font:600 11px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-top:3px}
 .ords{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}

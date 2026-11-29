@@ -24,9 +24,9 @@ function dine(g,x,z,cc,ct){stab(g,x,z,.95,.95,ct);[[.72,0,-PI/2],[-.72,0,PI/2],[
    kind 'carvao': fogo de carvão aceso, com chamas animadas (salão de fumar da 1ª classe: a única lareira a carvão de verdade a bordo).
    kind 'eletrica': aquecedor elétrico de efeito carvão, com barras incandescentes e brilho suave, sem chamas (lounge e sala de leitura). */
 let _fireU=null;const _fireMats=[];
-function fireMat(seed){if(!_fireU)_fireU={t:{value:0}};const m=new T.ShaderMaterial({uniforms:{t:_fireU.t,sd:{value:seed}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:DS,
+function fireMat(seed){if(!_fireU)_fireU={t:{value:0}};const m=new T.ShaderMaterial({uniforms:{t:_fireU.t,sd:{value:seed},heat:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:DS,
  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform float t;uniform float sd;varying vec2 vU;'+
+ fragmentShader:'uniform float t;uniform float sd;uniform float heat;varying vec2 vU;'+
   'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
   'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
   'float fb(vec2 p){float v=0.,a=.5;for(int k=0;k<4;k++){v+=a*n(p);p*=2.03;a*=.5;}return v;}'+
@@ -34,7 +34,7 @@ function fireMat(seed){if(!_fireU)_fireU={t:{value:0}};const m=new T.ShaderMater
   'float w=.46*(1.-y)*(1.-y*.35)+.03;float d=abs(u.x-.5+(q-.5)*.22*y)/w;'+
   'float i=clamp(1.-d-(q-.45)*1.1*y-y*.55,0.,1.);i*=smoothstep(0.,.08,y);i=pow(i,1.4);'+
   'vec3 c=mix(vec3(.75,.12,.02),vec3(1.,.55,.12),smoothstep(.05,.45,i));c=mix(c,vec3(1.,.92,.6),smoothstep(.55,.95,i));'+
-  'gl_FragColor=vec4(c*i*1.6,i);}'});_fireMats.push(m);return m;}
+  'gl_FragColor=vec4(c*i*1.6,i*heat);}'});_fireMats.push(m);return m;}
 function firep(g,x,z,ry,kind){kind=kind||'eletrica';const a=G();a.position.set(x,0,z);a.rotation.y=ry;const mm=km(0xe9e6de);pc(a,bx(1.9,1.25,.3),mm,0,.62,0);pc(a,bx(2.1,.1,.42),mm,0,1.3,0);
  /* boca da lareira: fundo de ferro escuro, laterais e lareira (soleira) de mármore escuro */
  pc(a,bx(1,.8,.1),km(0x1a1512),0,.42,.12);pc(a,bx(.08,.8,.22),km(0x2a2420),-.52,.42,.22);pc(a,bx(.08,.8,.22),km(0x2a2420),.52,.42,.22);pc(a,bx(1.3,.04,.5),km(0x3a3430),0,.02,.36);
@@ -52,17 +52,20 @@ function firep(g,x,z,ry,kind){kind=kind||'eletrica';const a=G();a.position.set(x
   const barM=new T.MeshStandardMaterial({color:0x5a2010,emissive:0xff6a20,emissiveIntensity:1.1,transparent:true});[.36,.5,.64].forEach(y=>{const b=new T.Mesh(new T.CylinderGeometry(.022,.022,.7,10),barM);b.rotation.z=PI/2;b.position.set(0,y,.2);a.add(b);});
   const br=M(0xb8924a,{metalness:.8,roughness:.35});pc(a,bx(.82,.03,.02),br,0,.74,.24);for(let i=-4;i<=4;i++)pc(a,bx(.012,.46,.012),br,i*.09,.5,.245);a.userData.bars=barM;}
  /* interação discreta: estado independente por lareira/aquecedor, inicialmente desligado. */
- let lit=false;
- const updateHeat=tt=>{if(!lit){L.intensity=0;coalM.emissiveIntensity=0;if(a.userData.bars)a.userData.bars.emissiveIntensity=0;return;}
-  if(_fireU)_fireU.t.value=tt;const fl=kind==='carvao'?(.75+.18*Math.sin(tt*9.3+x)+.12*Math.sin(tt*23.1)+.08*Math.sin(tt*5.7)):(.92+.05*Math.sin(tt*1.3+x));
-  L.intensity=(kind==='carvao'?.75:.35)*fl;coalM.emissiveIntensity=(kind==='carvao'?.9:.55)*(.8+.25*Math.sin(tt*2.1+x)+.1*Math.sin(tt*7.7));if(a.userData.bars)a.userData.bars.emissiveIntensity=1.05+.08*Math.sin(tt*.9);};
- const setHeat=on=>{lit=on;if(flames)flames.visible=on;if(a.userData.bars)a.userData.bars.color.setHex(on?0x5a2010:0x292421);updateHeat(performance.now()/1000);};
+ let lit=false,heat=0,fromHeat=0,changedAt=0;
+ const coldBar=new T.Color(0x292421),hotBar=new T.Color(0x5a2010);
+ const updateHeat=tt=>{const p=Math.max(0,Math.min(1,(tt-changedAt)/(lit?1.15:.85))),ease=p*p*(3-2*p);heat=fromHeat+((lit?1:0)-fromHeat)*ease;
+  if(_fireU&&heat>0)_fireU.t.value=tt;const fl=kind==='carvao'?(.83+.10*Math.sin(tt*7.3+x)+.06*Math.sin(tt*17.1)+.04*Math.sin(tt*4.7)):(.92+.05*Math.sin(tt*1.3+x));
+  L.intensity=(kind==='carvao'?.75:.35)*fl*heat;coalM.emissiveIntensity=(kind==='carvao'?.9:.55)*(.82+.15*Math.sin(tt*2.1+x)+.07*Math.sin(tt*7.7))*heat;
+  if(a.userData.bars){a.userData.bars.color.copy(coldBar).lerp(hotBar,heat);a.userData.bars.emissiveIntensity=(1.05+.08*Math.sin(tt*.9))*heat;}
+  if(flames){flames.visible=lit||heat>.001;flames.children.forEach(f=>{f.material.uniforms.heat.value=heat;});}};
+ const setHeat=on=>{const tt=performance.now()/1000;updateHeat(tt);fromHeat=heat;changedAt=tt;lit=on;if(flames&&on)flames.visible=true;};
  const toggleHeat=()=>setHeat(!lit);
  /* marca somente as peças do aparelho, não o quadro nem objetos próximos; sem pistas na interface */
  a.traverse(o=>{if(o.isMesh)o.userData.heatToggle=toggleHeat;});
  setHeat(false);
  const hook=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hook.position.set(0,.5,.3);hook.frustumCulled=false;a.add(hook);
- hook.onBeforeRender=()=>{if(lit)updateHeat(performance.now()/1000);};
+ hook.onBeforeRender=()=>{if(lit||heat>0)updateHeat(performance.now()/1000);};
  const p=new T.Mesh(new T.PlaneGeometry(1.5,.8),new T.MeshStandardMaterial({map:paintT}));p.position.set(0,2.05,.03);a.add(p);g.add(a);}
 /* estante: caixa de mogno com prateleiras e livros em volume (alturas, larguras e cores variadas, tiras douradas na lombada) */
 const spineT=ctex(32,128,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.25,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,226,140,.9)';[12,18,h-20,h-14].forEach(y=>c.fillRect(2,y,w-4,2));c.fillRect(5,34,w-10,10);});

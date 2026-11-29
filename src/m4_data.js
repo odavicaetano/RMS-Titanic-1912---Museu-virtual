@@ -119,7 +119,7 @@ const P={};Object.keys(PD).forEach(k=>{const d=PD[k];P[k]={g:d[0],n:d[1],en:d[2]
 const ZCOL={1:0xd9b36a,2:0x6fa8dc,3:0x7fc98f,t:0xb0b7bf};
 ZD.forEach(z=>{P[z[0]]={g:'z',n:z[7],en:'',tag:z[9],t:z[8],deck:z[1],cls:z[6],set:z[10]||null,zone:z.slice(2,6),a:[(z[2]+z[3])/2,DY[z[1]]+1.4,(z[4]+z[5])/2],r:Math.max(40,(z[3]-z[2])*2)};});
 ['cupula','relogio','querubim','balaustrada','elevador'].forEach(k=>P[k].set='escadaria');['timao','bussola','telegrafoP','telemotor','telefone','cartas','relogioN'].forEach(k=>P[k].set='ponte');
-['chaveMorse','receptor','fones','transmissor'].forEach(k=>P[k].set='radio');P.piano3.set='geral3';['cab1','cab2','cab3'].forEach(k=>P[k].set='cabines');P.jan1.set='jantar';P.ponte.set='ponte';
+['chaveMorse','receptor','fones','transmissor'].forEach(k=>P[k].set='radio');P.piano3.set='geral3';['cab1','cab2','cab3'].forEach(k=>P[k].set='cabines');P.jan1.set='jantar';P.ponte.set='ponte';P.z_scot.set='tripulacao';P.z_trip.set='tripulacao';
 const ORDER=Object.keys(P);ORDER.forEach((k,i)=>P[k].i=i+1);
 const TAGN={D:'Documentado',R:'Reconstrução visual',S:'Simplificação'};
 const CLSN={1:'1ª classe',2:'2ª classe',3:'3ª classe',t:'Tripulação e serviço'};
