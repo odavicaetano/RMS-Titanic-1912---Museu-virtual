@@ -345,6 +345,26 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 .btn.hot{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,rgba(255,226,160,.22) 0%,rgba(232,180,90,.12) 48%,rgba(140,95,30,.16) 100%);border-color:var(--warn);color:var(--warn);border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,236,190,.35),inset 0 -2px 3px rgba(60,35,5,.35),0 2px 5px rgba(0,0,0,.3);text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .btn.hot:hover{filter:brightness(1.12)}.btn.hot:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(60,35,5,.45),0 1px 2px rgba(0,0,0,.3)}.btn.hot .ic{width:15px;height:15px;flex:none}
 
+
+/* Caminhada: relevo dourado no atalho e ação azul nas fichas, com uma única passada animada. */
+#bWalk{background:radial-gradient(circle at 35% 28%,#f5dc9b 0%,#c99a45 54%,#8e6526 100%);color:#281906;border-color:#f0d08a;box-shadow:inset 0 1px 0 rgba(255,240,200,.48),inset 0 -2px 4px rgba(60,35,5,.3),0 2px 6px rgba(0,0,0,.35);transition:transform .18s ease,filter .18s,box-shadow .18s}
+#bWalk.on{background:radial-gradient(circle at 35% 28%,#fff0bf 0%,#e4b860 54%,#a4772f 100%);border-color:#fff0bf;box-shadow:inset 0 1px 0 rgba(255,245,210,.65),inset 0 -2px 4px rgba(60,35,5,.25),0 0 0 2px rgba(240,208,138,.32),0 2px 6px rgba(0,0,0,.35)}
+#bWalk .ic{width:23px;height:23px}
+.btn.walkAction{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;white-space:normal;line-height:1.15;background:linear-gradient(180deg,rgba(127,209,255,.18),rgba(64,137,196,.1));border-color:rgba(127,209,255,.65);color:var(--line);box-shadow:inset 0 1px 0 rgba(200,235,255,.2),inset 0 -2px 3px rgba(0,20,45,.25),0 2px 5px rgba(0,0,0,.2);transition:transform .18s ease,filter .18s}
+.btn.walkAction[aria-pressed="true"]{background:rgba(127,209,255,.24);border-color:var(--line)}
+.btn.walkAction .ic{width:20px;height:20px;margin:0}
+#bWalk:active,.btn.walkAction:active{transform:scale(.95)}
+@media(hover:hover){#bWalk:hover,.btn.walkAction:hover{filter:brightness(1.1)}}
+.walkingIcon .legA,.walkingIcon .legB{transform-origin:12px 13px}
+.walkingIcon .armA,.walkingIcon .armB{transform-origin:11.5px 8.7px}
+.walkMotion .legA,.walkMotion .armB{animation:walkStride .64s ease-in-out 1}
+.walkMotion .legB,.walkMotion .armA{animation:walkStrideBack .64s ease-in-out 1}
+.walkMotion .walkBody{animation:walkBob .64s ease-in-out 1}
+@keyframes walkStride{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-22deg)}62%{transform:rotate(17deg)}85%{transform:rotate(-4deg)}}
+@keyframes walkStrideBack{0%,100%{transform:rotate(0deg)}25%{transform:rotate(20deg)}62%{transform:rotate(-19deg)}85%{transform:rotate(4deg)}}
+@keyframes walkBob{0%,100%{transform:translateY(0)}30%,70%{transform:translateY(-.55px)}}
+@media(prefers-reduced-motion:reduce){.walkMotion .walkingIcon *{animation:none!important}#bWalk,.btn.walkAction{transition:none}}
+
 /* ícones nos botões de ação */
 .btn .ic{width:14px;height:14px;stroke-width:1.9;vertical-align:-3px;margin-right:2px;flex:none}
 .row .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px}
@@ -378,7 +398,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
  <div id="where"></div>
  <div id="side">
   <button class="rb gold hide" id="bExit" title="Sair do ambiente" data-ic="x"></button>
-  <button class="rb gold hide" id="bWalk" title="Caminhar em primeira pessoa" data-ic="walk"></button>
+  <button class="rb gold hide" id="bWalk" title="Caminhar em primeira pessoa" aria-label="Caminhar em primeira pessoa" aria-pressed="false" data-ic="walk"></button>
   <div class="tkw" id="tkW"><button class="rb tk" id="bTk" title="Criar ingresso" data-ic="ticket"></button><div class="tkp"><b>Criar ingresso</b><small>Bilhete de 1912 com um passageiro histórico ou o seu nome</small><button class="btn on" id="tkGo">Abrir gerador</button></div></div>
   <button class="rb horn" id="bHorn" title="Apito do navio" data-ic="horn"></button>
     <button class="rb bell" id="bBell" title="Tocar o sino" data-ic="bell"></button>
