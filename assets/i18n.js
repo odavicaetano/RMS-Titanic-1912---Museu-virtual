@@ -2,8 +2,16 @@
 (function(){
 'use strict';
 const catalog={
-"Digite seu nome":["Enter your name","Escribe tu nombre","Cuir isteach d’ainm"],
-"Ex.: John Smith":["e.g. John Smith","p. ej. John Smith","m.sh. John Smith"],
+ "Digite seu nome": [
+  "Enter your name",
+  "Escribe tu nombre",
+  "Cuir isteach d’ainm"
+ ],
+ "Ex.: John Smith": [
+  "e.g. John Smith",
+  "p. ej. John Smith",
+  "m.sh. John Smith"
+ ],
  "Idioma": [
   "Language",
   "Idioma",
@@ -3653,6 +3661,886 @@ const catalog={
   "Manual",
   "Manual",
   "Lámhleabhar"
+ ],
+ "Socialite / Herdeira": [
+  "Socialite / Heiress",
+  "Socialité / Heredera",
+  "Duine den tsochaí ard / Ban-oidhre"
+ ],
+ "Banqueiro e Empresário canadense": [
+  "Canadian banker and businessman",
+  "Banquero y empresario canadiense",
+  "Baincéir agus fear gnó Ceanadach"
+ ],
+ "Esposa do banqueiro Hudson Allison": [
+  "Wife of banker Hudson Allison",
+  "Esposa del banquero Hudson Allison",
+  "Bean chéile an bhaincéara Hudson Allison"
+ ],
+ "Criança / Filha do casal Allison": [
+  "Child / Daughter of the Allisons",
+  "Niña / Hija del matrimonio Allison",
+  "Páiste / Iníon an lánúin Allison"
+ ],
+ "Bebê / Filho do casal Allison": [
+  "Baby / Son of the Allisons",
+  "Bebé / Hijo del matrimonio Allison",
+  "Naíonán / Mac an lánúin Allison"
+ ],
+ "Arquiteto Naval e Projetista-chefe do Titanic": [
+  "Naval architect and Titanic’s chief designer",
+  "Arquitecto naval y diseñador jefe del Titanic",
+  "Ailtire cabhlaigh agus príomhdhearthóir an Titanic"
+ ],
+ "Socialite / Esposa de editor": [
+  "Socialite / Editor’s wife",
+  "Socialité / Esposa de editor",
+  "Duine den tsochaí ard / Bean chéile eagarthóra"
+ ],
+ "Fazendeiro e Empresário uruguaio": [
+  "Uruguayan farmer and businessman",
+  "Ganadero y empresario uruguayo",
+  "Feirmeoir agus fear gnó Uraguaíoch"
+ ],
+ "Magnata imobiliário, inventor e militar": [
+  "Real-estate magnate, inventor and military officer",
+  "Magnate inmobiliario, inventor y militar",
+  "Maor réadmhaoine, aireagóir agus oifigeach míleata"
+ ],
+ "Socialite / Esposa de J.J. Astor": [
+  "Socialite / Wife of J.J. Astor",
+  "Socialité / Esposa de J. J. Astor",
+  "Duine den tsochaí ard / Bean chéile J.J. Astor"
+ ],
+ "Cantora de cabaré francesa": [
+  "French cabaret singer",
+  "Cantante de cabaré francesa",
+  "Amhránaí cabaret Francach"
+ ],
+ "Empregada doméstica da família Cavendish": [
+  "Domestic servant of the Cavendish family",
+  "Empleada doméstica de la familia Cavendish",
+  "Seirbhíseach tí de chuid mhuintir Cavendish"
+ ],
+ "Juiz de Paz e Proprietário de terras": [
+  "Justice of the peace and landowner",
+  "Juez de paz y terrateniente",
+  "Giúistís síochána agus úinéir talún"
+ ],
+ "Empresário do ramo de móveis em Nova York": [
+  "New York furniture businessman",
+  "Empresario de muebles en Nueva York",
+  "Fear gnó troscáin i Nua-Eabhrac"
+ ],
+ "Viúva de banqueiro canadense": [
+  "Widow of a Canadian banker",
+  "Viuda de banquero canadiense",
+  "Baintreach baincéara Cheanadaigh"
+ ],
+ "Atleta de hóquei e filho de Helena Baxter": [
+  "Hockey player and son of Helena Baxter",
+  "Jugador de hockey e hijo de Helena Baxter",
+  "Imreoir haca agus mac Helena Baxter"
+ ],
+ "Advogado canadense": [
+  "Canadian lawyer",
+  "Abogado canadiense",
+  "Dlíodóir Ceanadach"
+ ],
+ "Empresário do ramo imobiliário": [
+  "Real-estate businessman",
+  "Empresario inmobiliario",
+  "Fear gnó réadmhaoine"
+ ],
+ "Socialite": [
+  "Socialite",
+  "Socialité",
+  "Duine den tsochaí ard"
+ ],
+ "Tenista olímpico e Banqueiro": [
+  "Olympic tennis player and banker",
+  "Tenista olímpico y banquero",
+  "Imreoir leadóige Oilimpeach agus baincéir"
+ ],
+ "Criada pessoal / Dama de companhia da Sra. Astor": [
+  "Personal maid / Mrs Astor’s companion",
+  "Criada personal / Dama de compañía de la Sra. Astor",
+  "Seirbhíseach pearsanta / Compánach Mrs Astor"
+ ],
+ "Empregada doméstica da família Straus": [
+  "Domestic servant of the Straus family",
+  "Empleada doméstica de la familia Straus",
+  "Seirbhíseach tí de chuid mhuintir Straus"
+ ],
+ "Comerciante de diamantes belga": [
+  "Belgian diamond merchant",
+  "Comerciante de diamantes belga",
+  "Ceannaí diamant Beilgeach"
+ ],
+ "Empresário / Herdeiro": [
+  "Businessman / Heir",
+  "Empresario / Heredero",
+  "Fear gnó / Oidhre"
+ ],
+ "Corretor da Bolsa de Valores": [
+  "Stockbroker",
+  "Corredor de bolsa",
+  "Bróicéir stoic"
+ ],
+ "Fabricante de joias": [
+  "Jewellery manufacturer",
+  "Fabricante de joyas",
+  "Monaróir seodra"
+ ],
+ "Empresário e Piloto de corridas": [
+  "Businessman and racing driver",
+  "Empresario y piloto de carreras",
+  "Fear gnó agus tiománaí rásaíochta"
+ ],
+ "Governanta da família Ryerson": [
+  "Housekeeper of the Ryerson family",
+  "Ama de llaves de la familia Ryerson",
+  "Bean tí de chuid mhuintir Ryerson"
+ ],
+ "Sufragista e Advogada britânica": [
+  "British suffragist and lawyer",
+  "Sufragista y abogada británica",
+  "Sufraigíoch agus dlíodóir Briotanach"
+ ],
+ "Apostador profissional": [
+  "Professional gambler",
+  "Jugador profesional",
+  "Cearrbhach gairmiúil"
+ ],
+ "Empresário do ramo de equipamentos ferroviários": [
+  "Railway equipment businessman",
+  "Empresario de material ferroviario",
+  "Fear gnó trealaimh iarnróid"
+ ],
+ "Executivo de loja de departamentos": [
+  "Department store executive",
+  "Ejecutivo de grandes almacenes",
+  "Feidhmeannach siopa ilrannach"
+ ],
+ "Médico": [
+  "Doctor",
+  "Médico",
+  "Dochtúir"
+ ],
+ "Filantropa, ativista e socialite": [
+  "Philanthropist, activist and socialite",
+  "Filántropa, activista y socialité",
+  "Daonchara, gníomhaí agus duine den tsochaí ard"
+ ],
+ "Filantropa e Socialite": [
+  "Philanthropist and socialite",
+  "Filántropa y socialité",
+  "Daonchara agus duine den tsochaí ard"
+ ],
+ "Empresário do ramo petrolífero": [
+  "Oil industry businessman",
+  "Empresario petrolero",
+  "Fear gnó ola"
+ ],
+ "Escritora, decoradora e geógrafa": [
+  "Writer, decorator and geographer",
+  "Escritora, decoradora y geógrafa",
+  "Scríbhneoir, maisitheoir agus tíreolaí"
+ ],
+ "Explorador, caçador e banqueiro": [
+  "Explorer, hunter and banker",
+  "Explorador, cazador y banquero",
+  "Taiscéalaí, sealgair agus baincéir"
+ ],
+ "Herdeira milionária": [
+  "Millionaire heiress",
+  "Heredera millonaria",
+  "Ban-oidhre mhilliúnaí"
+ ],
+ "Engenheiro mecânico": [
+  "Mechanical engineer",
+  "Ingeniero mecánico",
+  "Innealtóir meicniúil"
+ ],
+ "Comerciante uruguaio": [
+  "Uruguayan merchant",
+  "Comerciante uruguayo",
+  "Ceannaí Uraguaíoch"
+ ],
+ "Estudante / Sobrinho de Francisco Carrau": [
+  "Student / Nephew of Francisco Carrau",
+  "Estudiante / Sobrino de Francisco Carrau",
+  "Mac léinn / Nia Francisco Carrau"
+ ],
+ "Empresário do ramo de carvão e mineração": [
+  "Coal and mining businessman",
+  "Empresario del carbón y la minería",
+  "Fear gnó guail agus mianadóireachta"
+ ],
+ "Estudante / Filha do casal Carter": [
+  "Student / Daughter of the Carters",
+  "Estudiante / Hija del matrimonio Carter",
+  "Mac léinn / Iníon an lánúin Carter"
+ ],
+ "Estudante / Filho do casal Carter": [
+  "Student / Son of the Carters",
+  "Estudiante / Hijo del matrimonio Carter",
+  "Mac léinn / Mac an lánúin Carter"
+ ],
+ "Diretor-gerente da Vacuum Oil Company": [
+  "Managing director of Vacuum Oil Company",
+  "Director gerente de Vacuum Oil Company",
+  "Stiúrthóir bainistíochta Vacuum Oil Company"
+ ],
+ "Nobre inglês e Empresário": [
+  "English nobleman and businessman",
+  "Noble inglés y empresario",
+  "Uasal Sasanach agus fear gnó"
+ ],
+ "Banqueiro e Fazendeiro": [
+  "Banker and farmer",
+  "Banquero y ganadero",
+  "Baincéir agus feirmeoir"
+ ],
+ "Esposa do banqueiro H. Chaffee": [
+  "Wife of banker H. Chaffee",
+  "Esposa del banquero H. Chaffee",
+  "Bean chéile an bhaincéara H. Chaffee"
+ ],
+ "Engenheiro": [
+  "Engineer",
+  "Ingeniero",
+  "Innealtóir"
+ ],
+ "Prima da Condessa de Rothes": [
+  "Cousin of the Countess of Rothes",
+  "Prima de la condesa de Rothes",
+  "Col ceathrar Chuntaois Rothes"
+ ],
+ "Escultor francês": [
+  "French sculptor",
+  "Escultor francés",
+  "Dealbhóir Francach"
+ ],
+ "Desenhista-chefe dos estaleiros Harland & Wolff": [
+  "Chief draughtsman at Harland & Wolff",
+  "Delineante jefe de Harland & Wolff",
+  "Príomh-dhréachtóir Harland & Wolff"
+ ],
+ "Herdeiro de magnata do cobre": [
+  "Heir to a copper magnate",
+  "Heredero de magnate del cobre",
+  "Oidhre mhaor copair"
+ ],
+ "Empresário do ramo de calçados": [
+  "Footwear businessman",
+  "Empresario del calzado",
+  "Fear gnó coisbhirt"
+ ],
+ "Engenheiro civil irlandês": [
+  "Irish civil engineer",
+  "Ingeniero civil irlandés",
+  "Innealtóir sibhialta Éireannach"
+ ],
+ "Viúva de empresário": [
+  "Businessman’s widow",
+  "Viuda de empresario",
+  "Baintreach fir gnó"
+ ],
+ "Filha de Sara Compton": [
+  "Daughter of Sara Compton",
+  "Hija de Sara Compton",
+  "Iníon Sara Compton"
+ ],
+ "Empresário": [
+  "Businessman",
+  "Empresario",
+  "Fear gnó"
+ ],
+ "Esposa de magistrado": [
+  "Magistrate’s wife",
+  "Esposa de magistrado",
+  "Bean chéile giúistís"
+ ],
+ "Capitão de navios e Empresário": [
+  "Ship captain and businessman",
+  "Capitán de barco y empresario",
+  "Captaen loinge agus fear gnó"
+ ],
+ "Filha de Edward Crosby": [
+  "Daughter of Edward Crosby",
+  "Hija de Edward Crosby",
+  "Iníon Edward Crosby"
+ ],
+ "Banqueiro de investimentos": [
+  "Investment banker",
+  "Banquero de inversión",
+  "Baincéir infheistíochta"
+ ],
+ "Fazendeiro de ovelhas no Peru": [
+  "Sheep farmer in Peru",
+  "Ganadero de ovejas en Perú",
+  "Feirmeoir caorach i bPeiriú"
+ ],
+ "Banqueiro e Futuro senador": [
+  "Banker and future senator",
+  "Banquero y futuro senador",
+  "Baincéir agus seanadóir amach anseo"
+ ],
+ "Banqueiro canadense": [
+  "Canadian banker",
+  "Banquero canadiense",
+  "Baincéir Ceanadach"
+ ],
+ "Filha do presidente da Grand Trunk Railway": [
+  "Daughter of the Grand Trunk Railway president",
+  "Hija del presidente de Grand Trunk Railway",
+  "Iníon uachtarán Grand Trunk Railway"
+ ],
+ "Magnata do ramo de cereais e óleo de linhaça": [
+  "Grain and linseed oil magnate",
+  "Magnate de cereales y aceite de linaza",
+  "Maor gráin agus ola lín"
+ ],
+ "Baronete escocês e Esgrimista olímpico": [
+  "Scottish baronet and Olympic fencer",
+  "Baronet escocés y esgrimista olímpico",
+  "Barúinéad Albanach agus fálaitheoir Oilimpeach"
+ ],
+ "Famosa estilista de alta-costura \"Lucile\"": [
+  "Famous haute couture designer “Lucile”",
+  "Famosa diseñadora de alta costura «Lucile»",
+  "Dearthóir ardfhaisin cáiliúil “Lucile”"
+ ],
+ "Advogado corporativo": [
+  "Corporate lawyer",
+  "Abogado corporativo",
+  "Dlíodóir corparáideach"
+ ],
+ "Genealogista e Socialite": [
+  "Genealogist and socialite",
+  "Genealogista y socialité",
+  "Ginealeolaí agus duine den tsochaí ard"
+ ],
+ "Filha de fabricante de seda suíço": [
+  "Daughter of a Swiss silk manufacturer",
+  "Hija de fabricante de seda suizo",
+  "Iníon monaróra síoda Eilvéisigh"
+ ],
+ "Fabricante de seda suíço": [
+  "Swiss silk manufacturer",
+  "Fabricante de seda suizo",
+  "Monaróir síoda Eilvéiseach"
+ ],
+ "Esposa de M. Frolicher": [
+  "Wife of M. Frolicher",
+  "Esposa de M. Frolicher",
+  "Bean chéile M. Frolicher"
+ ],
+ "Romancista de mistério e Jornalista": [
+  "Mystery novelist and journalist",
+  "Novelista de misterio y periodista",
+  "Úrscéalaí rúndiamhra agus iriseoir"
+ ],
+ "Escritora": [
+  "Writer",
+  "Escritora",
+  "Scríbhneoir"
+ ],
+ "Comerciante mexicano": [
+  "Mexican merchant",
+  "Comerciante mexicano",
+  "Ceannaí Meicsiceach"
+ ],
+ "Atriz de cinema mudo": [
+  "Silent-film actress",
+  "Actriz de cine mudo",
+  "Aisteoir scannán ciúin"
+ ],
+ "Empresário do ramo de joias e importação": [
+  "Jewellery and import businessman",
+  "Empresario de joyería e importación",
+  "Fear gnó seodra agus allmhairí"
+ ],
+ "Empresário aposentado": [
+  "Retired businessman",
+  "Empresario jubilado",
+  "Fear gnó ar scor"
+ ],
+ "Escritor, historiador amador e coronel do exército": [
+  "Writer, amateur historian and army colonel",
+  "Escritor, historiador aficionado y coronel del ejército",
+  "Scríbhneoir, staraí amaitéarach agus coirnéal airm"
+ ],
+ "Gerente de vendas": [
+  "Sales manager",
+  "Gerente de ventas",
+  "Bainisteoir díolacháin"
+ ],
+ "Viúva de magnata do vidro": [
+  "Widow of a glass magnate",
+  "Viuda de magnate del vidrio",
+  "Baintreach mhaor gloine"
+ ],
+ "Estudante / Filha de Edith Graham": [
+  "Student / Daughter of Edith Graham",
+  "Estudiante / Hija de Edith Graham",
+  "Mac léinn / Iníon Edith Graham"
+ ],
+ "Magnata da mineração e fundição": [
+  "Mining and smelting magnate",
+  "Magnate de minería y fundición",
+  "Maor mianadóireachta agus bruithnithe"
+ ],
+ "Fabricante de ferramentas": [
+  "Tool manufacturer",
+  "Fabricante de herramientas",
+  "Monaróir uirlisí"
+ ],
+ "Executivo da editora Harper & Brothers": [
+  "Harper & Brothers publishing executive",
+  "Ejecutivo de la editorial Harper & Brothers",
+  "Feidhmeannach foilsitheoireachta Harper & Brothers"
+ ],
+ "Produtor teatral da Broadway": [
+  "Broadway theatre producer",
+  "Productor teatral de Broadway",
+  "Léiritheoir amharclainne Broadway"
+ ],
+ "Produtora teatral": [
+  "Theatre producer",
+  "Productora teatral",
+  "Léiritheoir amharclainne"
+ ],
+ "Presidente da ferrovia Grand Trunk Railway": [
+  "President of Grand Trunk Railway",
+  "Presidente de Grand Trunk Railway",
+  "Uachtarán Grand Trunk Railway"
+ ],
+ "Advogado e Ex-prefeito de Chelsea": [
+  "Lawyer and former mayor of Chelsea",
+  "Abogado y exalcalde de Chelsea",
+  "Dlíodóir agus iar-mhéara Chelsea"
+ ],
+ "Diretor-gerente de fábrica de balanças": [
+  "Managing director of a scale factory",
+  "Director gerente de fábrica de básculas",
+  "Stiúrthóir bainistíochta monarchan meá"
+ ],
+ "Esposa de empresário de seguros": [
+  "Wife of an insurance businessman",
+  "Esposa de empresario de seguros",
+  "Bean chéile fir gnó árachais"
+ ],
+ "Estudante": [
+  "Student",
+  "Estudiante",
+  "Mac léinn"
+ ],
+ "Executivo de vendas": [
+  "Sales executive",
+  "Ejecutivo de ventas",
+  "Feidhmeannach díolacháin"
+ ],
+ "Arquiteto naval e Iatista": [
+  "Naval architect and yachtsman",
+  "Arquitecto naval y navegante de yate",
+  "Ailtire cabhlaigh agus seoltóir luamh"
+ ],
+ "Banqueiro e Empresário": [
+  "Banker and businessman",
+  "Banquero y empresario",
+  "Baincéir agus fear gnó"
+ ],
+ "Diretor-gerente da White Star Line, dona do Titanic": [
+  "Managing director of White Star Line, owner of Titanic",
+  "Director gerente de White Star Line, propietaria del Titanic",
+  "Stiúrthóir bainistíochta White Star Line, úinéir an Titanic"
+ ],
+ "Engenheiro metalúrgico": [
+  "Metallurgical engineer",
+  "Ingeniero metalúrgico",
+  "Innealtóir miotalóireachta"
+ ],
+ "Arquiteto": [
+  "Architect",
+  "Arquitecto",
+  "Ailtire"
+ ],
+ "Designer de motores": [
+  "Engine designer",
+  "Diseñador de motores",
+  "Dearthóir inneall"
+ ],
+ "Comerciante de lúpulo": [
+  "Hop merchant",
+  "Comerciante de lúpulo",
+  "Ceannaí leannlusanna"
+ ],
+ "Agente de seguros": [
+  "Insurance agent",
+  "Agente de seguros",
+  "Gníomhaire árachais"
+ ],
+ "Médica": [
+  "Doctor",
+  "Médica",
+  "Dochtúir"
+ ],
+ "Comerciante de joias": [
+  "Jewellery merchant",
+  "Comerciante de joyas",
+  "Ceannaí seodra"
+ ],
+ "Comerciante de arte sueco": [
+  "Swedish art dealer",
+  "Marchante de arte sueco",
+  "Déileálaí ealaíne Sualannach"
+ ],
+ "Aristocrata sueca": [
+  "Swedish aristocrat",
+  "Aristócrata sueca",
+  "Uasal Sualannach"
+ ],
+ "Empresário do ramo de seguros": [
+  "Insurance businessman",
+  "Empresario de seguros",
+  "Fear gnó árachais"
+ ],
+ "Aviador francês": [
+  "French aviator",
+  "Aviador francés",
+  "Eitleoir Francach"
+ ],
+ "Herdeiro da empresa de filmes Biograph": [
+  "Heir to Biograph film company",
+  "Heredero de la compañía cinematográfica Biograph",
+  "Oidhre chomhlacht scannán Biograph"
+ ],
+ "Recém-casada / Socialite": [
+  "Newlywed / Socialite",
+  "Recién casada / Socialité",
+  "Nuaphósta / Duine den tsochaí ard"
+ ],
+ "Empresário do ramo de couro": [
+  "Leather businessman",
+  "Empresario del cuero",
+  "Fear gnó leathair"
+ ],
+ "Comprador da loja de departamentos Gimbel's": [
+  "Buyer at Gimbel’s department store",
+  "Comprador de grandes almacenes Gimbel’s",
+  "Ceannaitheoir siopa ilrannach Gimbel’s"
+ ],
+ "Herdeira da rede de lojas Saks": [
+  "Heiress to the Saks store chain",
+  "Heredera de la cadena Saks",
+  "Ban-oidhre shlabhra siopaí Saks"
+ ],
+ "Pintor famoso, escultor e jornalista": [
+  "Famous painter, sculptor and journalist",
+  "Pintor famoso, escultor y periodista",
+  "Péintéir cáiliúil, dealbhóir agus iriseoir"
+ ],
+ "Esposa do Dr. Minahan": [
+  "Wife of Dr Minahan",
+  "Esposa del Dr. Minahan",
+  "Bean chéile an Dr Minahan"
+ ],
+ "Irmã do Dr. Minahan": [
+  "Sister of Dr Minahan",
+  "Hermana del Dr. Minahan",
+  "Deirfiúr an Dr Minahan"
+ ],
+ "Herdeiro de cervejaria e banqueiro canadense": [
+  "Brewery heir and Canadian banker",
+  "Heredero de cervecería y banquero canadiense",
+  "Oidhre grúdlainne agus baincéir Ceanadach"
+ ],
+ "Esportista e Empresário": [
+  "Sportsman and businessman",
+  "Deportista y empresario",
+  "Fear spóirt agus fear gnó"
+ ],
+ "Banqueiro de Boston": [
+  "Boston banker",
+  "Banquero de Boston",
+  "Baincéir as Bostún"
+ ],
+ "Filha do banqueiro A. Newell": [
+  "Daughter of banker A. Newell",
+  "Hija del banquero A. Newell",
+  "Iníon an bhaincéara A. Newell"
+ ],
+ "Filha de fabricante de joias": [
+  "Daughter of a jewellery manufacturer",
+  "Hija de fabricante de joyas",
+  "Iníon monaróra seodra"
+ ],
+ "Empresário cubano": [
+  "Cuban businessman",
+  "Empresario cubano",
+  "Fear gnó Cúbach"
+ ],
+ "Engenheiro eletricista dos estaleiros Harland & Wolff": [
+  "Electrical engineer at Harland & Wolff",
+  "Ingeniero electricista de Harland & Wolff",
+  "Innealtóir leictreach ag Harland & Wolff"
+ ],
+ "Secretário particular de Charles Hays": [
+  "Private secretary to Charles Hays",
+  "Secretario particular de Charles Hays",
+  "Rúnaí príobháideach Charles Hays"
+ ],
+ "Executivo da fabricante de sabonetes Pears": [
+  "Executive at Pears soap company",
+  "Ejecutivo de la jabonera Pears",
+  "Feidhmeannach comhlacht gallúnaí Pears"
+ ],
+ "Aristocrata espanhol": [
+  "Spanish aristocrat",
+  "Aristócrata español",
+  "Uasal Spáinneach"
+ ],
+ "Aristocrata espanhola": [
+  "Spanish aristocrat",
+  "Aristócrata española",
+  "Uasal Spáinneach"
+ ],
+ "Major do exército, químico e empresário": [
+  "Army major, chemist and businessman",
+  "Mayor del ejército, químico y empresario",
+  "Maor airm, ceimiceoir agus fear gnó"
+ ],
+ "Empresário do ramo de papel": [
+  "Paper industry businessman",
+  "Empresario del papel",
+  "Fear gnó páipéir"
+ ],
+ "Nobre holandês e Diretor da Holland America Line": [
+  "Dutch nobleman and Holland America Line director",
+  "Noble neerlandés y director de Holland America Line",
+  "Uasal Ollannach agus stiúrthóir Holland America Line"
+ ],
+ "Comerciante de cavalos e cavalheiro francês": [
+  "French horse dealer and gentleman",
+  "Comerciante de caballos y caballero francés",
+  "Ceannaí capall agus duine uasal Francach"
+ ],
+ "Engenheiro e Sobrinho do construtor da Ponte do Brooklyn": [
+  "Engineer and nephew of the Brooklyn Bridge builder",
+  "Ingeniero y sobrino del constructor del puente de Brooklyn",
+  "Innealtóir agus nia thógálaí Dhroichead Brooklyn"
+ ],
+ "Aristocrata escocesa": [
+  "Scottish aristocrat",
+  "Aristócrata escocesa",
+  "Uasal Albanach"
+ ],
+ "Empresário e fabricante de roupas": [
+  "Businessman and clothing manufacturer",
+  "Empresario y fabricante de ropa",
+  "Fear gnó agus monaróir éadaí"
+ ],
+ "Jornalista de moda e compradora": [
+  "Fashion journalist and buyer",
+  "Periodista de moda y compradora",
+  "Iriseoir faisin agus ceannaitheoir"
+ ],
+ "Comerciante de penas de avestruz": [
+  "Ostrich feather merchant",
+  "Comerciante de plumas de avestruz",
+  "Ceannaí cleití ostraise"
+ ],
+ "Empresário canadense": [
+  "Canadian businessman",
+  "Empresario canadiense",
+  "Fear gnó Ceanadach"
+ ],
+ "Advogado e Magnata do aço": [
+  "Lawyer and steel magnate",
+  "Abogado y magnate del acero",
+  "Dlíodóir agus maor cruach"
+ ],
+ "Químico e fabricante de perfumes": [
+  "Chemist and perfume manufacturer",
+  "Químico y fabricante de perfumes",
+  "Ceimiceoir agus monaróir cumhráin"
+ ],
+ "Empresário do ramo de papelaria": [
+  "Stationery businessman",
+  "Empresario de papelería",
+  "Fear gnó stáiseanóireachta"
+ ],
+ "Comprador de loja de departamentos": [
+  "Department store buyer",
+  "Comprador de grandes almacenes",
+  "Ceannaitheoir siopa ilrannach"
+ ],
+ "Engenheiro de minas": [
+  "Mining engineer",
+  "Ingeniero de minas",
+  "Innealtóir mianadóireachta"
+ ],
+ "Coronel do exército suíço e Banqueiro": [
+  "Swiss army colonel and banker",
+  "Coronel del ejército suizo y banquero",
+  "Coirnéal arm na hEilvéise agus baincéir"
+ ],
+ "Advogado": [
+  "Lawyer",
+  "Abogado",
+  "Dlíodóir"
+ ],
+ "Advogado e Socialite": [
+  "Lawyer and socialite",
+  "Abogado y socialité",
+  "Dlíodóir agus duine den tsochaí ard"
+ ],
+ "Comerciante de chá e corretor": [
+  "Tea merchant and broker",
+  "Comerciante de té y corredor",
+  "Ceannaí tae agus bróicéir"
+ ],
+ "Empresário e Neto de magnata da farinha": [
+  "Businessman and grandson of a flour magnate",
+  "Empresario y nieto de magnate de la harina",
+  "Fear gnó agus garmhac mhaor plúir"
+ ],
+ "Banqueiro aposentado": [
+  "Retired banker",
+  "Banquero jubilado",
+  "Baincéir ar scor"
+ ],
+ "Aristocrata e Herdeiro": [
+  "Aristocrat and heir",
+  "Aristócrata y heredero",
+  "Uasal agus oidhre"
+ ],
+ "Advogado e Banqueiro suíço": [
+  "Swiss lawyer and banker",
+  "Abogado y banquero suizo",
+  "Dlíodóir agus baincéir Eilvéiseach"
+ ],
+ "Jornalista investigativo famoso e editor": [
+  "Famous investigative journalist and editor",
+  "Periodista de investigación famoso y editor",
+  "Iriseoir imscrúdaitheach cáiliúil agus eagarthóir"
+ ],
+ "Fabricante de couro": [
+  "Leather manufacturer",
+  "Fabricante de cuero",
+  "Monaróir leathair"
+ ],
+ "Viúva de magnata das telecomunicações": [
+  "Widow of a telecommunications magnate",
+  "Viuda de magnate de las telecomunicaciones",
+  "Baintreach mhaor teileachumarsáide"
+ ],
+ "Co-proprietário das lojas Macy's e Ex-deputado": [
+  "Co-owner of Macy’s and former congressman",
+  "Copropietario de Macy’s y exdiputado",
+  "Comhúinéir Macy’s agus iar-theachta comhdhála"
+ ],
+ "Esposa de Isidor Straus": [
+  "Wife of Isidor Straus",
+  "Esposa de Isidor Straus",
+  "Bean chéile Isidor Straus"
+ ],
+ "Proprietário de terras": [
+  "Landowner",
+  "Terrateniente",
+  "Úinéir talún"
+ ],
+ "Comerciante de pérolas": [
+  "Pearl merchant",
+  "Comerciante de perlas",
+  "Ceannaí péarlaí"
+ ],
+ "Empresário do ramo de embalagens": [
+  "Packaging businessman",
+  "Empresario de embalajes",
+  "Fear gnó pacáistíochta"
+ ],
+ "Vice-presidente da ferrovia Pennsylvania Railroad": [
+  "Vice-president of Pennsylvania Railroad",
+  "Vicepresidente de Pennsylvania Railroad",
+  "Leasuachtarán Pennsylvania Railroad"
+ ],
+ "Editor de jornal agrícola": [
+  "Agricultural newspaper editor",
+  "Editor de periódico agrícola",
+  "Eagarthóir nuachtáin talmhaíochta"
+ ],
+ "Advogado e Político mexicano": [
+  "Mexican lawyer and politician",
+  "Abogado y político mexicano",
+  "Dlíodóir agus polaiteoir Meicsiceach"
+ ],
+ "Comerciante de ferramentas": [
+  "Tool merchant",
+  "Comerciante de herramientas",
+  "Ceannaí uirlisí"
+ ],
+ "Empresário do ramo de conservas": [
+  "Canning industry businessman",
+  "Empresario de conservas",
+  "Fear gnó stánaithe"
+ ],
+ "Engenheiro de minas e Coronel": [
+  "Mining engineer and colonel",
+  "Ingeniero de minas y coronel",
+  "Innealtóir mianadóireachta agus coirnéal"
+ ],
+ "Estudante / Filho de Percival White": [
+  "Student / Son of Percival White",
+  "Estudiante / Hijo de Percival White",
+  "Mac léinn / Mac Percival White"
+ ],
+ "Presidente de siderúrgica": [
+  "Steel company president",
+  "Presidente de siderúrgica",
+  "Uachtarán comhlacht cruach"
+ ],
+ "Magnata dos bondes elétricos e empresário": [
+  "Electric tramway magnate and businessman",
+  "Magnate de tranvías eléctricos y empresario",
+  "Maor tramanna leictreacha agus fear gnó"
+ ],
+ "Filantropa e Herdeira": [
+  "Philanthropist and heiress",
+  "Filántropa y heredera",
+  "Daonchara agus ban-oidhre"
+ ],
+ "Colecionador de livros raros e Empresário": [
+  "Rare-book collector and businessman",
+  "Coleccionista de libros raros y empresario",
+  "Bailitheoir leabhar neamhchoitianta agus fear gnó"
+ ],
+ "Advogado e Cofundador da Federação Internacional de Tênis": [
+  "Lawyer and co-founder of International Tennis Federation",
+  "Abogado y cofundador de la Federación Internacional de Tenis",
+  "Dlíodóir agus comhbhunaitheoir Chónaidhm Idirnáisiúnta Leadóige"
+ ],
+ "Campeão de tênis": [
+  "Tennis champion",
+  "Campeón de tenis",
+  "Curadh leadóige"
+ ],
+ "Empresário e Filantropo canadense": [
+  "Canadian businessman and philanthropist",
+  "Empresario y filántropo canadiense",
+  "Fear gnó agus daonchara Ceanadach"
+ ],
+ "Professora de piano dos filhos do Presidente Roosevelt": [
+  "Piano teacher to President Roosevelt’s children",
+  "Profesora de piano de los hijos del presidente Roosevelt",
+  "Múinteoir pianó do pháistí an Uachtaráin Roosevelt"
+ ],
+ "Joalheiro russo": [
+  "Russian jeweller",
+  "Joyero ruso",
+  "Seodóir Rúiseach"
  ]
 };
 const codes=['en','es','ga'], supported=['pt',...codes];
