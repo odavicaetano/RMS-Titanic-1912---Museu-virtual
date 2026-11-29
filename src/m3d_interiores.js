@@ -33,26 +33,110 @@ enrich('jantar',g=>{
  /* 3ª classe (convés F): pratos e canecas esmaltadas, sem toalha */
  const p3=[];[-2.7,-.9,.9,2.7].forEach(z=>{for(let x=-4.4;x<=4.4;x+=.62)p3.push([x,24+z-.2,0,-.9],[x,24+z+.2,0,.9]);});tableware(g,p3,{cup:true,y:.79});});
 /* ---- sala de recepção (convés D): ao pé da Grande Escadaria, antes do salão de jantar ---- */
-SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic reception room D deck',c:[0,1.2,0],r:22,spawn:[7,0,0,PI/2],build(g){
- const w=18,d=12,h=3.1;room(w,h,d,whiteT,carpetP,g,0,0);
- /* tapete em tom escuro e discreto (cor e desenho não documentados) */
- floorOver(g,w,d,0,0,ctex(128,128,(c,W,H)=>{c.fillStyle='#5a2e26';c.fillRect(0,0,W,H);c.strokeStyle='#7a4a34';c.lineWidth=3;c.strokeRect(10,10,W-20,H-20);c.fillStyle='#6e3c2e';c.beginPath();c.arc(W/2,H/2,18,0,PI*2);c.fill();}),1.4).position.y=.002;strapCeil(g,w,d,0,h-.02,0);
+/* ---- Sala de recepção da 1ª classe (convés D), ao pé da Grande Escadaria de vante.
+   Configuração segundo as plantas do Titanic e as descrições do salão: a escadaria descia do convés C em dois lances laterais
+   que partiam do patamar junto à antepara de vante; do patamar, um único lance largo e central descia em direção à popa e
+   chegava ao piso da sala. Os três elevadores da 1ª classe ficavam à vante da escadaria; à ré, a sala dava para o salão de jantar.
+   Ao pé da escada havia um grande candelabro de bronze dourado com 21 lâmpadas elétricas e, na parede em frente à escada,
+   uma tapeçaria. A continuação para o convés E (lance mais estreito) não é reconstruída aqui.
+   Sistema de eixos desta cena: x = −9 antepara de vante, x = +9 antepara de ré (salão de jantar); z = ±6 costados.
+   Poço da escada: x −9…−5,2, z ±3,3, aberto até o forro do convés C (y 6,2). ---- */
+const RC={rise:.172,run:.29,n:9,foot:-5.2,land:-7.8,yL:1.548,yC:3.1,cw:1.45,sz0:1.95,sz1:3.25,well:3.3,top:6.2};
+function rcSign(lines,w,h){return ctex(w||512,h||128,(c,W,H)=>{const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#e3c983');gr.addColorStop(.5,'#c4a45c');gr.addColorStop(1,'#9c7c3c');
+ c.fillStyle=gr;c.fillRect(0,0,W,H);c.strokeStyle='#6b5326';c.lineWidth=5;c.strokeRect(6,6,W-12,H-12);c.fillStyle='#2a1d0c';c.textAlign='center';c.textBaseline='middle';
+ lines.forEach((l,i)=>{c.font=(i?'500 ':'700 ')+Math.round(H/(lines.length+1)*(i?.62:.78))+'px Georgia,serif';c.fillText(l,W/2,H*(i+1)/(lines.length+1));});});}
+function rcPlaque(g,lines,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:rcSign(lines,512,Math.round(512*h/w)),metalness:.5,roughness:.4}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m;}
+/* tapeçaria (os temas exatos não estão documentados com segurança: paisagem pastoril genérica, no estilo das tapeçarias francesas da época) */
+function rcTapestry(){return ctex(512,360,(c,W,H)=>{c.fillStyle='#6a4a2a';c.fillRect(0,0,W,H);c.fillStyle='#b99a62';c.fillRect(14,14,W-28,H-28);
+ const sk=c.createLinearGradient(0,24,0,H*.55);sk.addColorStop(0,'#c9c4a4');sk.addColorStop(1,'#e2d5ae');c.fillStyle=sk;c.fillRect(28,28,W-56,H*.5);
+ c.fillStyle='#8c8a5a';c.beginPath();c.moveTo(28,H*.5);for(let x=28;x<=W-28;x+=16)c.lineTo(x,H*.42+Math.sin(x*.025)*14);c.lineTo(W-28,H-28);c.lineTo(28,H-28);c.fill();
+ c.fillStyle='#6f7448';c.fillRect(28,H*.62,W-56,H*.38-28);
+ [[90,.42,46],[150,.38,58],[400,.4,52],[450,.44,40]].forEach(([x,y,r])=>{c.fillStyle='#4f3a22';c.fillRect(x-5,H*y,10,H*.28);c.fillStyle='#4d5a32';c.beginPath();c.arc(x,H*y,r,0,PI*2);c.fill();c.fillStyle='#5f6c3c';c.beginPath();c.arc(x-r*.3,H*y-r*.3,r*.6,0,PI*2);c.fill();});
+ [[230,'#7a3a2e'],[290,'#3e4f6a']].forEach(([x,col])=>{c.fillStyle=col;c.beginPath();c.moveTo(x-16,H*.82);c.lineTo(x+16,H*.82);c.lineTo(x+8,H*.6);c.lineTo(x-8,H*.6);c.fill();c.fillStyle='#d8b894';c.beginPath();c.arc(x,H*.56,8,0,PI*2);c.fill();});
+ for(let i=0;i<5;i++){c.fillStyle='#e8e0cc';c.beginPath();c.ellipse(320+i*22,H*.84+(i%2)*6,10,6,0,0,PI*2);c.fill();}
+ c.strokeStyle='#7a5a32';c.lineWidth=3;for(let i=0;i<2;i++)c.strokeRect(20+i*6,20+i*6,W-40-i*12,H-40-i*12);});}
+/* candelabro de bronze dourado com 21 lâmpadas, sobre pedestal no pé da escadaria (desenho aproximado) */
+function rcCandelabra(g,x,z){const a=G();a.position.set(x,0,z);g.add(a);const gold=M(0xc9a24a,{metalness:.8,roughness:.3}),bulb=new T.MeshStandardMaterial({color:0xfff6dc,emissive:0xffe0a8,emissiveIntensity:1.1});
+ lathe([[.24,0],[.24,.08],[.18,.12],[.15,.2],[.15,.82],[.2,.88],[.22,.95],[0,.95]],km(0x6e4220),0,0,0,a,16);
+ lathe([[.12,.95],[.1,1.02],[.05,1.08],[.045,1.9],[.07,1.95],[.03,2.08],[0,2.12]],gold,0,0,0,a,14);
+ const ring=(n,r,y,up)=>{for(let i=0;i<n;i++){const t=i/n*PI*2+(n===12?.26:0),bx_=Math.cos(t)*r,bz=Math.sin(t)*r;
+  rod(V(0,y-.05,0),V(bx_*.55,y-.12,bz*.55),.012,.012,gold,a,5);rod(V(bx_*.55,y-.12,bz*.55),V(bx_,y,bz),.012,.012,gold,a,5);
+  cyl(.022,.016,.05,gold,bx_,y+.02,bz,a,null,8);sph(.03,bulb,bx_,y+.075,bz,a);}};
+ ring(12,.36,1.55);ring(8,.22,1.78);sph(.035,bulb,0,2.16,0,a);
+ const L=new T.PointLight(0xffd9a0,.6,7,2);L.position.set(0,1.9,0);a.add(L);return a;}
+/* portões dos elevadores (grade de bronze); a posição exata em relação à sala é aproximada */
+let _rcGr=null;function rcLiftGate(g,s,x,z){if(!_rcGr)_rcGr=new T.MeshStandardMaterial({map:ctex(64,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#caa25a';c.lineWidth=2;for(let i=4;i<w;i+=8){c.beginPath();c.moveTo(i,4);c.lineTo(i,h-4);c.stroke();}
+  c.lineWidth=3;c.strokeRect(2,2,w-4,h-4);for(let y=20;y<h;y+=36){c.beginPath();c.moveTo(2,y);c.lineTo(w-2,y);c.stroke();}}),transparent:true,alphaTest:.3,side:DS,metalness:.6,roughness:.35});
+ const fr=km(0xe9e4d6);pc(g,bx(.08,2.3,.08),fr,x+.05,1.15,z-.47);pc(g,bx(.08,2.3,.08),fr,x+.05,1.15,z+.47);pc(g,bx(.08,.1,1.02),fr,x+.05,2.32,z);
+ pc(g,bx(.02,2.2,.86),km(0x2b241c),x+.01,1.1,z);const p=new T.Mesh(new T.PlaneGeometry(.86,2.2),_rcGr);p.position.set(x+.04,1.1,z);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);
+ (s.doors=s.doors||[]).push({p:[x,0,z],n:[1,0],t:'lift'});}
+SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic reception room D deck',c:[-1,1.6,0],r:22,spawn:[7,0,0,PI/2],build(g){
+ const w=18,d=12,h=3.1,R=RC;room(w,h,d,whiteT,carpetP,g,0,0);
+ /* tapete com padrão discreto (cor e desenho exatos não documentados) */
+ floorOver(g,w,d,0,0,ctex(128,128,(c,W,H)=>{c.fillStyle='#5a2e26';c.fillRect(0,0,W,H);c.strokeStyle='#7a4a34';c.lineWidth=3;c.strokeRect(10,10,W-20,H-20);c.fillStyle='#6e3c2e';c.beginPath();c.arc(W/2,H/2,18,0,PI*2);c.fill();
+  c.strokeStyle='#8a5a3c';c.lineWidth=2;c.beginPath();c.moveTo(W/2,14);c.lineTo(W-14,H/2);c.lineTo(W/2,H-14);c.lineTo(14,H/2);c.closePath();c.stroke();}),1.4).position.y=.002;
+ /* forro em painéis: inteiro à ré do poço, e só nas faixas laterais acima do poço da escada */
+ strapCeil(g,9-R.foot,d,(R.foot+9)/2,h-.02,0);
+ strapCeil(g,R.foot+9,d/2-R.well,(-9+R.foot)/2,h-.02,(R.well+d/2)/2);strapCeil(g,R.foot+9,d/2-R.well,(-9+R.foot)/2,h-.02,-(R.well+d/2)/2);
  /* tapetes sob os grupos de poltronas */
- [[-4.5,-2.5],[-4.5,2.5],[1.5,-2.5],[1.5,2.5]].forEach(p=>floorOver(g,3.2,2.4,p[0],p[1],carpetG,1.6));
- /* janelas de vidro chumbado nas duas paredes laterais (vidro iluminado por trás, como no salão de jantar) */
+ [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach(p=>floorOver(g,2.8,2.4,p[0],p[1],carpetG,1.6));
  [-6,-2,2,6].forEach(x=>{win(g,x,1.8,d/2-.03,PI,1.3,1.8);win(g,x,1.8,-d/2+.03,0,1.3,1.8);});
- /* pé da escadaria: degraus até a porta da Grande Escadaria, com corrimãos */
- const oak=km(0x8a5a2c);for(let i=0;i<4;i++)pc(g,bx(.32,.17*(i+1),4),oak,-w/2+.25+(3-i)*.32,.085*(i+1),0);
- balustrade([[-w/2+1.45,0,-2.1,-w/2+.15,.68,-2.1],[-w/2+1.45,0,2.1,-w/2+.15,.68,2.1]],g,km(0x6e4220));
- /* poltronas, sofás, mesinhas e palmeiras em vasos */
- [[-4.5,-2.5],[-4.5,2.5],[1.5,-2.5],[1.5,2.5]].forEach((p,i)=>{grp(g,p[0],p[1],4,i%2?GRN:0x8a5a3a,MAHc,1.05);});
- [[-1.5,-d/2+.5,0],[-1.5,d/2-.5,PI],[4.6,-d/2+.5,0],[4.6,d/2-.5,PI]].forEach(p=>sofa(g,p[0],p[2]?p[1]:p[1],p[2],GRN,2));
- [[-7.6,-5],[-7.6,5],[7.5,-5],[-1.5,0]].forEach(p=>palm(g,p[0],p[1]));
- [-5,0,5].forEach(x=>lamp(x,h-.1,0,g,.9,16));},
- /* piso: a área dos degraus fica de fora do piso plano para o visitante subir degrau a degrau (17 cm cada) até a porta da escadaria */
- surf:[[-7.63,8.6,-5.6,5.6,0],[-8.6,-7.63,-5.6,-1.95,0],[-8.6,-7.63,1.95,5.6,0],[-8.95,-7.63,-1.95,1.95,p=>.17*(Math.max(0,Math.min(3,Math.floor((-7.63-p.x)/.32)))+1)]]};
-/* a sala de recepção ficava ao pé da Grande Escadaria: os degraus sobem até a porta que leva a ela */
-enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,-2.5,-1,0,'jantar');addDoor(g,s,9,0,2.5,-1,0,'lift');addDoor(g,s,-9,.68,0,1,0,'escadaria');pc(g,bx(.3,.68,4),km(0x8a5a2c),-8.85,.34,0);});
+ /* ---- escadaria ---- */
+ const oak=km(0x6a4220),oakD=km(0x4a2c14),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
+ const wallM=new T.MeshStandardMaterial({map:wm,side:DS,roughness:.7});wm.repeat.set(3.2,4);
+ /* lance central: 9 degraus de 17,2 cm, do piso (x −5,2) até o patamar (x −7,8), largura 2,9 m */
+ for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.cw*2),oak,R.foot-R.run*(i+.5),hh/2,0);pc(g,bx(R.run+.02,.012,R.cw*2+.02),oakD,R.foot-R.run*(i+.5)+.01,hh+.006,0);}
+ /* patamar junto à antepara de vante */
+ pc(g,bx(9+R.land,R.yL-.06,R.sz1*2),pan,(-9+R.land)/2,(R.yL-.06)/2,0);pc(g,bx(9+R.land,.06,R.sz1*2),oak,(-9+R.land)/2,R.yL-.03,0);
+ /* lances laterais: do patamar sobem em direção à popa até o convés C */
+ [-1,1].forEach(sd=>{const zc=sd*(R.sz0+R.sz1)/2,wz=R.sz1-R.sz0;for(let i=0;i<R.n;i++){const hh=R.yL+R.rise*(i+1),xx=R.land+R.run*(i+.5);pc(g,bx(R.run,hh-R.rise,wz),pan,xx,(hh-R.rise)/2,zc);pc(g,bx(R.run,R.rise,wz),oak,xx,hh-R.rise/2,zc);pc(g,bx(R.run+.02,.012,wz+.02),oakD,R.land+R.run*(i+.5)-.01,hh+.006,zc);}
+  /* vão entre o lance central e o lateral: fechado por baixo, como na escada real */
+  for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.sz0-R.cw),oakD,R.foot-R.run*(i+.5),hh/2,sd*(R.cw+R.sz0)/2);}
+ });
+ /* faixa do convés C ao topo dos lances laterais (x −5,2…−4,2) */
+ pc(g,bx(1,.06,R.well*2),km(0x5a2e26),R.foot+.5,R.yC-.03,0);
+ /* paredes do poço da escada (painéis brancos), abertas até o forro do convés C */
+ [-1,1].forEach(sd=>{wall(9+R.foot,R.top,wallM,(-9+R.foot)/2,R.top/2,sd*R.well,0,g);wall(1,R.top-R.yC,wallM,R.foot+.5,R.yC+(R.top-R.yC)/2,sd*R.well,0,g);});
+ wall(R.well*2,R.top-h,wallM,-9+.01,h+(R.top-h)/2,0,PI/2,g);
+ wall(R.well*2,R.top-R.yC,wallM,R.foot+1,R.yC+(R.top-R.yC)/2,0,-PI/2,g);
+ {const c=new T.Mesh(new T.PlaneGeometry(9+R.foot+1,R.well*2),M(0xf2eee2));c.rotation.x=PI/2;c.position.set((-9+R.foot+1)/2,R.top,0);g.add(c);}
+ /* borda do piso do convés C vista de baixo (viga) */
+ pc(g,bx(.25,.3,R.well*2),km(0xeeeae0),R.foot+.12,h-.15,0);
+ /* balaustradas de ferro forjado com corrimão de carvalho */
+ balustrade([[R.foot,0,-R.cw-.04,R.land,R.yL,-R.cw-.04],[R.foot,0,R.cw+.04,R.land,R.yL,R.cw+.04],
+  [R.land,R.yL,-R.sz0+.04,R.foot,R.yC,-R.sz0+.04],[R.land,R.yL,R.sz0-.04,R.foot,R.yC,R.sz0-.04],
+  [R.land,R.yL,-R.cw-.04,R.land,R.yL,-R.sz0+.04],[R.land,R.yL,R.cw+.04,R.land,R.yL,R.sz0-.04],
+  [R.foot+.04,R.yC,-R.sz0+.04,R.foot+.04,R.yC,R.sz0-.04]],g,oakD);
+ /* corrimão encostado nas paredes externas dos lances laterais */
+ [-1,1].forEach(sd=>rod(V(R.land,R.yL+.9,sd*(R.well-.05)),V(R.foot,R.yC+.9,sd*(R.well-.05)),.03,.03,oakD,g,6));
+ /* colunas decorativas nos cantos do poço e no meio da sala */
+ [[-4.9,-3.55],[-4.9,3.55],[2.6,-2.3],[2.6,2.3]].forEach(p=>colm(g,p[0],p[1],h,0xeeeae0));
+ /* candelabro de 21 lâmpadas no pé da escadaria */
+ rcCandelabra(g,R.foot+.15,-R.cw-.35);
+ /* tapeçaria na parede em frente à escada (antepara de ré, entre as portas do salão de jantar) */
+ {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
+  pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
+ /* placas: identificam a transição de museu e o que não foi reconstruído */
+ rcPlaque(g,['Convés C — Grande Escadaria','transição do museu: siga para subir'],R.foot+.97,R.yC+1.7,0,-PI/2,1.5,.32);
+ rcPlaque(g,['Escada para o convés E','lance estreito — não reconstruído'],-7.1,1.6,-R.well-.02,PI,1.1,.26);
+ rcPlaque(g,['Elevadores da 1ª classe','posição aproximada'],-8.97,2.55,4.55,PI/2,1.1,.24);
+ /* poltronas de vime, sofás, mesinhas e palmeiras */
+ [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach((p,i)=>grp(g,p[0],p[1],4,i%2?WICK:0xb79a68,MAHc,1.0));
+ [[-1.5,-d/2+.5,0],[-1.5,d/2-.5,PI],[4.6,-d/2+.5,0],[4.6,d/2-.5,PI]].forEach(p=>sofa(g,p[0],p[1],p[2],GRN,2));
+ [[8.3,-5.3],[-4.3,5.4],[-4.3,-5.4]].forEach(p=>palm(g,p[0],p[1]));
+ [-3.2,1.2,5.6].forEach(x=>lamp(x,h-.1,0,g,.9,16));lamp(-7,R.top-.1,0,g,.8,12);lamp(-7.2,h-.1,4.7,g,.5,8);lamp(-7.2,h-.1,-4.7,g,.4,8);},
+ /* piso: o poço da escada fica fora do piso plano; lance central e lances laterais degrau a degrau (17,2 cm), patamar contínuo
+    e faixa do convés C no topo */
+ surf:[[-5.2,8.6,-5.6,5.6,0],[-8.6,-5.2,-5.6,-3.45,0],[-8.6,-5.2,3.45,5.6,0],
+  [-7.8,-5.2,-1.4,1.4,p=>RC.rise*Math.max(1,Math.min(RC.n,Math.floor((RC.foot-p.x)/RC.run)+1))],
+  [-8.85,-7.8,-3.15,3.15,RC.yL],
+  [-7.8,-5.2,1.98,3.15,p=>RC.yL+RC.rise*Math.max(1,Math.min(RC.n,Math.floor((p.x-RC.land)/RC.run)+1))],
+  [-7.8,-5.2,-3.15,-1.98,p=>RC.yL+RC.rise*Math.max(1,Math.min(RC.n,Math.floor((p.x-RC.land)/RC.run)+1))],
+  [-5.2,-4.35,-3.15,-1.98,RC.yC],[-5.2,-4.35,1.98,3.15,RC.yC]]};
+/* portas: salão de jantar à ré (duas, ladeando a tapeçaria), elevadores à vante (três) e, no topo dos lances laterais, a transição
+   para a cena da Grande Escadaria — sem porta na parede: a passagem fica no próprio convés C */
+enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,-2.2,-1,0,'jantar');addDoor(g,s,9,0,2.2,-1,0,'jantar');[3.75,4.65,5.55].forEach(z=>rcLiftGate(g,s,-9,z));
+ [-1,1].forEach(sd=>s.doors.push({p:[-4.4,2.9,sd*2.55],n:[-1,0],t:'escadaria'}));});
 {const i=Object.keys(SETS).indexOf('recepcao');SETS.recepcao.O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);}
 DLBL.recepcao='Sala de recepção';
 LIFT.forEach(q=>{if(q[0]==='D'){q[1]='Convés D — sala de recepção e salão de jantar';q[2]='recepcao';}});
