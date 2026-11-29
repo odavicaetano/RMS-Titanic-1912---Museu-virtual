@@ -146,15 +146,9 @@ function pianoNote(m,at,dest,vg){if(!S.snd||!ac())return;const a=AC,t=at!=null?M
  ui.addEventListener('pointerdown',e=>e.stopPropagation());ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;
   if(k==='go')pianoEnter(PNO.last);else if(k==='x'){ui.classList.remove('show');}else if(k==='out')pianoExit();else if(k==='outk'){pianoExit(false,true);trkUI();}else if(k==='play')pianoSongPlay();else if(k==='pause')pianoSongPause();});
  ui.addEventListener('change',e=>{if(e.target.matches('[data-p="choose"]')){const playing=PNO.songPlaying;pianoSongStop();PNO.songId=e.target.value;pianoUI('lock');if(playing)pianoSongPlay();}});}
-function pianoUI(mode){const u=PNO.ui;clearTimeout(PNO.uiT);if(!mode){u.classList.remove('show');return;}u.classList.toggle('inv',mode==='invite');
+function pianoUI(mode){const u=PNO.ui;clearTimeout(PNO.uiT);if(!mode){u.classList.remove('show');return;}u.classList.toggle('inv',mode==='invite');u.classList.toggle('plm',mode!=='invite');
  if(mode==='invite'){u.innerHTML='<button data-p="go"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:6px"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Tocar o piano</button><button class="sec" data-p="x" aria-label="Fechar">✕</button>';PNO.uiT=setTimeout(()=>{if(!S.pianoLock)u.classList.remove('show');},12000);}
- else{const opts=trkOptions(PNO.songId);
-  const playIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l12-8z"/></svg>';
-  const pauseIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
-  u.innerHTML='<select data-p="choose" aria-label="Escolher música">'+opts+'</select>'+
-   '<button class="sec pnoPlay" data-p="play" aria-label="Reproduzir ou continuar música"'+(PNO.songPlaying?' disabled':'')+'>'+playIcon+'<span>Play</span></button>'+
-   '<button class="sec pnoPlay" data-p="pause" aria-label="Pausar música"'+(!PNO.songPlaying?' disabled':'')+'>'+pauseIcon+'<span>Pausar</span></button>'+
-   (MUS.inst==='piano'&&MUS.state!=='idle'?'<button class="sec" data-p="outk">Sair e continuar tocando</button><button data-p="out">Parar e sair</button>':'<button data-p="out">Sair do piano</button>')+'<small>Toque nas teclas para tocar</small>';}
+ else{u.classList.add('plm');u.innerHTML=trkPlayer('piano',PNO.songId,'Toque nas teclas para tocar');}
  u.classList.add('show');}
  /* nota → [malha, índice] para o teclado do computador */
 function pianoFind(a,m){for(const o of a.userData.keys){const L=o.userData.pkey;for(let i=0;i<L.length;i++)if(L[i][0]===m)return [o,i];}return null;}

@@ -131,7 +131,7 @@ function strGlide(to,ms){const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=per
 function strEnter(role){if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();
  if(!S.fp){const s=SETS.recepcao;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
- if(role&&!(MUS.state!=='idle'&&MUS.inst!=='piano'))STR.form=role==='vc'?'violoncelo':role==='v1'||role==='v2'?'violino':STR.form;
+
  S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();
  const O=SETS.recepcao.O,eye=new T.Vector3(O.x+4.15,O.y,O.z+2.55),tg=new T.Vector3(O.x+6.35,O.y+.75,O.z+4.0),d=tg.clone().sub(eye);
  F.fovT=cam.aspect<.85?70:cam.aspect<1.2?60:52;strGlide({p:eye,yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(tg.y-(O.y+1.62),Math.hypot(d.x,d.z))},850);strUI();trkUI();}
@@ -139,17 +139,11 @@ function strExit(quiet,keep){if(!S.strLock)return;cancelAnimationFrame(STR.glide
  const p=STR.prev;if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 const STR_FORMS=[['violino','Violino solo'],['violoncelo','Violoncelo solo'],['cordas','Conjunto de cordas']];
 function strPlaying(){return MUS.state!=='idle'&&MUS.inst!=='piano';}
-function strUI(){const u=PNO.ui;if(!S.strLock||!u)return;clearTimeout(PNO.uiT);u.classList.remove('inv');
- const playIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l12-8z"/></svg>',pauseIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
- const pl=MUS.state==='playing'&&MUS.inst!=='piano';
- u.innerHTML='<select data-s="song" aria-label="Escolher música">'+trkOptions(STR.songId)+'</select><select data-s="form" aria-label="Escolher instrumento ou formação">'+STR_FORMS.map(f=>'<option value="'+f[0]+'"'+(f[0]===STR.form?' selected':'')+'>'+f[1]+'</option>').join('')+'</select>'+
-  '<button class="sec pnoPlay" data-s="play" aria-label="Reproduzir ou continuar"'+(pl?' disabled':'')+'>'+playIcon+'<span>Play</span></button><button class="sec pnoPlay" data-s="pause" aria-label="Pausar"'+(!pl?' disabled':'')+'>'+pauseIcon+'<span>Pausar</span></button>'+
-  (strPlaying()?'<button class="sec" data-s="outk">Sair e continuar tocando</button><button data-s="out">Parar e sair</button>':'<button data-s="out">Sair</button>')+'<small>Conjunto de cordas · arranjo sintetizado a partir das partituras do piano</small>';u.classList.add('show');}
-function strPlay(){const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;trkPlay(STR.songId,STR.form,{});}
+function strUI(){const u=PNO.ui;if(!S.strLock||!u)return;clearTimeout(PNO.uiT);u.classList.remove('inv');u.classList.add('plm');u.innerHTML=trkPlayer('cordas',STR.songId,'Conjunto de cordas · dois violinos e violoncelo');u.classList.add('show');}
+function strPlay(){STR.form='cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;trkPlay(STR.songId,STR.form,{});}
 /* toque num instrumento enquanto no modo: escolhe a formação correspondente */
 const _sr=new T.Raycaster(),_sn=new T.Vector2();
-function strTap(x,y){const r=cv.getBoundingClientRect();_sn.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);_sr.setFromCamera(_sn,cam);const h=_sr.intersectObject(STR.grp,true)[0];if(!h)return;let p=h.object;while(p&&!p.userData.cordas)p=p.parent;const role=p&&p.userData.cordas;
- if(!role||role==='all')return;const f=role==='vc'?'violoncelo':'violino';if(f===STR.form)return;STR.form=f;if(strPlaying()&&MUS.state==='playing'){trkPlay(STR.songId,STR.form,{});}strUI();}
+function strTap(){/* toque nos instrumentos com o player aberto: sem efeito (sempre o conjunto) */}
 {const u=()=>PNO.ui;setTimeout(()=>{const ui=u();if(!ui)return;
  ui.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.tagName==='SELECT')return;const k=b.dataset.s;
   if(k==='play')strPlay();else if(k==='pause')trkPause();else if(k==='out')strExit();else if(k==='outk')strExit(false,true);});
