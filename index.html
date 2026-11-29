@@ -2443,8 +2443,8 @@ setTimeout(()=>{const u=PNO.ui;if(!u)return;
  u.addEventListener('keydown',e=>{const p=e.target.closest('.pl-song-picker');if(!p)return;const list=p.querySelector('.pl-song-list');if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();trkMenuOpen(p,false,true);return;}if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;e.preventDefault();if(list.hidden){trkMenuOpen(p,true,true);return;}const a=Array.from(list.querySelectorAll('button')),i=a.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?a.length-1:e.key==='ArrowDown'?Math.min(a.length-1,i+1):Math.max(0,i-1);a[n]?.focus();});
  document.addEventListener('pointerdown',e=>{const p=u.querySelector('.pl-song-picker');if(p&&!p.contains(e.target))trkMenuOpen(p,false,false);
   if(!e.isPrimary||e.button!==0||!u.classList.contains('show')||!u.classList.contains('plm')||!trkLocked()||u.contains(e.target))return;
-  /* Teclas reais do piano continuam interativas; toque no resto da cena fecha o instrumento. */
-  if(S.pianoLock&&e.target===cv&&PNO.cur&&pianoRay(e))return;
+  /* No piano, qualquer toque fora do player mantém o modo interativo; só as cordas fecham por toque externo. */
+  if(S.pianoLock)return;
   if(e.target===cv){e.preventDefault();e.stopImmediatePropagation();}trkDismiss();
  },true);
  u.addEventListener('focusout',e=>{const p=e.target.closest('.pl-song-picker');if(p&&e.relatedTarget&&!p.contains(e.relatedTarget))trkMenuOpen(p,false,false);});
