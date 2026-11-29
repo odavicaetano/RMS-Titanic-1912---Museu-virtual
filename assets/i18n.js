@@ -2,6 +2,8 @@
 (function(){
 'use strict';
 const catalog={
+"Digite seu nome":["Enter your name","Escribe tu nombre","Cuir isteach d’ainm"],
+"Ex.: John Smith":["e.g. John Smith","p. ej. John Smith","m.sh. John Smith"],
  "Idioma": [
   "Language",
   "Idioma",
@@ -3301,6 +3303,356 @@ const catalog={
   "Engines reversed; turbine stopped.",
   "Máquinas invertidas; turbina parada.",
   "Innill droim ar ais; tuirbín stoptha."
+ ],
+ "RMS Titanic — Gerador de Ingressos": [
+  "RMS Titanic — Ticket Generator",
+  "RMS Titanic — Generador de billetes",
+  "RMS Titanic — Gineadóir ticéad"
+ ],
+ "RMS Titanic · Ingressos White Star Line": [
+  "RMS Titanic · White Star Line tickets",
+  "RMS Titanic · Billetes White Star Line",
+  "RMS Titanic · Ticéid White Star Line"
+ ],
+ "Escolha um passageiro histórico ou digite um nome livre e baixe o ingresso de 1912 em PNG com bordas recortadas e transparência real.": [
+  "Choose a historical passenger or enter your own name and download a 1912 ticket as a PNG with cut-out edges and true transparency.",
+  "Elige un pasajero histórico o escribe un nombre libre y descarga el billete de 1912 en PNG con bordes recortados y transparencia real.",
+  "Roghnaigh paisinéir stairiúil nó cuir isteach d'ainm féin agus íoslódáil ticéad 1912 mar PNG le himill ghearrtha agus fíor-thrédhearcacht."
+ ],
+ "Personalizar": [
+  "Customise",
+  "Personalizar",
+  "Saincheap"
+ ],
+ "Tipo de nome": [
+  "Name type",
+  "Tipo de nombre",
+  "Cineál ainm"
+ ],
+ "Passageiro histórico": [
+  "Historical passenger",
+  "Pasajero histórico",
+  "Paisinéir stairiúil"
+ ],
+ "Nome livre": [
+  "Custom name",
+  "Nombre libre",
+  "Ainm saincheaptha"
+ ],
+ "Sortear": [
+  "Random selection",
+  "Sortear",
+  "Roghnaigh go randamach"
+ ],
+ "Tanto faz": [
+  "Anyone",
+  "Cualquiera",
+  "Duine ar bith"
+ ],
+ "Mulher": [
+  "Woman",
+  "Mujer",
+  "Bean"
+ ],
+ "Homem": [
+  "Man",
+  "Hombre",
+  "Fear"
+ ],
+ "Criança": [
+  "Child",
+  "Niño/a",
+  "Páiste"
+ ],
+ "“Criança”: passageiros com menos de 18 anos.": [
+  "“Child”: passengers under 18.",
+  "«Niño/a»: pasajeros menores de 18 años.",
+  "“Páiste”: paisinéirí faoi 18 mbliana."
+ ],
+ "Sortear outro passageiro": [
+  "Draw another passenger",
+  "Sortear otro pasajero",
+  "Roghnaigh paisinéir eile"
+ ],
+ "Escolher passageiro": [
+  "Choose passenger",
+  "Elegir pasajero",
+  "Roghnaigh paisinéir"
+ ],
+ "Buscar pelo nome": [
+  "Search by name",
+  "Buscar por nombre",
+  "Cuardaigh de réir ainm"
+ ],
+ "Ex.: Allison, Astor, Andrews…": [
+  "E.g. Allison, Astor, Andrews…",
+  "Ej.: Allison, Astor, Andrews…",
+  "M.sh. Allison, Astor, Andrews…"
+ ],
+ "Tratamento": [
+  "Title",
+  "Tratamiento",
+  "Teideal"
+ ],
+ "Homem (Mr)": [
+  "Man (Mr)",
+  "Hombre (Mr)",
+  "Fear (Mr)"
+ ],
+ "Mulher casada (Mrs)": [
+  "Married woman (Mrs)",
+  "Mujer casada (Mrs)",
+  "Bean phósta (Mrs)"
+ ],
+ "Mulher solteira (Miss)": [
+  "Unmarried woman (Miss)",
+  "Mujer soltera (Miss)",
+  "Bean neamhphósta (Miss)"
+ ],
+ "Menino (Master)": [
+  "Boy (Master)",
+  "Niño (Master)",
+  "Buachaill (Master)"
+ ],
+ "Enter your name": [
+  "Enter your name",
+  "Escribe tu nombre",
+  "Cuir isteach d'ainm"
+ ],
+ "e.g. John Smith": [
+  "e.g. John Smith",
+  "p. ej. John Smith",
+  "m.sh. John Smith"
+ ],
+ "Nome livre: não é associado a nenhum passageiro histórico.": [
+  "Custom name: not linked to a historical passenger.",
+  "Nombre libre: no está asociado a ningún pasajero histórico.",
+  "Ainm saincheaptha: níl sé nasctha le paisinéir stairiúil."
+ ],
+ "Classe": [
+  "Class",
+  "Clase",
+  "Rang"
+ ],
+ "Embarque": [
+  "Port of embarkation",
+  "Embarque",
+  "Calafort bordála"
+ ],
+ "Dia (abril)": [
+  "Day (April)",
+  "Día (abril)",
+  "Lá (Aibreán)"
+ ],
+ "Pré-visualização": [
+  "Preview",
+  "Vista previa",
+  "Réamhamharc"
+ ],
+ "Ingresso do RMS Titanic": [
+  "RMS Titanic ticket",
+  "Billete del RMS Titanic",
+  "Ticéad RMS Titanic"
+ ],
+ "Baixar PNG": [
+  "Download PNG",
+  "Descargar PNG",
+  "Íoslódáil PNG"
+ ],
+ "PNG 3000 × 1500 px · fundo e furos da borda transparentes (o xadrez acima é só a visualização).": [
+  "PNG 3000 × 1500 px · transparent background and edge holes (the checkerboard above is only a preview).",
+  "PNG 3000 × 1500 px · fondo y perforaciones transparentes (el damero es solo una vista previa).",
+  "PNG 3000 × 1500 px · cúlra agus poill imeall trédhearcach (níl sa phatrún cearnógach ach réamhamharc)."
+ ],
+ "Informações históricas": [
+  "Historical information",
+  "Información histórica",
+  "Eolas stairiúil"
+ ],
+ "Ingresso com nome livre: nenhum passageiro histórico está associado a este nome. Volte para “Passageiro histórico” para ver informações reais.": [
+  "Custom-name ticket: no historical passenger is associated with this name. Return to “Historical passenger” to see real records.",
+  "Billete con nombre libre: ningún pasajero histórico está asociado a este nombre. Vuelve a «Pasajero histórico» para consultar datos reales.",
+  "Ticéad le hainm saincheaptha: níl paisinéir stairiúil nasctha leis an ainm seo. Fill ar “Paisinéir stairiúil” chun fíorthuairiscí a fheiceáil."
+ ],
+ "Sobreviveu ao naufrágio": [
+  "Survived the sinking",
+  "Sobrevivió al naufragio",
+  "Mhair an dul faoi"
+ ],
+ "Faleceu no naufrágio": [
+  "Died in the sinking",
+  "Falleció en el naufragio",
+  "Fuair bás sa longbhriseadh"
+ ],
+ "Registro na lista": [
+  "List entry",
+  "Registro en la lista",
+  "Iontráil ar an liosta"
+ ],
+ "Idade": [
+  "Age",
+  "Edad",
+  "Aois"
+ ],
+ "Tripulação (a lista não atribui classe de passageiro)": [
+  "Crew (the list does not assign a passenger class)",
+  "Tripulación (la lista no asigna clase de pasajero)",
+  "Foireann (ní shanntar rang paisinéara sa liosta)"
+ ],
+ "Departamento": [
+  "Department",
+  "Departamento",
+  "Roinn"
+ ],
+ "Observação na lista": [
+  "Note in the list",
+  "Observación en la lista",
+  "Nóta sa liosta"
+ ],
+ "Apelido na lista": [
+  "Nickname in the list",
+  "Apodo en la lista",
+  "Leasainm sa liosta"
+ ],
+ "Destino no naufrágio": [
+  "Fate in the sinking",
+  "Destino en el naufragio",
+  "Cinniúint sa longbhriseadh"
+ ],
+ "Nome, classe, idade, descrição e destino vêm da lista anexada. Embarque, dia e número do bilhete são apenas parte do ingresso e não são dados históricos deste passageiro.": [
+  "Name, class, age, description and fate come from the supplied list. Port, day and ticket number are only part of the ticket design, not historical data for this passenger.",
+  "Nombre, clase, edad, descripción y destino proceden de la lista adjunta. Puerto, día y número de billete son parte del diseño y no datos históricos de este pasajero.",
+  "Tagann ainm, rang, aois, cur síos agus cinniúint ón liosta a soláthraíodh. Níl sa chalafort, lá ná uimhir ticéid ach cuid de dhearadh an ticéid, ní sonraí stairiúla an phaisinéara seo."
+ ],
+ "Definida automaticamente pela lista de passageiros.": [
+  "Automatically set by the passenger list.",
+  "Definida automáticamente por la lista de pasajeros.",
+  "Socraithe go huathoibríoch de réir liosta na bpaisinéirí."
+ ],
+ "Tripulação não tem classe na lista — escolha o modelo do ingresso.": [
+  "Crew have no class in the list; choose a ticket design.",
+  "La tripulación no tiene clase en la lista; elige el modelo del billete.",
+  "Níl rang ag an bhfoireann sa liosta; roghnaigh dearadh ticéid."
+ ],
+ "Tripulação": [
+  "Crew",
+  "Tripulación",
+  "Foireann"
+ ],
+ "Nenhum passageiro encontrado na lista.": [
+  "No passenger found in the list.",
+  "No se encontró ningún pasajero en la lista.",
+  "Níor aimsíodh paisinéir ar an liosta."
+ ],
+ "Sobreviveu": [
+  "Survived",
+  "Sobrevivió",
+  "Mhair"
+ ],
+ "Faleceu": [
+  "Died",
+  "Falleció",
+  "Fuair bás"
+ ],
+ "Departamento de serviços, comissários e telégrafo": [
+  "Service, purser and wireless department",
+  "Departamento de servicios, sobrecargos y telegrafía",
+  "Roinn seirbhísí, pursára agus teileagrafaíochta"
+ ],
+ "Departamento de engenharia e máquinas": [
+  "Engineering and engine department",
+  "Departamento de ingeniería y máquinas",
+  "Roinn innealtóireachta agus inneall"
+ ],
+ "Comando e oficiais de convés": [
+  "Command and deck officers",
+  "Mando y oficiales de cubierta",
+  "Ceannas agus oifigigh deice"
+ ],
+ "Banda do titanic": [
+  "Titanic’s band",
+  "Banda del Titanic",
+  "Banna ceoil an Titanic"
+ ],
+ "Música tocando": [
+  "Music playing",
+  "Música en reproducción",
+  "Ceol á sheinm"
+ ],
+ "Música tocando: abrir controles": [
+  "Music playing: open controls",
+  "Música en reproducción: abrir controles",
+  "Ceol á sheinm: oscail na rialtáin"
+ ],
+ "Música em reprodução": [
+  "Music playing",
+  "Música en reproducción",
+  "Ceol á sheinm"
+ ],
+ "Pausar ou continuar": [
+  "Pause or resume",
+  "Pausar o continuar",
+  "Cuir ar sos nó lean ar aghaidh"
+ ],
+ "Parar a música": [
+  "Stop music",
+  "Detener música",
+  "Stop an ceol"
+ ],
+ "Voltar ao instrumento": [
+  "Return to instrument",
+  "Volver al instrumento",
+  "Fill ar an uirlis"
+ ],
+ "Escolher música": [
+  "Choose music",
+  "Elegir música",
+  "Roghnaigh ceol"
+ ],
+ "Tocar": [
+  "Play",
+  "Tocar",
+  "Seinn"
+ ],
+ "Piano": [
+  "Piano",
+  "Piano",
+  "Pianó"
+ ],
+ "Violino": [
+  "Violin",
+  "Violín",
+  "Veidhlín"
+ ],
+ "Violoncelo": [
+  "Cello",
+  "Violonchelo",
+  "Dordveidhil"
+ ],
+ "Conjunto de cordas": [
+  "String ensemble",
+  "Conjunto de cuerdas",
+  "Ceolfhoireann téad"
+ ],
+ "Conjunto de cordas · dois violinos e violoncelo": [
+  "String ensemble · two violins and cello",
+  "Conjunto de cuerdas · dos violines y violonchelo",
+  "Ceolfhoireann téad · dhá veidhlín agus dordveidhil"
+ ],
+ "pausado": [
+  "paused",
+  "en pausa",
+  "ar sos"
+ ],
+ "carregando": [
+  "loading",
+  "cargando",
+  "á luchtú"
+ ],
+ "Manual": [
+  "Manual",
+  "Manual",
+  "Lámhleabhar"
  ]
 };
 const codes=['en','es','ga'], supported=['pt',...codes];
@@ -3317,10 +3669,11 @@ const regions=[["es",[[[[-68.634,-52.636],[-68.25,-53.1],[-67.75,-53.85],[-66.45
 function insideRing(x,y,r){let ok=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[c,d]=r[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)ok=!ok;}return ok;}
 function regionLanguage(lat,lon){for(const [lang,polys] of regions){if(polys.some(p=>insideRing(lon,lat,p[0])&&!p.slice(1).some(r=>insideRing(lon,lat,r))))return lang;}return 'en';}
 let geoLang=null;try{const g=sessionStorage.getItem('titanic.geoLocale');if(supported.includes(g))geoLang=g;}catch(_){}
-const lang=choice==='auto'?(geoLang||auto()):choice, ix=codes.indexOf(lang);
+const inherited=(()=>{try{const l=new URLSearchParams(location.search).get('lang');return supported.includes(l)?l:null;}catch(_){return null;}})();
+const lang=inherited||(choice==='auto'?(geoLang||auto()):choice), ix=codes.indexOf(lang);
 function gps(manual){if(!navigator.geolocation){if(manual)alert(tr('Localização indisponível. Mantivemos o idioma atual.'));return;}
  navigator.geolocation.getCurrentPosition(p=>{const c=regionLanguage(p.coords.latitude,p.coords.longitude);try{sessionStorage.setItem('titanic.geoLocale',c);if(manual){localStorage.removeItem('titanic.locale');sessionStorage.setItem('titanic.locale.reopen','1');}}catch(_){return;}if(choice!=='auto'||c!==lang||manual)location.reload();},()=>{if(manual)alert(tr('Localização indisponível. Mantivemos o idioma atual.'));},{enableHighAccuracy:false,timeout:8000,maximumAge:600000});}
-if(choice==='auto'&&!geoLang&&navigator.permissions&&navigator.geolocation){navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')gps(false);}).catch(()=>{});}
+if(!inherited&&choice==='auto'&&!geoLang&&navigator.permissions&&navigator.geolocation){navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')gps(false);}).catch(()=>{});}
 
 const lower=new Map(Object.keys(catalog).map(k=>[k.toLocaleLowerCase('pt'),k]));
 function tr(v){if(typeof v!=='string'||ix<0||!v.trim())return v;const k=v.trim(), exact=catalog[k];let t=exact&&exact[ix];
@@ -3334,11 +3687,15 @@ function tr(v){if(typeof v!=='string'||ix<0||!v.trim())return v;const k=v.trim()
  if(!t&&k.startsWith('Ordem confirmada: “')){const m=k.match(/^Ordem confirmada: “(.+?)” \((.+?)\)\. Os maquinistas ajustam as válvulas\.(.*)$/);if(m)t=tr('Ordem confirmada')+': “'+tr(m[1])+'” ('+m[2]+'). '+tr('Os maquinistas ajustam as válvulas.')+(m[3]?' '+tr(m[3].trim()):'');}
  if(!t&&/^\d+° a (boreste|bombordo)$/.test(k))t=k.replace(/ a (boreste|bombordo)$/,(_,v)=>' '+tr(v));
  if(!t&&k.startsWith('Telégrafo: ')){const m=k.match(/^Telégrafo: (.*?) — (.*)$/);if(m)t=({en:'Telegraph',es:'Telégrafo',ga:'Teileagraf'})[lang]+': '+m[1]+' · '+tr(m[2]);}
+ if(!t&&/^\d+ (anos?|mes(?:es)?)$/.test(k)){const m=k.match(/^(\d+) (.+)$/),n=+m[1],month=m[2].startsWith('m');t=lang==='en'?n+' '+(month?(n===1?'month':'months'):(n===1?'year':'years')):lang==='es'?n+' '+(month?(n===1?'mes':'meses'):(n===1?'año':'años')):n+' '+(month?(n===1?'mhí':'mí'):(n===1?'bhliain':'bliana'));}
+ if(!t&&/^\+\d+ resultados — refine a busca$/.test(k))t=k.replace('resultados — refine a busca',({en:'results — refine your search',es:'resultados — afina la búsqueda',ga:'toradh — cúngaigh an cuardach'})[lang]);
+ if(!t&&/ · (pausado|carregando)$/.test(k)){const m=k.match(/^(.*) · (pausado|carregando)$/);t=tr(m[1])+' · '+tr(m[2]);}
  if(!t&&k.startsWith('Porta: '))t=({en:'Door: ',es:'Puerta: ',ga:'Doras: '})[lang]+tr(k.slice(7));
  return t?v.replace(k,t):v;
 }
 function select(c){if(!supported.includes(c))return;try{if(c==='auto')localStorage.removeItem('titanic.locale');else localStorage.setItem('titanic.locale',c);sessionStorage.setItem('titanic.locale.reopen','1');}catch(_){}location.reload();}
-function picker(){return '<section class="langPicker"><h4>'+tr('Alterar idioma')+'</h4><div class="row">'+[['pt','🇧🇷','Português'],['en','🇬🇧','English'],['es','🇪🇸','Español'],['ga','🇮🇪','Gaeilge']].map(([c,flag,n])=>'<button type="button" class="btn'+(lang===c?' on':'')+'" data-lang="'+c+'" aria-pressed="'+(lang===c)+'"><span aria-hidden="true" style="font-size:16px;margin-right:5px">'+flag+'</span>'+n+'</button>').join('')+'</div></section>';}
+const flags={pt:'<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#009739"/><path d="M30 9 57 30 30 51 3 30Z" fill="#ffdf00"/><circle cx="30" cy="30" r="12" fill="#002776"/><path d="M18 27q12-4 24 7" stroke="#fff" stroke-width="2.8" fill="none"/><g fill="#fff"><circle cx="25" cy="33" r=".9"/><circle cx="32" cy="36" r=".9"/><circle cx="36" cy="30" r=".8"/></g></svg>',en:'<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#012169"/><path d="M-5-5 65 65M65-5-5 65" stroke="#fff" stroke-width="12"/><path d="M-5-5 65 65M65-5-5 65" stroke="#C8102E" stroke-width="4.5"/><path d="M30 0V60M0 30H60" stroke="#fff" stroke-width="19"/><path d="M30 0V60M0 30H60" stroke="#C8102E" stroke-width="11"/></svg>',es:'<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#AA151B"/><path d="M0 15H60V45H0Z" fill="#F1BF00"/><g transform="translate(17 22)"><path d="M0 0h13v12q-6.5 7-13 0Z" fill="#aa151b" stroke="#fff" stroke-width=".7"/><path d="M2 3h4v5H2zM7 9h4v3H7z" fill="#f1bf00"/><path d="M0-1 2-4 4-2 6-5 9-2 11-4 13-1Z" fill="#aa151b"/></g></svg>',ga:'<svg viewBox="0 0 60 60" aria-hidden="true"><path fill="#169B62" d="M0 0h20v60H0z"/><path fill="#fff" d="M20 0h20v60H20z"/><path fill="#FF883E" d="M40 0h20v60H40z"/></svg>'};
+function picker(){return '<section class="langPicker"><h4>'+tr('Alterar idioma')+'</h4><div class="langGrid">'+[['pt','Português'],['en','English'],['es','Español'],['ga','Gaeilge']].map(([c,n])=>'<button type="button" class="langOpt'+(lang===c?' on':'')+'" data-lang="'+c+'" title="'+n+'" aria-label="'+n+'" aria-pressed="'+(lang===c)+'"><span class="langFlag">'+flags[c]+'</span><span class="langName">'+n+'</span></button>').join('')+'</div></section>';}
 const attrs=['title','aria-label','aria-valuetext','placeholder','alt'];
 const doneText=new WeakMap();
 function textNode(n){if(!n.parentElement||n.parentElement.closest('script,style,textarea,code,pre,[data-lang]'))return;if(doneText.get(n)===n.nodeValue)return;const v=tr(n.nodeValue);doneText.set(n,v);if(v!==n.nodeValue)n.nodeValue=v;}
