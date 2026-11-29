@@ -1,5 +1,6 @@
-/* Service Worker — Titanic 3D. Estratégia Cache-First: tudo que já foi baixado vem do cache (carregamento imediato e uso offline);
-   o que não está no cache é buscado na rede e guardado. Para publicar uma nova versão, altere VERSION. */
+/* Service Worker — Titanic 3D. A página (navegação) vem da rede primeiro, para que uma publicação nova apareça já na primeira visita,
+   inclusive nos navegadores internos de aplicativos; sem rede em 4 s, usa a cópia guardada. Os demais arquivos (modelos, sons,
+   imagens, bibliotecas) vêm do cache primeiro (carregamento imediato e uso offline). Para publicar uma nova versão, altere VERSION. */
 const VERSION='v22';
 const CACHE='titanic3d-'+VERSION;
 const CORE=['./','index.html','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
@@ -24,6 +25,8 @@ async function ranged(req,res){const m=/bytes=(\d*)-(\d*)/.exec(req.headers.get(
  return new Response(b.slice(s,e+1),{status:206,statusText:'Partial Content',headers:{'Content-Type':res.headers.get('Content-Type')||'application/octet-stream','Content-Length':String(e-s+1),'Content-Range':'bytes '+s+'-'+e+'/'+n}});}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.protocol!=='http:'&&u.protocol!=='https:')return;
  e.respondWith((async()=>{const c=await caches.open(CACHE);
+  if(r.mode==='navigate'){try{const res=await Promise.race([fetch(r,{cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('lento')),4000))]);
+    if(res&&res.ok){try{await c.put(r.url,res.clone());await c.put('index.html',res.clone());}catch(_){}return res;}}catch(_){}}
   let hit=await c.match(r,{ignoreSearch:r.mode==='navigate'});
   if(!hit&&r.mode==='navigate')hit=await c.match('index.html')||await c.match('./');
   if(hit)return r.headers.has('range')?ranged(r,hit):hit;
