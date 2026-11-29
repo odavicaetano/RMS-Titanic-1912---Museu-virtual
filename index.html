@@ -3091,7 +3091,7 @@ function panelRoomWalk(b){if(b.dataset.walkPending)return;const [set,id]=b.datas
   else if(S.visit===target&&S.fp){S.fp=false;applyLook();}
   else{if(S.visit!==target)visit(set,id);if(!S.fp&&S.visit)startFP();}
   if(S.tab==='ficha'&&was!==S.visit){renderTab();}
-  syncWalkButtons();walkMotion($('#bWalk'));const current=$$('[data-walk-room]').find(q=>q.dataset.walkRoom===set+':'+id);if(current&&current!==b)walkMotion(current);
+  syncWalkButtons();walkMotion($('#bWalk'));const current=Array.from($('[data-walk-room]')).find(q=>q.dataset.walkRoom===set+':'+id);if(current&&current!==b)walkMotion(current);
  };
  /* No celular o painel é recolhido ao começar a andar: deixa a passada terminar antes disso. */
  if(window.innerWidth<900&&!walkRoomActive(set,id)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){b.dataset.walkPending='1';setTimeout(()=>{delete b.dataset.walkPending;run();},640);}else run();
