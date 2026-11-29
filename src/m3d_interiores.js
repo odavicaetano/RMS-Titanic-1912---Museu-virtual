@@ -47,7 +47,7 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  /* poltronas, sofás, mesinhas e palmeiras em vasos */
  [[-4.5,-2.5],[-4.5,2.5],[1.5,-2.5],[1.5,2.5]].forEach((p,i)=>{grp(g,p[0],p[1],4,i%2?GRN:0x8a5a3a,MAHc,1.05);});
  [[-1.5,-d/2+.5,0],[-1.5,d/2-.5,PI],[4.6,-d/2+.5,0],[4.6,d/2-.5,PI]].forEach(p=>sofa(g,p[0],p[2]?p[1]:p[1],p[2],GRN,2));
- [[-7.6,-5],[-7.6,5],[7.5,-5],[7.5,5],[-1.5,0]].forEach(p=>palm(g,p[0],p[1]));
+ [[-7.6,-5],[-7.6,5],[7.5,-5],[-1.5,0]].forEach(p=>palm(g,p[0],p[1]));
  [-5,0,5].forEach(x=>lamp(x,h-.1,0,g,.9,16));},
  surf:[[-8.6,8.6,-5.6,5.6,0]]};
 enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,-2.5,-1,0,'jantar');addDoor(g,s,9,0,2.5,-1,0,'lift');addDoor(g,s,-9,0,-4.5,1,0,'escadaria');});
@@ -116,19 +116,19 @@ function pianoUp(g,x,z,ry){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;
  wk.forEach((k,i)=>{m4.makeTranslation(k[1],KY,.235);wm.setMatrixAt(i,m4);});bk.forEach((k,i)=>{m4.makeTranslation(k[1],KY+.021,.19);bm.setMatrixAt(i,m4);});
  wm.userData.pkey=wk;bm.userData.pkey=bk;wm.userData.base=[KY,.235];bm.userData.base=[KY+.021,.19];a.add(wm,bm);part(a,'piano3');g.add(a);a.userData.keys=[wm,bm];wm.userData.pgrp=a;bm.userData.pgrp=a;return a;}
 /* tecla tocada: afunda 8 mm e volta; o som é sintetizado na hora */
-function pianoHit(o,id,lk){const L=o.userData.pkey;if(!L||id===undefined||!L[id])return false;pianoNote(L[id][0]);if(!lk&&!S.pianoLock){PNO.last=o.userData.pgrp;pianoUI('invite');}PNO.press.push({o:o,i:id,t:0});if(!PNO.raf)PNO.raf=requestAnimationFrame(pianoAnim);return true;}
+function pianoHit(o,id,lk,silent){const L=o.userData.pkey;if(!L||id===undefined||!L[id])return false;if(!silent)pianoNote(L[id][0]);if(!lk&&!S.pianoLock){PNO.last=o.userData.pgrp;pianoUI('invite');}PNO.press.push({o:o,i:id,t:0});if(!PNO.raf)PNO.raf=requestAnimationFrame(pianoAnim);return true;}
 function pianoAnim(){const m4=new T.Matrix4(),dt=1/60;PNO.press=PNO.press.filter(p=>{p.t+=dt;const b=p.o.userData.base,x=p.o.userData.pkey[p.i][1],d=p.t<.06?p.t/.06:p.t<.22?1:Math.max(0,1-(p.t-.22)/.1);m4.makeTranslation(x,b[0]-.008*d,b[1]);p.o.setMatrixAt(p.i,m4);p.o.instanceMatrix.needsUpdate=true;return p.t<.33;});PNO.raf=PNO.press.length?requestAnimationFrame(pianoAnim):0;}
 /* síntese de piano: duas cordas por nota levemente desafinadas, parciais inarmônicas com decaimento mais rápido nos agudos,
    filtro que escurece ao longo da nota, batida curta do martelo e abafador depois de ~1,6 s. Sem efeitos além de um pouco de sala. */
-function pianoNote(m){if(!S.snd||!ac())return;const a=AC,t=a.currentTime+.005,f=440*Math.pow(2,(m-69)/12),B=.00035*Math.pow(f/261.6,1.2);
+function pianoNote(m,at,dest,vg){if(!S.snd||!ac())return;const a=AC,t=at!=null?Math.max(a.currentTime+.003,at):a.currentTime+.005,f=440*Math.pow(2,(m-69)/12),B=.00035*Math.pow(f/261.6,1.2);
  PNO.voices=PNO.voices.filter(v=>v.end>a.currentTime);if(PNO.voices.length>=14){const v=PNO.voices.shift();try{v.g.gain.cancelScheduledValues(a.currentTime);v.g.gain.setTargetAtTime(0,a.currentTime,.03);}catch(_){}}
  const g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=.5;const br=Math.min(9000,f*9+600);lp.frequency.setValueAtTime(br,t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*2.2),t+1.4);
- const tau=Math.max(.35,Math.min(3.2,2.6*Math.sqrt(220/f))),hold=Math.min(1.6,tau*1.1),vol=.11*Math.min(1,Math.pow(261.6/f,.18));
+ const tau=Math.max(.35,Math.min(3.2,2.6*Math.sqrt(220/f))),hold=Math.min(1.6,tau*1.1),vol=.11*Math.min(1,Math.pow(261.6/f,.18))*(vg||1);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.setTargetAtTime(vol*.55,t+.004,.09);g.gain.setTargetAtTime(0,t+.25,tau);g.gain.setTargetAtTime(0,t+hold,.12);
  const n=f>1800?3:f>700?5:7;for(let k=1;k<=n;k++){const fk=k*f*Math.sqrt(1+B*k*k);if(fk>14000)break;[-1,1].forEach(sg=>{const o=a.createOscillator(),og=a.createGain();o.frequency.value=fk*(1+sg*.0004);og.gain.setValueAtTime(.5/Math.pow(k,1.35),t);og.gain.setTargetAtTime(0,t,tau/(1+.55*(k-1)));o.connect(og);og.connect(lp);o.start(t);o.stop(t+hold+.6);});}
  /* martelo: ruído curto filtrado */
  try{const nb=a.createBuffer(1,a.sampleRate*.03|0,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const ns=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain();ns.buffer=nb;nf.type='bandpass';nf.frequency.value=Math.min(5000,f*4+800);nf.Q.value=1.2;ng.gain.value=.05;ns.connect(nf);nf.connect(ng);ng.connect(lp);ns.start(t);}catch(_){}
- lp.connect(g);g.connect(out());try{const r=a.createGain();r.gain.value=.12;g.connect(r);r.connect(rev());}catch(_){}PNO.voices.push({g:g,end:t+hold+.6});}
+ lp.connect(g);g.connect(dest||out());try{const r=a.createGain();r.gain.value=.12;g.connect(r);r.connect(rev());}catch(_){}PNO.voices.push({g:g,end:t+hold+.6,mus:!!dest});}
 /* ---- modo piano: câmera travada diante do teclado para tocar (descoberto ao tocar uma tecla) ----
    Entrar: convite que aparece depois da primeira nota, ou botão na ficha do piano. Dentro: tocar/arrastar nas teclas (glissando),
    teclado do computador A S D F G H J K (brancas) e W E T Y U (pretas), ◀ ▶ mudam de oitava, Esc ou “Sair” devolvem a câmera. */
@@ -142,17 +142,17 @@ function pianoNote(m){if(!S.snd||!ac())return;const a=AC,t=a.currentTime+.005,f=
  body.pnoOn #dpad{display:none!important}body.pnoOn #hint{opacity:0!important}`;document.head.appendChild(st);
  const ui=document.createElement('div');ui.id='pnoUI';document.body.appendChild(ui);PNO.ui=ui;
  ui.addEventListener('pointerdown',e=>e.stopPropagation());ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;
-  if(k==='go')pianoEnter(PNO.last);else if(k==='x'){ui.classList.remove('show');}else if(k==='out')pianoExit();else if(k==='play')pianoSongPlay();else if(k==='pause')pianoSongPause();});
+  if(k==='go')pianoEnter(PNO.last);else if(k==='x'){ui.classList.remove('show');}else if(k==='out')pianoExit();else if(k==='outk'){pianoExit(false,true);trkUI();}else if(k==='play')pianoSongPlay();else if(k==='pause')pianoSongPause();});
  ui.addEventListener('change',e=>{if(e.target.matches('[data-p="choose"]')){const playing=PNO.songPlaying;pianoSongStop();PNO.songId=e.target.value;pianoUI('lock');if(playing)pianoSongPlay();}});}
 function pianoUI(mode){const u=PNO.ui;clearTimeout(PNO.uiT);if(!mode){u.classList.remove('show');return;}u.classList.toggle('inv',mode==='invite');
  if(mode==='invite'){u.innerHTML='<button data-p="go"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:6px"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Tocar o piano</button><button class="sec" data-p="x" aria-label="Fechar">✕</button>';PNO.uiT=setTimeout(()=>{if(!S.pianoLock)u.classList.remove('show');},12000);}
- else{const opts=PSONGS.map(s=>'<option value="'+s.id+'"'+(s.id===PNO.songId?' selected':'')+'>'+s.name+' ('+s.year+')</option>').join('');
+ else{const opts=trkOptions(PNO.songId);
   const playIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l12-8z"/></svg>';
   const pauseIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
   u.innerHTML='<select data-p="choose" aria-label="Escolher música">'+opts+'</select>'+
    '<button class="sec pnoPlay" data-p="play" aria-label="Reproduzir ou continuar música"'+(PNO.songPlaying?' disabled':'')+'>'+playIcon+'<span>Play</span></button>'+
    '<button class="sec pnoPlay" data-p="pause" aria-label="Pausar música"'+(!PNO.songPlaying?' disabled':'')+'>'+pauseIcon+'<span>Pausar</span></button>'+
-   '<button data-p="out">Sair do piano</button><small>Toque nas teclas para tocar</small>';}
+   (MUS.inst==='piano'&&MUS.state!=='idle'?'<button class="sec" data-p="outk">Sair e continuar tocando</button><button data-p="out">Parar e sair</button>':'<button data-p="out">Sair do piano</button>')+'<small>Toque nas teclas para tocar</small>';}
  u.classList.add('show');}
  /* nota → [malha, índice] para o teclado do computador */
 function pianoFind(a,m){for(const o of a.userData.keys){const L=o.userData.pkey;for(let i=0;i<L.length;i++)if(L[i][0]===m)return [o,i];}return null;}
@@ -166,9 +166,9 @@ function pianoCam(){const a=PNO.cur;if(!a)return;a.updateMatrixWorld(true);
  const ey=portrait?1.36:1.28,eye=a.localToWorld(new T.Vector3(0,ey,.235+dz)),fr=new T.Vector3(0,0,1).transformDirection(a.matrixWorld);
  F.p.set(eye.x,eye.y-1.62,eye.z);F.ys=F.p.y;F.yaw=Math.atan2(fr.x,fr.z);F.pitch=Math.atan2(.76-ey,dz);F.fovT=fov;}
  function pianoEnter(a){if(!a||S.pianoLock)return;PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
- if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');}
-function pianoExit(quiet){if(!S.pianoLock)return;pianoSongStop();S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
- if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}}
+ if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');trkUI();}
+function pianoExit(quiet,keep){if(!S.pianoLock)return;if(!keep)pianoSongStop();S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
+ if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 /* toque/arrasto nas teclas enquanto travado */
 const _pr=new T.Raycaster(),_pn=new T.Vector2();
 function pianoRay(e){const r=cv.getBoundingClientRect();_pn.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_pr.setFromCamera(_pn,cam);const h=_pr.intersectObjects(PNO.cur.userData.keys,false)[0];return h&&h.instanceId!==undefined?[h.object,h.instanceId]:null;}
@@ -211,7 +211,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
  let zenFullscreen=false;
  window.zenOn=(full=false)=>{if(S.zen)return;
   if(S.tab&&S.tab!=='sink')closeSheet();
-  if(S.pianoLock)pianoExit();
+  if(S.pianoLock)pianoExit(false,true);
   S.zen=true;document.body.classList.add('zen');document.body.classList.remove('zenAct');
   VO.x=VO.y=VO.tx=VO.ty=0;voApply();
   if(full&&S.tab==='sink'&&$('#app').requestFullscreen){
@@ -259,28 +259,11 @@ async function pianoMidiNotes(id){
  let at=0;for(let i=0;i+2<raw.length;i+=3){at+=((raw[i]<<8)|raw[i+1])*20;notes.push([at,raw[i+2]]);}
  PMIDI_CACHE[id]=notes;return notes;
 }
-/* Play e Pause independentes, com posição guardada para cada pausa.
-   Ao trocar de faixa ou sair do piano, volta ao começo. */
-function pianoSongSilence(){
- if(typeof AC==='undefined'||!AC)return;
- const now=AC.currentTime;
- PNO.voices.forEach(v=>{if(v.end<=now)return;try{
-   const gain=v.g.gain;gain.cancelScheduledValues(now);gain.setTargetAtTime(0,now,.015);
- }catch(_){}});
-}
-function pianoSongStop(){
- clearTimeout(PNO.songT);PNO.songT=0;PNO.songToken++;
- PNO.songPlaying=false;PNO.songPosMs=0;PNO.songStartedAt=0;PNO.songIndex=0;
- pianoSongSilence();
-}
-function pianoSongPause(){
- if(!PNO.songPlaying)return;
- if(PNO.songStartedAt!==0)PNO.songPosMs=Math.max(0,performance.now()-PNO.songStartedAt);
- PNO.songPlaying=false;PNO.songToken++;
- clearTimeout(PNO.songT);PNO.songT=0;PNO.songStartedAt=0;
- pianoSongSilence();
- if(S.pianoLock)pianoUI('lock');
-}
+/* Play e Pause do piano usam o motor musical compartilhado (m3e_musica.js): a posição fica guardada a cada pausa,
+   a música continua se o visitante sair do piano escolhendo “continuar tocando” e para sozinha no fim da faixa. */
+Object.defineProperty(PNO,'songPlaying',{get:()=>MUS.state==='playing'&&MUS.inst==='piano',set:()=>{},configurable:true});
+function pianoSongStop(){if(MUS.inst==='piano'&&MUS.state!=='idle')trkStop();}
+function pianoSongPause(){if(MUS.inst==='piano')trkPause();if(S.pianoLock)pianoUI('lock');}
 function pianoTimedNotes(song){
  const events=[];let at=0;
  for(const n of song.notes){
@@ -290,39 +273,4 @@ function pianoTimedNotes(song){
  }
  return events;
 }
-function pianoSongPlay(){
- if(PNO.songPlaying||!S.pianoLock||!PNO.cur)return;
- const a=PNO.cur,song=PSONGS.find(s=>s.id===PNO.songId)||PSONGS[0];
- const token=++PNO.songToken;
- PNO.songPlaying=true;PNO.songStartedAt=0;
- pianoUI('lock');
- const ready=song.midi?pianoMidiNotes(song.id):Promise.resolve(pianoTimedNotes(song));
- ready.then(events=>{
-  if(token!==PNO.songToken||!PNO.songPlaying||!S.pianoLock)return;
-  if(!events||!events.length){pianoSongStop();pianoUI('lock');return;}
-  let i=Math.min(PNO.songIndex,events.length);
-  PNO.songStartedAt=performance.now()-PNO.songPosMs;
-  const step=()=>{
-   if(token!==PNO.songToken||!PNO.songPlaying||!S.pianoLock)return;
-   const now=performance.now()-PNO.songStartedAt;
-   let played=0;
-   while(i<events.length&&events[i][0]<=now+8){
-    if(events[i][0]>=now-350&&played<8){
-     const k=pianoFind(a,events[i][1]);if(k){pianoHit(k[0],k[1],true);played++;}
-    }
-    i++;
-   }
-   PNO.songIndex=i;
-   if(i>=events.length){
-    PNO.songPlaying=false;PNO.songT=0;PNO.songPosMs=0;PNO.songStartedAt=0;PNO.songIndex=0;
-    if(S.pianoLock)pianoUI('lock');
-    return;
-   }
-   PNO.songT=setTimeout(step,Math.max(0,Math.min(50,events[i][0]-(performance.now()-PNO.songStartedAt))));
-  };
-  step();
- }).catch(err=>{
-  console.warn('Música do piano não disponível:',err);
-  if(token===PNO.songToken){pianoSongStop();if(S.pianoLock)pianoUI('lock');}
- });
-}
+function pianoSongPlay(){if(!PNO.cur)return;if(MUS.inst==='piano'&&MUS.state==='paused'&&MUS.song===PNO.songId){MUS.grp=PNO.cur;trkResume();return;}if(MUS.state==='playing'&&MUS.inst==='piano'&&MUS.song===PNO.songId)return;trkPlay(PNO.songId,'piano',{grp:PNO.cur});}
