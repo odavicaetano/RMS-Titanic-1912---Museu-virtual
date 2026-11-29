@@ -113,3 +113,7 @@ Interiores da sala de cartas e da sala de navegação, telefones, chave das port
 - Viagem de elevador: tela da cabine com indicador de andar de latão (desenho aproximado), som de motor e campainha de chegada. É uma transição do museu, não a reprodução de um indicador do Titanic.
 - Ponte de comando: inscrições dos instrumentos e placas (telégrafo, controle dos apitos, quadro das portas estanques, carta, relógio-mestre, portas) traduzidas para o português, por escolha do museu; no navio eram em inglês.
 - Transições: no topo dos lances laterais (convés C) uma placa identifica a passagem para a cena da Grande Escadaria como transição do museu, não como arquitetura do navio. A escada para o convés E não é reconstruída e está indicada por placa.
+
+
+## Amostras do violino e violoncelo (v45)
+FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleção de notas individuais. Créditos e licenças em [assets/audio/strings/LICENSE.md](assets/audio/strings/LICENSE.md). As articulações e a expressão são estimadas pelo motor do museu a partir dos eventos de notas disponíveis.

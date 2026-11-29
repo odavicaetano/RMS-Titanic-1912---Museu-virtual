@@ -2110,7 +2110,13 @@ async function trkEvents(id){const s=PSONGS.find(q=>q.id===id)||PSONGS[0];const 
 function trkArrange(ev,inst){const g=[];for(const e of ev){const last=g[g.length-1];if(last&&e[0]-last.t<=35)last.n.push(e[1]);else g.push({t:e[0],n:[e[1]]});}
  const fit=(m,lo,hi)=>{while(m<lo)m+=12;while(m>hi)m-=12;return m;};
  const line=(pick,lo,hi,minGap,maxDur)=>{const out=[];for(const q of g){const m=pick(q);if(m==null)continue;const p=out[out.length-1];if(p&&q.t-p[0]<minGap)continue;out.push([q.t,fit(m,lo,hi),0]);}
-  for(let i=0;i<out.length;i++){const nx=out[i+1];out[i][2]=Math.max(120,Math.min(maxDur,(nx?nx[0]:out[i][0]+900)-out[i][0]));}return out;};
+  const gaps=out.slice(1).map((n,i)=>n[0]-out[i][0]).filter(n=>n>=80&&n<=1100).sort((a,b)=>a-b),beat=gaps.length?gaps[Math.floor(gaps.length*.6)]:420;
+  for(let i=0;i<out.length;i++){const q=out[i],p=out[i-1],nx=out[i+1],gap=nx?nx[0]-q[0]:Math.min(maxDur,Math.max(650,beat*1.6)),prevGap=p?q[0]-p[0]:Infinity;
+   const phraseStart=!p||prevGap>Math.max(650,beat*2.1),phraseEnd=!nx||gap>Math.max(650,beat*2.1),repeat=!!p&&p[1]===q[1],leap=p?Math.abs(q[1]-p[1]):0,legato=!phraseStart&&!repeat&&leap<=7,connect=!!nx&&!phraseEnd&&nx[1]!==q[1]&&Math.abs(nx[1]-q[1])<=7;
+   const breath=phraseEnd?Math.min(190,gap*.14):connect?-Math.min(35,gap*.08):Math.min(55,gap*.14);
+   q[2]=Math.max(55,Math.min(maxDur,gap-breath,phraseEnd?Math.max(beat*2.2,900):maxDur));
+   q[3]={legato,connect,repeat,phraseStart,phraseEnd,prev:p?p[1]:q[1],expression:Math.max(.55,Math.min(1.14,.83+.09*Math.sin(i*.76)+.065*Math.sin(i*.21)+(phraseStart?.08:0)+(q[2]>beat*1.5?.09:0)-(phraseEnd?.04:0)))};
+  }return out;};
  const top=q=>{const m=Math.max(...q.n);return m>=58?m:null;},low=q=>{const m=Math.min(...q.n);return q.n.length>1||m<60?(m<60?m:null):null;},
   mid=q=>{if(q.n.length<3)return null;const s=[...new Set(q.n)].sort((a,b)=>b-a);return s[1];};
  if(inst==='violino')return [['v1',line(top,55,91,70,2400)]];
@@ -2124,7 +2130,7 @@ let _bowNoise=null;const _strWave={};
 function strWave(vc){const k=vc?'vc':'vn';if(_strWave[k])return _strWave[k];const n=40,re=new Float32Array(n),im=new Float32Array(n);
  for(let h=1;h<n;h++){/* corda friccionada ~1/h, com leve reforço nas parciais 2–5 (corpo) e queda acima da 12ª */const body=h>=2&&h<=5?1.25:1,roll=h>12?Math.pow(12/h,1.6):1;im[h]=body*roll/Math.pow(h,vc?1.05:.95)*(h%2?1:.92);}
  return _strWave[k]=AC.createPeriodicWave(re,im,{disableNormalization:false});}
-function strNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const f=440*Math.pow(2,(m-69)/12),vc=role==='vc',v2=role==='v2';
+function strSynthNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const f=440*Math.pow(2,(m-69)/12),vc=role==='vc',v2=role==='v2';
  const t=Math.max(a.currentTime+.01,at),d=Math.max(.18,dur),slow=d>.6,att=vc?(slow?.2:.11):(slow?.16:.08),rel=vc?.45:.38,lvl=vc?.07:v2?.032:.055;
  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl*.8,t+att);g.gain.setTargetAtTime(lvl,t+att,.18);
  if(d>1.1)g.gain.setTargetAtTime(lvl*1.12,t+d*.5,.35);g.gain.setTargetAtTime(0,t+d,rel/3);
@@ -2144,6 +2150,56 @@ function strNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const f=440*
   const ns=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain();ns.buffer=_bowNoise;nf.type='bandpass';nf.frequency.value=Math.min(5000,f*2.5);nf.Q.value=.9;
   ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(lvl*.05,t+.03);ng.gain.exponentialRampToValueAtTime(.0001,t+.22);ns.connect(nf);nf.connect(ng);ng.connect(dest);ns.start(t);ns.stop(t+.24);}catch(_){}
  MUS.voices.push({g:g,end:end});}
+/* ---- sampled strings: selected FluidR3 single-note MP3s + bow-like phrasing.
+   Loaded only for string tracks; the piano's synthesis and events remain unchanged.
+   Attribution: assets/audio/strings/LICENSE.md. */
+const STRBANK={violin:null,cello:null},STRLOAD={},STRDECODE=new Map();
+let STRROOM=null;
+function strInst(role){return role==='vc'?'cello':'violin';}
+function strRoot(inst,m){const lo=inst==='cello'?36:55;return Math.max(lo,Math.min(lo+36,lo+3*Math.round((m-lo)/3)));}
+async function strBank(inst){if(STRBANK[inst])return STRBANK[inst];if(!STRLOAD[inst]){
+ STRLOAD[inst]=fetch('assets/audio/strings/'+inst+'.json').then(r=>{if(!r.ok)throw Error('sample bank '+r.status);return r.json();}).then(data=>{STRBANK[inst]=data;return data;}).catch(e=>{delete STRLOAD[inst];throw e;});}return STRLOAD[inst];}
+async function strSample(inst,m){const key=inst+':'+m;if(STRDECODE.has(key))return STRDECODE.get(key);
+ const promise=(async()=>{const data=await strBank(inst),raw=data[m];if(!raw)throw Error('missing string sample '+key);
+ const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));const buf=await AC.decodeAudioData(bytes.buffer);
+ // Measure the sustained body instead of the MP3 peak or silent padding.
+ const pcm=buf.getChannelData(0),a=Math.min(pcm.length-1,Math.floor(buf.sampleRate*.26)),b=Math.min(pcm.length,Math.floor(buf.sampleRate*.95));let sum=0;
+ for(let i=a;i<b;i+=4)sum+=pcm[i]*pcm[i];const rms=Math.sqrt(sum/Math.max(1,Math.ceil((b-a)/4)));
+ if(!Number.isFinite(rms)||rms<.001)throw Error('silent string sample '+key);
+ return {buf,rms};})();STRDECODE.set(key,promise);
+ try{return await promise;}catch(e){STRDECODE.delete(key);throw e;}}
+const STRREADY=new Map();
+async function strPrepare(list){const keys=new Map();for(const e of list){const inst=strInst(e[3]),root=strRoot(inst,e[1]);keys.set(inst+':'+root,[inst,root]);}
+ // Small batches keep decoding from blocking mobile rendering.
+ const entries=[...keys.entries()];for(let i=0;i<entries.length;i+=4)await Promise.allSettled(entries.slice(i,i+4).map(async([k,[inst,n]])=>{STRREADY.set(k,await strSample(inst,n));}));}
+function strRoom(dest){if(STRROOM&&STRROOM.dest===dest)return STRROOM.input;
+ const a=AC,input=a.createGain(),cv=a.createConvolver(),wet=a.createGain(),lp=a.createBiquadFilter(),len=Math.floor(a.sampleRate*.82),ir=a.createBuffer(2,len,a.sampleRate);
+ for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);let prev=0;for(let i=0;i<len;i++){const t=i/a.sampleRate;prev=prev*.63+(Math.random()*2-1)*.37;x[i]=(t<.014?0:prev*Math.exp(-t*7.3))*.45;}for(const [t,g] of [[.023,.19],[.041,.12],[.067,.085]]){const k=Math.floor((t+ch*.004)*a.sampleRate);if(k<len)x[k]+=g;}}
+ cv.buffer=ir;lp.type='lowpass';lp.frequency.value=5400;wet.gain.value=.25;input.connect(cv);cv.connect(lp);lp.connect(wet);wet.connect(dest);STRROOM={dest,input};return input;}
+function strNote(role,m,at,dur,dest,phr){const a=AC;if(!a||!dest)return;const inst=strInst(role),root=strRoot(inst,m),sample=STRREADY.get(inst+':'+root);
+ if(!sample){strSynthNote(role,m,at,dur,dest);return;}phr=phr||{};
+ const vc=role==='vc',v2=role==='v2',t=Math.max(a.currentTime+.006,at),d=Math.max(.055,dur),leg=!!phr.legato,expr=phr.expression||.85;
+ const src=a.createBufferSource(),g=a.createGain(),eq=a.createBiquadFilter(),lp=a.createBiquadFilter(),send=a.createGain();
+ src.buffer=sample.buf;const rate=Math.pow(2,(m-root)/12),drift=(Math.random()-.5)*3.6+(v2?1.7:0);src.playbackRate.setValueAtTime(rate,t);
+ src.detune.setValueAtTime(drift,t);if(leg&&phr.prev!==m){const bend=Math.max(-22,Math.min(22,(phr.prev-m)*4));src.detune.setValueAtTime(drift+bend,t);src.detune.linearRampToValueAtTime(drift,t+Math.min(.075,d*.35));}
+ // Preserve the recorded instrument's tone; only gentle warmth and dynamic brightness.
+ eq.type='peaking';eq.frequency.value=vc?220:520;eq.Q.value=.85;eq.gain.value=vc?1.7:.7;
+ lp.type='lowpass';lp.Q.value=.35;const cutoff=(vc?4400:6800)*(.76+.24*expr);lp.frequency.setValueAtTime(cutoff*.8,t);lp.frequency.linearRampToValueAtTime(cutoff,t+Math.min(.13,d*.6));
+ src.connect(eq);eq.connect(lp);lp.connect(g);
+ const rms=vc?(MUS.inst==='cordas'?.033:.045):v2?.022:(MUS.inst==='cordas'?.037:.046);
+ const level=Math.min(.68,rms/sample.rms)*expr,attack=Math.min(d*.42,leg?(vc?.032:.025):(vc?.095:.065)),rel=Math.min(phr.connect?.085:.19,Math.max(.045,d*.35));
+ const offset=leg?Math.min(.10,sample.buf.duration*.045):0;
+ const available=(sample.buf.duration-offset)/rate;const hold=Math.min(d,Math.max(.025,available-.035)),release=Math.max(.015,Math.min(rel,available-hold-.012)),end=t+hold+release;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level*.92,t+Math.min(attack,hold*.5));
+ if(hold>.15){const rise=t+Math.min(hold*.58,.55);g.gain.linearRampToValueAtTime(level*(phr.phraseEnd?.96:1.05),rise);}
+ g.gain.linearRampToValueAtTime(level*(phr.phraseEnd?.66:.88),t+hold);g.gain.linearRampToValueAtTime(0,end);
+ // A single sampled voice per instrument, not a synthetic chorus. Subtle, delayed vibrato only on longer notes.
+ let vib=null;if(hold>.26){vib=a.createOscillator();const depth=a.createGain();vib.frequency.value=(vc?4.7:5.45)+(Math.random()-.5)*.55;depth.gain.setValueAtTime(0,t);
+ const onset=t+Math.min(hold*.3,leg?.11:.19),full=t+Math.min(hold*.73,.48);depth.gain.setValueAtTime(0,onset);depth.gain.linearRampToValueAtTime((vc?4.8:6.7)*(0.8+expr*.2),Math.max(onset+.01,full));vib.connect(depth);depth.connect(src.detune);vib.start(t);vib.stop(end+.015);}
+ // Position the two violinists apart without widening either solo unnaturally.
+ if(a.createStereoPanner){const pan=a.createStereoPanner();pan.pan.value=MUS.inst==='cordas'?(vc?.18:v2?.26:-.26):0;g.connect(pan);pan.connect(dest);}else g.connect(dest);
+ try{send.gain.value=vc?.38:.32;g.connect(send);send.connect(strRoom(dest));}catch(_){}
+ src.start(t,offset);src.stop(end+.01);MUS.voices.push({g,end:end+.01});}
 /* ---- reprodução ---- */
 function trkSilence(){if(!AC)return;const now=AC.currentTime;MUS.voices.forEach(v=>{if(v.end<=now)return;try{v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,.04);}catch(_){}});MUS.voices=[];
  PNO.voices.forEach(v=>{if(v.end<=now||!v.mus)return;try{v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,.02);}catch(_){}});}
@@ -2153,13 +2209,14 @@ function trkResume(){if(MUS.state!=='paused'||!trkBus())return;MUS.state='playin
 async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd)return;const busN=trkBus();if(!busN)return;trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.name=trkSongName(id);trkUI();
  let ev=null;try{ev=await trkEvents(id);}catch(e){console.warn('Partitura indisponível',e);}if(tok!==MUS.token)return;if(!ev){MUS.state='idle';trkUI();return;}
  /* piano: eventos como estão; cordas: notas com duração por linha, juntas numa lista [s, nota, duração, papel] */
- let list;if(inst==='piano')list=ev.map(e=>[e[0],e[1],0,'p']);else{list=[];trkArrange(ev,inst).forEach(([role,l])=>l.forEach(n=>list.push([n[0],n[1],n[2],role])));list.sort((a,b)=>a[0]-b[0]);}
- MUS.ev=list;MUS.dur=(list.length?list[list.length-1][0]+(list[list.length-1][2]||1200):0)/1000;MUS.ix=0;MUS.pos=0;MUS.state='playing';MUS.t0=AC.currentTime+.12;trkTick(++MUS.token);trkUI();}
+ let list;if(inst==='piano')list=ev.map(e=>[e[0],e[1],0,'p']);else{list=[];trkArrange(ev,inst).forEach(([role,l])=>l.forEach(n=>list.push([n[0],n[1],n[2],role,n[3]])));list.sort((a,b)=>a[0]-b[0]);}
+ if(inst!=='piano'){try{await strPrepare(list);}catch(e){console.warn('Amostras de cordas indisponíveis',e);}if(tok!==MUS.token)return;}
+ MUS.ev=list;MUS.dur=(list.length?(inst==='piano'?list[list.length-1][0]+1200:Math.max(...list.map(e=>e[0]+e[2]))):0)/1000;MUS.ix=0;MUS.pos=0;MUS.state='playing';MUS.t0=AC.currentTime+.12;trkTick(++MUS.token);trkUI();}
 /* agenda as notas dos próximos 0,3 s; com o áudio suspenso o relógio não anda, então nada se acumula */
 function trkTick(tok){if(tok!==MUS.token||MUS.state!=='playing'||!AC)return;const now=AC.currentTime,pos=now-MUS.t0,ahead=pos+.3,b=MUS.bus;let n=0;
  while(MUS.ix<MUS.ev.length&&MUS.ev[MUS.ix][0]/1000<=ahead&&n<24){const e=MUS.ev[MUS.ix++];const at=MUS.t0+e[0]/1000;if(at<now-.08)continue;n++;
   if(e[3]==='p'){pianoNote(e[1],at,b,1);const g=MUS.grp;if(g&&g.parent&&trkVisible(g)){const k=pianoFind(g,e[1]);if(k)setTimeout(()=>{if(tok===MUS.token)pianoHit(k[0],k[1],true,true);},Math.max(0,(at-now)*1000));}}
-  else{strNote(e[3],e[1],at,e[2]/1000,b);if(typeof strPulse==='function')setTimeout(()=>{if(tok===MUS.token)strPulse(e[3]);},Math.max(0,(at-now)*1000));}}
+  else{strNote(e[3],e[1],at,e[2]/1000,b,e[4]);if(typeof strPulse==='function')setTimeout(()=>{if(tok===MUS.token)strPulse(e[3]);},Math.max(0,(at-now)*1000));}}
  MUS.voices=MUS.voices.filter(v=>v.end>now);
  if(MUS.ix>=MUS.ev.length&&pos>MUS.dur+.3){MUS.state='idle';MUS.token++;MUS.pos=0;MUS.ix=0;MUS.ev=[];MUS.song=null;trkUI();return;}
  MUS.tm=setTimeout(()=>trkTick(tok),60);if(MUS.prog)MUS.prog();}
