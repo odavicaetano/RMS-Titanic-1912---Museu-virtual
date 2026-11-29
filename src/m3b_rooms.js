@@ -30,7 +30,31 @@ function shelf(g,x,z,ry,w){const a=G();a.position.set(x,0,z);a.rotation.y=ry;con
  const im=new T.InstancedMesh(_bkG,_bkM,P.length),m4=new T.Matrix4(),q=new T.Quaternion(),c=new T.Color(),pal=[0x6a2a22,0x24402f,0x2d2f4c,0x6a4c22,0x4a2433,0x5a1f19,0x1f3a2e,0x3c2a18,0x7a6a4a];
  P.forEach((p,k)=>{m4.compose(V(p[0],p[1],.03),q,V(p[2],p[3],.24));im.setMatrixAt(k,m4);im.setColorAt(k,c.setHex(pal[Math.random()*pal.length|0]));});a.add(im);g.add(a);}
 function win(g,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:leadT,emissive:0xfff0c0,emissiveMap:leadT,emissiveIntensity:.65}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);}
-function palm(g,x,z){cyl(.22,.16,.4,km(0x8a5a3a),x,.2,z,g,null,10);for(let i=0;i<6;i++){const l=new T.Mesh(new T.ConeGeometry(.12,1.3,4),km(0x3f7a3a));l.position.set(x+.25*Math.cos(i),1,z+.25*Math.sin(i));l.rotation.set(.5*Math.sin(i),0,.5*Math.cos(i));g.add(l);}}
+/* palmeira de salão em vaso (como as kentias dos interiores eduardianos): cachepô de latão sobre pé e folhas arqueadas com folíolos
+   estreitos; todas as folhas de uma palmeira formam uma única malha (uma chamada de desenho) */
+const _palmM={};
+function palm(g,x,z){if(!_palmM.leaf){_palmM.leaf=new T.MeshStandardMaterial({color:0x3f6a34,roughness:.7,side:DS});_palmM.stem=M(0x5a6b34,{roughness:.8});
+  _palmM.pot=M(0xb58b45,{metalness:.65,roughness:.35});_palmM.soil=M(0x2b1d12,{roughness:1});}
+ const a=G();a.position.set(x,0,z);g.add(a);
+ lathe([[.0,0],[.13,0],[.14,.04],[.1,.09],[.12,.12],[.2,.18],[.23,.34],[.25,.46],[.27,.5],[.24,.5],[0,.5]],_palmM.pot,0,0,0,a,22);
+ cyl(.22,.22,.02,_palmM.soil,0,.48,0,a,null,18);
+ const pos=[],idx=[],col=[],rnd=(i)=>{const v=Math.sin(i*12.9898+x*78.233+z*37.719)*43758.5453;return v-Math.floor(v);};
+ const quad=(p0,p1,p2,p3,c)=>{const k=pos.length/3;pos.push(...p0,...p1,...p2,...p3);for(let i=0;i<4;i++)col.push(c[0],c[1],c[2]);idx.push(k,k+1,k+2,k,k+2,k+3);};
+ const nF=9+Math.floor(rnd(1)*3);
+ for(let f=0;f<nF;f++){const ang=f/nF*Math.PI*2+rnd(f+3)*.5,up=.75+rnd(f+7)*.6,L=1.0+rnd(f+11)*.55,dx=Math.cos(ang),dz=Math.sin(ang);
+  const P=t=>{const hz=t*L*(.4+.35*(1.3-up)),y=.5+Math.sin(t*Math.PI*.6)*L*up*.9-t*t*L*.42;return [dx*hz,y,dz*hz];};
+  /* haste da folha */
+  const N=14;for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,p0=P(t0),p1=P(t1),w=.012*(1-t0*.7);quad([p0[0]-dz*w,p0[1],p0[2]+dx*w],[p1[0]-dz*w*.8,p1[1],p1[2]+dx*w*.8],[p1[0]+dz*w*.8,p1[1],p1[2]-dx*w*.8],[p0[0]+dz*w,p0[1],p0[2]-dx*w],[.12,.16,.06]);}
+  /* folíolos: pares ao longo da haste, mais longos no meio, inclinados para a frente e caindo nas pontas */
+  for(let i=3;i<=26;i++){const t=i/28,p=P(t),q=P(Math.min(1,t+.02)),len=(.08+.22*Math.sin(t*Math.PI))*(.85+rnd(f*40+i)*.3),w=.018*(1-t*.4);
+   const tx=q[0]-p[0],ty=q[1]-p[1],tz=q[2]-p[2],tl=Math.hypot(tx,ty,tz)||1;
+   [-1,1].forEach(sd=>{const ox=-dz*sd,oz=dx*sd,droop=len*(.35+.4*t),fw=.35;
+    const tip=[p[0]+ox*len+tx/tl*len*fw,p[1]-droop+ty/tl*len*fw,p[2]+oz*len+tz/tl*len*fw],mid=[p[0]+ox*len*.5+tx/tl*len*fw*.5,p[1]-droop*.35,p[2]+oz*len*.5+tz/tl*len*fw*.5];
+    const g1=rnd(f*9+i*3+sd)*.08;const c=[.07+g1,.17+g1*1.6+(1-t)*.05,.05+g1*.5];
+    quad([p[0]-tx/tl*w,p[1],p[2]-tz/tl*w],[mid[0]-tx/tl*w*.8,mid[1],mid[2]-tz/tl*w*.8],[mid[0]+tx/tl*w*.8,mid[1],mid[2]+tz/tl*w*.8],[p[0]+tx/tl*w,p[1],p[2]+tz/tl*w],c);
+    quad([mid[0]-tx/tl*w*.8,mid[1],mid[2]-tz/tl*w*.8],[tip[0],tip[1],tip[2]],[tip[0],tip[1],tip[2]],[mid[0]+tx/tl*w*.8,mid[1],mid[2]+tz/tl*w*.8],c);});}}
+ const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pos,3));ge.setAttribute('color',new T.Float32BufferAttribute(col,3));ge.setIndex(idx);ge.computeVertexNormals();
+ const m=new T.Mesh(ge,new T.MeshStandardMaterial({vertexColors:true,roughness:.68,side:DS}));a.add(m);return a;}
 function colm(g,x,z,h,c){lathe([[.2,0],[.2,.3],[.13,.4],[.13,h-.35],[.2,h-.15],[.2,h]],km(c),x,0,z,g,12);}
 function bench(g,x,z,w,ry){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;const m=km(0x9a6a3a);pc(a,bx(w,.06,.45),m,0,.45,0);pc(a,bx(w,.45,.05),m,0,.75,-.2);pc(a,bx(w*.9,.42,.3),km(0x3a2414),0,.21,0);g.add(a);}
 function bed(g,x,z,ry,c){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;pc(a,bx(2,.3,1.1),km(0x6e2f1c),0,.25,0);pc(a,bx(1.95,.25,1.05),km(c||0xf2efe6),0,.52,0);pc(a,bx(.08,1,1.1),km(0x6e2f1c),-1,.6,0);g.add(a);}

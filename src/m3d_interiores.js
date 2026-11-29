@@ -41,7 +41,7 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-4.5,-2.5],[-4.5,2.5],[1.5,-2.5],[1.5,2.5]].forEach(p=>floorOver(g,3.2,2.4,p[0],p[1],carpetG,1.6));
  /* janelas de vidro chumbado nas duas paredes laterais (vidro iluminado por trás, como no salão de jantar) */
  [-6,-2,2,6].forEach(x=>{win(g,x,1.8,d/2-.03,PI,1.3,1.8);win(g,x,1.8,-d/2+.03,0,1.3,1.8);});
- /* pé da escadaria: primeiros degraus e corrimãos na parede de vante */
+ /* pé da escadaria: degraus até a porta da Grande Escadaria, com corrimãos */
  const oak=km(0x8a5a2c);for(let i=0;i<4;i++)pc(g,bx(.32,.17*(i+1),4),oak,-w/2+.25+(3-i)*.32,.085*(i+1),0);
  balustrade([[-w/2+1.45,0,-2.1,-w/2+.15,.68,-2.1],[-w/2+1.45,0,2.1,-w/2+.15,.68,2.1]],g,km(0x6e4220));
  /* poltronas, sofás, mesinhas e palmeiras em vasos */
@@ -49,8 +49,10 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-1.5,-d/2+.5,0],[-1.5,d/2-.5,PI],[4.6,-d/2+.5,0],[4.6,d/2-.5,PI]].forEach(p=>sofa(g,p[0],p[2]?p[1]:p[1],p[2],GRN,2));
  [[-7.6,-5],[-7.6,5],[7.5,-5],[-1.5,0]].forEach(p=>palm(g,p[0],p[1]));
  [-5,0,5].forEach(x=>lamp(x,h-.1,0,g,.9,16));},
- surf:[[-8.6,8.6,-5.6,5.6,0]]};
-enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,-2.5,-1,0,'jantar');addDoor(g,s,9,0,2.5,-1,0,'lift');addDoor(g,s,-9,0,-4.5,1,0,'escadaria');});
+ /* piso: a área dos degraus fica de fora do piso plano para o visitante subir degrau a degrau (17 cm cada) até a porta da escadaria */
+ surf:[[-7.63,8.6,-5.6,5.6,0],[-8.6,-7.63,-5.6,-1.95,0],[-8.6,-7.63,1.95,5.6,0],[-8.95,-7.63,-1.95,1.95,p=>.17*(Math.max(0,Math.min(3,Math.floor((-7.63-p.x)/.32)))+1)]]};
+/* a sala de recepção ficava ao pé da Grande Escadaria: os degraus sobem até a porta que leva a ela */
+enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,-2.5,-1,0,'jantar');addDoor(g,s,9,0,2.5,-1,0,'lift');addDoor(g,s,-9,.68,0,1,0,'escadaria');pc(g,bx(.3,.68,4),km(0x8a5a2c),-8.85,.34,0);});
 {const i=Object.keys(SETS).indexOf('recepcao');SETS.recepcao.O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);}
 DLBL.recepcao='Sala de recepção';
 LIFT.forEach(q=>{if(q[0]==='D'){q[1]='Convés D — sala de recepção e salão de jantar';q[2]='recepcao';}});
