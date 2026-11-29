@@ -1370,7 +1370,42 @@ function rtab(g,x,z,r,c){cyl(r,r,.05,km(c),x,.72,z,g,null,18);cyl(.06,.22,.7,km(
 function stab(g,x,z,w,d,c,ry){const t=pc(g,bx(w,.06,d),km(c),x,.76,z,ry);pc(g,bx(w*.6,.72,d*.4),km(0x3a2414),x,.37,z,ry);return t;}
 function grp(g,x,z,n,cc,ct,R){rtab(g,x,z,.45,ct);for(let i=0;i<n;i++){const a=i*PI*2/n+.4;armch(g,x+(R||1)*Math.sin(a),z+(R||1)*Math.cos(a),a+PI,cc);}}
 function dine(g,x,z,cc,ct){stab(g,x,z,.95,.95,ct);[[.72,0,-PI/2],[-.72,0,PI/2],[0,.72,PI],[0,-.72,0]].forEach(p=>chair(g,x+p[0],z+p[1],p[2],cc));sph(.06,glow(0xffd9a0,.9),x,.9,z,g);}
-function firep(g,x,z,ry){const a=G();a.position.set(x,0,z);a.rotation.y=ry;const mm=km(0xe9e6de);pc(a,bx(1.9,1.25,.3),mm,0,.62,0);pc(a,bx(2.1,.1,.42),mm,0,1.3,0);pc(a,bx(1,.8,.1),km(0x1a1512),0,.42,.12);pc(a,bx(.7,.25,.06),glow(0xff7a2a,.9),0,.2,.17);const p=new T.Mesh(new T.PlaneGeometry(1.5,.8),new T.MeshStandardMaterial({map:paintT}));p.position.set(0,2.05,.03);a.add(p);g.add(a);}
+/* lareira: consolo de mármore, quadro acima e, na boca, o fogo.
+   kind 'carvao': fogo de carvão aceso, com chamas animadas (salão de fumar da 1ª classe: a única lareira a carvão de verdade a bordo).
+   kind 'eletrica': aquecedor elétrico de efeito carvão, com barras incandescentes e brilho suave, sem chamas (lounge e sala de leitura). */
+let _fireU=null;const _fireMats=[];
+function fireMat(seed){if(!_fireU)_fireU={t:{value:0}};const m=new T.ShaderMaterial({uniforms:{t:_fireU.t,sd:{value:seed}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:DS,
+ vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform float t;uniform float sd;varying vec2 vU;'+
+  'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
+  'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
+  'float fb(vec2 p){float v=0.,a=.5;for(int k=0;k<4;k++){v+=a*n(p);p*=2.03;a*=.5;}return v;}'+
+  'void main(){vec2 u=vU;float y=u.y;float q=fb(vec2(u.x*3.+sd*7.,y*2.6-t*2.2+sd*3.));'+
+  'float w=.46*(1.-y)*(1.-y*.35)+.03;float d=abs(u.x-.5+(q-.5)*.22*y)/w;'+
+  'float i=clamp(1.-d-(q-.45)*1.1*y-y*.55,0.,1.);i*=smoothstep(0.,.08,y);i=pow(i,1.4);'+
+  'vec3 c=mix(vec3(.75,.12,.02),vec3(1.,.55,.12),smoothstep(.05,.45,i));c=mix(c,vec3(1.,.92,.6),smoothstep(.55,.95,i));'+
+  'gl_FragColor=vec4(c*i*1.6,i);}'});_fireMats.push(m);return m;}
+function firep(g,x,z,ry,kind){kind=kind||'eletrica';const a=G();a.position.set(x,0,z);a.rotation.y=ry;const mm=km(0xe9e6de);pc(a,bx(1.9,1.25,.3),mm,0,.62,0);pc(a,bx(2.1,.1,.42),mm,0,1.3,0);
+ /* boca da lareira: fundo de ferro escuro, laterais e lareira (soleira) de mármore escuro */
+ pc(a,bx(1,.8,.1),km(0x1a1512),0,.42,.12);pc(a,bx(.08,.8,.22),km(0x2a2420),-.52,.42,.22);pc(a,bx(.08,.8,.22),km(0x2a2420),.52,.42,.22);pc(a,bx(1.3,.04,.5),km(0x3a3430),0,.02,.36);
+ const iron=M(0x1c1a18,{metalness:.6,roughness:.5});
+ /* grelha de ferro */
+ pc(a,bx(.78,.03,.03),iron,0,.08,.33);pc(a,bx(.78,.03,.03),iron,0,.26,.33);for(let i=-3;i<=3;i++)pc(a,bx(.025,.2,.025),iron,i*.11,.17,.335);
+ /* brasas: pedaços de carvão com brilho que pulsa */
+ const coalM=new T.MeshStandardMaterial({color:0x221812,emissive:0xff5a14,emissiveIntensity:.8,roughness:.9,transparent:true});
+ const r=(i)=>{const v=Math.sin(i*91.7+x*13.1+z*7.3)*43758.5;return v-Math.floor(v);};
+ for(let i=0;i<14;i++){const c=new T.Mesh(new T.IcosahedronGeometry(.045+r(i)*.03,0),coalM);c.position.set((r(i+20)-.5)*.62,.12+r(i+40)*.1,.24+r(i+60)*.08);c.rotation.set(r(i+1)*3,r(i+2)*3,0);a.add(c);}
+ const L=new T.PointLight(0xff8a3a,kind==='carvao'?.7:.35,kind==='carvao'?6:4,2);L.position.set(0,.45,.7);a.add(L);
+ let flames=null;
+ if(kind==='carvao'){flames=G();[[0,.42,.62,0],[-.18,.34,.46,.6],[.2,.36,.5,-.5],[.02,.3,.4,1.2]].forEach((q,k)=>{const fl=new T.Mesh(new T.PlaneGeometry(q[2],q[1]+.15),fireMat(k*1.37+x*.1));fl.position.set(q[0],.16+(q[1]+.15)/2,.27);fl.rotation.y=q[3];fl.renderOrder=3;flames.add(fl);});a.add(flames);}
+ else{/* aquecedor elétrico: três barras incandescentes atrás de uma grade de latão */
+  const barM=new T.MeshStandardMaterial({color:0x5a2010,emissive:0xff6a20,emissiveIntensity:1.1,transparent:true});[.36,.5,.64].forEach(y=>{const b=new T.Mesh(new T.CylinderGeometry(.022,.022,.7,10),barM);b.rotation.z=PI/2;b.position.set(0,y,.2);a.add(b);});
+  const br=M(0xb8924a,{metalness:.8,roughness:.35});pc(a,bx(.82,.03,.02),br,0,.74,.24);for(let i=-4;i<=4;i++)pc(a,bx(.012,.46,.012),br,i*.09,.5,.245);a.userData.bars=barM;}
+ /* animação: tremulação da luz, pulsação das brasas e tempo das chamas, só quando a lareira está sendo desenhada */
+ const hook=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hook.position.set(0,.5,.3);hook.frustumCulled=false;a.add(hook);
+ hook.onBeforeRender=()=>{const tt=performance.now()/1000;if(_fireU)_fireU.t.value=tt;const fl=kind==='carvao'?(.75+.18*Math.sin(tt*9.3+x)+.12*Math.sin(tt*23.1)+.08*Math.sin(tt*5.7)):(.92+.05*Math.sin(tt*1.3+x));
+  L.intensity=(kind==='carvao'?.75:.35)*fl;coalM.emissiveIntensity=(kind==='carvao'?.9:.55)*(.8+.25*Math.sin(tt*2.1+x)+.1*Math.sin(tt*7.7));if(a.userData.bars)a.userData.bars.emissiveIntensity=1.05+.08*Math.sin(tt*.9);};
+ const p=new T.Mesh(new T.PlaneGeometry(1.5,.8),new T.MeshStandardMaterial({map:paintT}));p.position.set(0,2.05,.03);a.add(p);g.add(a);}
 /* estante: caixa de mogno com prateleiras e livros em volume (alturas, larguras e cores variadas, tiras douradas na lombada) */
 const spineT=ctex(32,128,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.25,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,226,140,.9)';[12,18,h-20,h-14].forEach(y=>c.fillRect(2,y,w-4,2));c.fillRect(5,34,w-10,10);});
 const _bkG=new T.BoxGeometry(1,1,1),_bkM=new T.MeshStandardMaterial({map:spineT,roughness:.75});
@@ -1428,7 +1463,7 @@ mkRoom('lounge','Lounge da 1ª classe (convés A)',18,3.7,14,oakT,carpetG,(g,w,d
  [[-7,-5],[-7,5],[7,-5],[7,5]].forEach(p=>colm(g,p[0],p[1],h,0x8a5a2e));lamp(0,h-.7,0,g,1.1,26);lamp(-6,2.6,0,g,.5,12);lamp(6,2.6,0,g,.5,12);},[['E',-3,'escadaria'],['E',3,'leitura'],['W',4.5,'fumar']],'Titanic first class lounge');
 mkRoom('leitura','Sala de leitura e escrita (convés A)',12,3.4,9,whiteT,carpetP,(g,w,d,h)=>{firep(g,0,-d/2+.2,0);[-4,-1.5,1.5,4].forEach(x=>{stab(g,x,d/2-.8,1,.6,MAHc);chair(g,x,d/2-1.5,0,0xa8566a);win(g,x,2,d/2-.03,PI,1.2,2);});
  sofa(g,-3,-1,0,0xa8566a,2);sofa(g,3,-1,0,0xa8566a,2);grp(g,0,1,4,0xc9a0a0,MAHc);win(g,-w/2+.03,2,0,PI/2,3.2,2.4);palm(g,-5,3.6);palm(g,5,-3.6);lamp(0,h-.5,0,g,1.1,20);},[['E',-2,'escadaria'],['E',2.5,'lounge']],'Titanic reading and writing room');
-mkRoom('fumar','Salão de fumar da 1ª classe (convés A)',14,3.5,12,mahT,rbtileT,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2);for(let x=-4;x<=4;x+=4)for(let z=-3.6;z<=3.6;z+=3.6){stab(g,x,z,.8,.8,MAHc);[[.85,0,-PI/2],[-.85,0,PI/2],[0,.85,PI],[0,-.85,0]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],GRN));}
+mkRoom('fumar','Salão de fumar da 1ª classe (convés A)',14,3.5,12,mahT,rbtileT,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2,'carvao');for(let x=-4;x<=4;x+=4)for(let z=-3.6;z<=3.6;z+=3.6){stab(g,x,z,.8,.8,MAHc);[[.85,0,-PI/2],[-.85,0,PI/2],[0,.85,PI],[0,-.85,0]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],GRN));}
  [-4.5,-1.5,1.5,4.5].forEach(x=>{win(g,x,2,-d/2+.03,0,1.2,1.9);win(g,x,2,d/2-.03,PI,1.2,1.9);});lamp(0,h-.5,0,g,1,22);lamp(-5,2.5,0,g,.4,10);},[['E',0,'lounge'],['E',4,'cafe']],'Titanic first class smoking room');
 mkRoom('cafe','Café Parisien (convés B, boreste)',13,2.9,5,trellisT,linoT,(g,w,d,h)=>{for(let x=-5;x<=5;x+=2.5)[-.9,1.2].forEach(z=>{rtab(g,x,z,.4,0xe9e4d6);[[.75,0,-PI/2],[-.75,0,PI/2]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],WICK));});
  for(let x=-5.2;x<=5.2;x+=2.6)win(g,x,1.6,d/2-.03,PI,1.9,1.8);palm(g,-6,-2);palm(g,6,-2);lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['N',-3,'restaurante'],['N',3,'corredor'],['E',0,'fumar']],'Titanic Cafe Parisien');
