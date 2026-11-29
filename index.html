@@ -1768,14 +1768,19 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach(p=>floorOver(g,2.8,2.4,p[0],p[1],carpetG,1.6));
  [-6,-2,2,6].forEach(x=>{win(g,x,1.8,d/2-.03,PI,1.3,1.8);win(g,x,1.8,-d/2+.03,0,1.3,1.8);});
  /* ---- escadaria ---- */
- const oak=km(0x6a4220),oakD=km(0x4a2c14),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
+ /* Mesmos veios, tonalidades e projeção triplanar da Grande Escadaria (A/B).
+    O acabamento é contínuo também nos espelhos, laterais e faces inferiores de madeira. */
+ const oak=triMat(woodGrainT('#a87a44',1,1),.55,{roughness:.4,metalness:.04}),
+       oakD=triMat(woodGrainT('#916137',1,1),.55,{roughness:.48,metalness:.04}),
+       tread=triMat(woodGrainT('#b88a52',1,1),.7,{roughness:.36,metalness:.04}),
+       pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
  const wallM=new T.MeshStandardMaterial({map:wm,side:DS,roughness:.7});wm.repeat.set(3.2,4);
  /* lance central: 9 degraus de 17,2 cm, do piso (x −5,2) até o patamar (x −7,8), largura 2,9 m */
- for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.cw*2),oak,R.foot-R.run*(i+.5),hh/2,0);pc(g,bx(R.run+.02,.012,R.cw*2+.02),oakD,R.foot-R.run*(i+.5)+.01,hh+.006,0);}
+ for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.cw*2),oak,R.foot-R.run*(i+.5),hh/2,0);pc(g,bx(R.run+.02,.012,R.cw*2+.02),tread,R.foot-R.run*(i+.5)+.01,hh+.006,0);}
  /* patamar junto à antepara de vante */
- pc(g,bx(9+R.land,R.yL-.06,R.sz1*2),pan,(-9+R.land)/2,(R.yL-.06)/2,0);pc(g,bx(9+R.land,.06,R.sz1*2),oak,(-9+R.land)/2,R.yL-.03,0);
+ pc(g,bx(9+R.land,R.yL-.06,R.sz1*2),pan,(-9+R.land)/2,(R.yL-.06)/2,0);pc(g,bx(9+R.land,.06,R.sz1*2),tread,(-9+R.land)/2,R.yL-.03,0);
  /* lances laterais: do patamar sobem em direção à popa até o convés C */
- [-1,1].forEach(sd=>{const zc=sd*(R.sz0+R.sz1)/2,wz=R.sz1-R.sz0;for(let i=0;i<R.n;i++){const hh=R.yL+R.rise*(i+1),xx=R.land+R.run*(i+.5);pc(g,bx(R.run,hh-R.rise,wz),pan,xx,(hh-R.rise)/2,zc);pc(g,bx(R.run,R.rise,wz),oak,xx,hh-R.rise/2,zc);pc(g,bx(R.run+.02,.012,wz+.02),oakD,R.land+R.run*(i+.5)-.01,hh+.006,zc);}
+ [-1,1].forEach(sd=>{const zc=sd*(R.sz0+R.sz1)/2,wz=R.sz1-R.sz0;for(let i=0;i<R.n;i++){const hh=R.yL+R.rise*(i+1),xx=R.land+R.run*(i+.5);pc(g,bx(R.run,hh-R.rise,wz),pan,xx,(hh-R.rise)/2,zc);pc(g,bx(R.run,R.rise,wz),oak,xx,hh-R.rise/2,zc);pc(g,bx(R.run+.02,.012,wz+.02),tread,R.land+R.run*(i+.5)-.01,hh+.006,zc);}
   /* vão entre o lance central e o lateral: fechado por baixo, como na escada real */
   for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.sz0-R.cw),oakD,R.foot-R.run*(i+.5),hh/2,sd*(R.cw+R.sz0)/2);}
  });
@@ -1810,15 +1815,23 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  /* Extensão cenográfica: degraus, corrimãos e paredes com profundidade real.
     Não altera a malha de caminhada nem as duas transições laterais já existentes. */
  {const px=R.foot+1,y=R.yC,ww=3.6,dep=2.75,back=px+dep,steps=7,run=.28,rise=.172,lead=.28,stW=2.86,topY=y+steps*rise;
-  const deepOak=km(0x624326),trim=km(0x946537),dark=km(0x37281d),ivory=km(0xd8cdb5),brass=km(0xb8934c);
-  const a=G();g.add(a);
-  /* Caixa opaca, fechada no fundo e no teto: não revela o cenário externo quando a câmera se desloca. */
-  pc(a,bx(dep,.08,ww),dark,px+dep/2,y-.04,0);
-  pc(a,bx(dep,.08,ww),ivory,px+dep/2,R.top-.04,0);
-  pc(a,bx(.09,R.top-y,ww),deepOak,back,R.yC+(R.top-y)/2,0);
+  const deepOak=oak,trim=tread,dark=oakD,ivory=km(0xd8cdb5),brass=km(0xb8934c);
+  const a=G();g.add(a);g.userData.rcScenery=a;a.visible=false;
+  /* A cenografia só existe visualmente quando vista do poço. Sem laje sólida:
+     piso de face única, acima do forro de D (y=3.08), invisível por baixo.
+     Teto e anteparas também são planos orientados para dentro do nicho. */
+  const floor=new T.Mesh(new T.PlaneGeometry(dep,ww),tread);
+  floor.rotation.x=-PI/2;floor.position.set(px+dep/2,y+.008,0);a.add(floor);
+  const ceiling=new T.Mesh(new T.PlaneGeometry(dep,ww),ivory);
+  ceiling.rotation.x=PI/2;ceiling.position.set(px+dep/2,R.top-.012,0);a.add(ceiling);
+  wall(ww,R.top-y,deepOak,back,y+(R.top-y)/2,0,-PI/2,a);
+  /* Fechamento de parede, sem volume saliente, para a vista de fora do poço/órbita. */
+  const maskMat=new T.MeshStandardMaterial({map:wm,roughness:.7,side:T.FrontSide});
+  const mask=wall(ww,2.48,maskMat,px+.012,y+1.24,0,-PI/2,g);
+  g.userData.rcSceneryMask=mask;
   [-1,1].forEach(sd=>{
    const zz=sd*(ww/2-.045);
-   pc(a,bx(dep,R.top-y,.09),deepOak,px+dep/2,y+(R.top-y)/2,zz);
+   wall(dep,R.top-y,deepOak,px+dep/2,y+(R.top-y)/2,zz,sd>0?PI:0,a);
    for(let i=0;i<3;i++){const xx=px+.47+i*.82;
     pc(a,bx(.66,1.52,.055),dark,xx,y+1.65,zz-sd*.06);
     pc(a,bx(.59,1.43,.06),trim,xx,y+1.65,zz-sd*.095);
@@ -3886,7 +3899,14 @@ if(SHD.want){R.shadowMap.enabled=true;R.shadowMap.type=SHD.mob?T.PCFShadowMap:T.
  meshes.forEach(m=>{if(m.userData.keep||m.userData.fire||m.userData.glow)return;m.castShadow=true;m.receiveShadow=true;});}
 function shdSet(){const on=SHD.want&&!SHD.off&&GL&&!S.bp&&!S.ghost&&!S.cut&&S.mode!=='conveses'&&S.tab!=='sink'&&!S.visit&&!S.walk;if(sun.castShadow!==on)sun.castShadow=on;}
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.min(.3,(now-last)/1000),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);camUpdate(rdt);root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else R.render(scene,cam);}
+/* A extensão da escada é uma cenografia de vista interior, não outro cômodo.
+   Em vista orbital ou fora do poço, usa apenas a parede plana de fechamento. */
+function rcSceneryView(){const s=SETS.recepcao;if(!s.g)return;const a=s.g.userData.rcScenery,mask=s.g.userData.rcSceneryMask;if(!a||!mask)return;
+ const x=cam.position.x-s.O.x,y=cam.position.y-s.O.y,z=cam.position.z-s.O.z;
+ const show=S.visit==='recepcao'&&S.fp&&x>=-9.12&&x<=RC.foot+.60&&y>=1.3&&y<=RC.top+.05&&Math.abs(z)<=RC.well+.25;
+ a.visible=show;mask.visible=!show;
+}
+function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.min(.3,(now-last)/1000),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);camUpdate(rdt);rcSceneryView();root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else R.render(scene,cam);}
 resize();C.r=Math.max(185,rFor(105));applyLook();camUpdate(0);
 /* pré-aquecimento do fundo do mar: compila os shaders e envia à GPU leito, destroços, partículas e sedimentos ainda na tela de carga */
 function uwWarm(){const L=[bedG,snow].concat(sedi),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
