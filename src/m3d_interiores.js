@@ -94,7 +94,7 @@ enrich('geral3',g=>{const w=11,d=9;
 
 /* ---- piano de armário tocável (sala geral da 3ª classe): 88 teclas (lá 0 a dó 8) em duas instâncias, caixa de nogueira com
    painel vazado, estante com partitura, pedais e rodízios. Toque/clique nas teclas toca a nota; o som sai pelo canal de efeitos. ---- */
-const PNO={keys:[],press:[],raf:0,voices:[]};
+const PNO={keys:[],press:[],raf:0,voices:[],songId:'nearer',songPlaying:false,songT:0,songToken:0,songIndex:0,songPosMs:0,songStartedAt:0};
 function pianoUp(g,x,z,ry){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;
  const wt=woodGrainT('#3b2416');wt.repeat.set(2,2);const wood=new T.MeshStandardMaterial({map:wt,roughness:.35,metalness:.05}),dark=M(0x1e130b,{roughness:.4}),brass=M(0xc9a24a,{metalness:.85,roughness:.3});
  const W=1.48,KW=1.22,KY=.735;
@@ -136,20 +136,36 @@ function pianoNote(m){if(!S.snd||!ac())return;const a=AC,t=a.currentTime+.005,f=
  max-width:min(94vw,640px);padding:8px 10px;border-radius:12px;background:rgba(10,17,32,.92);border:1px solid rgba(201,162,74,.55);box-shadow:0 6px 24px rgba(0,0,0,.45);font-family:Barlow,system-ui,sans-serif;color:#efe6cc}
  #pnoUI.show{display:flex}#pnoUI.inv{bottom:auto;top:92px;flex-wrap:nowrap}#pnoUI button{font:600 14px Barlow,system-ui,sans-serif;color:#0a1120;background:#c9a24a;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:40px}
  #pnoUI button.sec{background:rgba(255,255,255,.1);color:#efe6cc;border:1px solid rgba(255,255,255,.18)}#pnoUI small{flex-basis:100%;text-align:center;font-size:12px;color:#b9c3d0;line-height:1.35}
+ #pnoUI .pnoPlay{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}#pnoUI .pnoPlay svg{width:16px;height:16px;flex:none;display:block;fill:currentColor}#pnoUI button:disabled{opacity:.42;cursor:default}
+ #pnoUI select{font:500 13px Barlow,system-ui,sans-serif;color:#efe6cc;background:#202c3a;border:1px solid rgba(201,162,74,.5);border-radius:8px;padding:9px 8px;min-height:40px;min-width:0;max-width:285px;cursor:pointer}
+ @media (max-width:600px){#pnoUI{bottom:calc(118px + env(safe-area-inset-bottom,0px));gap:6px;padding:8px}#pnoUI select{flex:1 1 100%;max-width:none}#pnoUI .pnoPlay{flex:1 1 70px;padding:9px 8px}#pnoUI [data-p="out"]{flex:1 1 96px;padding:9px 8px}}
  body.pnoOn #dpad{display:none!important}body.pnoOn #hint{opacity:0!important}`;document.head.appendChild(st);
  const ui=document.createElement('div');ui.id='pnoUI';document.body.appendChild(ui);PNO.ui=ui;
  ui.addEventListener('pointerdown',e=>e.stopPropagation());ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;
-  if(k==='go')pianoEnter(PNO.last);else if(k==='x'){ui.classList.remove('show');}else if(k==='out')pianoExit();else if(k==='song')pianoSong();});}
+  if(k==='go')pianoEnter(PNO.last);else if(k==='x'){ui.classList.remove('show');}else if(k==='out')pianoExit();else if(k==='play')pianoSongPlay();else if(k==='pause')pianoSongPause();});
+ ui.addEventListener('change',e=>{if(e.target.matches('[data-p="choose"]')){const playing=PNO.songPlaying;pianoSongStop();PNO.songId=e.target.value;pianoUI('lock');if(playing)pianoSongPlay();}});}
 function pianoUI(mode){const u=PNO.ui;clearTimeout(PNO.uiT);if(!mode){u.classList.remove('show');return;}u.classList.toggle('inv',mode==='invite');
  if(mode==='invite'){u.innerHTML='<button data-p="go"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:6px"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Tocar o piano</button><button class="sec" data-p="x" aria-label="Fechar">✕</button>';PNO.uiT=setTimeout(()=>{if(!S.pianoLock)u.classList.remove('show');},12000);}
- else u.innerHTML='<button class="sec" data-p="song">'+(PNO.songT?'■ Parar':'<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:6px"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Nearer, My God, to Thee')+'</button><button data-p="out">Sair do piano</button><small>Toque nas teclas para tocar</small>';
+ else{const opts=PSONGS.map(s=>'<option value="'+s.id+'"'+(s.id===PNO.songId?' selected':'')+'>'+s.name+' ('+s.year+')</option>').join('');
+  const playIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16l12-8z"/></svg>';
+  const pauseIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
+  u.innerHTML='<select data-p="choose" aria-label="Escolher música">'+opts+'</select>'+
+   '<button class="sec pnoPlay" data-p="play" aria-label="Reproduzir ou continuar música"'+(PNO.songPlaying?' disabled':'')+'>'+playIcon+'<span>Play</span></button>'+
+   '<button class="sec pnoPlay" data-p="pause" aria-label="Pausar música"'+(!PNO.songPlaying?' disabled':'')+'>'+pauseIcon+'<span>Pausar</span></button>'+
+   '<button data-p="out">Sair do piano</button><small>Toque nas teclas para tocar</small>';}
  u.classList.add('show');}
-/* nota → [malha, índice] para o teclado do computador */
+ /* nota → [malha, índice] para o teclado do computador */
 function pianoFind(a,m){for(const o of a.userData.keys){const L=o.userData.pkey;for(let i=0;i<L.length;i++)if(L[i][0]===m)return [o,i];}return null;}
 function pianoKeyX(a,m){const r=pianoFind(a,m);return r?r[0].userData.pkey[r[1]][1]:0;}
-function pianoCam(){const a=PNO.cur;if(!a)return;a.updateMatrixWorld(true);const x=pianoKeyX(a,60+12*PNO.oct)+.08,dz=cam.aspect<1?1.15:.72,ey=cam.aspect<1?1.5:1.28,eye=a.localToWorld(new T.Vector3(x,ey,.235+dz)),fr=new T.Vector3(0,0,1).transformDirection(a.matrixWorld);
- F.p.set(eye.x,eye.y-1.62,eye.z);F.ys=F.p.y;F.yaw=Math.atan2(fr.x,fr.z);F.pitch=Math.atan2(.735-ey,dz);F.fovT=cam.aspect<1?44:50;}
-function pianoEnter(a){if(!a||S.pianoLock)return;PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
+function pianoCam(){const a=PNO.cur;if(!a)return;a.updateMatrixWorld(true);
+ /* Mobile retrato: trazer as 88 teclas até perto das bordas, sem cortá-las, e retirar o banquinho do foco.
+    O cálculo usa a largura real do teclado (1,22 m), a proporção da tela e uma margem de segurança. */
+ const portrait=cam.aspect<.85,mobile=window.innerWidth<900,fov=portrait?68:mobile?62:50;
+ const pianoKeysWidth=1.22,keyboardFill=.92;
+ const dz=portrait?Math.max(1.75,pianoKeysWidth/(2*keyboardFill*Math.tan(fov*PI/360)*Math.max(.2,cam.aspect))):mobile?Math.max(1.15,1.7/(2*Math.tan(fov*PI/360)*cam.aspect)):.72;
+ const ey=portrait?1.36:1.28,eye=a.localToWorld(new T.Vector3(0,ey,.235+dz)),fr=new T.Vector3(0,0,1).transformDirection(a.matrixWorld);
+ F.p.set(eye.x,eye.y-1.62,eye.z);F.ys=F.p.y;F.yaw=Math.atan2(fr.x,fr.z);F.pitch=Math.atan2(.76-ey,dz);F.fovT=fov;}
+ function pianoEnter(a){if(!a||S.pianoLock)return;PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
  if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');}
 function pianoExit(quiet){if(!S.pianoLock)return;pianoSongStop();S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
  if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}}
@@ -168,17 +184,16 @@ window.addEventListener('keyup',e=>{if(S.pianoLock&&PKM[e.key.toLowerCase()]!==u
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-piano]');if(b){e.preventDefault();const s=S.visit&&SETS[S.visit];let a=null;if(s&&s.g)s.g.traverse(o=>{if(o.userData.keys)a=o;});if(a)pianoEnter(a);}});
 /* ---- modo contemplação: esconde toda a interface e deixa só o navio ----
    Entrar: botão de moldura na coluna da esquerda. Dentro: girar e aproximar continuam; ao mexer o mouse ou tocar na tela aparece
-   um único botão “Mostrar interface”, que some sozinho depois de 2,5 s parado. Esc também sai. Toques no navio não abrem fichas. */
+   um único botão circular com ícone de retorno à interface, que some sozinho depois de 2,5 s parado. Esc também sai. Toques no navio não abrem fichas. */
 {const st=document.createElement('style');st.textContent=`
  #top,#hud,#cutbar,#deckbar,#where,#side,#dpad,#sheet,#hint,#bottom,#labels,#pwaI,#pnoUI{transition:opacity .6s ease}
  body.zen #top,body.zen #hud,body.zen #cutbar,body.zen #deckbar,body.zen #where,body.zen #side,body.zen #dpad,body.zen #sheet,body.zen #hint,body.zen #bottom,body.zen #labels,body.zen #pwaI{opacity:0!important;pointer-events:none!important}
- #zenB{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;z-index:60;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
-  min-height:44px;background:rgba(12,20,36,.3);color:#fbf7ec;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);font:600 14px Barlow,system-ui,sans-serif;letter-spacing:.02em;
-  cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease,background .3s ease,border-color .3s ease}
- #zenB svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
- body.zen.zenAct #zenB{opacity:.6;pointer-events:auto;transform:none}
- body.zen.zenAct #zenB:hover,body.zen.zenAct #zenB:focus-visible{opacity:1;background:rgba(12,20,36,.5);border-color:rgba(255,255,255,.42)}
- @media (hover:none){body.zen.zenAct #zenB{opacity:.72}}
+ #zenB{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px;padding:0;z-index:60;display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:rgba(12,20,36,.24);color:#fbf7ec;border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease,background .3s ease,border-color .3s ease}
+ #zenB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ body.zen.zenAct #zenB{opacity:.42;pointer-events:auto;transform:none}
+ body.zen.zenAct #zenB:hover,body.zen.zenAct #zenB:focus-visible{opacity:.92;background:rgba(12,20,36,.5);border-color:rgba(255,255,255,.42)}
+ @media (hover:none){body.zen.zenAct #zenB{opacity:.6}}
  /* botão de moldura (Wallpaper) com o mesmo acabamento 3D dos botões escuros da coluna */
  #bZen{background:radial-gradient(circle at 35% 28%,#46597a 0%,#1f2e49 48%,#0a1220 100%);border-color:rgba(170,205,240,.5);color:#eaf3ff;box-shadow:inset 0 1px 0 rgba(200,225,255,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:transform .15s ease,filter .2s ease}
  #bZen:hover{filter:brightness(1.12)}#bZen:active{transform:scale(.94)}
@@ -187,21 +202,127 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
  #side.scr{width:292px;align-items:flex-start;overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;padding:2px 0 4px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%)}#side.scr::-webkit-scrollbar{display:none}#side.scr>*{pointer-events:auto;flex:none}
  #zenTip{position:fixed;left:0;right:0;top:40%;margin:0 auto;width:max-content;max-width:86vw;text-align:center;z-index:60;padding:10px 16px;border-radius:12px;background:rgba(10,17,32,.5);color:#efe6cc;
   font:500 14px Barlow,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .6s ease}#zenTip.on{opacity:1}`;document.head.appendChild(st);
- const b=document.createElement('button');b.id='zenB';b.type='button';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Mostrar interface';document.body.appendChild(b);
+ const b=document.createElement('button');b.id='zenB';b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';b.setAttribute('aria-label','Mostrar interface');b.title='Mostrar interface';document.body.appendChild(b);
  const tip=document.createElement('div');tip.id='zenTip';tip.textContent=(matchMedia('(pointer:fine)').matches?'Mova o mouse':'Toque na tela')+' para trazer o botão de voltar';document.body.appendChild(tip);
  let tm=0;const wake=()=>{if(!S.zen)return;document.body.classList.add('zenAct');clearTimeout(tm);tm=setTimeout(()=>document.body.classList.remove('zenAct'),2500);};
  ['pointermove','pointerdown','wheel','touchstart'].forEach(v=>window.addEventListener(v,wake,{passive:true}));
- window.zenOn=()=>{if(S.zen)return;if(S.tab)closeSheet();if(S.pianoLock)pianoExit();S.zen=true;document.body.classList.add('zen');document.body.classList.remove('zenAct');
+ /* No naufrágio, contemplação mantém a linha do tempo e o movimento ativos.
+    Tela cheia nativa quando possível; em navegadores incompatíveis, a cena fica limpa mesmo assim. */
+ let zenFullscreen=false;
+ window.zenOn=(full=false)=>{if(S.zen)return;
+  if(S.tab&&S.tab!=='sink')closeSheet();
+  if(S.pianoLock)pianoExit();
+  S.zen=true;document.body.classList.add('zen');document.body.classList.remove('zenAct');
+  VO.x=VO.y=VO.tx=VO.ty=0;voApply();
+  if(full&&S.tab==='sink'&&$('#app').requestFullscreen){
+   try{const p=$('#app').requestFullscreen({navigationUI:'hide'});zenFullscreen=true;
+    if(p&&p.catch)p.catch(()=>{zenFullscreen=false;resize();});}
+   catch(_){zenFullscreen=false;}
+  }
+  resize();
   if(!localStorage.getItem('zenTip')){tip.classList.add('on');setTimeout(()=>tip.classList.remove('on'),3200);try{localStorage.setItem('zenTip','1');}catch(_){}}};
- window.zenOff=()=>{if(!S.zen)return;S.zen=false;clearTimeout(tm);document.body.classList.remove('zen','zenAct');tip.classList.remove('on');};
+ window.zenOff=()=>{if(!S.zen)return;
+  S.zen=false;clearTimeout(tm);document.body.classList.remove('zen','zenAct');tip.classList.remove('on');
+  const ownsFullscreen=zenFullscreen&&document.fullscreenElement===$('#app');zenFullscreen=false;
+  if(ownsFullscreen)document.exitFullscreen().catch(()=>{});
+  resize();};
+ document.addEventListener('fullscreenchange',()=>{resize();
+  if(zenFullscreen&&!document.fullscreenElement){zenFullscreen=false;if(S.zen)zenOff();}
+ });
  b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();zenOff();});
  window.addEventListener('keydown',e=>{if(S.zen&&e.key==='Escape'){zenOff();e.preventDefault();}});
  $('#bZen').addEventListener('click',()=>zenOn());}
-/* “Nearer, My God, to Thee”, melodia Bethany (Lowell Mason, 1856, domínio público), com um baixo simples.
-   Relatos de sobreviventes dizem que a banda tocou hinos no fim; se este foi tocado, e em qual melodia, é debatido. */
-const PSONG=(()=>{const G4=67,A4=69,B4=71,E4=64,D4=62,G2=43,C3=48,D3=50,G3=55;const ph=[[B4,2,G2],[A4,1],[G4,2],[G4,1],[E4,2,C3],[D4,4,D3],[D4,1],[G4,2,G2],[B4,1],[A4,3,D3]];
+/* Repertório que já existia antes de 1912; trechos simplificados para demonstração ao piano.
+   Não há alegação de que estas peças tenham sido tocadas a bordo durante a viagem. */
+const PSONG=(()=>{const G4=67,A4=69,B4=71,E4=64,D4=62,G2=43,C3=48,D3=50;const ph=[[B4,2,G2],[A4,1],[G4,2],[G4,1],[E4,2,C3],[D4,4,D3],[D4,1],[G4,2,G2],[B4,1],[A4,3,D3]];
  return ph.concat([[G4,3,G2]],ph,[[G4,6,G2]]);})();
-function pianoSongStop(){clearTimeout(PNO.songT);PNO.songT=0;}
-function pianoSong(){if(PNO.songT){pianoSongStop();pianoUI('lock');return;}const a=PNO.cur;if(!a)return;let i=0;const q=.58;
- const step=()=>{if(i>=PSONG.length||!S.pianoLock){pianoSongStop();if(S.pianoLock)pianoUI('lock');return;}const n=PSONG[i++];[n[0],n[2]].forEach(m=>{if(!m)return;const k=pianoFind(a,m);if(k)pianoHit(k[0],k[1],true);});PNO.songT=setTimeout(step,n[1]*q*1000);};
- PNO.songT=1;pianoUI('lock');step();}
+/* Pequenos excertos melódicos e acompanhamento simplificado, sem áudio gravado nem dependências externas. */
+function pianoExcerpt(notes,bass){return notes.map((m,i)=>[m,i%8===3?1.5:1,i%4===0?bass:0]);}
+const PSONGS=[
+ {id:'nearer',name:'Nearer, My God, to Thee',year:1856,midi:true},
+ {id:'entertainer',name:'The Entertainer',year:1902,beat:.24,notes:pianoExcerpt([86,88,84,81,81,83,79,74,76,72,69,69,71,67,74,76,72,69,69,71,67,74,75,76,72,76,72,76,72,74,75,76,72,74,76,76,71,74,72],48)},
+ {id:'maple',name:'Maple Leaf Rag',year:1899,beat:.22,notes:pianoExcerpt([68,63,68,72,63,67,63,67,70,63,63,68,63,68,72,63,67,63,67,70,63,63,63,68,71,76,75,75,68,71,76,75,68,71,68,68,71,68],44)},
+ {id:'elise',name:'Für Elise',year:1810,midi:true},
+ {id:'portrait',name:'The Portrait (Titanic)',year:1997,midi:true},
+ {id:'rose',name:'Rose (Titanic)',year:1997,midi:true},
+ {id:'myheart',name:'My Heart Will Go On',year:1997,midi:true}
+];
+/* Decodifica os eventos das partituras MIDI fornecidas pelo usuário. Dados comprimidos em deflate, notas absolutas em passos de 20 ms. */
+const PMIDI_CACHE={};
+async function pianoMidiNotes(id){
+ if(PMIDI_CACHE[id])return PMIDI_CACHE[id];
+ const src=window.TITANIC_PIANO_MIDI&&window.TITANIC_PIANO_MIDI[id];
+ if(!src||typeof DecompressionStream==='undefined')return null;
+ const zipped=Uint8Array.from(atob(src.data),c=>c.charCodeAt(0));
+ const stream=new Blob([zipped]).stream().pipeThrough(new DecompressionStream('deflate'));
+ const raw=new Uint8Array(await new Response(stream).arrayBuffer()),notes=[];
+ let at=0;for(let i=0;i+2<raw.length;i+=3){at+=((raw[i]<<8)|raw[i+1])*20;notes.push([at,raw[i+2]]);}
+ PMIDI_CACHE[id]=notes;return notes;
+}
+/* Play e Pause independentes, com posição guardada para cada pausa.
+   Ao trocar de faixa ou sair do piano, volta ao começo. */
+function pianoSongSilence(){
+ if(typeof AC==='undefined'||!AC)return;
+ const now=AC.currentTime;
+ PNO.voices.forEach(v=>{if(v.end<=now)return;try{
+   const gain=v.g.gain;gain.cancelScheduledValues(now);gain.setTargetAtTime(0,now,.015);
+ }catch(_){}});
+}
+function pianoSongStop(){
+ clearTimeout(PNO.songT);PNO.songT=0;PNO.songToken++;
+ PNO.songPlaying=false;PNO.songPosMs=0;PNO.songStartedAt=0;PNO.songIndex=0;
+ pianoSongSilence();
+}
+function pianoSongPause(){
+ if(!PNO.songPlaying)return;
+ if(PNO.songStartedAt!==0)PNO.songPosMs=Math.max(0,performance.now()-PNO.songStartedAt);
+ PNO.songPlaying=false;PNO.songToken++;
+ clearTimeout(PNO.songT);PNO.songT=0;PNO.songStartedAt=0;
+ pianoSongSilence();
+ if(S.pianoLock)pianoUI('lock');
+}
+function pianoTimedNotes(song){
+ const events=[];let at=0;
+ for(const n of song.notes){
+  if(n[0])events.push([Math.round(at),n[0]]);
+  if(n[2])events.push([Math.round(at),n[2]]);
+  at+=n[1]*song.beat*1000;
+ }
+ return events;
+}
+function pianoSongPlay(){
+ if(PNO.songPlaying||!S.pianoLock||!PNO.cur)return;
+ const a=PNO.cur,song=PSONGS.find(s=>s.id===PNO.songId)||PSONGS[0];
+ const token=++PNO.songToken;
+ PNO.songPlaying=true;PNO.songStartedAt=0;
+ pianoUI('lock');
+ const ready=song.midi?pianoMidiNotes(song.id):Promise.resolve(pianoTimedNotes(song));
+ ready.then(events=>{
+  if(token!==PNO.songToken||!PNO.songPlaying||!S.pianoLock)return;
+  if(!events||!events.length){pianoSongStop();pianoUI('lock');return;}
+  let i=Math.min(PNO.songIndex,events.length);
+  PNO.songStartedAt=performance.now()-PNO.songPosMs;
+  const step=()=>{
+   if(token!==PNO.songToken||!PNO.songPlaying||!S.pianoLock)return;
+   const now=performance.now()-PNO.songStartedAt;
+   let played=0;
+   while(i<events.length&&events[i][0]<=now+8){
+    if(events[i][0]>=now-350&&played<8){
+     const k=pianoFind(a,events[i][1]);if(k){pianoHit(k[0],k[1],true);played++;}
+    }
+    i++;
+   }
+   PNO.songIndex=i;
+   if(i>=events.length){
+    PNO.songPlaying=false;PNO.songT=0;PNO.songPosMs=0;PNO.songStartedAt=0;PNO.songIndex=0;
+    if(S.pianoLock)pianoUI('lock');
+    return;
+   }
+   PNO.songT=setTimeout(step,Math.max(0,Math.min(50,events[i][0]-(performance.now()-PNO.songStartedAt))));
+  };
+  step();
+ }).catch(err=>{
+  console.warn('Música do piano não disponível:',err);
+  if(token===PNO.songToken){pianoSongStop();if(S.pianoLock)pianoUI('lock');}
+ });
+}
