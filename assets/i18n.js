@@ -5486,6 +5486,41 @@ const catalog={
   "Scottish violinist",
   "Violinista escocés",
   "Veidhleadóir Albanach"
+ ],
+ "CARREGANDO O NAVIO…": [
+  "LOADING THE SHIP…",
+  "CARGANDO EL BUQUE…",
+  "AN LONG Á LUCHTÚ…"
+ ],
+ "modelo 3D · cerca de 14 MB": [
+  "3D model · about 14 MB",
+  "modelo 3D · unos 14 MB",
+  "samhail 3T · thart ar 14 MB"
+ ],
+ "MONTANDO O NAVIO…": [
+  "ASSEMBLING THE SHIP…",
+  "MONTANDO EL BUQUE…",
+  "AN LONG Á CUR LE CHÉILE…"
+ ],
+ "PREPARANDO O FUNDO DO MAR…": [
+  "PREPARING THE SEABED…",
+  "PREPARANDO EL FONDO MARINO…",
+  "GRINNEALL NA FARRAIGE Á ULLMHÚ…"
+ ],
+ "WEBGL INDISPONÍVEL": [
+  "WEBGL UNAVAILABLE",
+  "WEBGL NO DISPONIBLE",
+  "WEBGL NACH BHFUIL AR FÁIL"
+ ],
+ "Este navegador não conseguiu iniciar a renderização 3D.": [
+  "This browser could not start 3D rendering.",
+  "Este navegador no pudo iniciar la renderización 3D.",
+  "Níor éirigh leis an mbrabhsálaí seo rindreáil 3T a thosú."
+ ],
+ "ALTERANDO IDIOMA…": [
+  "CHANGING LANGUAGE…",
+  "CAMBIANDO IDIOMA…",
+  "TEANGA Á HATHRÚ…"
  ]
 };
 const codes=['en','es','ga'], supported=['pt',...codes];
@@ -5526,7 +5561,7 @@ function tr(v){if(typeof v!=='string'||ix<0||!v.trim())return v;const k=v.trim()
  if(!t&&k.startsWith('Porta: '))t=({en:'Door: ',es:'Puerta: ',ga:'Doras: '})[lang]+tr(k.slice(7));
  return t?v.replace(k,t):v;
 }
-function select(c){if(!supported.includes(c))return;try{if(c==='auto')localStorage.removeItem('titanic.locale');else localStorage.setItem('titanic.locale',c);sessionStorage.setItem('titanic.locale.reopen','1');}catch(_){}location.reload();}
+function select(c){if(!supported.includes(c)||c===lang)return;try{localStorage.setItem('titanic.locale',c);sessionStorage.setItem('titanic.locale.reopen','1');}catch(_){}const overlay=document.getElementById('load'),label=document.getElementById('loadT');if(overlay&&label){const msg='CARREGANDO O NAVIO…';label.textContent=c==='pt'?msg:catalog[msg][codes.indexOf(c)];doneText.set(label.firstChild,label.textContent);overlay.style.display='flex';overlay.style.position='fixed';overlay.style.zIndex='2147483647';document.documentElement.lang=c==='pt'?'pt-BR':c;requestAnimationFrame(()=>requestAnimationFrame(()=>location.reload()));}else location.reload();}
 const flags={pt:'<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#009739"/><path d="M30 9 57 30 30 51 3 30Z" fill="#ffdf00"/><circle cx="30" cy="30" r="12" fill="#002776"/><path d="M18 27q12-4 24 7" stroke="#fff" stroke-width="2.8" fill="none"/><g fill="#fff"><circle cx="25" cy="33" r=".9"/><circle cx="32" cy="36" r=".9"/><circle cx="36" cy="30" r=".8"/></g></svg>',en:'<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#012169"/><path d="M-5-5 65 65M65-5-5 65" stroke="#fff" stroke-width="12"/><path d="M-5-5 65 65M65-5-5 65" stroke="#C8102E" stroke-width="4.5"/><path d="M30 0V60M0 30H60" stroke="#fff" stroke-width="19"/><path d="M30 0V60M0 30H60" stroke="#C8102E" stroke-width="11"/></svg>',es:'<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#AA151B"/><path d="M0 15H60V45H0Z" fill="#F1BF00"/><g transform="translate(17 22)"><path d="M0 0h13v12q-6.5 7-13 0Z" fill="#aa151b" stroke="#fff" stroke-width=".7"/><path d="M2 3h4v5H2zM7 9h4v3H7z" fill="#f1bf00"/><path d="M0-1 2-4 4-2 6-5 9-2 11-4 13-1Z" fill="#aa151b"/></g></svg>',ga:'<svg viewBox="0 0 60 60" aria-hidden="true"><path fill="#169B62" d="M0 0h20v60H0z"/><path fill="#fff" d="M20 0h20v60H20z"/><path fill="#FF883E" d="M40 0h20v60H40z"/></svg>'};
 function picker(){return '<section class="langPicker"><h4>'+tr('Alterar idioma')+'</h4><div class="langGrid">'+[['pt','Português'],['en','English'],['es','Español'],['ga','Gaeilge']].map(([c,n])=>'<button type="button" class="langOpt'+(lang===c?' on':'')+'" data-lang="'+c+'" title="'+n+'" aria-label="'+n+'" aria-pressed="'+(lang===c)+'"><span class="langFlag">'+flags[c]+'</span><span class="langName">'+n+'</span></button>').join('')+'</div></section>';}
 const attrs=['title','aria-label','aria-valuetext','placeholder','alt'];

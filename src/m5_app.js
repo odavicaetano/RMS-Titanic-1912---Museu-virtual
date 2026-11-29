@@ -1112,7 +1112,7 @@ resize();C.r=Math.max(185,rFor(105));applyLook();camUpdate(0);
 function uwWarm(){const L=[bedG,snow].concat(sedi),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
  try{L.forEach(o=>{o.visible=true;o.traverse(c=>{fc.push([c,c.frustumCulled]);c.frustumCulled=false;});});scene.fog=uwF;R.setRenderTarget(rt);R.render(scene,cam);}
  catch(e){}finally{R.setRenderTarget(null);scene.fog=fog0;L.forEach((o,i)=>o.visible=vis[i]);fc.forEach(q=>q[0].frustumCulled=q[1]);rt.dispose();}}
-{const lt=$('#loadT');if(lt)lt.innerHTML='PREPARANDO O FUNDO DO MAR…';}
+{const lt=$('#loadT');if(lt)lt.textContent=window.TitanicI18n?.tr('PREPARANDO O FUNDO DO MAR…')||'PREPARANDO O FUNDO DO MAR…';}
 setTimeout(()=>{const t0=performance.now();uwWarm();window.__uwWarmMs=performance.now()-t0;$('#load').style.display='none';},40);
 {const mm=q=>window.matchMedia&&matchMedia(q).matches,touch=mm('(pointer:coarse)')||(!mm('(hover:hover)')&&navigator.maxTouchPoints>0),I=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>',
  MOUSE='<rect x="7" y="3" width="10" height="16" rx="5"/><path d="M12 3v5"/>',WHEEL='<rect x="7" y="3" width="10" height="16" rx="5"/><path d="M12 6v3"/><path d="M12 21v1M9.5 21.5L12 23l2.5-1.5"/>',RIGHT='<rect x="7" y="3" width="10" height="16" rx="5"/><path d="M12 3v5h5"/>',KEYS='<rect x="2.5" y="7" width="19" height="11" rx="2"/><path d="M6 11h1M9.5 11h1M13 11h1M16.5 11h1M7 14.5h10"/>',
