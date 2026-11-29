@@ -2846,6 +2846,461 @@ const catalog={
   "D Deck. Largest saloon aboard: over 30 m long, full width, 554 seats, white-painted Jacobean style. The scene shows only part of it.",
   "Cubierta D. Mayor salón a bordo: más de 30 m de largo, de banda a banda, 554 plazas, estilo jacobino blanco. El escenario muestra solo un tramo.",
   "Deic D. An salún is mó ar bord: os cionn 30 m ar fad, leithead iomlán, 554 suíochán, stíl Sheacaibíteach péinteáilte bán. Ní léiríonn an radharc ach cuid de."
+ ],
+ "O Titanic em abril de 1912: 269 m, quatro chaminés (a quarta, de ventilação), dois mastros, três hélices.": [
+  "Titanic in April 1912: 269 m, four funnels (the fourth for ventilation), two masts, three propellers.",
+  "El Titanic en abril de 1912: 269 m, cuatro chimeneas (la cuarta de ventilación), dos mástiles, tres hélices.",
+  "An Titanic in Aibreán 1912: 269 m, ceithre shimléar (an ceathrú don aeráil), dhá chrann, trí lián."
+ ],
+ "Timão, bússolas, telégrafos e sala de cartas. O telégrafo transmitia ordens; quem as executava eram os maquinistas.": [
+  "Wheel, compasses, telegraphs and chart room. The telegraph transmitted orders; engineers carried them out.",
+  "Rueda, brújulas, telégrafos y sala de cartas. El telégrafo transmitía órdenes; los maquinistas las ejecutaban.",
+  "Roth, compáis, teileagraif agus seomra cairte. Tharchuir an teileagraf orduithe; chuir na hinnealtóirí i bhfeidhm iad."
+ ],
+ "A peça central da 1ª classe: carvalho, ferro forjado, relógio entalhado e cúpula de vidro. A escadaria de ré, entre a 3ª e a 4ª chaminés, repetia o estilo com menos ornamento e um relógio simples.": [
+  "The centrepiece of first class: oak, wrought iron, carved clock and glass dome. The aft staircase between funnels 3 and 4 repeated the style with less ornament and a simple clock.",
+  "La pieza central de primera clase: roble, hierro forjado, reloj tallado y cúpula de vidrio. La escalera de popa entre chimeneas 3 y 4 repetía el estilo con menos ornamento y reloj sencillo.",
+  "Croílár an chéad ranga: dair, iarann saoirsithe, clog snoite agus cruinneachán gloine. Bhí an stíl chéanna ar staighre an deiridh idir simléir 3 agus 4 le níos lú ornáide agus clog simplí."
+ ],
+ "324 passageiros na viagem inaugural. Camarotes e suítes nos conveses B a E e salões nos conveses A, B e D.": [
+  "324 passengers on the maiden voyage. Cabins and suites on B–E Decks and saloons on A, B and D.",
+  "324 pasajeros en el viaje inaugural. Camarotes y suites en cubiertas B–E y salones en A, B y D.",
+  "324 paisinéir ar an turas tosaigh. Cábáin agus svuíteanna ar dheiceanna B–E agus salúin ar A, B agus D."
+ ],
+ "284 passageiros. Conforto comparável à primeira classe de navios menores, com salão de jantar, biblioteca, sala de fumar e um elevador.": [
+  "284 passengers. Comfort comparable to first class on smaller ships, with dining saloon, library, smoking room and lift.",
+  "284 pasajeros. Comodidad comparable a primera clase de buques menores, con comedor, biblioteca, sala de fumadores y ascensor.",
+  "284 paisinéir. Compord cosúil leis an gcéad rang ar longa níos lú, le seomra bia, leabharlann, seomra tobac agus ardaitheoir."
+ ],
+ "Cerca de 709 passageiros, muitos emigrantes da Irlanda, Escandinávia, Europa Central e Oriente Médio. Camarotes fechados, refeições incluídas e salas de convivência — padrão acima do comum na época. Homens sozinhos na proa; mulheres e famílias na popa.": [
+  "Around 709 passengers, many emigrants from Ireland, Scandinavia, Central Europe and the Middle East. Enclosed cabins, meals included and social rooms, above the usual standard of the time. Single men forward; women and families aft.",
+  "Unos 709 pasajeros, muchos emigrantes de Irlanda, Escandinavia, Europa Central y Oriente Medio. Camarotes cerrados, comidas incluidas y salas comunes, por encima del estándar de la época. Hombres solos a proa; mujeres y familias a popa.",
+  "Thart ar 709 paisinéir, mórán eisimircigh as Éirinn, Críoch Lochlann, Lár na hEorpa agus an Meánoirthear. Cábáin iata, béilí san áireamh agus seomraí comhluadair, os cionn ghnáthchaighdeán na linne. Fir aonair chun tosaigh; mná agus teaghlaigh ar deireadh."
+ ],
+ "Jack Phillips (25 anos) e Harold Bride (22) eram empregados da Marconi, não da White Star. Enviavam telegramas de passageiros e recebiam avisos de navegação. O indicativo do Titanic era MGY.": [
+  "Jack Phillips (25) and Harold Bride (22) worked for Marconi, not White Star. They sent passenger telegrams and received navigation warnings. Titanic’s call sign was MGY.",
+  "Jack Phillips (25) y Harold Bride (22) trabajaban para Marconi, no White Star. Enviaban telegramas y recibían avisos de navegación. El indicativo del Titanic era MGY.",
+  "D'oibrigh Jack Phillips (25) agus Harold Bride (22) do Marconi, ní White Star. Sheol siad teileagraim paisinéirí agus fuair siad rabhaidh loingseoireachta. Ba é MGY comhartha glao an Titanic."
+ ],
+ "Duas máquinas alternativas de tripla expansão nos hélices laterais e uma turbina de baixa pressão no hélice central, movida pelo vapor que as máquinas já tinham usado.": [
+  "Two triple-expansion reciprocating engines drove wing propellers and a low-pressure turbine drove the central propeller, using exhaust steam from those engines.",
+  "Dos máquinas alternativas de triple expansión movían las hélices laterales y una turbina de baja presión la central, con vapor de escape de las máquinas.",
+  "Thiomáin dhá inneall chómhalartacha leathnaithe thríphlé na liáin taobh agus tuirbín ísealbhrú an lián lárnach, le sceithghal na n-inneall."
+ ],
+ "Do carvão ao vapor: 29 caldeiras, 159 fornalhas, mais de 600 t de carvão por dia. Os gases sobem pelos condutos até as três primeiras chaminés.": [
+  "From coal to steam: 29 boilers, 159 furnaces, over 600 tonnes of coal daily. Gases rise through uptakes to the first three funnels.",
+  "Del carbón al vapor: 29 calderas, 159 hogares, más de 600 t diarias de carbón. Gases suben por conductos a las tres primeras chimeneas.",
+  "Ó ghual go gal: 29 coire, 159 foirnéis, os cionn 600 tona guail sa lá. Ardaíonn gáis trí dhuchtanna chuig na chéad trí shimléar."
+ ],
+ "Dezesseis compartimentos, portas estanques comandadas da ponte e 20 botes. O navio flutuava com dois compartimentos quaisquer alagados, ou com os quatro primeiros.": [
+  "Sixteen compartments, watertight doors controlled from the bridge and 20 lifeboats. The ship could float with any two compartments flooded, or the first four.",
+  "Dieciséis compartimentos, puertas estancas controladas desde el puente y 20 botes. Flotaba con dos compartimentos cualesquiera inundados o los cuatro primeros.",
+  "Sé urrann déag, doirse uiscedhíonacha rialaithe ón droichead agus 20 bád tarrthála. D'fhan an long ar snámh le dhá urrann ar bith nó na chéad cheithre cinn faoi uisce."
+ ],
+ "A rota da viagem inaugural e os instrumentos da ponte.": [
+  "The maiden voyage route and bridge instruments.",
+  "La ruta del viaje inaugural y los instrumentos del puente.",
+  "Bealach an turais tosaigh agus ionstraimí an droichid."
+ ],
+ "Dez níveis, do convés dos Botes ao fundo duplo. Escolha um para ver a planta.": [
+  "Ten levels, from the Boat Deck to the double bottom. Choose one to view its plan.",
+  "Diez niveles, de cubierta de botes al doble fondo. Elige uno para ver el plano.",
+  "Deich leibhéal, ó dheic na mbád go dtí an bun dúbailte. Roghnaigh ceann chun a phlean a fheiceáil."
+ ],
+ "Quilha, cavername, anteparas e chapeamento.": [
+  "Keel, frames, bulkheads and plating.",
+  "Quilla, cuadernas, mamparos y chapas.",
+  "Cíle, frámaí, bulc-chinn agus plátáil."
+ ],
+ "Ao deixar o cais, a sucção dos hélices rompe as amarras do vapor New York, que quase colide com o Titanic. A partida atrasa cerca de uma hora.": [
+  "As the ship leaves the quay, propeller suction breaks the steamer New York’s moorings; it nearly collides with Titanic. Departure is delayed about an hour.",
+  "Al salir del muelle, la succión de las hélices rompe las amarras del vapor New York, que casi choca con el Titanic. La salida se retrasa una hora.",
+  "Ag fágáil an ché, briseann súchán na lián feistiú an ghalbháid New York, a bheag nó a mhór ag imbhualadh leis an Titanic. Cuirtear moill uair an chloig ar imeacht."
+ ],
+ "O porto é raso demais para o navio; os passageiros embarcam pelos tênderes Nomadic e Traffic.": [
+  "The port is too shallow; passengers board from the tenders Nomadic and Traffic.",
+  "El puerto es demasiado poco profundo; los pasajeros embarcan en los tenders Nomadic y Traffic.",
+  "Tá an calafort ró-éadomhain; téann paisinéirí ar bord ó na báid Nomadic agus Traffic."
+ ],
+ "Última escala, na Irlanda. Embarcam sobretudo emigrantes de 3ª classe. Às 13h30 o navio segue para o Atlântico com cerca de 2.200 pessoas a bordo.": [
+  "Last stop, in Ireland. Mainly third-class emigrants board. At 13:30 the ship heads into the Atlantic with about 2,200 aboard.",
+  "Última escala en Irlanda. Embarcan sobre todo emigrantes de tercera clase. A las 13:30 sale al Atlántico con unas 2.200 personas.",
+  "An stad deireanach in Éirinn. Téann eisimircigh tríú rang den chuid is mó ar bord. Ag 13:30 téann an long isteach san Atlantach le thart ar 2,200 duine."
+ ],
+ "Tempo bom, mar calmo, cerca de 21 a 22 nós (39 a 41 km/h). Outros navios começam a avisar por rádio da presença de gelo.": [
+  "Fine weather, calm sea, about 21–22 knots (39–41 km/h). Other ships begin sending ice warnings by wireless.",
+  "Buen tiempo, mar tranquilo, unos 21–22 nudos (39–41 km/h). Otros buques empiezan a avisar por radio de hielo.",
+  "Aimsir bhreá, farraige chiúin, thart ar 21–22 snaidhm (39–41 km/u). Tosaíonn longa eile ag seoladh rabhaidh oighir ar raidió."
+ ],
+ "Chegam vários avisos — Caronia, Baltic, Amerika, Californian, Mesaba. Nem todos chegam à ponte. O navio mantém a velocidade, prática comum na época com tempo claro.": [
+  "Several warnings arrive: Caronia, Baltic, Amerika, Californian and Mesaba. Not all reach the bridge. The ship maintains speed, common practice in clear weather at the time.",
+  "Llegan varios avisos: Caronia, Baltic, Amerika, Californian y Mesaba. No todos llegan al puente. Se mantiene la velocidad, práctica habitual con tiempo claro.",
+  "Tagann roinnt rabhadh: Caronia, Baltic, Amerika, Californian agus Mesaba. Ní shroicheann gach ceann an droichead. Coinníonn an long a luas, gnáthchleachtas na linne in aimsir ghlan."
+ ],
+ "Noite sem lua e mar parado. O vigia Frederick Fleet toca o sino três vezes e telefona à ponte: “Iceberg, bem à frente!”. O navio guina, mas raspa o gelo a boreste; o casco se abre ao longo dos primeiros compartimentos.": [
+  "Moonless night and calm sea. Frederick Fleet rings three bells and calls the bridge: “Iceberg, right ahead!” The ship turns but grazes the ice on starboard; the hull opens along forward compartments.",
+  "Noche sin luna y mar en calma. Frederick Fleet da tres campanadas y llama al puente: «¡Iceberg justo delante!». El buque vira pero roza el hielo a estribor; se abre el casco en compartimentos de proa.",
+  "Oíche gan ghealach agus farraige chiúin. Buaileann Frederick Fleet trí huaire agus glaonn ar an droichead: “Cnoc oighir díreach romhainn!” Casann an long ach scríobann sí an t-oighear ar dheisbhord; osclaíonn an chabhail feadh urranna tosaigh."
+ ],
+ "Phillips transmite CQD e depois SOS. O primeiro bote desce por volta de 00h45. O navio afunda às 02h20. Cerca de 1.500 pessoas morrem; perto de 710 são recolhidas pelo Carpathia a partir das 04h00.": [
+  "Phillips transmits CQD and then SOS. First boat lowered around 00:45. Ship sinks at 02:20. About 1,500 die; around 710 are rescued by Carpathia from 04:00.",
+  "Phillips transmite CQD y luego SOS. Primer bote hacia 00:45. El buque se hunde a las 02:20. Mueren unas 1.500 personas; unas 710 son rescatadas por Carpathia desde las 04:00.",
+  "Tarchuireann Phillips CQD agus ansin SOS. Íslítear an chéad bhád thart ar 00:45. Téann an long faoi ag 02:20. Faigheann thart ar 1,500 bás; tarrthálann Carpathia thart ar 710 ó 04:00."
+ ],
+ "Destino planejado, nunca alcançado. O Carpathia chega a Nova York com os sobreviventes em 18 de abril.": [
+  "Planned destination, never reached. Carpathia arrives in New York with survivors on 18 April.",
+  "Destino previsto, nunca alcanzado. Carpathia llega a Nueva York con supervivientes el 18 de abril.",
+  "Ceann scríbe beartaithe, nár baineadh amach. Sroicheann Carpathia Nua-Eabhrac le marthanóirí ar 18 Aibreán."
+ ],
+ "Camarote para 1 a 3 pessoas; suítes com sala e banheiro": [
+  "Stateroom for 1–3; suites with sitting room and bathroom",
+  "Camarote para 1–3; suites con salón y baño",
+  "Cábán do 1–3; svuíteanna le seomra suí agus folctha"
+ ],
+ "Cabine para 2 a 4 pessoas": [
+  "Cabin for 2–4",
+  "Cabina para 2–4",
+  "Cábán do 2–4"
+ ],
+ "Cabine para 2 a 10 pessoas": [
+  "Cabin for 2–10",
+  "Cabina para 2–10",
+  "Cábán do 2–10"
+ ],
+ "Camas de latão ou madeira, com colchão de molas": [
+  "Brass or wooden beds with sprung mattresses",
+  "Camas de latón o madera con colchón de muelles",
+  "Leapacha práis nó adhmaid le tochtanna sprionga"
+ ],
+ "Beliches de mogno com cortinas": [
+  "Mahogany bunks with curtains",
+  "Literas de caoba con cortinas",
+  "Leapacha buinc mahagaine le cuirtíní"
+ ],
+ "Beliches de ferro com colchão e cobertor": [
+  "Iron bunks with mattress and blanket",
+  "Literas de hierro con colchón y manta",
+  "Leapacha buinc iarainn le tocht agus pluid"
+ ],
+ "Sofá, mesa, guarda-roupa, penteadeira, aquecedor elétrico": [
+  "Sofa, table, wardrobe, dressing table, electric heater",
+  "Sofá, mesa, armario, tocador, calefactor eléctrico",
+  "Tolg, bord, vardrús, bord maisiúcháin, téitheoir leictreach"
+ ],
+ "Sofá-cama, lavatório dobrável, espelho": [
+  "Sofa bed, folding washbasin, mirror",
+  "Sofá cama, lavabo plegable, espejo",
+  "Leaba thoilg, báisín fillte, scáthán"
+ ],
+ "Lavatório, ganchos e banco": [
+  "Washbasin, hooks and bench",
+  "Lavabo, ganchos y banco",
+  "Báisín, crúcaí agus binse"
+ ],
+ "Privativos nas suítes; nos demais, banheiros no corredor com camareiro": [
+  "Private in suites; otherwise corridor bathrooms with steward",
+  "Privados en suites; los demás en pasillo con camarero",
+  "Príobháideach i svuíteanna; eile sa dorchla le maor"
+ ],
+ "Coletivos, no corredor": [
+  "Shared, in the corridor",
+  "Compartidos, en pasillo",
+  "Comhroinnte sa dorchla"
+ ],
+ "Coletivos; apenas duas banheiras para toda a classe": [
+  "Shared; only two baths for the whole class",
+  "Compartidos; solo dos bañeras para toda la clase",
+  "Comhroinnte; dhá fholcadán don rang iomlán"
+ ],
+ "Salão de 554 lugares, cardápio de até dez pratos; restaurante à la carte pago à parte": [
+  "554-seat saloon, up to ten courses; à la carte restaurant paid separately",
+  "Comedor de 554 plazas, hasta diez platos; restaurante a la carta aparte",
+  "Salún 554 suíochán, suas le deich gcúrsa; bialann à la carte ar leith"
+ ],
+ "Salão de 394 lugares, três refeições servidas": [
+  "394-seat saloon, three meals served",
+  "Comedor de 394 plazas, tres comidas",
+  "Salún 394 suíochán, trí bhéile"
+ ],
+ "Salão de 473 lugares em turnos; comida simples e farta, incluída na passagem": [
+  "473-seat saloon in sittings; simple plentiful food included",
+  "Comedor de 473 plazas por turnos; comida sencilla y abundante incluida",
+  "Salún 473 suíochán i sealanna; bia simplí flúirseach san áireamh"
+ ],
+ "Estilos históricos variados, painéis entalhados, tapetes": [
+  "Varied historical styles, carved panels, carpets",
+  "Estilos históricos variados, paneles tallados, alfombras",
+  "Stíleanna stairiúla éagsúla, painéil snoite, cairpéid"
+ ],
+ "Carvalho e sicômoro, linóleo, tecidos estampados": [
+  "Oak and sycamore, linoleum, printed fabrics",
+  "Roble y sicómoro, linóleo, telas estampadas",
+  "Dair agus seiceamar, linóleum, fabraicí clóite"
+ ],
+ "Pinho esmaltado de branco, pisos lisos": [
+  "White-enamelled pine, smooth floors",
+  "Pino esmaltado blanco, suelos lisos",
+  "Péine cruanaithe bán, urláir mhíne"
+ ],
+ "Lounge, sala de leitura, salão de fumar, cafés, ginásio, piscina, banhos turcos, squash": [
+  "Lounge, reading room, smoking room, cafés, gym, pool, Turkish baths, squash",
+  "Salón, lectura, fumadores, cafés, gimnasio, piscina, baños turcos, squash",
+  "Seomraí suí, léitheoireachta, tobac, caiféanna, giomnáisiam, linn, folcadáin Thurcacha, scuais"
+ ],
+ "Biblioteca, sala de fumar, passeio próprio": [
+  "Library, smoking room, own promenade",
+  "Biblioteca, fumadores, paseo propio",
+  "Leabharlann, seomra tobac, promanáid dá gcuid féin"
+ ],
+ "Sala geral com piano, sala de fumar, espaços abertos na proa e na popa": [
+  "General room with piano, smoking room, open spaces forward and aft",
+  "Sala común con piano, fumadores, espacios abiertos a proa y popa",
+  "Seomra coiteann le pianó, seomra tobac, spásanna oscailte chun tosaigh agus ar deireadh"
+ ],
+ "A partir de £30; suítes até £870": [
+  "From £30; suites up to £870",
+  "Desde £30; suites hasta £870",
+  "Ó £30; svuíteanna suas le £870"
+ ],
+ "Cerca de £12 a £13": [
+  "About £12–£13",
+  "Unas £12–£13",
+  "Thart ar £12–£13"
+ ],
+ "Cerca de £7 a £8": [
+  "About £7–£8",
+  "Unas £7–£8",
+  "Thart ar £7–£8"
+ ],
+ "fonte: Wikimedia Commons": [
+  "source: Wikimedia Commons",
+  "fuente: Wikimedia Commons",
+  "foinse: Wikimedia Commons"
+ ],
+ "Fotografias de época no Wikimedia Commons ↗": [
+  "Period photographs on Wikimedia Commons ↗",
+  "Fotografías de época en Wikimedia Commons ↗",
+  "Grianghraif na linne ar Wikimedia Commons ↗"
+ ],
+ "(abre fora do museu)": [
+  "(opens outside the museum)",
+  "(abre fuera del museo)",
+  "(osclaítear lasmuigh den mhúsaem)"
+ ],
+ "← → leme · ↑ ↓ telégrafo · H apito (fora dos passeios a pé).": [
+  "← → rudder · ↑ ↓ telegraph · H whistle (outside walking mode).",
+  "← → timón · ↑ ↓ telégrafo · H silbato (fuera del modo a pie).",
+  "← → stiúir · ↑ ↓ teileagraf · H feadóg (lasmuigh den mhód siúil)."
+ ],
+ "Não confundir:": [
+  "Do not confuse:",
+  "No confundir:",
+  "Ná cuir trí chéile:"
+ ],
+ "Esgotar": [
+  "Drain",
+  "Vaciar",
+  "Taosc"
+ ],
+ "calado proa (m)": [
+  "bow draught (m)",
+  "calado proa (m)",
+  "dréacht bogha (m)"
+ ],
+ "calado popa (m)": [
+  "stern draught (m)",
+  "calado popa (m)",
+  "dréacht deiridh (m)"
+ ],
+ "alagados": [
+  "flooded",
+  "inundados",
+  "faoi uisce"
+ ],
+ "Simplificação:": [
+  "Simplification:",
+  "Simplificación:",
+  "Simpliú:"
+ ],
+ "mapa esquemático · tracejado: trecho não percorrido": [
+  "schematic map · dashed: untravelled section",
+  "mapa esquemático · discontinuo: tramo no recorrido",
+  "léarscáil scéimreach · briste: cuid nár taistealaíodh"
+ ],
+ "Visitar cada ambiente sozinho, em primeira pessoa:": [
+  "Visit each room separately in first person:",
+  "Visitar cada espacio por separado en primera persona:",
+  "Tabhair cuairt ar gach seomra ar leith sa chéad phearsa:"
+ ],
+ "■ 1ª classe": [
+  "■ First class",
+  "■ 1.ª clase",
+  "■ An chéad rang"
+ ],
+ "■ 2ª classe": [
+  "■ Second class",
+  "■ 2.ª clase",
+  "■ An dara rang"
+ ],
+ "■ 3ª classe": [
+  "■ Third class",
+  "■ 3.ª clase",
+  "■ An tríú rang"
+ ],
+ "■ tripulação/serviço": [
+  "■ crew/service",
+  "■ tripulación/servicio",
+  "■ foireann/seirbhís"
+ ],
+ "Exibir iceberg": [
+  "Show iceberg",
+  "Mostrar iceberg",
+  "Taispeáin an cnoc oighir"
+ ],
+ "Ocultar iceberg": [
+  "Hide iceberg",
+  "Ocultar iceberg",
+  "Folaigh an cnoc oighir"
+ ],
+ "Binóculos e visibilidade": [
+  "Binoculars and visibility",
+  "Prismáticos y visibilidad",
+  "Déshúiligh agus infheictheacht"
+ ],
+ ", licença": [
+  ", licence",
+  ", licencia",
+  ", ceadúnas"
+ ],
+ "(inquéritos de 1912) ·": [
+  "(1912 inquiries) ·",
+  "(investigaciones de 1912) ·",
+  "(fiosrúcháin 1912) ·"
+ ],
+ "(descrição técnica de época) ·": [
+  "(period technical description) ·",
+  "(descripción técnica de época) ·",
+  "(cur síos teicniúil na linne) ·"
+ ],
+ "· revista The Shipbuilder, número especial de 1911.": [
+  "· The Shipbuilder magazine, 1911 special issue.",
+  "· revista The Shipbuilder, número especial de 1911.",
+  "· iris The Shipbuilder, eagrán speisialta 1911."
+ ],
+ "Bilhete de 1912 com um passageiro histórico ou o seu nome": [
+  "1912 ticket with a historical passenger or your name",
+  "Billete de 1912 con un pasajero histórico o tu nombre",
+  "Ticéad 1912 le paisinéir stairiúil nó d'ainm"
+ ],
+ "arraste: girar · pinça/roda: zoom · toque numa peça": [
+  "drag: rotate · pinch/wheel: zoom · tap an object",
+  "arrastra: gira · pellizco/rueda: zoom · toca una pieza",
+  "tarraing: rothlaigh · pinseáil/roth: zúmáil · tapáil réad"
+ ],
+ "Criar ingresso · White Star Line": [
+  "Create ticket · White Star Line",
+  "Crear billete · White Star Line",
+  "Cruthaigh ticéad · White Star Line"
+ ],
+ "Fechar o gerador": [
+  "Close generator",
+  "Cerrar generador",
+  "Dún an gineadóir"
+ ],
+ "Gerador de ingressos do RMS Titanic": [
+  "RMS Titanic ticket generator",
+  "Generador de billetes del RMS Titanic",
+  "Gineadóir ticéad RMS Titanic"
+ ],
+ "CARREGANDO PLANOS…": [
+  "LOADING PLANS…",
+  "CARGANDO PLANOS…",
+  "PLEANANNA Á LUCHTÚ…"
+ ],
+ "Gávea do mastro de proa": [
+  "Foremast crow’s nest",
+  "Cofa del mástil de proa",
+  "Nead na préachóige ar an gcrann tosaigh"
+ ],
+ "Arraste para olhar · setas para andar": [
+  "Drag to look · arrows to walk",
+  "Arrastra para mirar · flechas para caminar",
+  "Tarraing chun féachaint · saigheada chun siúl"
+ ],
+ "Toque: timão, telégrafo, alavanca do apito ou uma porta": [
+  "Tap: wheel, telegraph, whistle lever or door",
+  "Toca: rueda, telégrafo, palanca del silbato o puerta",
+  "Tapáil: roth, teileagraf, luamhán feadóige nó doras"
+ ],
+ "Arraste para olhar · setas para andar · escadas e portas funcionam caminhando": [
+  "Drag to look · arrows to walk · use stairs and doors by walking",
+  "Arrastra para mirar · flechas para caminar · escaleras y puertas se usan caminando",
+  "Tarraing chun féachaint · saigheada chun siúl · úsáid staighrí agus doirse ag siúl"
+ ],
+ "Marcas azuis: acessos do museu entre conveses": [
+  "Blue markers: museum access between decks",
+  "Marcas azules: accesos del museo entre cubiertas",
+  "Marcanna gorma: rochtain mhúsaeim idir deiceanna"
+ ],
+ "Fotografia de 1912.": [
+  "1912 photograph.",
+  "Fotografía de 1912.",
+  "Grianghraf 1912."
+ ],
+ "O Titanic deixa Southampton em 10 de abril de 1912.": [
+  "Titanic leaves Southampton on 10 April 1912.",
+  "El Titanic sale de Southampton el 10 de abril de 1912.",
+  "Fágann an Titanic Southampton ar 10 Aibreán 1912."
+ ],
+ "domínio público": [
+  "public domain",
+  "dominio público",
+  "fearann poiblí"
+ ],
+ "boreste": [
+  "starboard",
+  "estribor",
+  "deisbhord"
+ ],
+ "bombordo": [
+  "port",
+  "babor",
+  "clébhord"
+ ],
+ "Ordem confirmada": [
+  "Order confirmed",
+  "Orden confirmada",
+  "Ordú deimhnithe"
+ ],
+ "Casa de máquinas: campainha — ordem recebida. O maquinista responde…": [
+  "Engine room: bell — order received. Engineer responds…",
+  "Sala de máquinas: campana, orden recibida. El maquinista responde…",
+  "Seomra na n-inneall: clog, ordú faighte. Freagraíonn an t-innealtóir…"
+ ],
+ "enviada. Aguardando a casa de máquinas…": [
+  "sent. Waiting for the engine room…",
+  "enviada. Esperando a máquinas…",
+  "seolta. Ag fanacht le seomra na n-inneall…"
+ ],
+ "Os maquinistas ajustam as válvulas.": [
+  "The engineers adjust the valves.",
+  "Los maquinistas ajustan las válvulas.",
+  "Coigeartaíonn na hinnealtóirí na comhlaí."
+ ],
+ "Turbina em carga.": [
+  "Turbine under load.",
+  "Turbina en carga.",
+  "Tuirbín faoi ualach."
+ ],
+ "Turbina isolada: vapor direto aos condensadores.": [
+  "Turbine isolated: steam goes straight to condensers.",
+  "Turbina aislada: vapor directo a condensadores.",
+  "Tuirbín scoite: gal díreach chuig na comhdhlúthadáin."
+ ],
+ "Máquinas invertidas; turbina parada.": [
+  "Engines reversed; turbine stopped.",
+  "Máquinas invertidas; turbina parada.",
+  "Innill droim ar ais; tuirbín stoptha."
  ]
 };
 const codes=['en','es','ga'], supported=['pt',...codes];
@@ -2872,15 +3327,23 @@ function tr(v){if(typeof v!=='string'||ix<0||!v.trim())return v;const k=v.trim()
  if(!t){const key=lower.get(k.toLocaleLowerCase('pt'));if(key){t=catalog[key][ix];if(k===k.toLocaleUpperCase('pt')&&k!==k.toLocaleLowerCase('pt'))t=t.toLocaleUpperCase(lang);}}
  if(!t){const m=k.match(/^(.+?)\s*\(([^()]*)\)$/);if(m){const a=tr(m[1]),b=m[2].replace(/convés dos Botes/gi,tr('Convés dos Botes')).replace(/convés ([A-G])/gi,(_,d)=>lang==='en'?d+' Deck':lang==='es'?'cubierta '+d:'deic '+d).replace(/\bpopa\b/gi,lang==='en'?'aft':lang==='es'?'popa':'ar deireadh').replace(/\bproa\b/gi,lang==='en'?'forward':lang==='es'?'proa':'tosaigh');if(a!==m[1]||b!==m[2])t=a+' ('+b+')';}}
  if(!t&&k.startsWith('Reconstrução visual · ')){const a=k.slice('Reconstrução visual · '.length);t=tr('Reconstrução visual ·')+' '+tr(a);}
+ if(!t&&/^\d{2}h\d{2}$/.test(k))t=k.replace('h',':');
+ if(!t&&/^(\d{1,2}(?:–\d{1,2})?) abr/.test(k)){t=k.replace(/ abr/g,lang==='en'?' Apr':lang==='es'?' abr':' Aib').replace(/(\d{2})h(\d{2})/g,'$1:$2').replace(' (previsto)',lang==='en'?' (planned)':lang==='es'?' (previsto)':' (beartaithe)').replace(' · dia',lang==='en'?' · daytime':lang==='es'?' · día':' · lá');}
+ if(!t&&k.includes(' · domínio público'))t=k.replace('domínio público',tr('domínio público'));
+ if(!t&&k.startsWith('Ponte: ordem “')){const m=k.match(/^Ponte: ordem “(.+)” enviada\. Aguardando a casa de máquinas…$/);if(m)t=tr('Ponte: ordem')+' “'+tr(m[1])+'” '+tr('enviada. Aguardando a casa de máquinas…');}
+ if(!t&&k.startsWith('Ordem confirmada: “')){const m=k.match(/^Ordem confirmada: “(.+?)” \((.+?)\)\. Os maquinistas ajustam as válvulas\.(.*)$/);if(m)t=tr('Ordem confirmada')+': “'+tr(m[1])+'” ('+m[2]+'). '+tr('Os maquinistas ajustam as válvulas.')+(m[3]?' '+tr(m[3].trim()):'');}
+ if(!t&&/^\d+° a (boreste|bombordo)$/.test(k))t=k.replace(/ a (boreste|bombordo)$/,(_,v)=>' '+tr(v));
+ if(!t&&k.startsWith('Telégrafo: ')){const m=k.match(/^Telégrafo: (.*?) — (.*)$/);if(m)t=({en:'Telegraph',es:'Telégrafo',ga:'Teileagraf'})[lang]+': '+m[1]+' · '+tr(m[2]);}
  if(!t&&k.startsWith('Porta: '))t=({en:'Door: ',es:'Puerta: ',ga:'Doras: '})[lang]+tr(k.slice(7));
  return t?v.replace(k,t):v;
 }
 function select(c){if(!supported.includes(c))return;try{if(c==='auto')localStorage.removeItem('titanic.locale');else localStorage.setItem('titanic.locale',c);sessionStorage.setItem('titanic.locale.reopen','1');}catch(_){}location.reload();}
 function picker(){return '<section class="langPicker"><h4>'+tr('Alterar idioma')+'</h4><div class="row">'+[['pt','🇧🇷','Português'],['en','🇬🇧','English'],['es','🇪🇸','Español'],['ga','🇮🇪','Gaeilge']].map(([c,flag,n])=>'<button type="button" class="btn'+(lang===c?' on':'')+'" data-lang="'+c+'" aria-pressed="'+(lang===c)+'"><span aria-hidden="true" style="font-size:16px;margin-right:5px">'+flag+'</span>'+n+'</button>').join('')+'</div></section>';}
 const attrs=['title','aria-label','aria-valuetext','placeholder','alt'];
-function textNode(n){if(!n.parentElement||n.parentElement.closest('script,style,textarea,svg,code,pre,[data-lang]'))return;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
-function element(e){if(!e||e.nodeType!==1||e.closest('script,style,svg,textarea,code,pre,[data-lang]'))return;for(const a of attrs){if(e.hasAttribute(a)){const v=e.getAttribute(a),t=tr(v);if(v!==t)e.setAttribute(a,t);}}}
-function scan(n){if(n.nodeType===3){textNode(n);return;}if(n.nodeType!==1)return;element(n);if(n.closest('script,style,svg,textarea,code,pre,[data-lang]'))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let v;while(v=w.nextNode()){if(v.nodeType===3)textNode(v);else element(v);}}
+const doneText=new WeakMap();
+function textNode(n){if(!n.parentElement||n.parentElement.closest('script,style,textarea,code,pre,[data-lang]'))return;if(doneText.get(n)===n.nodeValue)return;const v=tr(n.nodeValue);doneText.set(n,v);if(v!==n.nodeValue)n.nodeValue=v;}
+function element(e){if(!e||e.nodeType!==1||e.closest('script,style,textarea,code,pre,[data-lang]'))return;for(const a of attrs){if(e.hasAttribute(a)){const v=e.getAttribute(a),t=tr(v);if(v!==t)e.setAttribute(a,t);}}}
+function scan(n){if(n.nodeType===3){textNode(n);return;}if(n.nodeType!==1)return;element(n);if(n.closest('script,style,textarea,code,pre,[data-lang]'))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let v;while(v=w.nextNode()){if(v.nodeType===3)textNode(v);else element(v);}}
 document.documentElement.lang=lang==='pt'?'pt-BR':lang;document.title=tr(document.title);
 function init(){if(ix<0)return;scan(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')textNode(m.target);else if(m.type==='attributes')element(m.target);else m.addedNodes.forEach(scan);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
