@@ -45,16 +45,24 @@ function firep(g,x,z,ry,kind){kind=kind||'eletrica';const a=G();a.position.set(x
  const coalM=new T.MeshStandardMaterial({color:0x221812,emissive:0xff5a14,emissiveIntensity:.8,roughness:.9,transparent:true});
  const r=(i)=>{const v=Math.sin(i*91.7+x*13.1+z*7.3)*43758.5;return v-Math.floor(v);};
  for(let i=0;i<14;i++){const c=new T.Mesh(new T.IcosahedronGeometry(.045+r(i)*.03,0),coalM);c.position.set((r(i+20)-.5)*.62,.12+r(i+40)*.1,.24+r(i+60)*.08);c.rotation.set(r(i+1)*3,r(i+2)*3,0);a.add(c);}
- const L=new T.PointLight(0xff8a3a,kind==='carvao'?.7:.35,kind==='carvao'?6:4,2);L.position.set(0,.45,.7);a.add(L);
+ const L=new T.PointLight(0xff8a3a,0,kind==='carvao'?6:4,2);L.position.set(0,.45,.7);a.add(L);
  let flames=null;
  if(kind==='carvao'){flames=G();[[0,.42,.62,0],[-.18,.34,.46,.6],[.2,.36,.5,-.5],[.02,.3,.4,1.2]].forEach((q,k)=>{const fl=new T.Mesh(new T.PlaneGeometry(q[2],q[1]+.15),fireMat(k*1.37+x*.1));fl.position.set(q[0],.16+(q[1]+.15)/2,.27);fl.rotation.y=q[3];fl.renderOrder=3;flames.add(fl);});a.add(flames);}
  else{/* aquecedor elétrico: três barras incandescentes atrás de uma grade de latão */
   const barM=new T.MeshStandardMaterial({color:0x5a2010,emissive:0xff6a20,emissiveIntensity:1.1,transparent:true});[.36,.5,.64].forEach(y=>{const b=new T.Mesh(new T.CylinderGeometry(.022,.022,.7,10),barM);b.rotation.z=PI/2;b.position.set(0,y,.2);a.add(b);});
   const br=M(0xb8924a,{metalness:.8,roughness:.35});pc(a,bx(.82,.03,.02),br,0,.74,.24);for(let i=-4;i<=4;i++)pc(a,bx(.012,.46,.012),br,i*.09,.5,.245);a.userData.bars=barM;}
- /* animação: tremulação da luz, pulsação das brasas e tempo das chamas, só quando a lareira está sendo desenhada */
- const hook=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hook.position.set(0,.5,.3);hook.frustumCulled=false;a.add(hook);
- hook.onBeforeRender=()=>{const tt=performance.now()/1000;if(_fireU)_fireU.t.value=tt;const fl=kind==='carvao'?(.75+.18*Math.sin(tt*9.3+x)+.12*Math.sin(tt*23.1)+.08*Math.sin(tt*5.7)):(.92+.05*Math.sin(tt*1.3+x));
+ /* interação discreta: estado independente por lareira/aquecedor, inicialmente desligado. */
+ let lit=false;
+ const updateHeat=tt=>{if(!lit){L.intensity=0;coalM.emissiveIntensity=0;if(a.userData.bars)a.userData.bars.emissiveIntensity=0;return;}
+  if(_fireU)_fireU.t.value=tt;const fl=kind==='carvao'?(.75+.18*Math.sin(tt*9.3+x)+.12*Math.sin(tt*23.1)+.08*Math.sin(tt*5.7)):(.92+.05*Math.sin(tt*1.3+x));
   L.intensity=(kind==='carvao'?.75:.35)*fl;coalM.emissiveIntensity=(kind==='carvao'?.9:.55)*(.8+.25*Math.sin(tt*2.1+x)+.1*Math.sin(tt*7.7));if(a.userData.bars)a.userData.bars.emissiveIntensity=1.05+.08*Math.sin(tt*.9);};
+ const setHeat=on=>{lit=on;if(flames)flames.visible=on;if(a.userData.bars)a.userData.bars.color.setHex(on?0x5a2010:0x292421);updateHeat(performance.now()/1000);};
+ const toggleHeat=()=>setHeat(!lit);
+ /* marca somente as peças do aparelho, não o quadro nem objetos próximos; sem pistas na interface */
+ a.traverse(o=>{if(o.isMesh)o.userData.heatToggle=toggleHeat;});
+ setHeat(false);
+ const hook=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hook.position.set(0,.5,.3);hook.frustumCulled=false;a.add(hook);
+ hook.onBeforeRender=()=>{if(lit)updateHeat(performance.now()/1000);};
  const p=new T.Mesh(new T.PlaneGeometry(1.5,.8),new T.MeshStandardMaterial({map:paintT}));p.position.set(0,2.05,.03);a.add(p);g.add(a);}
 /* estante: caixa de mogno com prateleiras e livros em volume (alturas, larguras e cores variadas, tiras douradas na lombada) */
 const spineT=ctex(32,128,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.25,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,226,140,.9)';[12,18,h-20,h-14].forEach(y=>c.fillRect(2,y,w-4,2));c.fillRect(5,34,w-10,10);});

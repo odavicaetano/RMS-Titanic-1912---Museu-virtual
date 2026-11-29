@@ -1401,16 +1401,24 @@ function firep(g,x,z,ry,kind){kind=kind||'eletrica';const a=G();a.position.set(x
  const coalM=new T.MeshStandardMaterial({color:0x221812,emissive:0xff5a14,emissiveIntensity:.8,roughness:.9,transparent:true});
  const r=(i)=>{const v=Math.sin(i*91.7+x*13.1+z*7.3)*43758.5;return v-Math.floor(v);};
  for(let i=0;i<14;i++){const c=new T.Mesh(new T.IcosahedronGeometry(.045+r(i)*.03,0),coalM);c.position.set((r(i+20)-.5)*.62,.12+r(i+40)*.1,.24+r(i+60)*.08);c.rotation.set(r(i+1)*3,r(i+2)*3,0);a.add(c);}
- const L=new T.PointLight(0xff8a3a,kind==='carvao'?.7:.35,kind==='carvao'?6:4,2);L.position.set(0,.45,.7);a.add(L);
+ const L=new T.PointLight(0xff8a3a,0,kind==='carvao'?6:4,2);L.position.set(0,.45,.7);a.add(L);
  let flames=null;
  if(kind==='carvao'){flames=G();[[0,.42,.62,0],[-.18,.34,.46,.6],[.2,.36,.5,-.5],[.02,.3,.4,1.2]].forEach((q,k)=>{const fl=new T.Mesh(new T.PlaneGeometry(q[2],q[1]+.15),fireMat(k*1.37+x*.1));fl.position.set(q[0],.16+(q[1]+.15)/2,.27);fl.rotation.y=q[3];fl.renderOrder=3;flames.add(fl);});a.add(flames);}
  else{/* aquecedor elétrico: três barras incandescentes atrás de uma grade de latão */
   const barM=new T.MeshStandardMaterial({color:0x5a2010,emissive:0xff6a20,emissiveIntensity:1.1,transparent:true});[.36,.5,.64].forEach(y=>{const b=new T.Mesh(new T.CylinderGeometry(.022,.022,.7,10),barM);b.rotation.z=PI/2;b.position.set(0,y,.2);a.add(b);});
   const br=M(0xb8924a,{metalness:.8,roughness:.35});pc(a,bx(.82,.03,.02),br,0,.74,.24);for(let i=-4;i<=4;i++)pc(a,bx(.012,.46,.012),br,i*.09,.5,.245);a.userData.bars=barM;}
- /* animação: tremulação da luz, pulsação das brasas e tempo das chamas, só quando a lareira está sendo desenhada */
- const hook=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hook.position.set(0,.5,.3);hook.frustumCulled=false;a.add(hook);
- hook.onBeforeRender=()=>{const tt=performance.now()/1000;if(_fireU)_fireU.t.value=tt;const fl=kind==='carvao'?(.75+.18*Math.sin(tt*9.3+x)+.12*Math.sin(tt*23.1)+.08*Math.sin(tt*5.7)):(.92+.05*Math.sin(tt*1.3+x));
+ /* interação discreta: estado independente por lareira/aquecedor, inicialmente desligado. */
+ let lit=false;
+ const updateHeat=tt=>{if(!lit){L.intensity=0;coalM.emissiveIntensity=0;if(a.userData.bars)a.userData.bars.emissiveIntensity=0;return;}
+  if(_fireU)_fireU.t.value=tt;const fl=kind==='carvao'?(.75+.18*Math.sin(tt*9.3+x)+.12*Math.sin(tt*23.1)+.08*Math.sin(tt*5.7)):(.92+.05*Math.sin(tt*1.3+x));
   L.intensity=(kind==='carvao'?.75:.35)*fl;coalM.emissiveIntensity=(kind==='carvao'?.9:.55)*(.8+.25*Math.sin(tt*2.1+x)+.1*Math.sin(tt*7.7));if(a.userData.bars)a.userData.bars.emissiveIntensity=1.05+.08*Math.sin(tt*.9);};
+ const setHeat=on=>{lit=on;if(flames)flames.visible=on;if(a.userData.bars)a.userData.bars.color.setHex(on?0x5a2010:0x292421);updateHeat(performance.now()/1000);};
+ const toggleHeat=()=>setHeat(!lit);
+ /* marca somente as peças do aparelho, não o quadro nem objetos próximos; sem pistas na interface */
+ a.traverse(o=>{if(o.isMesh)o.userData.heatToggle=toggleHeat;});
+ setHeat(false);
+ const hook=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hook.position.set(0,.5,.3);hook.frustumCulled=false;a.add(hook);
+ hook.onBeforeRender=()=>{if(lit)updateHeat(performance.now()/1000);};
  const p=new T.Mesh(new T.PlaneGeometry(1.5,.8),new T.MeshStandardMaterial({map:paintT}));p.position.set(0,2.05,.03);a.add(p);g.add(a);}
 /* estante: caixa de mogno com prateleiras e livros em volume (alturas, larguras e cores variadas, tiras douradas na lombada) */
 const spineT=ctex(32,128,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.25,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,226,140,.9)';[12,18,h-20,h-14].forEach(y=>c.fillRect(2,y,w-4,2));c.fillRect(5,34,w-10,10);});
@@ -2807,12 +2815,12 @@ window.addEventListener('keyup',e=>{const k={ArrowUp:'w',ArrowDown:'s',ArrowLeft
 const ptr=new Map();let moved=0,downT=0,pd=0,pcx=0,pcy=0;
 function pan(dx,dy){const k=C.r*.0016,right=V(Math.cos(C.th),0,-Math.sin(C.th));C.t.addScaledVector(right,-dx*k);C.t.y+=dy*k;}
 cv.addEventListener('pointerdown',e=>{window.__usr=performance.now();try{cv.setPointerCapture(e.pointerId);}catch(_){}if(!S.visit&&GLX.wb&&ptr.size===0&&(S.walk==='ponte'||cam.position.distanceTo(root.localToWorld(_zt.set(76.8,30.2,0)))<30)){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);const hs=ray.intersectObjects(meshes,false).filter(q=>q.object.visible&&q.object.userData.pid==='apito'&&!q.object.userData.wbAuto);const hh=ray.intersectObjects(meshes,false).find(q=>q.object.visible&&!q.object.userData.noPick&&q.object.material&&(q.object.material.opacity>.05||q.object.userData.pid==='apito'));if(hs.length&&hh&&hh.object===hs[0].object){WB.pid=e.pointerId;wbDown();}}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptr.size===1){moved=0;downT=performance.now();}tween=null;$('#hint').style.opacity=0;
- if(ptr.size===2){const a=[...ptr.values()];pd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pcx=(a[0].x+a[1].x)/2;pcy=(a[0].y+a[1].y)/2;}});
+ if(ptr.size===2){moved=Math.max(moved,9);const a=[...ptr.values()];pd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pcx=(a[0].x+a[1].x)/2;pcy=(a[0].y+a[1].y)/2;}});
 cv.addEventListener('pointermove',e=>{if(S.pianoLock||S.strLock)return;const p=ptr.get(e.pointerId);if(!p||WB.pid===e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
  if(S.fp){const ks=cam.fov/40;if(ptr.size===1){F.yaw+=dx*.005*ks;F.pitch=Math.max(-1.2,Math.min(1.2,F.pitch+dy*.004*ks));}else if(ptr.size===2){const a=[...ptr.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pd>0&&d>0)fpZoom(pd/d);pd=d;}return;}
  if(ptr.size===1){if((e.buttons&2)||e.shiftKey)pan(dx,dy);else{C.th-=dx*.006;C.ph=Math.max(.08,Math.min(1.95,C.ph-dy*.005));}}
  else if(ptr.size===2){const a=[...ptr.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;if(pd>0)zoomAt(pd/d,cx,cy);pan(cx-pcx,cy-pcy);pd=d;pcx=cx;pcy=cy;}});
-function pUp(e){if(S.pianoLock||S.strLock){if(S.strLock&&typeof strTap==='function'&&ptr.has(e.pointerId)&&moved<9)strTap(e.clientX,e.clientY);ptr.delete(e.pointerId);return;}if(WB.pid===e.pointerId){WB.pid=null;wbUp();ptr.delete(e.pointerId);S.sel=['apito'];if(window.innerWidth>=900&&S.tab!=='ficha')openTab('ficha');return;}if(!ptr.has(e.pointerId))return;const one=ptr.size===1;ptr.delete(e.pointerId);if(one&&moved<9&&performance.now()-downT<600)pick(e.clientX,e.clientY);}
+function pUp(e){if(S.pianoLock||S.strLock){if(S.strLock&&typeof strTap==='function'&&ptr.has(e.pointerId)&&moved<9)strTap(e.clientX,e.clientY);ptr.delete(e.pointerId);return;}if(WB.pid===e.pointerId){WB.pid=null;wbUp();ptr.delete(e.pointerId);S.sel=['apito'];if(window.innerWidth>=900&&S.tab!=='ficha')openTab('ficha');return;}if(!ptr.has(e.pointerId))return;const one=ptr.size===1;ptr.delete(e.pointerId);if(one&&moved<9&&performance.now()-downT<600)pick(e.clientX,e.clientY,e.button===0&&!e.shiftKey);}
 cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',e=>{if(WB.pid===e.pointerId){WB.pid=null;wbUp();}ptr.delete(e.pointerId);});
 /* zoom: aproxima em direção ao ponto sob o cursor (o centro da órbita migra para o detalhe); passo proporcional à distância */
 const zr=new T.Raycaster(),zn=new T.Vector2();
@@ -2848,8 +2856,8 @@ setTimeout(zoomWarm,3500);
 cv.addEventListener('wheel',e=>{e.preventDefault();if(S.pianoLock||S.strLock)return;window.__usr=performance.now();let dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);dy=Math.max(-240,Math.min(240,dy));if(S.fp)fpZoom(Math.exp(dy*.0012));else zoomAt(Math.exp(dy*.0013),e.clientX,e.clientY);},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ray=new T.Raycaster(),ndc=new T.Vector2();
-function pick(x,y){if(S.zen)return;histNav();const r=cv.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
- if(S.visit){const hs=ray.intersectObjects(SETS[S.visit].meshes,false);for(let i=0;i<hs.length;i++){if(hs[i].object.userData.pkey&&pianoHit(hs[i].object,hs[i].instanceId))return;{let q=hs[i].object;while(q&&!q.userData.cordas)q=q.parent;if(q&&S.visit==='recepcao'){strEnter(q.userData.cordas);return;}}if(hs[i].object.userData.door){travel(hs[i].object.userData.door,S.visit);return;}let p=hs[i].object,id=null;while(p){if(p.userData.part){id=p.userData.part;break;}p=p.parent;}if(id&&P[id]){S.sel=[id];openTab('ficha');return;}if(hs[i].object.material.opacity>.5)break;}return;}
+function pick(x,y,allowHeat=true){if(S.zen)return;histNav();const r=cv.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+ if(S.visit){const hs=ray.intersectObjects(SETS[S.visit].meshes,false);for(let i=0;i<hs.length;i++){const hit=hs[i].object;let shown=true;for(let o=hit;o;o=o.parent){if(!o.visible){shown=false;break;}}if(!shown)continue;if(hit.userData.heatToggle){if(allowHeat)hit.userData.heatToggle();return;}if(hs[i].object.userData.pkey&&pianoHit(hs[i].object,hs[i].instanceId))return;{let q=hs[i].object;while(q&&!q.userData.cordas)q=q.parent;if(q&&S.visit==='recepcao'){strEnter(q.userData.cordas);return;}}if(hs[i].object.userData.door){travel(hs[i].object.userData.door,S.visit);return;}let p=hs[i].object,id=null;while(p){if(p.userData.part){id=p.userData.part;break;}p=p.parent;}if(id&&P[id]){S.sel=[id];openTab('ficha');return;}if(hs[i].object.material.opacity>.5)break;}return;}
  const hs=ray.intersectObjects(meshes,false),conv=S.mode==='conveses';
  for(let i=0;i<hs.length;i++){const h=hs[i],m=h.object,it=m.userData.it;if(m.userData.noPick||!m.visible||(!it.o.visible&&!it.hg))continue;if((S.ghost||conv)&&it.shell&&!S.bp&&!(conv&&it.deck===S.deck))continue;if(conv&&it.layer!=='zone'&&it.layer!=='maq')continue;
   if(it.clip&&S.cut&&clip.distanceToPoint(h.point)<0)continue;if(m.userData.door){travel(m.userData.door,m.userData.dfrom||S.walk);return;}let id=m.userData.pid;const lp=root.worldToLocal(h.point.clone());
