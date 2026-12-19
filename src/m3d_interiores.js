@@ -72,6 +72,67 @@ function rcStairArt(){return ctex(768,512,(c,W,H)=>{const vx=W/2,vy=H*.30;
  /* vinheta para fundir com a parede */
  const vg=c.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,2,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);});}
 function rcPlaque(g,lines,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:rcSign(lines,512,Math.round(512*h/w)),metalness:.5,roughness:.4}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m;}
+/* Portal com perspectiva fora do eixo: o retângulo é uma janela para uma pequena cena independente.
+   Nenhuma laje, degrau ou parede dessa cena existe fora do vão no cenário principal. */
+function rcParallaxBuild(g,x,y){
+ const W=3.6,H=2.4,D=3.15,st=new T.Scene(),eye=new T.PerspectiveCamera();
+ st.background=new T.Color(0x292018);
+ const target=new T.WebGLRenderTarget(window.innerWidth<900?480:768,window.innerWidth<900?320:512,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});
+ target.texture.generateMipmaps=false;
+ const portal=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:target.texture,side:T.FrontSide,toneMapped:false}));
+ portal.position.set(x,y+H/2,0);portal.rotation.y=-PI/2;portal.visible=false;g.add(portal);
+ g.userData.rcPortal=portal;g.userData.rcParallax={scene:st,camera:eye,target,x,y,W,H,D,last:null};
+ const wood=triMat(woodGrainT('#a87a44',1,1),.55,{roughness:.45,metalness:.04}),
+       tread=triMat(woodGrainT('#b88a52',1,1),.7,{roughness:.38,metalness:.04}),
+       dark=triMat(woodGrainT('#694827',1,1),.55,{roughness:.65}),
+       panel=mT(oakT,2,1,{roughness:.65}),gold=M(0xb99654,{roughness:.42,metalness:.4}),iron=M(0x28211b,{roughness:.6});
+ const n=7,run=.29,rise=.172,lead=.22,sw=2.78,top=n*rise;
+ // caixa interna com faces voltadas para dentro; o plano de renderização corta tudo no vão.
+ const floor=new T.Mesh(new T.PlaneGeometry(D,W),dark);floor.rotation.x=-PI/2;floor.position.set(D/2,-.012,0);st.add(floor);
+ const ceil=new T.Mesh(new T.PlaneGeometry(D,W),M(0x8d7254,{roughness:.9}));ceil.rotation.x=PI/2;ceil.position.set(D/2,3.25,0);st.add(ceil);
+ wall(W,3.28,panel,D,1.62,0,-PI/2,st);
+ [-1,1].forEach(sd=>{wall(D,3.28,panel,D/2,1.62,sd*W/2,sd>0?PI:0,st);
+  pc(st,bx(D,.09,.10),wood,D/2,2.36,sd*(W/2-.05));
+ });
+ for(let i=0;i<n;i++){const h=(i+1)*rise,xx=lead+(i+.5)*run;
+  pc(st,bx(run,h,sw),wood,xx,h/2,0);
+  pc(st,bx(run+.018,.023,sw+.04),tread,xx-.008,h+.0115,0);
+ }
+ const land=D-lead-n*run;
+ pc(st,bx(land,top,sw),wood,D-land/2,top/2,0);
+ pc(st,bx(land,.025,sw),tread,D-land/2,top+.0125,0);
+ [-1,1].forEach(sd=>{const z=sd*(sw/2-.06);
+  rod(V(lead,.92,z),V(lead+n*run,top+.92,z),.048,.048,wood,st,8);
+  rod(V(lead+n*run,top+.92,z),V(D-.12,top+.92,z),.048,.048,wood,st,8);
+  for(let i=0;i<n;i++){const xx=lead+(i+.5)*run,yy=(i+1)*rise;cyl(.021,.025,.79,iron,xx,yy+.395,z,st,null,8);sph(.037,gold,xx,yy+.40,z,st);}
+ });
+ pc(st,bx(.06,1.45,2.25),dark,D-.06,top+.73,0);
+ pc(st,bx(.07,1.30,2.10),wood,D-.095,top+.73,0);
+ const clock=new T.Mesh(new T.CircleGeometry(.22,32),new T.MeshStandardMaterial({map:clockFace(),roughness:.55}));
+ cyl(.26,.26,.055,gold,D-.15,top+1.02,0,st,'x',24);clock.position.set(D-.183,top+1.02,0);clock.rotation.y=-PI/2;st.add(clock);
+ st.add(new T.HemisphereLight(0xfff1d4,0x483320,1.0));
+ const key=new T.PointLight(0xffdfad,1.5,7,2);key.position.set(.55,2.8,0);st.add(key);
+ const fill=new T.PointLight(0xffdfab,.5,5,2);fill.position.set(2.45,2.8,0);st.add(fill);
+}
+function rcPortalFrustum(x,y,z,W,H,D){
+ const n=-x;if(n<.06)return null;
+ return {left:-W/2-z,right:W/2-z,top:H-y,bottom:-y,near:n,far:n+D+4};
+}
+function rcParallaxView(){
+ const s=SETS.recepcao;if(!s.g)return;const p=s.g.userData.rcPortal,v=s.g.userData.rcParallax;if(!p||!v)return;
+ const x=cam.position.x-s.O.x-v.x,y=cam.position.y-s.O.y-v.y,z=cam.position.z-s.O.z;
+ // Fora da primeira pessoa, volta a aparecer somente a antepara original, sem desenho da escada.
+ const f=S.visit==='recepcao'&&S.fp?rcPortalFrustum(x,y,z,v.W,v.H,v.D):null;
+ if(!f){p.visible=false;return;}
+ if(v.last&&Math.hypot(x-v.last[0],y-v.last[1],z-v.last[2])<.012){p.visible=true;return;}
+ const eye=v.camera;eye.position.set(x,y,z);eye.up.set(0,1,0);eye.lookAt(x+1,y,z);
+ eye.near=f.near;eye.far=f.far;eye.projectionMatrix.makePerspective(f.left,f.right,f.top,f.bottom,f.near,f.far);
+ eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();eye.updateMatrixWorld(true);
+ const prev=R.getRenderTarget(),auto=R.autoClear,shadow=R.shadowMap.autoUpdate;
+ try{R.autoClear=true;R.shadowMap.autoUpdate=false;R.setRenderTarget(v.target);R.render(v.scene,eye);v.last=[x,y,z];p.visible=true;}
+ catch(err){p.visible=false;console.warn('Parallax da recepção indisponível',err);}
+ finally{R.setRenderTarget(prev);R.autoClear=auto;R.shadowMap.autoUpdate=shadow;}
+}
 /* tapeçaria (os temas exatos não estão documentados com segurança: paisagem pastoril genérica, no estilo das tapeçarias francesas da época) */
 function rcTapestry(){return ctex(512,360,(c,W,H)=>{c.fillStyle='#6a4a2a';c.fillRect(0,0,W,H);c.fillStyle='#b99a62';c.fillRect(14,14,W-28,H-28);
  const sk=c.createLinearGradient(0,24,0,H*.55);sk.addColorStop(0,'#c9c4a4');sk.addColorStop(1,'#e2d5ae');c.fillStyle=sk;c.fillRect(28,28,W-56,H*.5);
@@ -108,7 +169,7 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach(p=>floorOver(g,2.8,2.4,p[0],p[1],carpetG,1.6));
  [-6,-2,2,6].forEach(x=>{win(g,x,1.8,d/2-.03,PI,1.3,1.8);win(g,x,1.8,-d/2+.03,0,1.3,1.8);});
  /* ---- escadaria ---- */
- const oak=km(0x6a4220),oakD=km(0x4a2c14),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
+ const oak=triMat(woodGrainT('#80552f',1,1),.55,{roughness:.48,metalness:.04}),oakD=triMat(woodGrainT('#65401f',1,1),.55,{roughness:.48,metalness:.04}),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
  const wallM=new T.MeshStandardMaterial({map:wm,side:DS,roughness:.7});wm.repeat.set(3.2,4);
  /* lance central: 9 degraus de 17,2 cm, do piso (x −5,2) até o patamar (x −7,8), largura 2,9 m */
  for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.cw*2),oak,R.foot-R.run*(i+.5),hh/2,0);pc(g,bx(R.run+.02,.012,R.cw*2+.02),oakD,R.foot-R.run*(i+.5)+.01,hh+.006,0);}
@@ -143,8 +204,9 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
   pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
  /* placas: identificam a transição de museu e o que não foi reconstruído */
- {const pa=new T.Mesh(new T.PlaneGeometry(3.6,2.4),new T.MeshStandardMaterial({map:rcStairArt(),roughness:.8}));pa.position.set(R.foot+.97,R.yC+1.25,0);pa.rotation.y=-PI/2;g.add(pa);
-  pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);}
+ /* Janela de parallax: geometria em uma cena isolada, nunca no volume da recepção. */
+ rcParallaxBuild(g,R.foot+.97,R.yC+.05);
+ pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);
  rcPlaque(g,['Subir pela Grande Escadaria','transição do museu: conveses C e B não reconstruídos'],R.foot+.96,R.yC+2.78,0,-PI/2,1.5,.32);
  rcPlaque(g,['Escada para o convés E','lance estreito — não reconstruído'],-7.1,1.6,-R.well-.02,PI,1.1,.26);
  rcPlaque(g,['Elevadores da 1ª classe','posição aproximada'],-8.97,2.55,4.55,PI/2,1.1,.24);
@@ -344,8 +406,8 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
    Entrar: botão de moldura na coluna da esquerda. Dentro: girar e aproximar continuam; ao mexer o mouse ou tocar na tela aparece
    um único botão circular com ícone de retorno à interface, que some sozinho depois de 2,5 s parado. Esc também sai. Toques no navio não abrem fichas. */
 {const st=document.createElement('style');st.textContent=`
- #top,#hud,#cutbar,#deckbar,#where,#side,#dpad,#sheet,#hint,#bottom,#labels,#pwaI,#pnoUI{transition:opacity .6s ease}
- body.zen #top,body.zen #hud,body.zen #cutbar,body.zen #deckbar,body.zen #where,body.zen #side,body.zen #dpad,body.zen #sheet,body.zen #hint,body.zen #bottom,body.zen #labels,body.zen #pwaI{opacity:0!important;pointer-events:none!important}
+ #top,#hud,#cutbar,#deckbar,#where,#side,#dpad,#sheet,#hint,#bottom,#labels,#pnoUI{transition:opacity .6s ease}
+ body.zen #top,body.zen #hud,body.zen #cutbar,body.zen #deckbar,body.zen #where,body.zen #side,body.zen #dpad,body.zen #sheet,body.zen #hint,body.zen #bottom,body.zen #labels{opacity:0!important;pointer-events:none!important}
  #zenB{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px;padding:0;z-index:60;display:flex;align-items:center;justify-content:center;border-radius:50%;
   background:rgba(12,20,36,.24);color:#fbf7ec;border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease,background .3s ease,border-color .3s ease}
  #zenB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -355,9 +417,9 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
  /* botão de moldura (Wallpaper) com o mesmo acabamento 3D dos botões escuros da coluna */
  #bZen{background:radial-gradient(circle at 35% 28%,#46597a 0%,#1f2e49 48%,#0a1220 100%);border-color:rgba(170,205,240,.5);color:#eaf3ff;box-shadow:inset 0 1px 0 rgba(200,225,255,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:transform .15s ease,filter .2s ease}
  #bZen:hover{filter:brightness(1.12)}#bZen:active{transform:scale(.94)}
- #side{left:calc(14px + env(safe-area-inset-left,0px))}@media (max-width:899px){#side{left:auto;right:calc(10px + env(safe-area-inset-right,0px))}}
+ #side{left:calc(14px + env(safe-area-inset-left,0px))}@media (max-width:899px){#side{left:auto;right:env(safe-area-inset-right,0px)}}
  /* computador com janela baixa: a coluna desliza (mesma técnica do celular; a largura extra transparente deixa os painéis dos botões abrirem sem corte) */
- #side.scr{width:292px;align-items:flex-start;overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;padding:2px 0 4px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%)}#side.scr::-webkit-scrollbar{display:none}#side.scr>*{pointer-events:auto;flex:none}
+ #side.scr{left:env(safe-area-inset-left,0px);width:306px;align-items:flex-start;overflow-y:auto;overflow-x:hidden;pointer-events:none;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;margin-top:-8px;padding:10px 0 12px 14px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--mb,0px)),transparent 100%)}#side.scr::-webkit-scrollbar{display:none}#side.scr>*{pointer-events:auto;flex:none}
  #zenTip{position:fixed;left:0;right:0;top:40%;margin:0 auto;width:max-content;max-width:86vw;text-align:center;z-index:60;padding:10px 16px;border-radius:12px;background:rgba(10,17,32,.5);color:#efe6cc;
   font:500 14px Barlow,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .6s ease}#zenTip.on{opacity:1}`;document.head.appendChild(st);
  const b=document.createElement('button');b.id='zenB';b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';b.setAttribute('aria-label','Mostrar interface');b.title='Mostrar interface';document.body.appendChild(b);
@@ -401,20 +463,24 @@ const PSONGS=[
  {id:'entertainer',name:'The Entertainer',year:1902,beat:.24,notes:pianoExcerpt([86,88,84,81,81,83,79,74,76,72,69,69,71,67,74,76,72,69,69,71,67,74,75,76,72,76,72,76,72,74,75,76,72,74,76,76,71,74,72],48)},
  {id:'maple',name:'Maple Leaf Rag',year:1899,beat:.22,notes:pianoExcerpt([68,63,68,72,63,67,63,67,70,63,63,68,63,68,72,63,67,63,67,70,63,63,63,68,71,76,75,75,68,71,76,75,68,71,68,68,71,68],44)},
  {id:'elise',name:'Für Elise',year:1810,midi:true},
+ {id:'barcarolle',name:'Barcarolle, Op. 60',year:1846,midi:true},
+ {id:'bluedanube',name:'The Blue Danube',year:1867,midi:true},
+ {id:'wedding',name:'Wedding Dance',year:1905,midi:true},
+ {id:'septembre',name:'Valse Septembre',year:1909,midi:true},
  {id:'portrait',name:'The Portrait (Titanic)',year:1997,midi:true},
  {id:'rose',name:'Rose (Titanic)',year:1997,midi:true},
  {id:'myheart',name:'My Heart Will Go On',year:1997,midi:true}
 ];
-/* Decodifica os eventos das partituras MIDI fornecidas pelo usuário. Dados comprimidos em deflate, notas absolutas em passos de 20 ms. */
+/* Eventos MIDI em base64 simples: delta de 20 ms (2 bytes) + nota (1 byte).
+   Sem dependência de DecompressionStream, de rede ou de outro arquivo em cache. */
 const PMIDI_CACHE={};
 async function pianoMidiNotes(id){
  if(PMIDI_CACHE[id])return PMIDI_CACHE[id];
  const src=window.TITANIC_PIANO_MIDI&&window.TITANIC_PIANO_MIDI[id];
- if(!src||typeof DecompressionStream==='undefined')return null;
- const zipped=Uint8Array.from(atob(src.data),c=>c.charCodeAt(0));
- const stream=new Blob([zipped]).stream().pipeThrough(new DecompressionStream('deflate'));
- const raw=new Uint8Array(await new Response(stream).arrayBuffer()),notes=[];
- let at=0;for(let i=0;i+2<raw.length;i+=3){at+=((raw[i]<<8)|raw[i+1])*20;notes.push([at,raw[i+2]]);}
+ if(!src||!src.raw)throw Error('Missing MIDI '+id);
+ const raw=Uint8Array.from(atob(src.raw),c=>c.charCodeAt(0)),notes=[];
+ if(raw.length!==src.count*3)throw Error('Invalid MIDI '+id);
+ let at=0;for(let i=0;i<raw.length;i+=3){at+=((raw[i]<<8)|raw[i+1])*20;notes.push([at,raw[i+2]]);}
  PMIDI_CACHE[id]=notes;return notes;
 }
 /* Play e Pause do piano usam o motor musical compartilhado (m3e_musica.js): a posição fica guardada a cada pausa,
