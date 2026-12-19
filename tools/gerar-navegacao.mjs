@@ -7,7 +7,10 @@ import {dirname,join} from 'node:path';import {fileURLToPath} from 'node:url';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const buf=readFileSync(process.argv[2]);const P=new Float32Array(buf.buffer,buf.byteOffset,buf.byteLength/4);const NT=P.length/9;
 const H=0.25,X0=-137,X1=137,Z0=-15.5,Z1=15.5,NX=Math.round((X1-X0)/H),NZ=Math.round((Z1-Z0)/H);
-const CLEAR=1.95,STEP=0.42,EYE=[0.6,1.2,1.75];
+/* EYE: alturas (acima do piso) em que se testa se o caminho está livre. LOW: peças mais baixas que isso (correntes, cabeços,
+   escotilhas de ventilação baixas, chapas, cantoneiras) não barram a passagem nem tiram o pé-direito: o visitante passa por elas,
+   como numa visita guiada, em vez de ficar enganchado. Paredes, guinchos, ventiladores, botes e casarias continuam barrando. */
+const CLEAR=1.95,STEP=0.47,EYE=JSON.parse(process.env.EYE||"[1.0,1.45,1.8]"),LOW=+(process.env.LOW||0.95);
 /* --- índice 2D (raios verticais) e 3D (segmentos horizontais) --- */
 const B2=0.5,B2X=Math.ceil((X1-X0)/B2),B2Z=Math.ceil((Z1-Z0)/B2),bin2=new Array(B2X*B2Z);
 const B3=0.5,Y0=-4,Y1=48,B3Y=Math.ceil((Y1-Y0)/B3),bin3=new Map();
@@ -41,8 +44,17 @@ const layers=new Array(NX*NZ);let nl=0;
 for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=X0+(i+.5)*H,z=Z0+(j+.5)*H,h=column(x,z),fl=[];
  for(let a=0;a<h.length;a++){const [y,f]=h[a];if(f<0.8||y<15||y>30.4)continue;let b=a+1;while(b<h.length&&h[b][0]<y+0.06)b++;
   /* piso aceito se o próximo obstáculo acima estiver a mais de CLEAR (pé-direito livre) */
-  if(b<h.length&&h[b][0]<y+CLEAR)continue;if(fl.length&&y-fl[fl.length-1]<0.3)fl.pop();fl.push(y);a=b-1;}
+  while(b<h.length&&h[b][0]<y+LOW&&h[b][1]<0.8)b++;if(b<h.length&&h[b][0]<y+CLEAR)continue;if(fl.length&&y-fl[fl.length-1]<0.3)fl.pop();fl.push(y);a=b-1;}
  if(fl.length){layers[i*NZ+j]=fl;nl+=fl.length;}}
+/* faixas estreitas (até 3 colunas) sem piso entre dois trechos de piso no mesmo nível, ocupadas só por peças muito baixas
+   (correntes das âncoras, cantoneiras, chapas, trilhos; nada entre 45 cm e o pé-direito): viram piso, para o visitante
+   passar por cima em vez de esbarrar numa parede invisível */
+{const near=(c,y)=>{const f=layers[c];return !!(f&&f.some(v=>Math.abs(v-y)<=.12));};let add=0;
+ for(let pass=0;pass<2;pass++)for(let i=3;i<NX-3;i++)for(let j=3;j<NZ-3;j++){const c=i*NZ+j;
+  for(const [st] of [[NZ],[1],[NZ+1],[NZ-1]]){const L=layers[c-st];if(!L)continue;for(const y of L){if(layers[c]&&layers[c].some(v=>Math.abs(v-y)<.6))continue;let r=0;for(let k=1;k<=3;k++)if(near(c+st*k,y)){r=k;break;}if(!r)continue;
+   const x=X0+(i+.5)*H,z=Z0+(j+.5)*H,h=column(x,z);if(h.some(q=>q[0]>y+.45&&q[0]<y+CLEAR))continue;if(!h.some(q=>q[0]>y-.05&&q[0]<=y+.45))continue;
+   (layers[c]||(layers[c]=[])).push(y);layers[c].sort((p,q)=>p-q);add++;nl++;break;}}}
+ console.log('faixas baixas preenchidas',add);}
 console.log('camadas de piso',nl);
 /* ligações entre vizinhos (+x, +z): mesma camada dentro de STEP e caminho livre na altura das pernas, do tronco e da cabeça */
 const id=new Map(),Ly=[],Lc=[];for(let c=0;c<NX*NZ;c++){const f=layers[c];if(!f)continue;f.forEach((y,k)=>{id.set(c*8+k,Ly.length);Ly.push(y);Lc.push(c);});}
@@ -62,7 +74,11 @@ const nb=(n,bit)=>{const c=Lc[n],y=Ly[n],c2=bit===1?c+NZ:bit===2?c-NZ:bit===4?c+
  for(let n0=0;n0<Ly.length;n0++){if(seen[n0])continue;const patch=[n0],st=[n0];seen[n0]=1;let up=false,ext=0,low=true;
   while(st.length){const n=st.pop();for(const bit of [1,2,4,8]){if(!(E[n]&bit))continue;const m=nb(n,bit);if(m===undefined)continue;const dy=Ly[m]-Ly[n];
    if(Math.abs(dy)<=.06){if(!seen[m]){seen[m]=1;patch.push(m);st.push(m);}}else{ext++;if(dy>0)up=true;else if(dy>-.3)low=false;}}}
-  if(!up&&low&&ext>0&&patch.length*H*H<3){np++;nc+=patch.length;for(const n of patch)for(const bit of [1,2,4,8]){if(!(E[n]&bit))continue;const m=nb(n,bit);E[n]&=~bit;if(m!==undefined)E[m]&=~BACK[bit];}}}
+  /* faixa comprida e estreita (cobertura das correntes, soleira, trilho) não é topo de peça: fica como degrau */
+  let i0=1e9,i1=-1e9,j0=1e9,j1=-1e9;for(const n of patch){const i=Math.floor(Lc[n]/NZ),j=Lc[n]%NZ;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j;}const mx=Math.max(i1-i0,j1-j0)+1,strip=mx>=3&&patch.length<=mx*2.5;
+  /* faixa em diagonal: as células só se tocam pelos cantos; se a ilha continua em diagonal no mesmo nível, também é faixa */
+  const diag=patch.length<=4&&patch.some(n=>{const c=Lc[n],y=Ly[n];return [NZ+1,NZ-1,-NZ+1,-NZ-1].some(o=>{const f=layers[c+o];return f&&f.some(v=>Math.abs(v-y)<=.06);});});
+  if(!up&&low&&ext>0&&!strip&&!diag&&patch.length*H*H<3){np++;nc+=patch.length;for(const n of patch)for(const bit of [1,2,4,8]){if(!(E[n]&bit))continue;const m=nb(n,bit);E[n]&=~bit;if(m!==undefined)E[m]&=~BACK[bit];}}}
  console.log('pedestais removidos',np,'células',nc);}
 let keep=new Uint8Array(Ly.length);
 SEEDS.forEach((s,si)=>{const n0=near(s[0],s[1],s[2]);if(n0<0){console.log('semente sem piso',s);return;}if(keep[n0]){console.log('semente',si,'já alcançada');return;}let st=[n0],cnt=0,bb=[1e9,-1e9,1e9,-1e9,1e9,-1e9];keep[n0]=1;

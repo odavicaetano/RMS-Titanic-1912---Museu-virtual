@@ -30,7 +30,7 @@ Altere os arquivos em `src/` e rode, na raiz do projeto, `node src/build.mjs` (N
 ## Navegação nos conveses
 A caminhada em primeira pessoa pelos conveses usa `assets/models/conves_nav.js`: uma grade de 25 cm com os pisos, os degraus (até 42 cm) e os obstáculos medidos no próprio modelo do navio. Ela só é carregada quando o visitante começa a caminhar. Para regerá-la depois de mudar o modelo:
 1. Abra o museu em `localhost` e, no console do navegador, exporte para um arquivo `tris.bin` os triângulos visíveis de `__ship.root` em coordenadas locais do navio (9 floats por triângulo).
-2. Rode `node tools/gerar-navegacao.mjs caminho/tris.bin`. Com `COMPS=1`, o script só lista as regiões encontradas; com `PNG=mapa.png`, desenha também um mapa visto de cima.
+2. Rode `node tools/gerar-navegacao.mjs caminho/tris.bin '[[73.3,29.62,0],[48,29,12.4],[112,25.5,2.5],[-112,24.5,3],[30,23.3,11],[30,23.3,-11],[82,21.2,8.5],[82,21.2,-8.5],[-58.2,23,2],[-47,23,11],[-47,23,-11],[-92,21.2,8],[-70,20.3,12],[-100,21.2,9]]'` (o segundo argumento são os pontos de partida de cada região caminhável). Laterais de peças baixas (correntes, canos, cantoneiras, até ~95 cm) não barram o passo; superfícies planas (degraus, tampos) continuam contando. Com `COMPS=1`, o script só lista as regiões encontradas; com `PNG=mapa.png`, desenha também um mapa visto de cima.
 
 As marcas azuis no convés são acessos do museu entre áreas que, no navio real, se ligavam por escadas internas não reconstruídas. Não representam escadas históricas.
 

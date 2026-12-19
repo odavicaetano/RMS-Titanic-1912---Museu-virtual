@@ -1,7 +1,7 @@
 
 /* ===== MÓDULO 3c — caminhada nos conveses do navio (malha de navegação gerada do modelo) =====
    assets/models/conves_nav.js (tools/gerar-navegacao.mjs): grade de 25 cm em coordenadas locais do navio; em cada coluna, os pisos
-   com pé-direito livre e, em cada piso, as ligações com os vizinhos (degrau até 42 cm, sem parede, balaústre ou bote no caminho).
+   com pé-direito livre e, em cada piso, as ligações com os vizinhos (degrau até 47 cm, sem parede, balaústre ou bote no caminho).
    Carregada só quando o visitante começa a caminhar. Os pisos retangulares da ponte (WALK.ponte.surf) continuam valendo. */
 const NAV={d:null,ld:false,cbs:[]};
 function navLoad(cb){if(NAV.d){cb&&cb();return;}if(cb)NAV.cbs.push(cb);if(NAV.ld)return;NAV.ld=true;
@@ -9,7 +9,7 @@ function navLoad(cb){if(NAV.d){cb&&cb();return;}if(cb)NAV.cbs.push(cb);if(NAV.ld
   const cnt=b(r.cnt),yb=b(r.y),off=new Uint32Array(cnt.length+1);for(let i=0;i<cnt.length;i++)off[i+1]=off[i]+cnt[i];
   NAV.d={x0:r.x0,z0:r.z0,h:r.h,nx:r.nx,nz:r.nz,off,y:new Int16Array(yb.buffer,0,yb.length/2),e:b(r.e)};delete window.CONVES_NAV;NAV.cbs.splice(0).forEach(f=>f());};
  if(window.CONVES_NAV){fin();return;}const s=document.createElement('script');s.src='assets/models/conves_nav.js';s.onload=fin;s.onerror=()=>{NAV.ld=false;};document.head.appendChild(s);}
-const NAV_STEP=.42;
+const NAV_STEP=.47;
 function navCell(x,z){const d=NAV.d,i=Math.floor((x-d.x0)/d.h),j=Math.floor((z-d.z0)/d.h);return i<0||j<0||i>=d.nx||j>=d.nz?-1:i*d.nz+j;}
 /* piso da coluna c mais próximo da altura y (dentro de tol); devolve o índice da camada ou -1 */
 function navLayer(c,y,tol){const d=NAV.d;if(c<0)return -1;let b=-1,bd=tol;for(let n=d.off[c];n<d.off[c+1];n++){const q=Math.abs(d.y[n]/100-y);if(q<=bd){bd=q;b=n;}}return b;}

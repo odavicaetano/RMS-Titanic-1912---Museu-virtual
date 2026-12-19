@@ -208,7 +208,16 @@ function fpMove(dt){if(S.gavea||S.pianoLock||S.strLock)return;let f=(keys.w?1:0)
  if(S.walk==='ponte'&&NAV.d){const nS=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)),ex=dx/nS,ez=dz/nS;const at=(x,z)=>{const a=navMove(F.p.x,F.p.z,F.p.y,x,z);if(a!==null)return a;return surfY(list,O,x,z,F.p.y);};
   for(let i=0;i<nS;i++){let y=at(F.p.x+ex,F.p.z+ez);if(y!==null){F.p.x+=ex;F.p.z+=ez;F.p.y=y;continue;}y=at(F.p.x+ex,F.p.z);if(y!==null){F.p.x+=ex;F.p.y=y;continue;}y=at(F.p.x,F.p.z+ez);if(y!==null){F.p.z+=ez;F.p.y=y;continue;}
    /* quina: um passo curto para o lado em que o passo seguinte fica livre */
-   let ok=false;for(const sg of [1,-1]){const px=-ez*sg,pz=ex*sg,y1=at(F.p.x+px,F.p.z+pz);if(y1!==null&&navMove(F.p.x+px,F.p.z+pz,y1,F.p.x+px+ex,F.p.z+pz+ez)!==null){F.p.x+=px;F.p.z+=pz;F.p.y=y1;ok=true;break;}}if(!ok)break;}
+   let ok=false;for(const sg of [1,-1]){const px=-ez*sg,pz=ex*sg,y1=at(F.p.x+px,F.p.z+pz);if(y1!==null&&navMove(F.p.x+px,F.p.z+pz,y1,F.p.x+px+ex,F.p.z+pz+ez)!==null){F.p.x+=px;F.p.z+=pz;F.p.y=y1;ok=true;break;}}
+   /* desvio: gira o passo aos poucos (até ~70°) para o lado livre, preferindo o lado para onde o visitante já vinha escorregando;
+      assim ele contorna cabeços, correntes e quinas e se alinha sozinho com a escada, em vez de parar seco */
+   if(!ok){const pref=F.dev||1;for(const a of [.3,.6,.9,1.2]){for(const sg of [pref,-pref]){const c=Math.cos(a*sg),sn=Math.sin(a*sg),qx=(ex*c-ez*sn)*.9,qz=(ex*sn+ez*c)*.9,y2=at(F.p.x+qx,F.p.z+qz);if(y2!==null){F.p.x+=qx;F.p.z+=qz;F.p.y=y2;F.dev=sg;ok=true;break;}}if(ok)break;}}
+   /* de frente para uma antepara: se houver passagem (escada, porta, vão) a até 1,5 m para um dos lados, escorrega rente à parede
+      até ela, como quem procura o corrimão; sem passagem por perto, para */
+   if(!ok){const L=Math.hypot(ex,ez)||1,ux=ex/L,uz=ez/L;let best=0;
+    for(let k=1;k<=6&&!best;k++)for(const sg of [1,-1]){let x=F.p.x,z=F.p.z,y=F.p.y,okk=true;for(let q=1;q<=k;q++){const nx=x-uz*sg*.25,nz=z+ux*sg*.25,ny=navMove(x,z,y,nx,nz);if(ny===null){okk=false;break;}x=nx;z=nz;y=ny;}if(okk&&navMove(x,z,y,x+ux*.3,z+uz*.3)!==null){best=sg;break;}}
+    if(best){const qx=-uz*best*L*.85,qz=ux*best*L*.85,y3=at(F.p.x+qx,F.p.z+qz);if(y3!==null){F.p.x+=qx;F.p.z+=qz;F.p.y=y3;F.dev=best;ok=true;}}}
+   if(!ok)break;}
   portals();navLinks();if(S.where!==navZone(F.p.x,F.p.y))applyLook();return;}
  let y=surfY(list,O,F.p.x+dx,F.p.z+dz,F.p.y);if(y!==null){F.p.x+=dx;F.p.z+=dz;F.p.y=y;}
  else{y=surfY(list,O,F.p.x+dx,F.p.z,F.p.y);if(y!==null){F.p.x+=dx;F.p.y=y;}else{y=surfY(list,O,F.p.x,F.p.z+dz,F.p.y);if(y!==null){F.p.z+=dz;F.p.y=y;}}}
@@ -279,6 +288,9 @@ function pick(x,y,allowHeat=true){if(S.zen)return;histNav();const r=cv.getBoundi
  select([]);}
 let flT=0;function flash(t){const w=$('#where small');if(!w)return;w.textContent=t;clearTimeout(flT);flT=setTimeout(()=>{if(S.walk==='ponte')applyLook();},3500);}
 function select(ids,focus){S.sel=ids;applyLook();if(ids.length){openTab('ficha');if(focus){const p=P[ids[0]];fly({t:root.localToWorld(anchor(p)),r:Math.max(p.r,rFor(p.r*.5)*.55)},800);}}else if(S.tab==='ficha'){hist.length=0;closeSheet();}}
+/* explodido: o modelo divide o casco em duas metades e o convés superior; pedaços da amurada branca e lascas do casco na roda de proa
+   ficaram nas peças erradas e, separados, aparecem como recortes serrilhados. Somem enquanto o navio está explodido. */
+let _exFr=null;function exFrag(){if(!_exFr){_exFr=[];items.forEach(it=>{if(it.id!=='casco')return;it.o.traverse(m=>{if(!m.isMesh)return;const n=(m.material&&m.material.name)||'',hd=/hdeck/.test(m.name);if((!hd&&/^edge_color/.test(n))||(hd&&/^distortfin/.test(n)))_exFr.push(m);});});}const v=S.ex<.04;_exFr.forEach(m=>m.visible=v);}
 function anchor(p){const v=p.av.clone();if(p.it)v.addScaledVector(p.it.ex,S.ex);return v;}
 function goto(id,room){const p=P[id];if(!p)return;
  /* instalações técnicas já navegáveis: busca direta, sem abrir o corte como destino. */
@@ -1066,7 +1078,7 @@ function animate(dt,time){const run=S.run;bergFadeStep(dt);
  {const tw=-1.6-sim.kn*.55;sim.smX=(sim.smX===undefined?tw:sim.smX+(tw-sim.smX)*Math.min(1,dt*.3));}
  smoke.forEach(sp=>{const u=sp.userData;if(run)u.life+=dt/6;if(u.life>=1){u.life=0;const f=funnelTops[u.f];sp.position.set(f.x+Math.random(),f.y+.5+Math.random(),(Math.random()-.5)*2);u.v.set(-Math.random(),3.6+Math.random(),(Math.random()-.5));u.on=Math.random()<.15+sim.burn;sp.material.color.setScalar(.26+Math.random()*.2);sp.material.rotation=Math.random()*6.28;u.rs=(Math.random()-.5)*.25;}
   if(run){sp.position.addScaledVector(u.v,dt);sp.position.x+=sim.smX*dt;}const k=u.life;sp.scale.setScalar(2.4+24*Math.pow(k,.75));if(run)sp.material.rotation+=(u.rs||0)*dt;sp.material.opacity=u.on?.42*Math.sin(PI*k)*Math.min(1,.2+sim.burn)*(1-.8*S.nf):0;sp.visible=smOn;});
- if(Math.abs(S.exT-S.ex)>.001){S.ex+=(S.exT-S.ex)*Math.min(1,dt*3.2);if(Math.abs(S.exT-S.ex)<.002){S.ex=S.exT;if(S.ex===0)setTimeout(applyLook,0);}items.forEach(it=>{it.o.position.copy(it.base).addScaledVector(it.ex,S.ex);});grid.position.y=-2-36*S.ex;}
+ if(Math.abs(S.exT-S.ex)>.001){S.ex+=(S.exT-S.ex)*Math.min(1,dt*3.2);if(Math.abs(S.exT-S.ex)<.002){S.ex=S.exT;if(S.ex===0)setTimeout(applyLook,0);}items.forEach(it=>{it.o.position.copy(it.base).addScaledVector(it.ex,S.ex);});grid.position.y=-2-36*S.ex;exFrag();}
  if(S.cut)clipSet();if(S.fp)fpMove(dt);if(navG)navG.visible=S.walk==='ponte'&&S.fp;floodStep(dt);rkStep(dt);if(flagU)flagU.uT.value=time;
 
  if(scene.fog===uwF)uwF.density=(.42+.3*Math.max(0,uwD))/Math.max(110,cam.position.distanceTo(C.t));elxStep();if(S.tab==='sink'&&sk.play){const t=sk.t;sk.t=Math.min(176,t+dt*skRate(t));if(t<-.62&&sk.t>=-.62)bell3();if(t<-.4&&sk.t>=-.4)crashSnd();if(t<-.3&&sk.t>=-.3)wtdToggle(true);RK.T.forEach(q=>{if(t<q&&sk.t>=q)rocket();});SFX.forEach(q=>{if(t<q[0]&&sk.t>=q[0])sfx(q[1]);});if(sk.t>=176)sk.play=false;sinkApply();}
