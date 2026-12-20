@@ -234,7 +234,7 @@ function kelvinRead(){
  k.card.style.transform='rotate('+(-m)+'deg)';
  kelvinAimGo();
  const set=(selector,value)=>{const el=$(selector);if(el.textContent!==value)el.textContent=value;};
- const rel=Math.round(bearing(s))%360;set('#kvRel',rel===0?'Marcação relativa: 000° · pela proa':rel===180?'Marcação relativa: 180° · pela popa':'Marcação relativa: '+fullDegrees(rel)+' · '+(rel<180?'por boreste':(360-rel)+'° por bombordo'));
+ const rel=Math.round(bearing(s))%360;const L=v=>window.TitanicI18n?.tr(v)||v;set('#kvRel',L('Marcação relativa')+': '+fullDegrees(rel)+' · '+(rel===0?L('pela proa'):rel===180?L('pela popa'):rel<180?L('por boreste'):(360-rel)+'° '+L('por bombordo')));
  set('#kvMag',fullDegrees(m));set('#kvTrue',fullDegrees(t));set('#kvAz',fullDegrees(m+s));
  k.aim.setAttribute('aria-valuenow',String(Math.round(s)%360));
  k.aim.setAttribute('aria-valuetext',fullDegrees(m+s)+' · '+quadrant(m+s));
