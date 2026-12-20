@@ -223,7 +223,7 @@ function trkPickSong(id){if(!PSONGS.some(s=>s.id===id))return;
    tocar/pausar, botão de parar e saídas em pílula com ícone (continuar ouvindo ao explorar, ou parar) ---- */
 {const st=document.createElement('style');st.textContent=`
  #pnoUI.plm.show{display:grid}
- #pnoUI.plm{grid-template-columns:auto minmax(0,1fr);grid-template-areas:'ctl top' 'ctl prog' 'foot foot' 'hint hint';align-items:center;column-gap:14px;row-gap:8px;width:min(94vw,420px);max-width:none;padding:10px 12px;border-radius:28px;background:rgba(10,17,32,.94);border:1px solid rgba(201,162,74,.5)}
+ #pnoUI.plm{grid-template-columns:auto minmax(0,1fr);grid-template-areas:'top top' 'ctl prog';align-items:center;column-gap:14px;row-gap:8px;width:min(94vw,420px);max-width:none;padding:10px 12px;border-radius:28px;background:rgba(10,17,32,.94);border:1px solid rgba(201,162,74,.5)}
  #pnoUI.plm .pl-ctl{grid-area:ctl}#pnoUI.plm .pl-top{grid-area:top}#pnoUI.plm .pl-prog{grid-area:prog}#pnoUI.plm .pl-foot{grid-area:foot}#pnoUI.plm small{grid-area:hint}
 
  #pnoUI.plm .pl-top{display:flex;align-items:center;gap:10px}
@@ -253,7 +253,10 @@ function trkPickSong(id){if(!PSONGS.some(s=>s.id===id))return;
  #pnoUI.plm .pl-sm{width:38px;height:38px}#pnoUI.plm .pl-sm svg{width:16px;height:16px}
  #pnoUI.plm button.pl-main{width:54px;height:54px;border:0;color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%);box-shadow:inset 0 1px 0 rgba(255,245,210,.6),inset 0 -3px 6px rgba(80,50,10,.35),0 3px 10px rgba(0,0,0,.4)}
  #pnoUI.plm button.pl-main svg{width:24px;height:24px}
- #pnoUI.plm .pl-foot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+ #pnoUI.plm .pl-foot{display:none}
+ #pnoUI.plm button.pl-x{flex:none;width:34px;height:34px;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9d3df}
+ #pnoUI.plm button.pl-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+ #pnoUI.plm button.pl-x:hover{color:#fff;background:rgba(255,255,255,.12)}
  #pnoUI.plm button.pl-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:7px 13px;min-height:34px;font:600 13px Barlow,system-ui,sans-serif;background:rgba(255,255,255,.08);color:#efe6cc;border:1px solid rgba(255,255,255,.18)}
  #pnoUI.plm button.pl-pill.go{background:rgba(217,179,106,.18);border-color:rgba(217,179,106,.55);color:#f1d999}
  #pnoUI.plm button.pl-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -265,12 +268,13 @@ const plSvg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I[k]+'</svg>';
 function plTime(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 /* kind: 'piano' ou 'cordas'; sel = música escolhida */
 function trkPlayer(kind,sel,hint){const mine=kind==='piano'?MUS.inst==='piano':MUS.inst!=='piano',act=mine&&MUS.state!=='idle'&&MUS.song===sel,pl=act&&(MUS.state==='playing'||MUS.state==='loading');
- return '<div class="pl-top"><span class="pl-ic">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I.note+'</svg></span>'+trkOptions(sel)+'</div>'+
+ return '<div class="pl-top"><span class="pl-ic">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I.note+'</svg></span>'+trkOptions(sel)+
+  /* fechar: com música tocando, sai e a música continua (o botão de música do menu controla); parada, só sai */
+  '<button class="pl-rb pl-x" data-pl="'+(act?'exitk':'exit')+'" aria-label="'+(act?'Sair (a música continua)':'Sair')+'" title="'+(act?'Sair (a música continua)':'Sair')+'">'+plSvg('x')+'</button></div>'+
   '<div class="pl-prog"><span class="pl-t0">'+plTime(act?trkNow():0)+'</span><div class="pl-bar"><i style="width:'+(act&&MUS.dur?Math.min(100,trkNow()/MUS.dur*100):0).toFixed(1)+'%"></i></div><span class="pl-t1">'+(act&&MUS.dur?plTime(MUS.dur):'--:--')+'</span></div>'+
   '<div class="pl-ctl"><button class="pl-rb pl-main" data-pl="toggle" aria-label="'+(pl?'Pausar':'Tocar')+'" title="'+(pl?'Pausar':'Tocar')+'">'+plSvg(pl?'pause':'play')+'</button>'+
   '<button class="pl-rb pl-sm" data-pl="stop" aria-label="Parar" title="Parar"'+(act?'':' disabled')+'>'+plSvg('stop')+'</button></div>'+
-  '<div class="pl-foot">'+(act?'<button class="pl-pill go" data-pl="exitk">'+plSvg('out')+'Continuar ouvindo e sair</button><button class="pl-pill" data-pl="exit">'+plSvg('x')+'Parar e sair</button>':'<button class="pl-pill" data-pl="exit">'+plSvg('x')+'Sair</button>')+'</div>'+
-  (hint?'<small>'+hint+'</small>':'');}
+  '';}
 function trkPlayerProg(){const u=PNO.ui;if(!u||!u.classList.contains('plm'))return;const b=u.querySelector('.pl-bar i');if(!b)return;const act=MUS.state!=='idle';
  b.style.width=(act&&MUS.dur?Math.min(100,trkNow()/MUS.dur*100):0).toFixed(1)+'%';const t0=u.querySelector('.pl-t0');if(t0)t0.textContent=plTime(act?trkNow():0);}
 setTimeout(()=>{const u=PNO.ui;if(!u)return;

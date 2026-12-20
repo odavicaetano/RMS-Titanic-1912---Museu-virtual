@@ -25,6 +25,7 @@ function arcoTween(from,to,ms,lift,done){const p0=new T.Vector3(),q0=new T.Quate
 function arcoView(){const v=ARCO.v;v.updateMatrixWorld(true);const br=v.userData.br,yc=br.y+(br.fbEnd-br.y)*.32,vc=ARCO.role==='vc';
  const P=v.localToWorld(new T.Vector3(0,yc,br.z)),n=new T.Vector3(0,0,1).transformDirection(v.matrixWorld),a=new T.Vector3(0,1,0).transformDirection(v.matrixWorld);
  const eye=P.clone().addScaledVector(n,vc?.72:.5).addScaledVector(a,vc?-.08:-.02);eye.y+=vc?.22:.14;const tg=P.clone().addScaledVector(a,vc?(cam.aspect<.85?-.1:-.3):(cam.aspect<.85?-.04:-.13)),d=tg.clone().sub(eye);
+ {const yw=Math.atan2(-d.x,-d.z),rt=new T.Vector3(Math.cos(yw),0,-Math.sin(yw)),dw=new T.Vector3(1,0,0).transformDirection(v.matrixWorld);ARCO.sx=dw.dot(rt)>0?-1:1;}
  F.fovT=cam.aspect<.85?64:50;strGlide({p:new T.Vector3(eye.x,eye.y-1.62,eye.z),yaw:Math.atan2(-d.x,-d.z),pitch:Math.max(-1.35,Math.atan2(d.y,Math.hypot(d.x,d.z)))},900);}
 function arcoLoad(){if(!ac())return;const inst=arcoInst(),lo=inst==='cello'?36:55;for(let r=lo;r<=lo+36;r+=3){const k=inst+':'+r;if(!STRREADY.has(k))strSample(inst,r).then(s=>STRREADY.set(k,s)).catch(()=>{});}}
 /* melodia guiada: a parte do instrumento no arranjo do conjunto, uma nota por arcada */
@@ -97,27 +98,37 @@ function arcoExit(now){if(!ARCO.on)return;arcoRelease(true);if(ARCO.accPlay&&MUS
  #pnoUI.arc small{font-size:11.5px;line-height:1.35;color:#8fa1b5;text-align:center}
  #pnoUI.arc .ar-out{flex:none;align-self:center;display:inline-flex;align-items:center;gap:7px}
  #pnoUI.arc .ar-out svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
- #pnoUI.plm .pl-bows{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font:600 12px Barlow,system-ui,sans-serif;color:#b9c3d0}
- #pnoUI.plm .pl-bows button{border-radius:999px;padding:6px 12px;min-height:32px;background:rgba(217,179,106,.14);border:1px solid rgba(217,179,106,.5);color:#f1d999;font:600 12.5px Barlow,system-ui,sans-serif;cursor:pointer}
- #pnoUI.arc .ar-acc{display:flex;gap:8px;justify-content:center}
- #pnoUI.arc .ar-acc button{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 12px 6px 9px;min-height:36px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#9fb0c3;font:600 12.5px Barlow,system-ui,sans-serif;cursor:pointer}
+ #pnoUI.plm .pl-bows{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:10px;margin-top:2px;border-top:1px solid rgba(255,255,255,.1)}
+ #pnoUI.plm .pl-bt{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;font:600 11px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9fb0c3}
+ #pnoUI.plm .pl-bt svg{width:16px;height:16px;fill:none;stroke:#d9b36a;stroke-width:1.6;stroke-linecap:round}
+ #pnoUI.plm .pl-bows button{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;padding:8px 4px 7px;background:rgba(217,179,106,.1);border:1px solid rgba(217,179,106,.4);color:#f1d999;font:600 12px Barlow,system-ui,sans-serif;cursor:pointer;transition:background .15s}
+ #pnoUI.plm .pl-bows button:hover{background:rgba(217,179,106,.2)}
+ #pnoUI.plm .pl-bows button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#pnoUI.plm .pl-bows button.vc svg{width:28px;height:28px;margin:-2px 0}
+ #pnoUI.arc .ar-top{gap:9px}#pnoUI.arc .ar-nm{flex:1;min-width:0}#pnoUI.arc .ar-top .ar-st{flex:none}
+ #pnoUI.arc .ar-x{flex:none;width:34px;height:34px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#c9d3df;cursor:pointer}
+ #pnoUI.arc .ar-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+ #pnoUI.arc .ar-mode button{min-height:32px;padding:5px 10px}
+ #pnoUI.arc .ar-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #pnoUI.arc .ar-acc .spk{width:16px!important;height:16px!important;margin-left:auto}
+ #pnoUI.arc .ar-acc button{display:flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px 6px 9px;text-align:left;min-height:36px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#9fb0c3;font:600 12.5px Barlow,system-ui,sans-serif;cursor:pointer}
  #pnoUI.arc .ar-acc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#pnoUI.arc .ar-acc .vc svg{width:21px;height:21px}
  #pnoUI.arc .ar-acc button.on{color:#1a1206;border-color:transparent;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%)}
  #pnoUI.arc .ar-acc button.me{opacity:.9;color:#f1d999;border-color:rgba(217,179,106,.6);cursor:default}
  #pnoUI.arc .ar-f button{width:auto;min-width:46px;padding:0 8px;border-radius:999px;font-size:14px}
  body.zen #pnoUI.arc{opacity:0;pointer-events:none}`;document.head.appendChild(st);}
 const ARCO_TOUCH=matchMedia('(pointer:coarse)').matches;
-function arcoBowsRow(){return '<div class="pl-bows"><span>Tocar com o arco:</span><button type="button" data-ab="v1">Violino 1</button><button type="button" data-ab="v2">Violino 2</button><button type="button" data-ab="vc">Violoncelo</button></div>';}
+const ARCO_BOW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L20 4"/><path d="M5 20.5L21.5 6" opacity=".55"/><path d="M3 19l2 1.5M20 4l1.5 2"/></svg>';
+function arcoBowsRow(){return '<div class="pl-bows"><div class="pl-bt">'+ARCO_BOW+'Tocar com o arco</div>'+['v1','v2','vc'].map(r=>'<button type="button" data-ab="'+r+'" class="'+(r==='vc'?'vc':'')+'">'+ARCO_IC+'<span>'+ARCO_NM[r]+'</span></button>').join('')+'</div>';}
+const ARCO_SPK='<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',ARCO_MUTE='<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 const ARCO_NN=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'];
 const ARCO_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v5"/><path d="M9.3 9C7.4 9 6.4 10.5 6.4 12.2c0 1.2.8 1.9.8 2.5s-.9 1.2-.9 2.6c0 2.6 2.6 4.4 5.7 4.4s5.7-1.8 5.7-4.4c0-1.4-.9-2-.9-2.6s.8-1.3.8-2.5c0-1.7-1-3.2-2.9-3.2"/><path d="M12 7.5v11M10.4 16h3.2"/></svg>';
 function arcoUI(){const u=PNO.ui;if(!u||!ARCO.on)return;clearTimeout(PNO.uiT);u.classList.remove('plm','inv');u.classList.add('arc','show');const sel=ARCO.songId||STR.songId;
- u.innerHTML='<div class="ar-top"><span class="ar-ic">'+ARCO_IC+'</span>'+ARCO_NM[ARCO.role]+'</div>'+
+ u.innerHTML='<div class="ar-top"><span class="ar-ic">'+ARCO_IC+'</span><span class="ar-nm">'+ARCO_NM[ARCO.role]+'</span><span class="ar-st"></span><button type="button" class="ar-x" data-a="back" aria-label="Devolver o arco" title="Devolver o arco"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
   '<div class="ar-mode"><button type="button" data-a="guide" class="'+(ARCO.guide?'on':'')+'">Melodia guiada</button><button type="button" data-a="free" class="'+(ARCO.guide?'':'on')+'">Livre</button></div>'+
   '<div class="ar-row"><select data-a="song" aria-label="Música">'+PSONGS.map(q=>'<option value="'+q.id+'"'+(q.id===sel?' selected':'')+'>'+q.name+' ('+q.year+')</option>').join('')+'</select></div>'+
-  '<div class="ar-acc">'+['v1','v2','vc'].map(r=>'<button type="button" data-acc="'+r+'" class="'+(r===ARCO.role?'me':ARCO.acc[r]?'on':'')+(r==='vc'?' vc':'')+'" aria-pressed="'+(r!==ARCO.role&&ARCO.acc[r]?'true':'false')+'" title="'+ARCO_NM[r]+(r===ARCO.role?' (você)':'')+'"'+(r===ARCO.role?' disabled':'')+'>'+ARCO_IC+'<span>'+(r==='v1'?'Vl 1':r==='v2'?'Vl 2':'Vc')+'</span></button>').join('')+'</div>'+
+  '<div class="ar-acc">'+['v1','v2','vc'].filter(r=>r!==ARCO.role).map(r=>'<button type="button" data-acc="'+r+'" class="'+(ARCO.acc[r]?'on':'')+(r==='vc'?' vc':'')+'" aria-pressed="'+(ARCO.acc[r]?'true':'false')+'" title="'+(ARCO.acc[r]?'Desligar ':'Tocar junto: ')+ARCO_NM[r]+'">'+ARCO_IC+'<span>'+ARCO_NM[r]+'</span>'+(ARCO.acc[r]?ARCO_SPK:ARCO_MUTE)+'</button>').join('')+'</div>'+
   (ARCO.guide?'':'<div class="ar-row ar-f">'+ARCO_FING.map((x,i)=>'<button type="button" data-f="'+i+'" class="'+(i===ARCO.fing?'on':'')+'"></button>').join('')+'</div>')+
-  '<div class="ar-st"></div>'+
-  '<button type="button" class="ar-out" data-a="back"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Devolver o arco</button>';arcoUIupd();}
+  '';arcoUIupd();}
 function arcoUIupd(){const u=PNO.ui;if(!u||!ARCO.on)return;const e=u.querySelector('.ar-st');if(!e)return;const inst=arcoInst(),sn=ARCO_SN[inst][ARCO.str],op=ARCO_OPEN[inst][ARCO.str];
  u.querySelectorAll('[data-f]').forEach(b=>{const i=+b.dataset.f;b.textContent=ARCO_NN[(op+ARCO_FING[i])%12];b.classList.toggle('on',i===ARCO.fing);b.setAttribute('aria-label',ARCO_NN[(op+ARCO_FING[i])%12]+(i?'':' (corda solta)'));});
  e.textContent=ARCO.guide?(ARCO.seq?Math.min(ARCO.ix,ARCO.seq.length)+' / '+ARCO.seq.length:'…'):'Corda '+sn;}
@@ -132,7 +143,7 @@ setTimeout(()=>{const u=PNO.ui;if(!u)return;
 window.addEventListener('pointerdown',e=>{if(!ARCO.on||e.target!==cv)return;e.preventDefault();e.stopImmediatePropagation();if(ARCO.busy)return;ac();
  ARCO.drag=true;ARCO.pid=e.pointerId;ARCO.px=e.clientX;ARCO.pt=performance.now();ARCO.dir=0;ARCO.run=0;arcoStrFromY(e.clientY);try{cv.setPointerCapture(e.pointerId);}catch(_){}},true);
 window.addEventListener('pointermove',e=>{if(!ARCO.on||!ARCO.drag||e.pointerId!==ARCO.pid)return;e.preventDefault();e.stopImmediatePropagation();const now=performance.now(),r=cv.getBoundingClientRect();
- arcoMove((e.clientX-ARCO.px)/Math.max(240,r.width*.55),(now-ARCO.pt)/1000);ARCO.px=e.clientX;ARCO.pt=now;if(Math.abs(e.clientY-ARCO.py)>r.height/8)arcoStrFromY(e.clientY);},true);
+ arcoMove((ARCO.sx||1)*(e.clientX-ARCO.px)/Math.max(240,r.width*.55),(now-ARCO.pt)/1000);ARCO.px=e.clientX;ARCO.pt=now;if(Math.abs(e.clientY-ARCO.py)>r.height/8)arcoStrFromY(e.clientY);},true);
 {const up=e=>{if(!ARCO.on||!ARCO.drag||e.pointerId!==ARCO.pid)return;e.stopImmediatePropagation();ARCO.drag=false;arcoRelease();};window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);}
 ['click','wheel','dblclick'].forEach(t=>window.addEventListener(t,e=>{if(ARCO.on&&e.target===cv)e.stopImmediatePropagation();},{capture:true,passive:true}));
 /* teclado: Espaço passa o arco, ↑ ↓ trocam de corda, 1–5 escolhem o dedo */

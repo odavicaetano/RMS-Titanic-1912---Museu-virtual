@@ -141,7 +141,7 @@ function strExit(quiet,keep){if(!S.strLock)return;if(STR.bow&&typeof arcoExit===
  const p=STR.prev;if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 const STR_FORMS=[['violino','Violino solo'],['violoncelo','Violoncelo solo'],['cordas','Conjunto de cordas']];
 function strPlaying(){return MUS.state!=='idle'&&MUS.inst!=='piano';}
-function strUI(){const u=PNO.ui;if(!S.strLock||!u)return;if(STR.bow&&typeof arcoUI==='function'){arcoUI();return;}u.classList.remove('arc');clearTimeout(PNO.uiT);u.classList.remove('inv');u.classList.add('plm');u.innerHTML=trkPlayer('cordas',STR.songId,'Conjunto de cordas · dois violinos e violoncelo')+(typeof arcoBowsRow==='function'?arcoBowsRow():'');u.classList.add('show');}
+function strUI(){const u=PNO.ui;if(!S.strLock||!u)return;if(STR.bow&&typeof arcoUI==='function'){arcoUI();return;}u.classList.remove('arc');clearTimeout(PNO.uiT);u.classList.remove('inv');u.classList.add('plm');u.innerHTML=trkPlayer('cordas',STR.songId,'')+(typeof arcoBowsRow==='function'?arcoBowsRow():'');u.classList.add('show');}
 function strPlay(){STR.form='cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;trkPlay(STR.songId,STR.form,{});}
 /* toque num instrumento enquanto no modo: escolhe a formação correspondente */
 const _sr=new T.Raycaster(),_sn=new T.Vector2();
