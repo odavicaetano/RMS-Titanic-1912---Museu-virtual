@@ -108,7 +108,7 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  {const on=S.fp&&!S.gavea&&(window.innerWidth>=900||!(S.tab&&sheet.classList.contains('show')));if(!on&&window.__joyEnd)window.__joyEnd();$('#dpad').classList.toggle('show',on);}
  const w=$('#where');if(inS){/* só o nome do ambiente e a natureza do cenário; as ações são intuitivas (tutorial inicial e Sobre explicam o resto) */w.innerHTML=SETS[S.visit].n+'<small>Reconstrução visual</small>';w.classList.add('show');}
  else if(S.gavea){w.innerHTML='Gávea do mastro de proa';w.classList.add('show');}
- else if(S.walk){S.where=S.walk==='ponte'?navZone(F.p.x,F.p.y):null;w.innerHTML=(S.walk==='ponte'?S.where:S.walk==='maquinas'?'Casa de máquinas':'Salas de caldeiras');w.classList.add('show');}else w.classList.remove('show');
+ else if(S.walk){S.where=S.walk==='ponte'?navZone(F.p.x,F.p.y):null;w.innerHTML=(S.walk==='ponte'?S.where:S.walk==='maquinas'?'Casa de máquinas':(typeof calZone==='function'?calZone():'Salas de caldeiras'));w.classList.add('show');}else w.classList.remove('show');
  if(kelvinHere())kelvinButton(w);
  if(S.fp){cam.near=.1;cam.updateProjectionMatrix();}if(S.tab==='sink'&&sk.bow)sinkApply();}
 

@@ -627,10 +627,88 @@ function fogAssist(dx,dz,dt,f){const G_=CMD.fog;if(!G_||S.walk!=='caldeiras')ret
  const sy=CY+.05;W.surf.push([XA+.3,XF-.35,-11,11,({x,z})=>Math.abs(z)<hw(x)-.35?sy:NaN]);
  W.surf.blk.push([EX-1.7,EX+2.5,-2.7,2.7],[118.25,118.95,-2.65,-1.95],[118.25,118.95,1.95,2.65],[119.0,121.0,-.95,.95]);
  W.spots.molinete=[[113.3,sy,3.2],-PI/2+.5];})();
+/* ===== popa: sob o tombadilho (convés C) — entrada e escada da 3ª classe, sala geral (boreste), sala de fumar (bombordo)
+   e, na ponta, a casa da máquina do leme =====
+   Arranjo segundo o relatório britânico de 1912 e a Encyclopedia Titanica: entrada principal da 3ª classe sob o tombadilho, com a
+   escada que descia até o convés G; a ré dela, a sala de fumar e a sala geral; entre essas salas e a popa, o aparelho de governo a vapor
+   (dois conjuntos de máquinas verticais de três cilindros movendo, por pinhões e engrenagens cônicas, o setor de molas e a cana na madre
+   do leme) e as máquinas do cabrestante de ré. As salas geral e de fumar são os cenários já existentes, encaixados no navio.
+   Dimensões, posição das portas entre a entrada e as salas, acabamentos e o desenho das máquinas são reconstrução. A casa do leme não era
+   área de passageiros: a visita a ela é pelo menu. */
+(function(){if(!GL||!WALK.caldeiras||!CMD.mess)return;
+ const W=WALK.caldeiras,CY=21.3,YT=23.75,XH0=-97.5,XH1=-103.5,XR=-114.6,XS0=-119.0,XS1=-127.0,pg=G();root.add(pg);pg.visible=false;
+ const hw=x=>Math.max(2.3,hb(x,CY+1)-.16);
+ const paint=M(0xd8d2c2,{roughness:.86,side:DS}),paintL=M(0xc4bca8,{roughness:.84}),pine=new T.MeshStandardMaterial({map:tx(pineT,3,1),roughness:.7,side:DS}),
+  red=new T.MeshStandardMaterial({map:tx(redFlT,6,6),roughness:.7}),iron=M(0x2a2b2d,{metalness:.5,roughness:.5}),green=M(0x2f3b33,{metalness:.35,roughness:.5}),
+  steel=M(0xa9adb0,{metalness:.8,roughness:.3}),brass=M(0xc9a24e,{metalness:.85,roughness:.28}),teak=M(0x7a5232,{roughness:.6}),
+  plate=new T.MeshStandardMaterial({map:plateT,metalness:.45,roughness:.55,color:0xa6aaad,side:DS}),bulb=new T.MeshStandardMaterial({color:0xfff4dc,emissive:0xffe2a8,emissiveIntensity:1.1,roughness:.3});
+ const bx3=(x0,x1,y0,y1,z0,z1,m,p)=>{const b=new T.Mesh(new T.BoxGeometry(Math.abs(x1-x0)||.001,Math.abs(y1-y0)||.001,Math.abs(z1-z0)||.001),m);b.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);(p||pg).add(b);return b;};
+ const cyl=(r,l,m,x,y,z,ax,seg)=>{const c=new T.Mesh(new T.CylinderGeometry(r,r,l,seg||16),m);c.position.set(x,y,z);if(ax==='x')c.rotation.z=PI/2;else if(ax==='z')c.rotation.x=PI/2;pg.add(c);return c;};
+ const grid=(xa,xb,nu,nv,f,m)=>{const P=[],U=[],I=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const p=f(xa+(xb-xa)*i/nu,j/nv);P.push(p[0],p[1],p[2]);U.push(p[0]/1.5,(p[1]+p[2])/1.5);}for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;I.push(a,b,a+1,b,b+1,a+1);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const o=new T.Mesh(g,m);pg.add(o);return o;};
+ const cage=(x,y,z)=>{const c=G();c.position.set(x,y,z);c.add(new T.Mesh(new T.SphereGeometry(.07,10,8),bulb));for(let i=0;i<4;i++){const w=new T.Mesh(new T.TorusGeometry(.085,.006,4,10,PI),iron);w.rotation.y=i*PI/4;c.add(w);}pg.add(c);};
+ const PL=[],light=(x,y,z,i)=>{const l=new T.PointLight(0xffe2b0,i,13,1.6);l.position.set(x,y,z);pg.add(l);CMD.mess.L.push(l);};
+ /* ---- entrada da 3ª classe: costado, teto, piso de ladrilho com o poço da escada, bancos, parede de vante ---- */
+ [-1,1].forEach(s=>grid(XH1,XH0,6,4,(x,v)=>[x,CY+(YT-CY)*v,s*hw(x)],pine));grid(XH1,XH0,6,6,(x,v)=>[x,YT,(v*2-1)*hw(x)],paint);
+ bx3(XH0,XH0+.05,CY,YT,-hw(XH0),hw(XH0),pine);
+ const WX0=-99.6,WX1=-102.4,WZ=1.25,hz=hw(XH0)+.1;
+ bx3(XH1,XH0,CY-.04,CY,-hz,-WZ,red);bx3(XH1,XH0,CY-.04,CY,WZ,hz,red);bx3(WX0,XH0,CY-.04,CY,-WZ,WZ,red);bx3(XH1,WX1,CY-.04,CY,-WZ,WZ,red);
+ /* escada que desce aos conveses de baixo (até o convés G); vê-se o primeiro lance e o patamar */
+ {const n=14,rise=(CY-18.65)/n,run=(WX0-WX1)/n;for(let i=0;i<n;i++){const x=WX0-run*(i+.5);bx3(x-run/2,x+run/2+.02,CY-rise*(i+1)-.04,CY-rise*(i+1),-WZ+.05,WZ-.05,teak);bx3(x+run/2,x+run/2+.02,CY-rise*(i+1),CY-rise*i,-WZ+.05,WZ-.05,M(0x3a3a38));}
+  bx3(WX1-1.2,WX1,18.6,18.65,-WZ-.6,WZ+.6,red);[-1,1].forEach(s=>bx3(WX1-1.2,WX0,18.6,CY,s*WZ,s*(WZ+.05),pine));bx3(WX1-1.25,WX1-1.2,18.6,CY,-WZ-.6,WZ+.6,pine);bx3(WX1-1.2,WX0,18.55,18.6,-WZ-.6,WZ+.6,M(0x222222));
+  /* balaustrada em volta do poço */
+  const rail=(x0,x1,z0,z1)=>{bx3(x0,x1,CY+.95,CY+1.0,z0,z1,teak);const L=Math.hypot(x1-x0,z1-z0),n2=Math.max(2,Math.round(L/.12));for(let i=0;i<=n2;i++){const x=x0+(x1-x0)*i/n2,z=z0+(z1-z0)*i/n2;cyl(.012,.95,iron,x,CY+.475,z);}};
+  rail(WX1,WX0,-WZ,-WZ);rail(WX1,WX0,WZ,WZ);rail(WX1,WX1,-WZ,WZ);
+  [-1,1].forEach(s=>{cyl(.035,1.05,teak,WX0,CY+.52,s*WZ);});}
+ [-1,1].forEach(s=>{bx3(XH0-4.6,XH0-.3,CY+.42,CY+.47,s*(hw(-100)-.5),s*(hw(-100)-.05),teak);for(let x=XH0-4.4;x<XH0-.3;x+=1.4)bx3(x-.03,x+.03,CY,CY+.42,s*(hw(-100)-.45),s*(hw(-100)-.4),iron);});
+ for(let x=XH0-.5;x>XH1;x-=.91)bx3(x-.06,x+.06,YT-.2,YT,-hw(x),hw(x),paintL);
+ [[-98.6,-4],[-98.6,4],[-101,-6],[-101,6]].forEach(q=>cage(q[0],YT-.3,q[1]));light(-100.5,YT-.6,0,.5);
+ /* parede de ré da entrada (lado da entrada) com os dois vãos para as salas */
+ const DZ=[[2.0,3.0],[-3.0,-2.0]],XW=-103.38;let zc=-hw(XW);[[-3.0,-2.0],[2.0,3.0]].forEach(q=>{bx3(XW-.06,XW+.06,CY,YT,zc,q[0],pine);bx3(XW-.06,XW+.06,CY+2.1,YT,q[0],q[1],pine);zc=q[1];});bx3(XW-.06,XW+.06,CY,YT,zc,hw(XW),pine);
+ DZ.forEach(q=>{[q[0],q[1]].forEach(z=>bx3(XW-.14,XW+.1,CY,CY+2.15,z-.04,z+.04,teak));bx3(XW-.14,XW+.1,CY+2.08,CY+2.16,q[0]-.04,q[1]+.04,teak);
+  /* folhas abertas, rentes à parede do lado da entrada */
+  const lf=bx3(XW+.08,XW+.12,CY,CY+2.04,0,0,pine);lf.geometry.dispose();lf.geometry=new T.BoxGeometry(.9,2.04,.04);lf.position.set(XW+.52,CY+1.02,q[1]+.04);lf.material=new T.MeshStandardMaterial({map:doorPineT,roughness:.6});});
+ /* ---- as salas: cenários existentes encaixados (sem as portas de passagem e sem as luzes próprias) ---- */
+ const place=(id,cx,cz,dz)=>{const S_=SETS[id],g=G(),od=S_.doors;DOOR_PLAIN=true;try{S_.build(g);}finally{DOOR_PLAIN=false;S_.doors=od;}
+  const kill=[];g.traverse(o=>{if(o.isLight)kill.push(o);else if(o.userData&&o.userData.door&&o.parent===g)kill.push(o);});kill.forEach(o=>o.parent&&o.parent.remove(o));
+  const wE=g.children.find(o=>o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.y+PI/2)<.01&&o.position.x>0);
+  holeWall(g,wE?wE.position.x:0,0,dz,-PI/2,.5,0,2.1);g.position.set(cx,CY,cz);g.scale.y=(YT-CY-.05)/2.6;pg.add(g);return g;};
+ const gG=place('geral3',XH1-5.5,4.5,2.5-4.5),gF=place('fumar3',XH1-4.5,-4.0,-2.5+4.0);
+ /* parede de ré das salas e corredor estreito até a casa do leme fechado (área da tripulação) */
+ bx3(XR-.05,XR,CY,YT,-hw(XR),hw(XR),paint);grid(XR,XH1,8,6,(x,v)=>[x,YT-.07,(v*2-1)*hw(x)],paint);[-1,1].forEach(s=>grid(XR,XH1,8,4,(x,v)=>[x,CY+(YT-CY)*v,s*hw(x)],paint));for(let x=XH1-.5;x>XR;x-=.91)bx3(x-.06,x+.06,YT-.27,YT-.07,-hw(x),hw(x),paintL);
+ /* ---- casa da máquina do leme ---- */
+ [-1,1].forEach(s=>grid(XS1,XS0,8,4,(x,v)=>[x,CY+(YT-CY)*v,s*hw(x)],paint));grid(XS1,XS0,8,6,(x,v)=>[x,YT,(v*2-1)*hw(x)],paint);grid(XS1,XS0,8,6,(x,v)=>[x,CY+.003,(v*2-1)*hw(x)],plate);
+ bx3(XS0,XS0+.05,CY,YT,-hw(XS0),hw(XS0),paint);bx3(XS1-.05,XS1,CY,YT,-hw(XS1),hw(XS1),paint);
+ for(let x=XS0-.4;x>XS1;x-=.91)bx3(x-.06,x+.06,YT-.2,YT,-hw(x),hw(x),paintL);
+ const RX=XS1+.55;/* madre do leme, setor de molas e cana */
+ cyl(.32,YT-CY,steel,RX,(CY+YT)/2,0);cyl(.5,.25,iron,RX,CY+.85,0);
+ {const sec=new T.Mesh(new T.CylinderGeometry(3.4,3.4,.12,40,1,false,PI/2-.62,1.24),green);sec.position.set(RX,CY+.9,0);pg.add(sec);
+  const rim=new T.Mesh(new T.CylinderGeometry(3.5,3.5,.22,48,1,true,PI/2-.62,1.24),M(0x3a3c3e,{metalness:.6,roughness:.4,side:DS}));rim.position.set(RX,CY+.9,0);pg.add(rim);
+  for(let a=-.6;a<=.6;a+=.04){const t=new T.Mesh(new T.BoxGeometry(.06,.22,.05),iron);t.position.set(RX+Math.cos(a)*3.55,CY+.9,Math.sin(a)*3.55);t.rotation.y=-a;pg.add(t);}
+  bx3(RX,RX+3.3,CY+.98,CY+1.12,-.12,.12,steel);[-1,1].forEach(s=>{const sp=cyl(.09,1.0,steel,RX+2.2,CY+1.05,s*.55,'z');cyl(.12,.15,iron,RX+2.2,CY+1.05,s*1.1,'z');});}
+ /* dois conjuntos de máquinas a vapor verticais de três cilindros (um de reserva), com pinhão engrenando no setor */
+ [-1,1].forEach(s=>{const ex=RX+4.6,ez=s*2.1;bx3(ex-.7,ex+.7,CY,CY+.35,ez-.6,ez+.6,green);
+  for(let k=-1;k<=1;k++){cyl(.17,.7,green,ex+k*.42,CY+1.55,ez);cyl(.19,.06,steel,ex+k*.42,CY+1.92,ez);bx3(ex+k*.42-.05,ex+k*.42+.05,CY+.35,CY+1.2,ez-.05,ez+.05,steel);}
+  bx3(ex-.7,ex+.7,CY+.35,CY+1.2,ez-.35,ez-.3,green);cyl(.05,1.6,steel,ex,CY+.75,ez,'x');cyl(.3,.1,iron,ex-.85,CY+.75,ez,'x');
+  cyl(.04,Math.abs(ez)-.3,steel,ex-.9,CY+.9,ez/2+s*.15,'z');cyl(.22,.18,iron,RX+3.62,CY+.9,s*.9);cyl(.05,.6,brass,ex,CY+2.2,ez);});
+ /* receptor do telemotor (ligado à roda da ponte) */
+ bx3(RX+6.4,RX+6.9,CY,CY+1.1,-.3,.3,green);cyl(.18,.4,brass,RX+6.65,CY+1.3,0);
+ [[RX+2,-3],[RX+2,3],[RX+5.5,0]].forEach(q=>cage(q[0],YT-.3,q[1]));light(RX+4,YT-.6,0,.5);light(-109,YT-.7,4.5,.6);light(-108.5,YT-.7,-4,.6);
+ CMD.popa={g:pg};
+ /* caminhada: entrada (sem o poço), vãos, as duas salas; casa do leme separada */
+ const sy=CY+.05;W.surf.push([XH1+.2,XH0-.3,-11.5,11.5,({x,z})=>Math.abs(z)<hw(x)-.4?sy:NaN],[XW-.5,XW+.3,2.05,2.95,sy],[XW-.5,XW+.3,-2.95,-2.05,sy],[XH1-10.65,XH1-.35,.35,8.65,sy],[XH1-8.65,XH1-.35,-7.65,-.35,sy],[XS1+.5,XS0-.3,-8,8,({x,z})=>Math.abs(z)<hw(x)-.4?sy:NaN]);
+ W.surf.blk.push([WX1-.05,WX0+.08,-WZ-.08,WZ+.08],[RX-3.7,RX+3.7,-3.7,3.7],[RX+3.85,RX+5.35,-2.75,-1.45],[RX+3.85,RX+5.35,1.45,2.75],[RX+6.3,RX+7.0,-.4,.4]);
+ [-1,1].forEach(s=>W.surf.blk.push([XH0-4.65,XH0-.25,s>0?hw(-100)-.55:-hw(-100),s>0?hw(-100):-hw(-100)+.55]));
+ W.spots.entrada3=[[-98.4,sy,-3.0],PI/2-.35];W.spots.lemeMaq=[[RX+7.1,sy,-2.6],PI/2+.45];})();
+/* nome do lugar no passeio pelos interiores (rótulo no topo da tela) */
+function calZone(){const lp=root.worldToLocal(_lv.copy(F.p)),x=lp.x,y=lp.y,z=lp.z;
+ if(x<-118.8&&y>20)return 'Popa · máquina do leme';if(x<-103.4&&y>20)return z>0?'Popa · sala geral da 3ª classe':'Popa · sala de fumar da 3ª classe';if(x<-96&&y>20)return 'Popa · entrada da 3ª classe';
+ if(x>112.4&&y>20.5)return 'Proa · máquinas do molinete';if(x>98&&y>20.5)return 'Proa · cozinha e refeitórios';if(x>102.8&&y>17)return 'Proa · alojamento dos foguistas';
+ if(x>98&&y>2.6)return 'Proa · escadas em espiral';if(x>64&&Math.abs(z)<1)return 'Túnel dos foguistas';if(x>82&&x<98)return 'Porão de carga de vante';return 'Salas de caldeiras';}
 /* modo caldeiras: só as 4 luzes pontuais mais próximas do visitante ficam acesas; o número fixo evita recompilar os materiais */
 const _lv=new T.Vector3();function caldLights(){if(S.walk!=='caldeiras'||!CMD.fog)return;const all=[].concat(CMD.fog.lights,CMD.hold?CMD.hold.L:[],CMD.aloj?CMD.aloj.L:[],CMD.mess?CMD.mess.L:[]),lp=root.worldToLocal(_lv.copy(F.p));
  all.map(l=>[l,Math.hypot(l.position.x-lp.x,l.position.z-lp.z)+3*Math.abs(l.position.y-lp.y)]).sort((a,b)=>a[1]-b[1]).forEach((q,i)=>{const v=i<4;if(q[0].visible!==v)q[0].visible=v;});}
-function cmdStep(dt){caldLights();if(CMD.wind)CMD.wind.g.visible=S.walk==='caldeiras';if(CMD.mess)CMD.mess.g.visible=S.walk==='caldeiras';if(CMD.aloj){const A=CMD.aloj,on=S.walk==='caldeiras';A.g.visible=on;let tg=0;if(on){const lp=root.worldToLocal(F.p.clone());tg=Math.hypot(lp.x-A.c.x,lp.z-A.c.z)<2.2&&Math.abs(lp.y-A.c.y)<1.2?1:0;}A.a+=(tg-A.a)*Math.min(1,dt*(tg?4:2.5));const e=A.a*A.a*(3-2*A.a);A.h.rotation.y=e*1.4;if(A.a<.7){A.blk[0]=A.c.x-.12;A.blk[1]=A.c.x+.13;A.blk[2]=-.5;A.blk[3]=.5;}else A.blk[0]=A.blk[1]=A.blk[2]=A.blk[3]=0;}if(CMD.hold){const on=S.walk==='caldeiras';CMD.hold.g.visible=on;}if(CMD.fog){const U=CMD.fog,on=S.walk==='caldeiras';U.g.visible=on;U.on.value=on?1:0;U.inv.value.copy(root.matrixWorld).invert();if(!on)U.lights.forEach(l=>{if(l.visible!==on)l.visible=on;});const tg=CMD.wtd&&CMD.wtd.closed?0:1;U.a+=(tg-U.a)*Math.min(1,dt*1.2);U.door.position.y=1.75+U.a*2.2;if(U.a<.85){U.blk[0]=65.6;U.blk[1]=66.4;U.blk[2]=-1;U.blk[3]=1;}else U.blk[0]=U.blk[1]=U.blk[2]=U.blk[3]=0;}if(CMD.cut){CMD.cut.inv.value.copy(root.matrixWorld).invert();CMD.cut.on.value=S.ex>.01?0:1;}const now=performance.now(),k=Math.min(1,dt*7);if(MLAMP.step)MLAMP.step(dt);
+function cmdStep(dt){caldLights();if(CMD.popa)CMD.popa.g.visible=S.walk==='caldeiras';if(S.walk==='caldeiras'&&!S.visit){const zn=calZone();if(zn!==CMD._cz){CMD._cz=zn;const w=document.getElementById('where');if(w)w.textContent=zn;}}else CMD._cz=null;if(CMD.wind)CMD.wind.g.visible=S.walk==='caldeiras';if(CMD.mess)CMD.mess.g.visible=S.walk==='caldeiras';if(CMD.aloj){const A=CMD.aloj,on=S.walk==='caldeiras';A.g.visible=on;let tg=0;if(on){const lp=root.worldToLocal(F.p.clone());tg=Math.hypot(lp.x-A.c.x,lp.z-A.c.z)<2.2&&Math.abs(lp.y-A.c.y)<1.2?1:0;}A.a+=(tg-A.a)*Math.min(1,dt*(tg?4:2.5));const e=A.a*A.a*(3-2*A.a);A.h.rotation.y=e*1.4;if(A.a<.7){A.blk[0]=A.c.x-.12;A.blk[1]=A.c.x+.13;A.blk[2]=-.5;A.blk[3]=.5;}else A.blk[0]=A.blk[1]=A.blk[2]=A.blk[3]=0;}if(CMD.hold){const on=S.walk==='caldeiras';CMD.hold.g.visible=on;}if(CMD.fog){const U=CMD.fog,on=S.walk==='caldeiras';U.g.visible=on;U.on.value=on?1:0;U.inv.value.copy(root.matrixWorld).invert();if(!on)U.lights.forEach(l=>{if(l.visible!==on)l.visible=on;});const tg=CMD.wtd&&CMD.wtd.closed?0:1;U.a+=(tg-U.a)*Math.min(1,dt*1.2);U.door.position.y=1.75+U.a*2.2;if(U.a<.85){U.blk[0]=65.6;U.blk[1]=66.4;U.blk[2]=-1;U.blk[3]=1;}else U.blk[0]=U.blk[1]=U.blk[2]=U.blk[3]=0;}if(CMD.cut){CMD.cut.inv.value.copy(root.matrixWorld).invert();CMD.cut.on.value=S.ex>.01?0:1;}const now=performance.now(),k=Math.min(1,dt*7);if(MLAMP.step)MLAMP.step(dt);
  /* portas: abrem com o visitante perto, fecham devagar quando ele se afasta */
  let tipS='';if(S.walk==='ponte'){CMD.doors.forEach(d=>{const r=Math.hypot(F.p.x-d.c.x,F.p.z-d.c.z);if(r<1.5&&d.lab)tipS=d.lab;if(d.h){const tg=r<1.55?d.open:(r>2.3?0:null);if(tg!==null)d.a+=(tg-d.a)*Math.min(1,dt*(tg?4:2.2));d.h.rotation.y=d.a;}});}
  else CMD.doors.forEach(d=>{if(d.h&&d.a){d.a+=(0-d.a)*k;d.h.rotation.y=d.a;}});
