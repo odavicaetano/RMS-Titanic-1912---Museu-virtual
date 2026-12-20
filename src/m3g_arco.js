@@ -14,9 +14,9 @@ const ARCO_NM={v1:'Violino 1',v2:'Violino 2',vc:'Violoncelo'},ARCO_SN={violin:['
 function arcoInst(r){return (r||ARCO.role)==='vc'?'cello':'violin';}
 /* pose do arco no referencial do instrumento v: crina sobre a corda s, perpendicular às cordas, inclinado para tocar só nela; u = ponto do arco em contato */
 const _aT=new T.Vector3();
-function arcoPoseOf(v,s,u,L,m4){const br=v.userData.br,q=[-1.5,-.5,.5,1.5][s],yc=br.y+(br.fbEnd-br.y)*.32,t=(yc-br.y)/(br.yNut-br.y);
+function arcoPoseOf(v,s,u,L,m4,lift){const br=v.userData.br,q=s-1.5,yc=br.y+(br.fbEnd-br.y)*.32,t=(yc-br.y)/(br.yNut-br.y);
  const zc=br.z+(br.zNut-br.z)*t,xs=q*(br.dxb+(br.dxn-br.dxb)*t),th=-q*.17,d=new T.Vector3(Math.cos(th),0,Math.sin(th)),up=new T.Vector3(-Math.sin(th),0,Math.cos(th));
- const b3=new T.Vector3().crossVectors(d,up),xh=(.08+.84*u)*L,O=new T.Vector3(xs,yc,zc+.0012).addScaledVector(d,-xh).addScaledVector(up,.022);
+ const b3=new T.Vector3().crossVectors(d,up),xh=(.08+.84*u)*L,O=new T.Vector3(xs,yc,zc+.0012).addScaledVector(d,-xh).addScaledVector(up,.022+(lift||0));
  return m4.makeBasis(d,up,b3).setPosition(O);}
 function arcoPose(m4){return arcoPoseOf(ARCO.v,ARCO.str,ARCO.u,ARCO.L,m4);}
 function arcoApply(){const m=arcoPose(new T.Matrix4());m.decompose(ARCO.bow.position,ARCO.bow.quaternion,_aT);}
@@ -36,7 +36,7 @@ function arcoPath(ev,inst){const op=ARCO_OPEN[inst],segs=[];let u=.5,dir=-1,last
   segs.push({t0,t1:t0+d,u0:u,u1,m,s});u=u1;lastEnd=t0+d;}return segs;}
 function arcoAt(segs,t){if(!segs||!segs.length)return {u:.5,s:2,m:null,on:false,i:-1};let lo=0,hi=segs.length-1;if(t<segs[0].t0){const g=segs[0];return {u:g.u0,s:g.s,m:null,on:false,i:-1,next:g};}
  while(lo<hi){const mid=(lo+hi+1)>>1;if(segs[mid].t0<=t)lo=mid;else hi=mid-1;}const g=segs[lo];
- if(t<g.t1){const k=(t-g.t0)/(g.t1-g.t0);return {u:g.u0+(g.u1-g.u0)*k,s:g.s,m:g.m,on:true,i:lo,dir:Math.sign(g.u1-g.u0)};}
+ if(t<g.t1){const k=(t-g.t0)/(g.t1-g.t0),e=.4*k+.6*(.5-.5*Math.cos(Math.PI*k));return {u:g.u0+(g.u1-g.u0)*e,s:g.s,m:g.m,on:true,i:lo,dir:Math.sign(g.u1-g.u0)};}
  const n=segs[lo+1];return {u:g.u1,s:n?n.s:g.s,m:null,on:false,i:lo,next:n};}
 /* câmera do instrumento: inteiro, acima do painel */
 function arcoFit(){
@@ -151,14 +151,20 @@ function arcoMode(m){
 /* ---- arcos automáticos: com o conjunto tocando (ou no ritmo, para as partes ligadas), cada arco segue a trajetória da sua parte ---- */
 const AUTO={r:{},song:null,raf:0,segs:null,loading:false};
 function autoState(r){return AUTO.r[r]||(AUTO.r[r]={st:'home',anim:0});}
-function autoEngage(r){if(ARCO.busy&&ARCO.role===r)return;const a=autoState(r);if(a.st==='on'||a.st==='going')return;const bow=STR.bows[r],v=STR.items[r];if(!bow||!v)return;a.st='going';arcoLoad(r);
+function autoEngage(r){if(ARCO.busy&&ARCO.role===r)return;const a=autoState(r);if(a.st==='on'||a.st==='going')return;a.sf=r==='vc'?1:2;a.uf=.5;a.lf=0;a.lt=0;const bow=STR.bows[r],v=STR.items[r];if(!bow||!v)return;a.st='going';arcoLoad(r);
  STR.grp.updateMatrixWorld(true);STR.grp.attach(bow);bow.updateMatrix();v.updateMatrixWorld(true);const to=arcoInGrp(new T.Matrix4().multiplyMatrices(v.matrixWorld,arcoPoseOf(v,r==='vc'?1:2,.5,bow.userData.L||.75,new T.Matrix4())));
  arcoTweenObj(bow,a,bow.matrix.clone(),to,900,.25,()=>{if(a.st!=='going')return;v.attach(bow);a.st='on';});}
 function autoRelease(list,now){list.forEach(r=>{const a=autoState(r);if(a.st==='home'||a.st==='back')return;const bow=STR.bows[r],h=STR.bowHome[r];cancelAnimationFrame(a.anim);
  const fin=()=>{h.parent.attach(bow);bow.position.copy(h.p);bow.quaternion.copy(h.q);a.st='home';};if(now){fin();return;}a.st='back';STR.grp.updateMatrixWorld(true);STR.grp.attach(bow);bow.updateMatrix();arcoTweenObj(bow,a,bow.matrix.clone(),arcoHomeMat(r),850,.22,fin);});}
 function autoHand(role){const a=autoState(role);cancelAnimationFrame(a.anim);a.st='home';autoRelease(['v1','v2','vc'].filter(r=>r!==role));}
+/* pose automática: velocidade do arco com aceleração e desaceleração (arcoAt), troca de corda suave pelo ângulo do arco (sem saltos),
+   e o arco se ergue um pouco das cordas nas pausas longas; tudo amortecido no tempo real para não tremer */
 function autoPose(r,t){const a=AUTO.r[r];if(!a||a.st!=='on'||!AUTO.segs||!AUTO.segs[r])return;const bow=STR.bows[r],v=STR.items[r],p=arcoAt(AUTO.segs[r],t);
- /* um pequeno balanço próprio de cada músico evita movimentos idênticos */const w=Math.sin(t/1000*(r==='v1'?.7:r==='v2'?.9:.55))*.02;arcoPoseOf(v,p.s,Math.max(.03,Math.min(.97,p.u+w)),bow.userData.L||.75,new T.Matrix4()).decompose(bow.position,bow.quaternion,_aT);}
+ const now=performance.now(),dt=Math.min(.1,(now-(a.lt||now))/1000);a.lt=now;
+ let ts=p.s;if(!p.on&&p.next&&p.next.t0-t<260)ts=p.next.s;
+ const gap=!p.on&&p.next?p.next.t0-t:(p.on?0:999),tl=!p.on&&gap>380?.014:0;
+ if(a.sf===undefined){a.sf=ts;a.lf=tl;a.uf=p.u;}else{a.sf+=(ts-a.sf)*(1-Math.exp(-dt*14));a.lf+=(tl-a.lf)*(1-Math.exp(-dt*9));a.uf+=(p.u-a.uf)*(1-Math.exp(-dt*30));}
+ /* um pequeno balanço próprio de cada músico evita movimentos idênticos */const w=Math.sin(t/1000*(r==='v1'?.7:r==='v2'?.9:.55))*.015;arcoPoseOf(v,a.sf,Math.max(.03,Math.min(.97,a.uf+w)),bow.userData.L||.75,new T.Matrix4(),a.lf).decompose(bow.position,bow.quaternion,_aT);}
 async function autoSong(id){if(AUTO.song===id&&AUTO.segs)return;AUTO.song=id;AUTO.segs=null;const P=await arcoParts(id);if(!P||AUTO.song!==id)return;const S2={};['v1','v2','vc'].forEach(r=>{if(P[r]&&P[r].length)S2[r]=arcoPath(P[r],arcoInst(r));});AUTO.segs=S2;}
 function autoLoop(){AUTO.raf=requestAnimationFrame(autoLoop);if(!S.strLock){autoRelease(['v1','v2','vc'],true);return;}
  const roles=['v1','v2','vc'].filter(r=>!ARCO.on||r!==ARCO.role);
