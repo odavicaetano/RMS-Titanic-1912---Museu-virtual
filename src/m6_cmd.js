@@ -89,13 +89,11 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   const dl=Math.min(zd-s*.45,zd+s*.45),dh=Math.max(zd-s*.45,zd+s*.45);slab(X0,X0+w,Y0,YC,lo,dl,mP);slab(X0,X0+w,Y0,YC,dh,hi,mP);slab(X0,X0+w,31.62,YC,dl,dh,mP);
   /* rodapé e porta de ré (corredor dos oficiais / aposentos do comandante) */
   slab(X0,X1,Y0,Y0+.12,oz-s*.035,oz-s*.025,mSk);slab(X0,68.2,Y0,Y0+.12,iz+s*.025,iz+s*.035,mSk);
-  if(s>0){/* porta para os aposentos do comandante: folha presa por dobradiça no batente; abre para a sala de navegação quando o visitante se aproxima */
-   const hp=G();hp.position.set(X0+.03,Y0,zd-.44);rg.add(hp);const lf=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6,side:DS}));lf.position.set(0,1.02,.44);lf.rotation.y=PI/2;hp.add(lf);
-   [-.03,.03].forEach(o=>knob(hp,o,1.052,.44,o<0?-1:1,0,.275,0));[.2,1.85].forEach(y=>slab(-.02,.02,y,y+.12,-.01,.03,mBrass,hp));
-   CMD.doors.push({h:hp,a:0,open:1.45,c:V(X0,Y0,zd),lab:'Aposentos do comandante'});}
-  else{const dr=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6}));dr.position.set(X0+.03,Y0+1.02,zd);dr.rotation.y=PI/2;dr.userData.door='radio';rg.add(dr);}
-  const pq=new T.Mesh(new T.PlaneGeometry(.26,.054),new T.MeshStandardMaterial({map:plaqueT(s<0?'ALOJAMENTO DOS OFICIAIS':'COMANDANTE'),metalness:.55,roughness:.4}));pq.position.set(X0+.035,Y0+1.6,zd+(s>0?.0:0));pq.rotation.y=PI/2;if(s<0)pq.userData.door='radio';if(s>0){pq.position.set(.012,1.6,.44);pq.position.x=.012;}(s>0?rg.children[rg.children.length-1]:rg).add(pq);
-  if(s<0)knob(rg,X0+.03,Y0+1.052,zd,1,0,.275,0);
+  {/* porta de ré: folha presa por dobradiça no batente; abre para a sala da frente quando o visitante se aproxima (boreste: aposentos do comandante; bombordo: corredor dos oficiais) */
+   const hp=G();hp.position.set(X0+.03,Y0,zd-s*.44);rg.add(hp);const lf=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6,side:DS}));lf.position.set(0,1.02,s*.44);lf.rotation.y=PI/2;hp.add(lf);
+   [-.03,.03].forEach(o=>knob(hp,o,1.052,s*.44,o<0?-1:1,0,.275*s,0));[.2,1.85].forEach(y=>slab(-.02,.02,y,y+.12,s>0?-.01:-.03,s>0?.03:.01,mBrass,hp));
+   CMD.doors.push({h:hp,a:0,open:s*1.45,c:V(X0,Y0,zd),lab:s>0?'Aposentos do comandante':'Corredor dos oficiais'});}
+  const pq=new T.Mesh(new T.PlaneGeometry(.26,.054),new T.MeshStandardMaterial({map:plaqueT(s<0?'ALOJAMENTO DOS OFICIAIS':'COMANDANTE'),metalness:.55,roughness:.4}));pq.rotation.y=PI/2;pq.position.set(.012,1.6,s*.44);rg.children[rg.children.length-1].add(pq);
   CMD.lights.push(ceilLamp(66.7,YC-.01,Z(5.1),rg,.7,7));
   const f=G();f.position.set(0,Y0,0);rg.add(f);
   if(s<0){/* sala de cartas: mesa de cartas sob a janela, gaveteiro, cronômetros, dois relógios-mestre, livros de sinais */
@@ -118,6 +116,24 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   const kill=[];cg.traverse(o=>{if(o.userData&&o.userData.door)kill.push(o);if(o.isLight)kill.push(o);if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.x+4)<.05&&Math.abs(o.rotation.y-PI/2)<.01)kill.push(o);});
   kill.forEach(o=>o.parent&&o.parent.remove(o));/* a estante que ficava junto à antiga porta de cenário tamparia a passagem: vai para a parede oposta */cg.children.forEach(o=>{if(Math.abs(o.position.x+3.8)<.2&&Math.abs(o.position.z+.3)<.35){o.position.x=3.62;o.position.z=.9;o.rotation.y+=PI;}});const k=(YC-Y0)/2.6;cg.scale.set(1,k,1);cg.rotation.y=PI;cg.position.set(60.4,Y0,4.75);rg.add(cg);
   CMD.lights.push(ceilLamp(62.2,YC-.01,4.75,rg,.6,6),ceilLamp(57.8,YC-.01,4.75,rg,.5,6));}
+ /* corredor dos oficiais, a bombordo, da sala de cartas até a antepara de ré da casa (x 41,4); portas fechadas das cabines dos oficiais no lado de dentro */
+ /* o teto da casa dos oficiais desce para a ré (31,75 m sobre a Marconi): o corredor e a estação ficam abaixo dele */
+ const YK=31.66;
+ {const z0=-5.85,z1=-4.75,xa=41.4,xb=64.4;slab(xa,xb,Y0-.02,Y0,z0,z1,mF);slab(xa,xb,YK,YK+.03,z0,z1,mCl);slab(xa,xb,Y0,YK,z0-.05,z0,mP);slab(xa,xa+.05,Y0,YK,z0,z1,mP);
+  slab(xa,xb,Y0,Y0+.12,z0,z0+.01,mSk);slab(50,xb,Y0,YK,z1,z1+.05,mP);slab(50,xb,Y0,Y0+.12,z1-.01,z1,mSk);
+  [52.6,55.6,58.6,61.6].forEach(x=>{const d=new T.Mesh(new T.PlaneGeometry(.78,2),new T.MeshStandardMaterial({map:doorT,roughness:.6}));d.position.set(x,Y0+1,z1-.012);d.rotation.y=PI;rg.add(d);knob(rg,x,Y0+1.02,z1-.012,0,-1,.25,0);
+   [[-.42,1,.04,2.06],[.42,1,.04,2.06],[0,2.04,.88,.05]].forEach(q=>slab(x+q[0]-q[2]/2,x+q[0]+q[2]/2,Y0+q[1]-q[3]/2,Y0+q[1]+q[3]/2,z1-.02,z1,mSk));});
+  [61,55,48.5,43].forEach(x=>CMD.lights.push(ceilLamp(x,YK-.01,-5.3,rg,.45,5)));}
+ /* estação Marconi: o cenário existente, girado e encaixado a bombordo da linha de centro (x 41,4–50; z −4,75 a −1,75), na zona da ficha;
+    a parede da sala de operação voltada para o corredor ganha o vão da porta e uma porta de dobradiça */
+ {const R=SETS.radio,old=R.doors;R.doors=[];const mg=G();try{R.build(mg);}finally{R.doors=old;}const kill=[];
+  mg.traverse(o=>{if(o.userData&&o.userData.door)kill.push(o);if(o.isLight)kill.push(o);if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.x)<.05&&Math.abs(o.position.z-1.5)<.05&&Math.abs(Math.abs(o.rotation.y)-PI)<.01)kill.push(o);});
+  kill.forEach(o=>o.parent&&o.parent.remove(o));mg.scale.set(1,(YK-Y0-.02)/2.4,1);mg.rotation.y=PI;mg.position.set(45.8,Y0,-3.25);rg.add(mg);
+  const zw=-4.75;slab(44,46.25,Y0,YK,zw-.05,zw,mP);slab(47.15,47.6,Y0,YK,zw-.05,zw,mP);slab(46.25,47.15,Y0+2.06,YK,zw-.05,zw,mP);
+  [[46.25-.03,46.25+.02],[47.15-.02,47.15+.03]].forEach(q=>slab(q[0],q[1],Y0,Y0+2.08,zw-.07,zw+.02,mSk));slab(46.22,47.18,Y0+2.04,Y0+2.09,zw-.07,zw+.02,mSk);
+  const hp=G();hp.position.set(47.13,Y0,zw-.02);rg.add(hp);const lf=new T.Mesh(new T.PlaneGeometry(.86,2.02),new T.MeshStandardMaterial({map:doorT,roughness:.6,side:DS}));lf.position.set(-.43,1.01,0);hp.add(lf);
+  [-.03,.03].forEach(o=>knob(hp,-.43,1.03,o,0,o<0?-1:1,.3,0));CMD.doors.push({h:hp,a:0,open:1.45,c:V(46.7,Y0,zw),lab:'Estação Marconi'});
+  CMD.lights.push(ceilLamp(45.8,YK-.01,-3.25,rg,.6,6),ceilLamp(42.6,YK-.01,-3.25,rg,.4,4),ceilLamp(49,YK-.01,-3.25,rg,.4,4));}
  regItem(add('interiorComando',rg,{ex:V(0,34.5,0),shell:true,layer:'super'}));
  CMD.lights.forEach(l=>l.visible=false);
 
@@ -126,12 +142,12 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
  [-1,1].forEach(s=>{const R=(x0,x1,a,b)=>W.surf.push([x0,x1,s>0?a:-b,s>0?b:-a,y]);
   R(72.45,76.1,4.5,6.2);R(72.45,75.4,6.2,7.4);R(72.4,74.75,7.4,8.4);R(72.1,74.15,8.4,9.4);R(71.95,73.55,9.4,14.35);
   R(69.45,72.6,3.75,6.75);R(69.45,70.3,3.0,3.85);R(68.3,68.85,3.0,3.7);R(64.65,68.75,3.65,6.6);});
- W.surf.push([64.15,64.75,4.95,5.65,y],[56.75,64.2,3.0,6.5,y]);(W.surf.blk=W.surf.blk||[]).push([59.72,59.88,4.2,6.9],[56.75,58.9,5.3,6.9],[61.1,62.9,5.5,6.9]);
- W.doors=[{p:[64.42,y,-5.3],n:[1,0],t:'radio'},
+ W.surf.push([64.15,64.75,4.95,5.65,y],[56.75,64.2,3.0,6.5,y],[64.15,64.75,-5.65,-4.95,y],[41.6,64.3,-5.7,-4.9,y],[46.3,47.1,-4.95,-4.55,y],[41.6,49.8,-4.6,-1.95,y]);(W.surf.blk=W.surf.blk||[]).push([43.94,44.06,-3.8,-1.7],[43.94,44.06,-4.8,-4.5],[47.54,47.66,-3.8,-1.7],[47.54,47.66,-4.8,-4.5],[44.2,47.4,-2.6,-1.7],[59.72,59.88,4.2,6.9],[56.75,58.9,5.3,6.9],[61.1,62.9,5.5,6.9]);
+ W.doors=[
   /* convés dos Botes: entradas laterais da casa da Grande Escadaria (a ré dos aposentos dos oficiais) e porta do ginásio, a boreste; posições aproximadas */
   {p:[40,28.98,8.75],n:[0,1],t:'escadaria'},{p:[40,28.98,-8.75],n:[0,-1],t:'escadaria'},{p:[33.5,28.98,8.75],n:[0,1],t:'ginasio'}];
  [[40,8.75,'Grande Escadaria — entrada do convés dos Botes'],[40,-8.75,'Grande Escadaria — entrada do convés dos Botes'],[33.5,8.75,'Ginásio']].forEach(q=>CMD.doors.push({room:true,c:V(q[0],28.98,q[1]),lab:q[2]}));
- CMD.doors.push({room:true,c:V(64.45,Y0,-5.3),lab:'Corredor dos oficiais e sala Marconi'});
+ 
 
  /* ---- asa de boreste: lâmpada de sinais Morse e foguetes de socorro (usados por Boxhall na noite do naufrágio); forma aproximada ----
     Lâmpada elétrica de sinais sobre pedestal, com a cabeça acima da proteção da asa (topo a ~1,38 m do piso) para o facho passar livre.
