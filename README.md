@@ -28,11 +28,19 @@ CREDITOS.md                     autoria, licenças e fontes
 Altere os arquivos em `src/` e rode, na raiz do projeto, `node src/build.mjs` (Node 18 ou mais novo). O script gera o `index.html` da raiz e confere a sintaxe dos scripts. Ao publicar, altere `VERSION` em `sw.js`.
 
 ## Navegação nos conveses
-A caminhada em primeira pessoa pelos conveses usa `assets/models/conves_nav.js`: uma grade de 25 cm com os pisos, os degraus (até 42 cm) e os obstáculos medidos no próprio modelo do navio. Ela só é carregada quando o visitante começa a caminhar. Para regerá-la depois de mudar o modelo:
+A caminhada em primeira pessoa pelos conveses usa `assets/models/conves_nav.js`: uma grade de 25 cm com os pisos, os degraus (até 47 cm) e os obstáculos medidos no próprio modelo do navio. Ela só é carregada quando o visitante começa a caminhar. Para regerá-la depois de mudar o modelo:
 1. Abra o museu em `localhost` e, no console do navegador, exporte para um arquivo `tris.bin` os triângulos visíveis de `__ship.root` em coordenadas locais do navio (9 floats por triângulo).
 2. Rode `node tools/gerar-navegacao.mjs caminho/tris.bin '[[73.3,29.62,0],[48,29,12.4],[112,25.5,2.5],[-112,24.5,3],[30,23.3,11],[30,23.3,-11],[82,21.2,8.5],[82,21.2,-8.5],[-58.2,23,2],[-47,23,11],[-47,23,-11],[-92,21.2,8],[-70,20.3,12],[-100,21.2,9]]'` (o segundo argumento são os pontos de partida de cada região caminhável). Laterais de peças baixas (correntes, canos, cantoneiras, até ~95 cm) não barram o passo; superfícies planas (degraus, tampos) continuam contando. Com `COMPS=1`, o script só lista as regiões encontradas; com `PNG=mapa.png`, desenha também um mapa visto de cima.
 
-Não há acessos artificiais no convés: as áreas sem ligação externa comprovada são abertas pelos pontos de partida do menu Explorar.
+Na busca, **proa** leva ao castelo de proa. **Bússola padrão Kelvin** leva ao pé da escada entre a segunda e a terceira chaminés. Caminhe para a frente, selecione **Observar bússola** e gire a mira com o dedo, o mouse ou as setas. Feche para descer pela mesma escada. A passagem abaixo da plataforma permanece aberta.
+
+A grade termina a 30,40 m. O módulo `src/m3h_bussola.js` mede o patamar da superestrutura e interpola o piso dos degraus acima desse limite. Ao substituir o modelo, confira o alinhamento dos corrimãos, os limites de leitura do patamar e a posição da bitácula. As áreas sem ligação externa comprovada usam os pontos de partida do menu Explorar.
+
+Para conferir os percursos de ida e volta, as leituras de rumo e a escada com um patamar de teste, rode `node tools/testar-conves.mjs`.
+
+## Instrumentos musicais
+
+No piano, toque diretamente nas teclas ou selecione **Reproduzir músicas** ou **Acompanhado**. Na sala de recepção, gire a câmera para ver o trio e escolha Violino 1, Violino 2 ou Violoncelo. Em **No seu tempo**, uma arcada avança a melodia. Em **No ritmo**, toque ou faça uma arcada quando o círculo fechar. O botão **Reprodutor** volta ao trio.
 
 ## Hospedagem
 O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/models/` com esses nomes ficam só como fonte. Publique sempre a pasta inteira (o modelo do navio, os sons e as imagens continuam em `assets/`).

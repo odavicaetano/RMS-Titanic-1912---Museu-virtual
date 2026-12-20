@@ -4,6 +4,12 @@
 
 “RMS Titanic 1912”, de Renan_1912 — https://sketchfab.com/3d-models/rms-titanic-1912-fe1019b8f4bf46eea28cdb7a866f05e0 — licença CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Alterações feitas para o museu: compressão; divisão em partes articuladas (casco, superestrutura, chaminés, mastros, cordame, botes, hélices, leme, timão e alavancas dos telégrafos); casco escurecido e com chapeamento desenhado por shader; bandeiras subdivididas para ondular; luz noturna nas janelas; retirada de 18 molduras triangulares das laterais do convés A; faixa central do convés separada como peça própria na vista explodida; suportes das hélices deixados fixos no casco (só as hélices de bronze giram).
 
+## Bússola padrão Kelvin
+
+O [relatório do inquérito britânico de 1912](https://titanicinquiry.org/BOTInq/BOTReport/botRepLSApp.php) identifica a bússola padrão Kelvin com espelho azimutal. O artigo [True Course](https://www.encyclopedia-titanica.org/articles/true_course.pdf) documenta a plataforma entre a segunda e a terceira chaminés. A [coleção do National Maritime Museum](https://www.rmg.co.uk/collections/objects/rmgc-object-7120) serviu de referência para o desenho do instrumento.
+
+A vista ampliada é uma reconstrução didática. A rosa usa quadrantes e 32 rumos. Os números abaixo dela facilitam a leitura em graus de 000° a 359°. Para a região do naufrágio, a simulação adota [declinação aproximada de 24° a oeste em abril de 1912](https://www.titanicology.com/Strangers/PeakInsideApp-A.pdf) e desvio residual nulo. A calibração individual da bússola original é desconhecida nesta simulação.
+
 ## Iceberg
 
 Malha do arquivo “iceberg.glb”, fornecido pelo autor do museu (origem e licença não verificadas). Simplificada e convertida para `assets/models/iceberg.js`; as cores do gelo (branco acima da água, azulado na parte submersa) são calculadas pelo museu, sem textura de terceiros. A linha d'água segue a marcação enviada pelo autor.

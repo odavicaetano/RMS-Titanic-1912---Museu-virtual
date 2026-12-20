@@ -120,30 +120,70 @@ function strBuild(g){const root=G();root.userData.cordas='all';
  const tipW=vc.localToWorld(new T.Vector3(0,vc.userData.tipY,vc.userData.tipZ)),seat=chairC.localToWorld(new T.Vector3(0,chairC.userData.seatY,.205));
  let best=null,bd=9;for(let dd=.3;dd<1.1;dd+=.005){const p=vc.localToWorld(new T.Vector3(0,vc.userData.tipY+dd,vc.userData.backZ*.96));const e=Math.abs((p.y-tipW.y)-seat.y);if(e<bd){bd=e;best=p;}}
  lean.position.set(seat.x-best.x+.006,-tipW.y,seat.z-best.z);
- /* estantes diante das cadeiras */
- /* estantes diante das cadeiras; os arcos descansam centralizados na régua da estante */
- [[5.05,3.35,-.25,'v1',.75],[5.85,4.95,-.55,'v2',.75],[6.55,3.55,-.1,'vc',.72]].forEach(p=>{const s=strStand(p[3]==='vc'?.95:1.05);s.position.set(p[0],0,p[1]);s.rotation.y=-Math.PI/2+p[2];root.add(s);
-  const desk=s.children[s.children.length-1],b=strBow(p[4]);b.userData.cordas=p[3];b.userData.L=p[4];(STR.bows=STR.bows||{})[p[3]]=b;(STR.bowHome=STR.bowHome||{})[p[3]]={parent:desk,p:b.position.clone(),q:b.quaternion.clone()};b.position.set(-p[4]/2,.006,.026);desk.add(b);});
+ /* Estantes laterais voltadas para o conjunto, fora da linha de visão dos instrumentos. */
+ [[6.17,4.11,.68,'v1',.75],[6.01,5.40,.13,'v2',.75],[7.15,3.09,-.68,'vc',.72]].forEach(p=>{
+  const s=strStand(p[3]==='vc'?.94:1.0);s.position.set(p[0],0,p[1]);s.rotation.y=-Math.PI/2+p[2];root.add(s);
+  const desk=s.children[s.children.length-1],b=strBow(p[4]);b.userData.cordas=p[3];b.userData.L=p[4];
+  b.position.set(-p[4]/2,.006,.026);desk.add(b);
+  (STR.bows=STR.bows||{})[p[3]]=b;
+  (STR.bowHome=STR.bowHome||{})[p[3]]={parent:desk,p:b.position.clone(),q:b.quaternion.clone()};
+ });
  g.add(root);STR.grp=root;
  /* colisão: o visitante não atravessa o conjunto */
- return [4.75,7.95,3.0,5.3];}
+ return [4.90,7.95,2.46,5.66];}
 /* ---- modo das cordas: aproximação suave, interface igual à do piano, sair parando ou continuando a música ---- */
-function strGlide(to,ms){const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
- const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);};step();}
+function strGlide(to,ms){STR.glideTo=to;const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+ const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);else STR.glideTo=null;};step();}
 function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();
  if(!S.fp){const s=SETS.recepcao;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
 
  S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();
- const O=SETS.recepcao.O,eye=new T.Vector3(O.x+4.15,O.y,O.z+2.55),tg=new T.Vector3(O.x+6.35,O.y+.75,O.z+4.0),d=tg.clone().sub(eye);
- F.fovT=cam.aspect<.85?70:cam.aspect<1.2?60:52;(STR.view={yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(tg.y-(O.y+1.62),Math.hypot(d.x,d.z)),fov:F.fovT},strGlide({p:eye,yaw:STR.view.yaw,pitch:STR.view.pitch},850));strUI();trkUI();}
-/* visão geral do conjunto: olhar em volta e zoom limitados, sem andar; os instrumentos continuam enquadrados */
-function strClamp(){const v=STR.view;if(!v)return;let dy=F.yaw-v.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;F.yaw=v.yaw+Math.max(-.55,Math.min(.55,dy));F.pitch=Math.max(v.pitch-.35,Math.min(v.pitch+.3,F.pitch));F.fovT=Math.max(v.fov*.6,Math.min(v.fov*1.15,F.fovT));}
-function strExit(quiet,keep){if(!S.strLock)return;STR.view=null;if(STR.bow&&typeof arcoExit==='function')arcoExit(true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
+ const v=STR.view={center:SETS.recepcao.O.clone().add(new T.Vector3(6.31,.79,3.93)),yaw:-2.18,pitch:-.34};
+ strLens(v);v.size=innerWidth+':'+innerHeight;
+ F.fovT=v.fov;
+ strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);
+ strUI();trkUI();
+}
+/* O visitante orbita o centro do trio. A altura e o raio mantêm a câmera na sala. */
+function strLens(v){
+ const side=musicSide();
+ const aspect=Math.max(.3,cam.aspect*(side?.52:1));
+ v.radius=Math.min(3.56,Math.max(2.65,1.85/aspect));
+ v.fov=Math.min(91,Math.max(side?50:(innerHeight<700?60:55),Math.atan(1.48/(v.radius*aspect))*360/Math.PI));
+}
+function strEye(yaw,pitch){
+ const v=STR.view,r=v.radius*Math.cos(pitch);
+ return v.center.clone().add(new T.Vector3(r*Math.sin(yaw),-v.radius*Math.sin(pitch)-1.62,r*Math.cos(yaw)));
+}
+function strClamp(){
+ const v=STR.view;if(!v||STR.bow)return;
+ cancelAnimationFrame(STR.glideT);STR.glideTo=null;
+ const dy=F.yaw-v.yaw;
+ F.yaw=v.yaw+Math.max(-.74,Math.min(.78,Math.atan2(Math.sin(dy),Math.cos(dy))));
+ F.pitch=Math.max(-.61,Math.min(-.08,F.pitch));
+ F.fovT=Math.max(v.fov*.64,Math.min(v.fov*1.13,F.fovT));
+ F.p.copy(strEye(F.yaw,F.pitch));F.ys=F.p.y;
+}
+function strResize(){
+ const v=STR.view;
+ const key=innerWidth+':'+innerHeight;if(key===v.size)return;
+ v.size=key;const zoom=v.fov?F.fovT/v.fov:1;
+ strLens(v);
+ if(STR.bow){
+  const prev=ARCO.prev;prev.p=strEye(prev.yaw,prev.pitch);prev.fov=v.fov;
+  arcoView();
+ }else{F.fovT=v.fov*zoom;strClamp();}
+}
+function strExit(quiet,keep){if(!S.strLock)return;STR.view=null;STR.glideTo=null;if(STR.bow&&typeof arcoExit==='function')arcoExit(true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
  const p=STR.prev;if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 const STR_FORMS=[['violino','Violino solo'],['violoncelo','Violoncelo solo'],['cordas','Conjunto de cordas']];
 function strPlaying(){return MUS.state!=='idle'&&MUS.inst!=='piano';}
-function strUI(){const u=PNO.ui;if(!S.strLock||!u)return;if(STR.bow&&typeof arcoUI==='function'){arcoUI();return;}u.classList.remove('arc');clearTimeout(PNO.uiT);u.classList.remove('inv');u.classList.add('plm');u.innerHTML=trkPlayer('cordas',STR.songId,'')+(typeof arcoBowsRow==='function'?arcoBowsRow():'');u.classList.add('show');}
+function strUI(){
+ if(!S.strLock||!PNO.ui)return;
+ if(STR.bow){arcoUI();return;}
+ musicPanel('cordas',STR.songId);
+}
 function strPlay(){STR.form='cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;trkPlay(STR.songId,STR.form,{});}
 /* toque num instrumento enquanto no modo: escolhe a formação correspondente */
 const _sr=new T.Raycaster(),_sn=new T.Vector2();

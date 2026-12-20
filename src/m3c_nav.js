@@ -5,10 +5,11 @@
    Carregada só quando o visitante começa a caminhar. Os pisos retangulares da ponte (WALK.ponte.surf) continuam valendo. */
 const NAV={d:null,ld:false,cbs:[]};
 function navLoad(cb){if(NAV.d){cb&&cb();return;}if(cb)NAV.cbs.push(cb);if(NAV.ld)return;NAV.ld=true;
- const fin=()=>{const r=window.CONVES_NAV;if(!r)return;const b=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;};
+ const fail=()=>{NAV.ld=false;NAV.cbs.splice(0).forEach(f=>f());};
+ const fin=()=>{const r=window.CONVES_NAV;if(!r){fail();return;}const b=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;};
   const cnt=b(r.cnt),yb=b(r.y),off=new Uint32Array(cnt.length+1);for(let i=0;i<cnt.length;i++)off[i+1]=off[i]+cnt[i];
   NAV.d={x0:r.x0,z0:r.z0,h:r.h,nx:r.nx,nz:r.nz,off,y:new Int16Array(yb.buffer,0,yb.length/2),e:b(r.e)};delete window.CONVES_NAV;NAV.cbs.splice(0).forEach(f=>f());};
- if(window.CONVES_NAV){fin();return;}const s=document.createElement('script');s.src='assets/models/conves_nav.js';s.onload=fin;s.onerror=()=>{NAV.ld=false;};document.head.appendChild(s);}
+ if(window.CONVES_NAV){fin();return;}const s=document.createElement('script');s.src='assets/models/conves_nav.js';s.onload=fin;s.onerror=fail;document.head.appendChild(s);}
 const NAV_STEP=.47;
 function navCell(x,z){const d=NAV.d,i=Math.floor((x-d.x0)/d.h),j=Math.floor((z-d.z0)/d.h);return i<0||j<0||i>=d.nx||j>=d.nz?-1:i*d.nz+j;}
 /* piso da coluna c mais próximo da altura y (dentro de tol); devolve o índice da camada ou -1 */
@@ -16,7 +17,9 @@ function navLayer(c,y,tol){const d=NAV.d;if(c<0)return -1;let b=-1,bd=tol;for(le
 /* passo para uma coluna vizinha (di,dj ∈ {-1,0,1}, só um eixo): exige a ligação gravada */
 function navAdj(n,c,di,dj){const d=NAV.d,bit=di>0?1:di<0?2:dj>0?4:8;if(!(d.e[n]&bit))return -1;return navLayer(c+di*d.nz+dj,d.y[n]/100,NAV_STEP);}
 /* altura do piso em (x1,z1) partindo de (x0,z0,y) ou null se o caminho estiver bloqueado */
-function navMove(x0,z0,y,x1,z1){const d=NAV.d;if(!d)return null;const c0=navCell(x0,z0),n0=navLayer(c0,y,.6);if(n0<0)return null;const c1=navCell(x1,z1);if(c1<0)return null;if(c1===c0)return d.y[n0]/100;
+function navMove(x0,z0,y,x1,z1){const d=NAV.d;if(!d)return null;
+ const step=kelvinStep(x0,z0,y,x1,z1);if(step!==undefined)return step;
+ const c0=navCell(x0,z0),n0=navLayer(c0,y,.6);if(n0<0)return null;const c1=navCell(x1,z1);if(c1<0)return null;if(c1===c0)return d.y[n0]/100;
  const di=Math.floor((x1-d.x0)/d.h)-Math.floor((x0-d.x0)/d.h),dj=Math.floor((z1-d.z0)/d.h)-Math.floor((z0-d.z0)/d.h);if(Math.abs(di)>1||Math.abs(dj)>1)return null;
  if(!di||!dj){const n=navAdj(n0,c0,di,dj);return n<0?null:d.y[n]/100;}
  /* diagonal: passa por uma das duas colunas laterais */
@@ -27,9 +30,9 @@ function navOpen(c,y){const d=NAV.d;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)
 function navNear(x,y,z,r){const d=NAV.d;if(!d)return null;let best=null,bd=1e9;const R=Math.ceil((r||3)/d.h),ci=Math.floor((x-d.x0)/d.h),cj=Math.floor((z-d.z0)/d.h);
  for(let i=ci-R;i<=ci+R;i++)for(let j=cj-R;j<=cj+R;j++){if(i<0||j<0||i>=d.nx||j>=d.nz)continue;const c=i*d.nz+j;for(let n=d.off[c];n<d.off[c+1];n++){if(d.e[n]!==15||!navOpen(c,d.y[n]/100))continue;const px=d.x0+(i+.5)*d.h,pz=d.z0+(j+.5)*d.h,py=d.y[n]/100;if(Math.abs(py-y)>1.2)continue;const q=Math.hypot(px-x,pz-z)+Math.abs(py-y)*3;if(q<bd){bd=q;best=[px,py,pz];}}}return best;}
 /* pontos de partida no convés (aproximados; ajustados ao piso real ao carregar) */
-const NAV_SPOTS={ponte:null,botes:[[48,29,12.4],-PI/2],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],popa:[[-112,24.5,3],PI/2],passeioA:[[30,23.3,11],-PI/2],passeioB:[[-70,20.3,12],PI/2],passeioAre:[[-47,23,11],PI/2]};
+const NAV_SPOTS={ponte:null,bussolaPadrao:[[3.25,29.85,0],-PI/2],botes:[[48,29,12.4],-PI/2],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],popa:[[-112,24.5,3],PI/2],passeioA:[[30,23.3,11],-PI/2],passeioB:[[-70,20.3,12],PI/2],passeioAre:[[-47,23,11],PI/2]};
 /* regiões, só para o letreiro do canto (ordem importa) */
-function navZone(x,y){if(y>27.4)return x>67.8?'Ponte de comando':'Convés dos Botes';if(x>129)return 'Ponta da proa';if(x>66)return 'Proa · castelo e poço de vante';if(x<-59.5&&y>20.3)return 'Popa · poço de ré e tombadilho';if(y<21)return 'Convés B · passeio de ré da 2ª classe';return 'Convés A · passeio';}
+function navZone(x,y){if(kelvinPlatform(x,y))return 'Plataforma da bússola';if(y>27.4)return x>67.8?'Ponte de comando':'Convés dos Botes';if(x>129)return 'Ponta da proa';if(x>66)return 'Proa · castelo e poço de vante';if(x<-59.5&&y>20.3)return 'Popa · poço de ré e tombadilho';if(y<21)return 'Convés B · passeio de ré da 2ª classe';return 'Convés A · passeio';}
 /* Sem acessos artificiais: o convés dos Botes, a ponte e a proa se ligam pelas escadas do próprio modelo (os vãos de uma coluna
    da geometria são fechados no gerador). A popa e os passeios dos conveses A e B, cujas ligações externas não pude comprovar nas
    plantas, ficam acessíveis só pelos pontos de partida do menu Explorar, sem marcas nem teletransporte no convés. */
@@ -46,4 +49,5 @@ function navMarkers(){if(navG||!NAV.d)return;navG=G();navG.visible=false;
 function navLinks(){if(!NAV.pts)return;let near=false;for(const q of NAV.pts){const r=Math.hypot(F.p.x-q.p[0],F.p.z-q.p[2]);if(Math.abs(F.p.y-q.p[1])>1)continue;if(r<1.4)near=true;
   if(r<.5&&!navLock){const o=q.k==='a'?'b':'a',to=q.L[o+'p'],yaw=q.L[o][1];if(!to)return;navLock=true;fadeDo(()=>{F.p.set(to[0],to[1],to[2]);F.yaw=yaw;F.ys=undefined;applyLook();});return;}}
  if(!near)navLock=false;}
-function navSpawn(k){const s=NAV_SPOTS[k];if(!s||!NAV.d)return;const p=navNear(s[0][0],s[0][1],s[0][2],4);if(!p)return;F.p.set(p[0],p[1],p[2]);F.yaw=s[1];F.pitch=0;F.ys=undefined;navLock=true;}
+function navSpawn(k){const s=NAV_SPOTS[k];if(!s||!NAV.d)return;const p=navNear(s[0][0],s[0][1],s[0][2],4);if(!p)return;F.p.set(p[0],p[1],p[2]);F.yaw=s[1];F.pitch=0;F.ys=undefined;navLock=true;
+ if(k==='bussolaPadrao'){F.pitch=.38;F.followLadder=true;}}

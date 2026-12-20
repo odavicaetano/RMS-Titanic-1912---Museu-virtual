@@ -1,0 +1,198 @@
+/* Bússola padrão Kelvin, no convés dos Botes. As duas bússolas de governo
+   da ponte continuam com suas próprias fichas e posições. */
+const KELVIN={floor:null,dialog:null,sight:0,variation:-24};
+function bearing(deg){return (deg%360+360)%360;}
+function shipHeading(){return bearing(266+nav.h*180/PI);}
+function fullDegrees(v){return String(Math.round(bearing(v))%360).padStart(3,'0')+'°';}
+function quadrant(v){
+ const d=Math.round(bearing(v))%360;
+ if(d%90===0)return ['N','E','S','W'][d/90];
+ return (d>90&&d<270?'S ':'N ')+Math.min(d,Math.abs(180-d),360-d)+'° '+(d<180?'E':'W');
+}
+
+/* A grade geral corta tudo acima de 30,40 m, logo após o segundo degrau.
+   Medimos uma vez o patamar no próprio modelo, no referencial do navio.
+   A escada fica entre os corrimãos, sem apagar o piso que passa por baixo. */
+function kelvinMeasure(group){
+ group.updateWorldMatrix(true,true);
+ const inv=group.parent.matrixWorld.clone().invert(),levels=new Map(),center=[];
+ const area=new T.Box3(V(3.9,30,-2.1),V(10,36,2.1));
+ const a=V(),b=V(),c=V();
+ group.traverse(m=>{
+  if(!m.isMesh)return;
+  const geo=m.geometry,p=geo.attributes.position,ix=geo.index?.array;
+  const mat=new T.Matrix4().multiplyMatrices(inv,m.matrixWorld);
+  if(!geo.boundingBox)geo.computeBoundingBox();
+  if(!geo.boundingBox.clone().applyMatrix4(mat).intersectsBox(area))return;
+  const read=(pt,i)=>pt.fromBufferAttribute(p,ix?ix[i]:i).applyMatrix4(mat);
+  for(let i=0,n=ix?ix.length:p.count;i<n;i+=3){
+   read(a,i);if(!area.containsPoint(a))continue;
+   if(Math.abs(a.z)<.33)center.push([a.x,a.y]);
+   read(b,i+1);read(c,i+2);
+   if(!area.containsPoint(b)||!area.containsPoint(c)||Math.max(a.y,b.y,c.y)-Math.min(a.y,b.y,c.y)>.055)continue;
+   const surface=Math.abs((b.x-a.x)*(c.z-a.z)-(c.x-a.x)*(b.z-a.z))*.5;
+   if(surface<.0001)continue;
+   const key=Math.round((a.y+b.y+c.y)/3*20);
+   let level=levels.get(key);
+   if(!level){level={bounds:new T.Box3(),area:0};levels.set(key,level);}
+   level.bounds.expandByPoint(a).expandByPoint(b).expandByPoint(c);level.area+=surface;
+  }
+ });
+ const decks=Array.from(levels.values()).filter(({bounds:{min,max},area})=>
+  min.x>4.9&&min.x<7.7&&max.x-min.x>1&&min.z<-.4&&max.z>.4&&min.y>31.2&&max.y<34.5&&area>.76);
+ decks.sort((a,b)=>b.area-a.area);
+ const deck=decks.filter(d=>d.area>=decks[0].area*.72).sort((a,b)=>b.bounds.max.y-a.bounds.max.y)[0];
+ // Limites conservadores entre os apoios se o patamar vier sem faces horizontais.
+ const lip=deck?deck.bounds.min.x:5.87,front=deck?deck.bounds.max.x:8.02,y=deck?deck.bounds.max.y:32.35;
+ const post=center.filter(([x,h])=>x>lip+.48&&x<front-.18&&h>y+.28&&h<y+1.6).map(q=>q[0]).sort((a,b)=>a-b);
+ const x=post.length>8?post[Math.floor(post.length/2)]:lip+(front-lip)*.63;
+ return {lip,y,x,end:Math.max(lip+.16,x-.52)};
+}
+function kelvinInit(){
+ if(KELVIN.floor)return;
+ const group=root.getObjectByName('G_super');
+ if(!group)return;
+ const floor=KELVIN.floor=kelvinMeasure(group);
+ P.bussolaPadrao.av.set(floor.x,floor.y+1,0);
+}
+function kelvinHeight(x,f){
+ if(x>=f.lip)return f.y;
+ if(x<=4.375)return 29.85+Math.max(0,x-3.96)*(.5/.415);
+ return 30.35+(x-4.375)/(f.lip-4.375)*(f.y-30.35);
+}
+function kelvinClimbing(x,y,z){
+ const f=KELVIN.floor;
+ return f&&x>=3.65&&x<=f.end+.01&&Math.abs(z)<=.43&&Math.abs(y-kelvinHeight(x,f))<.25;
+}
+function kelvinPlatform(x,y){
+ const f=KELVIN.floor;
+ return f&&x>=f.lip&&x<=f.end+.01&&Math.abs(y-f.y)<.08;
+}
+function kelvinStep(x,z,y,nx,nz){
+ const f=KELVIN.floor;
+ // undefined devolve a decisão à grade. null bloqueia o passo.
+ if(!f||nx<3.96||!kelvinClimbing(x,y,z))return undefined;
+ if(nx>f.end||Math.abs(nz)>.43)return null;
+ return kelvinHeight(nx,f);
+}
+function kelvinTarget(lp){
+ const f=KELVIN.floor;
+ return f&&Math.abs(lp.x-f.x)<.52&&Math.abs(lp.z)<.62&&lp.y>f.y+.05&&lp.y<f.y+1.85;
+}
+function kelvinHere(){return S.fp&&S.walk==='ponte'&&kelvinPlatform(F.p.x,F.p.y);}
+function kelvinButton(w){
+ const b=document.createElement('button');
+ b.id='lookKelvin';b.className='btn on';b.innerHTML=ic('eye')+'<span>Observar bússola</span>';
+ b.onclick=kelvinOpen;w.appendChild(b);
+}
+/* A rosa gira sob a linha de fé (fixa na direção da proa). Apenas a mira
+   gira ao toque. O azimute lido por ela é magnético, como o da rosa. */
+function kelvinCard(canvas){
+ const ctx=canvas.getContext('2d'),ink='#20252a',red='#9b3829';
+ canvas.width=canvas.height=1024;
+ ctx.translate(512,512);
+ function ring(r,w,color){
+  ctx.beginPath();ctx.arc(0,0,r,0,PI*2);ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke();
+ }
+ function line(x,y,u,v,w,color){
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke();
+ }
+ function flag(tip,edge,base,color,edgeColor){
+  ctx.beginPath();ctx.moveTo(0,-tip);ctx.lineTo(edge,-base);ctx.lineTo(0,-base);
+  ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=edgeColor;ctx.lineWidth=2;ctx.stroke();
+ }
+ const paper=ctx.createRadialGradient(-80,-110,10,0,0,516);
+ paper.addColorStop(0,'#fffae8');paper.addColorStop(.84,'#f4e8c8');paper.addColorStop(1,'#cab993');
+ ctx.fillStyle=paper;ctx.fillRect(-512,-512,1024,1024);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const r of [390,397,462,502])ring(r,r===390?3:1.8,ink);
+ for(let i=0;i<360;i++){
+  ctx.save();ctx.rotate(i*PI/180);
+  const major=i%10===0;
+  line(0,-502,0,major?-462:i%5===0?-469:-482,major?3:1.6,ink);
+  if(major){
+   ctx.font='bold 34px Georgia,serif';ctx.fillStyle=ink;
+   ctx.fillText(String(Math.min(i,Math.abs(180-i),360-i)),0,-430);
+  }
+  ctx.restore();
+ }
+ for(let i=0;i<128;i++){
+  ctx.save();ctx.rotate(i*PI/64);
+  line(0,-389,0,i%4===0?-362:i%2===0?-369:-378,1.85,ink);
+  ctx.restore();
+ }
+ ring(362,1.7,ink);ring(96,1.5,ink);
+ for(let i=0;i<32;i++){
+  ctx.save();ctx.rotate(i*PI/16);
+  const major=i%8===0,half=i%4===0,c=i===0?red:ink;
+  const tip=major?259:half?274:i%2===0?288:309;
+  const base=half?45:i%2===0?160:226,w=major?34:half?24:i%2===0?18:13;
+  if(!half)line(0,-base,0,-96,1.8,ink);
+  flag(tip,-w,base,c,c);flag(tip,w,base,'#f8efd6',c);
+  if(half){
+   ctx.fillStyle=c;ctx.font=major?'bold 81px Georgia,serif':'bold 40px Georgia,serif';
+   ctx.fillText(['N','NE','E','SE','S','SW','W','NW'][i/4],0,-315);
+  }else if(i%2===0){
+   ctx.fillStyle=ink;ctx.font='bold 28px Georgia,serif';
+   ctx.fillText(['NNE','ENE','ESE','SSE','SSW','WSW','WNW','NNW'][(i-2)/4],0,-326);
+  }else line(0,-314,0,-359,2.4,ink);
+  ctx.restore();
+ }
+ ring(53,7,ink);ring(47,5,'#f6e5b3');
+}
+function kelvinDialog(){
+ const box=document.createElement('dialog');
+ box.id='kelvin';box.setAttribute('aria-labelledby','kelvinTitle');
+ box.innerHTML='<header><h2 id="kelvinTitle">Bússola padrão Kelvin</h2><button aria-label="Fechar" type="button">'+ic('x')+'</button></header>'+
+  '<div class="kvWrap"><div class="kvRim"><canvas aria-hidden="true"></canvas><i class="kvIndex"></i>'+
+  '<div class="kvAim" tabindex="0" role="slider" aria-label="Mira de azimute" aria-valuemin="0" aria-valuemax="359">'+
+  '<svg viewBox="0 0 400 400" aria-hidden="true"><g stroke="#533c20" stroke-width="1.7" fill="#c9a65d">'+
+  '<path d="M200 12V387" stroke="#fff8dd" stroke-width="2.4"/><path d="M200 12V387" stroke="#722218" stroke-width="1.25"/>'+
+  '<rect x="185" y="11" width="30" height="18" rx="4"/><path d="M193 23L200 35L207 23Z" fill="#992d1f"/>'+
+  '<rect x="180" y="369" width="40" height="17" rx="4"/><rect x="185" y="372" width="30" height="10" rx="2" fill="#78929a"/>'+
+  '<circle cx="200" cy="200" r="17" fill="#554830"/><circle cx="200" cy="200" r="12"/><circle cx="200" cy="200" r="5" fill="#ffe4a1"/>'+
+  '</g></svg></div></div></div>'+
+  '<section><div class="kvValues">'+
+   '<div><span>Magnético</span><b id="kvMag"></b></div><div><span>Verdadeiro</span><b id="kvTrue"></b></div><div><span>Azimute</span><b id="kvAz"></b></div>'+
+  '</div><p>Gire a mira para tomar uma marcação.</p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
+ document.body.appendChild(box);
+ box.querySelector('button').onclick=()=>box.close();
+ const card=KELVIN.card=box.querySelector('canvas'),aim=KELVIN.aim=box.querySelector('.kvAim');
+ kelvinCard(card);
+ let drag=null;
+ const point=e=>{
+  const r=aim.parentNode.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
+  if(Math.hypot(x,y)<r.width*.06)return;
+  KELVIN.sight=bearing(Math.atan2(x,-y)*180/PI);kelvinRead();
+ };
+ aim.onpointerdown=e=>{if(drag!==null||e.button!==0)return;drag=e.pointerId;aim.setPointerCapture(drag);point(e);};
+ aim.onpointermove=e=>{if(e.pointerId===drag)point(e);};
+ aim.onpointerup=aim.onpointercancel=aim.onlostpointercapture=e=>{if(e.pointerId===drag)drag=null;};
+ aim.onkeydown=e=>{
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];
+  if(!step&&e.key!=='Home'&&e.key!=='End')return;
+  e.preventDefault();e.stopPropagation();
+  KELVIN.sight=step?bearing(Math.round(KELVIN.sight)+step):e.key==='Home'?0:359;
+  kelvinRead();
+ };
+ box.addEventListener('close',()=>{drag=null;});
+ return box;
+}
+function kelvinOpen(){
+ if(!kelvinHere())return;
+ if(!KELVIN.dialog){KELVIN.sight=45;KELVIN.dialog=kelvinDialog();}
+ window.__joyEnd?.();
+ if(!KELVIN.dialog.open)KELVIN.dialog.showModal();
+ kelvinRead();
+}
+function kelvinRead(){
+ const k=KELVIN,t=shipHeading(),m=bearing(t-k.variation),s=k.sight;
+ if(t===k.lastT&&s===k.lastS)return;
+ k.lastT=t;k.lastS=s;
+ k.card.style.transform='rotate('+(-m)+'deg)';
+ k.aim.style.transform='rotate('+s+'deg)';
+ const set=(selector,value)=>{const el=$(selector);if(el.textContent!==value)el.textContent=value;};
+ set('#kvMag',fullDegrees(m));set('#kvTrue',fullDegrees(t));set('#kvAz',fullDegrees(m+s));
+ k.aim.setAttribute('aria-valuenow',String(Math.round(s)%360));
+ k.aim.setAttribute('aria-valuetext',fullDegrees(m+s)+' · '+quadrant(m+s));
+}
