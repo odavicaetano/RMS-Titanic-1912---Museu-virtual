@@ -137,8 +137,8 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
  /* ginásio: o cenário existente (13 × 5,5 m), a boreste, logo a ré da entrada de boreste da Grande Escadaria (x 18–31; z 2,85–8,35).
     Espelhado para a porta do convés ficar na ponta de vante, junto à entrada da escadaria, como nas descrições do navio.
     A porta de ligação com o vestíbulo da escadaria fica fechada (a escadaria continua sendo um cenário à parte). */
- {const GY=29.27,sy=(31.72-GY)/2.9,R=SETS.ginasio,mg=G();R.build(mg);const kill=[];let ow=null;
-  mg.traverse(o=>{if(o.isLight)kill.push(o);else if(o.userData&&o.userData.door){if(o.position.x<-6)delete o.userData.door;else kill.push(o);}
+ {const GY=29.27,sy=(31.72-GY)/2.9,R=SETS.ginasio,mg=G(),od=R.doors;DOOR_PLAIN=true;try{R.build(mg);}finally{DOOR_PLAIN=false;R.doors=od;}mg.updateMatrixWorld(true);const kill=[],wv=new T.Vector3();let ow=null;
+  mg.traverse(o=>{if(o.isLight)kill.push(o);else if(o.userData&&o.userData.door){if(o.getWorldPosition(wv).x<-6)delete o.userData.door;else kill.push(o);}
    else if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.z-2.75)<.01&&Math.abs(Math.abs(o.rotation.y)-PI)<.01&&o.geometry.parameters.width>12)ow=o;});
   kill.forEach(o=>o.parent&&o.parent.remove(o));const wm=ow.material;ow.parent.remove(ow);
   mg.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.side=DS;}});

@@ -112,11 +112,45 @@ function plaqueT(txt){return ctex(256,56,(c,w,h)=>{const gr=c.createLinearGradie
 let _knobM=null;function knob(g,x,y,z,nx,nz,u,off){if(!_knobM)_knobM=new T.MeshStandardMaterial({color:0xc9a35a,metalness:.8,roughness:.3});const ry=Math.atan2(nx,nz),cx=x+Math.cos(ry)*u,cz=z-Math.sin(ry)*u,a=G();a.position.set(cx+nx*off,y,cz+nz*off);a.rotation.y=ry;g.add(a);
  const r=new T.Mesh(new T.CylinderGeometry(.04,.045,.012,20),_knobM);r.rotation.x=PI/2;r.position.z=.006;a.add(r);const st=new T.Mesh(new T.CylinderGeometry(.012,.012,.05,10),_knobM);st.rotation.x=PI/2;st.position.z=.035;a.add(st);
  const b=new T.Mesh(new T.SphereGeometry(.032,14,10),_knobM);b.position.z=.068;a.add(b);return a;}
-function addDoor(g,s,x,y,z,nx,nz,target){const ry=Math.atan2(nx,nz),d=new T.Mesh(new T.PlaneGeometry(.92,2.08),new T.MeshStandardMaterial({map:doorT,roughness:.6}));d.position.set(x+nx*.04,y+1.04,z+nz*.04);d.rotation.y=ry;d.userData.door=target;g.add(d);
- const fr=new T.MeshStandardMaterial({color:0x6e4a2a,roughness:.55});[[-.5,1.06,.06,2.16],[.5,1.06,.06,2.16],[0,2.12,1.06,.06]].forEach(q=>{const b=new T.Mesh(new T.BoxGeometry(q[2],q[3],.05),fr);b.position.set(x+nx*.035+Math.cos(ry)*q[0],y+q[1],z+nz*.035-Math.sin(ry)*q[0]);b.rotation.y=ry;b.userData.door=target;g.add(b);});
- knob(g,x,y+1.0725,z,nx,nz,.2875,.04);
- const sg=new T.Mesh(new T.PlaneGeometry(.3,.066),new T.MeshStandardMaterial({map:plaqueT((DLBL[target]||target).toUpperCase()),metalness:.55,roughness:.4}));sg.position.set(x+nx*.05,y+1.62,z+nz*.05);sg.rotation.y=ry;sg.userData.door=target;g.add(sg);
- (s.doors=s.doors||[]).push({p:[x,y,z],n:[nx,nz],t:target});}
+/* porta de passagem com folha de verdade: vão aberto na parede, batente com espessura, guarnição, três dobradiças,
+   maçaneta dos dois lados e plaquinha de latão; a folha gira para fora da sala ao se aproximar e a travessia só acontece com ela aberta.
+   Atrás do vão, um trecho curto e escuro de corredor, para a porta não abrir para o vazio. Estilo por área: 1ª/2ª classe folha almofadada
+   creme e guarnição de mogno; 3ª classe pinho pintado de branco; tripulação chapa de aço pintada. */
+const doorPineT=ctex(64,128,(c,w,h)=>{c.fillStyle='#efede6';c.fillRect(0,0,w,h);c.strokeStyle='#c9c5b8';c.lineWidth=2;c.strokeRect(9,9,46,110);c.beginPath();c.moveTo(9,64);c.lineTo(55,64);c.stroke();});
+const doorSteelT=ctex(64,128,(c,w,h)=>{c.fillStyle='#c9c6b8';c.fillRect(0,0,w,h);c.strokeStyle='#a19d8e';c.lineWidth=3;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#8f8b7c';for(let y=8;y<h;y+=10){c.beginPath();c.arc(6,y,1.3,0,7);c.fill();c.beginPath();c.arc(w-6,y,1.3,0,7);c.fill();}});
+const DSTY={tripulacao:{t:doorSteelT,f:0x7c7a70,m:.35},geral3:{t:doorPineT,f:0xd8d4c6,m:0},fumar3:{t:doorPineT,f:0x8a5a2e,m:0}};
+/* troca a parede plana por pedaços com os vãos recortados (mesmas coordenadas de textura da parede inteira) */
+let DOOR_PLAIN=false;
+function holeWall(g,x,y,z,ry,hw,h0,h1){const p=new T.Vector3(),im=new T.Matrix4();
+ for(const m of g.children){if(!m.isMesh||!(m.userData.wall||m.geometry.type==='PlaneGeometry'))continue;let da=((m.rotation.y-ry)%(2*PI)+3*PI)%(2*PI)-PI;if(Math.abs(da)>.01||Math.abs(m.rotation.x)>.01||Math.abs(m.rotation.z)>.01)continue;
+  m.updateMatrix();im.copy(m.matrix).invert();p.set(x,y,z).applyMatrix4(im);const W=m.userData.wall?m.userData.wall.W:m.geometry.parameters.width,H=m.userData.wall?m.userData.wall.H:m.geometry.parameters.height;
+  if(Math.abs(p.z)>.12||p.x-hw<-W/2+.02||p.x+hw>W/2-.02||p.y+h0<-H/2-.02||p.y+h0>H/2-.3)continue;
+  const wd=m.userData.wall||(m.userData.wall={W:W,H:H,holes:[]});wd.holes.push([p.x-hw,p.x+hw,Math.max(-H/2,p.y+h0),Math.min(H/2,p.y+h1)]);
+  const hs=wd.holes.slice().sort((a,b)=>a[0]-b[0]),R=[];let cx=-W/2;hs.forEach(q=>{if(q[0]>cx)R.push([cx,q[0],-H/2,H/2]);if(q[2]>-H/2)R.push([q[0],q[1],-H/2,q[2]]);if(q[3]<H/2)R.push([q[0],q[1],q[3],H/2]);cx=q[1];});if(cx<W/2)R.push([cx,W/2,-H/2,H/2]);
+  const P=[],U=[],N=[],I=[];R.forEach(r=>{const b=P.length/3;[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].forEach(v=>{P.push(v[0],v[1],0);N.push(0,0,1);U.push((v[0]+W/2)/W,(v[1]+H/2)/H);});I.push(b,b+1,b+2,b,b+2,b+3);});
+  const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('normal',new T.Float32BufferAttribute(N,3));ge.setAttribute('uv',new T.Float32BufferAttribute(U,2));ge.setIndex(I);m.geometry.dispose();m.geometry=ge;return true;}
+ return false;}
+function addDoor(g,s,x,y,z,nx,nz,target){const ry=Math.atan2(nx,nz),sid=Object.keys(SETS).find(k=>SETS[k]===s),st=DSTY[sid]||{t:doorT,f:0x6e4a2a,m:0},open=!DOOR_PLAIN&&holeWall(g,x,y,z,ry,.48,0,2.13);
+ const dg=G();dg.position.set(x,y,z);dg.rotation.y=ry;dg.userData.door=target;g.add(dg);const fr=new T.MeshStandardMaterial({color:st.f,roughness:.5,metalness:st.m});
+ const tag=o=>{o.userData.door=target;return o;};
+ /* guarnição (moldura) do lado da sala */
+ [[-.53,1.1,.1,2.2],[.53,1.1,.1,2.2],[0,2.2,1.16,.1]].forEach(q=>{const b=tag(new T.Mesh(bx(q[2],q[3],.035),fr));b.position.set(q[0],q[1],.017);dg.add(b);});
+ /* folha com dobradiças à esquerda (vista da sala); abre para fora */
+ const hp=G();hp.position.set(-.455,0,-.03);dg.add(hp);
+ const lf=tag(new T.Mesh(new T.BoxGeometry(.9,2.08,.045),new T.MeshStandardMaterial({map:st.t,roughness:.55,metalness:st.m})));lf.position.set(.455,1.045,0);hp.add(lf);
+ knob(hp,.455,1.03,0,0,1,.3,.0225);knob(hp,.455,1.03,0,0,-1,-.3,.0225);
+ const hm=new T.MeshStandardMaterial({color:st.m?0x5c5a52:0xb08d4a,metalness:.7,roughness:.35});[.22,1.04,1.86].forEach(hy=>{const c=new T.Mesh(new T.CylinderGeometry(.011,.011,.1,8),hm);c.position.set(-.005,hy,.024);hp.add(c);});
+ const sg=tag(new T.Mesh(new T.PlaneGeometry(.26,.058),new T.MeshStandardMaterial({map:plaqueT((DLBL[target]||target).toUpperCase()),metalness:.55,roughness:.4})));sg.position.set(.455,1.58,.024);hp.add(sg);
+ let rec={p:[x,y,z],n:[nx,nz],t:target};
+ if(open){/* batentes na espessura da parede e trecho curto de corredor, pouco iluminado */
+  [[-.49,1.065,.02,2.13],[.49,1.065,.02,2.13]].forEach(q=>{const b=new T.Mesh(bx(q[2],q[3],.16),fr);b.position.set(q[0],q[1],-.08);dg.add(b);});{const b=new T.Mesh(bx(1,.02,.16),fr);b.position.set(0,2.14,-.08);dg.add(b);}
+  const pm=new T.MeshStandardMaterial({color:st.m?0x9a978a:0xb9b19c,roughness:.9}),D=1.7;
+  [[-1,-.6],[1,.6]].forEach(q=>{const w=new T.Mesh(new T.PlaneGeometry(D,2.4),pm);w.position.set(q[1],1.2,-.16-D/2);w.rotation.y=q[0]*-PI/2;dg.add(w);});
+  {const w=new T.Mesh(new T.PlaneGeometry(1.2,2.4),new T.MeshStandardMaterial({color:0x4a463e,roughness:.95}));w.position.set(0,1.2,-.16-D);dg.add(w);}
+  {const f=new T.Mesh(new T.PlaneGeometry(1.2,D+.16),new T.MeshStandardMaterial({color:st.m?0x5a5650:0x5a3f2a,roughness:.8}));f.rotation.x=-PI/2;f.position.set(0,.002,-(D+.16)/2);dg.add(f);}
+  {const c=new T.Mesh(new T.PlaneGeometry(1.2,D+.16),pm);c.rotation.x=PI/2;c.position.set(0,2.4,-(D+.16)/2);dg.add(c);}
+  rec.leaf=hp;rec.a=0;}
+ (s.doors=s.doors||[]).push(rec);}
 function mkRoom(id,name,w,h,d,wt,ft,fn,doors,ph){SETS[id]={n:name,ph:ph,c:[0,h*.35,0],r:Math.max(w,d)*1.5,spawn:[w/2-1.3,0,0,PI/2],surf:[[-w/2+.35,w/2-.35,-d/2+.35,d/2-.35,0]],build(g){room(w,h,d,wt,ft,g,0,0,true);fn(g,w,d,h);const s=SETS[id];doors.forEach(q=>{const o=q[1];if(q[0]==='E')addDoor(g,s,w/2,0,o,-1,0,q[2]);else if(q[0]==='W')addDoor(g,s,-w/2,0,o,1,0,q[2]);else if(q[0]==='N')addDoor(g,s,o,0,-d/2,0,1,q[2]);else addDoor(g,s,o,0,d/2,0,-1,q[2]);});}};}
 const GRN=0x2f5a3a,RED=0x7a2a2a,WICK=0xc9b182,MAHc=0x6e2f1c;
 mkRoom('lounge','Lounge da 1ª classe (convés A)',18,3.7,14,oakT,carpetG,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2);[[-4,-3.5],[-4,3.5],[1,-4],[1,4],[1,0],[5.5,-3.5],[5.5,3.5],[-4.5,0]].forEach((p,i)=>grp(g,p[0],p[1],i%2?3:4,i%3?GRN:0x8a5a3a,MAHc));/* Estante no canto da parede leste: mantém livre a porta da sala de leitura (z=3). */shelf(g,w/2-.2,d/2-1.45,-PI/2,2.4);
@@ -125,9 +159,9 @@ mkRoom('lounge','Lounge da 1ª classe (convés A)',18,3.7,14,oakT,carpetG,(g,w,d
 mkRoom('leitura','Sala de leitura e escrita (convés A)',12,3.4,9,whiteT,carpetP,(g,w,d,h)=>{firep(g,0,-d/2+.2,0);[-4,-1.5,1.5,4].forEach(x=>{stab(g,x,d/2-.8,1,.6,MAHc);chair(g,x,d/2-1.5,0,0xa8566a);win(g,x,2,d/2-.03,PI,1.2,2);});
  sofa(g,-3,-1,0,0xa8566a,2);sofa(g,3,-1,0,0xa8566a,2);grp(g,0,1,4,0xc9a0a0,MAHc);win(g,-w/2+.03,2,0,PI/2,3.2,2.4);palm(g,-5,3.6);palm(g,5,-3.6);lamp(0,h-.5,0,g,1.1,20);},[['E',-2,'escadaria'],['E',2.5,'lounge']],'Titanic reading and writing room');
 mkRoom('fumar','Salão de fumar da 1ª classe (convés A)',14,3.5,12,mahT,rbtileT,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2,'carvao');for(let x=-4;x<=4;x+=4)for(let z=-3.6;z<=3.6;z+=3.6){stab(g,x,z,.8,.8,MAHc);[[.85,0,-PI/2],[-.85,0,PI/2],[0,.85,PI],[0,-.85,0]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],GRN));}
- [-4.5,-1.5,1.5,4.5].forEach(x=>{win(g,x,2,-d/2+.03,0,1.2,1.9);win(g,x,2,d/2-.03,PI,1.2,1.9);});lamp(0,h-.5,0,g,1,22);lamp(-5,2.5,0,g,.4,10);},[['E',0,'lounge'],['E',4,'cafe']],'Titanic first class smoking room');
+ [-4.5,-1.5,1.5,4.5].forEach(x=>{win(g,x,2,-d/2+.03,0,1.2,1.9);win(g,x,2,d/2-.03,PI,1.2,1.9);});lamp(0,h-.5,0,g,1,22);lamp(-5,2.5,0,g,.4,10);},[['E',0,'lounge']],'Titanic first class smoking room');
 mkRoom('cafe','Café Parisien (convés B, boreste)',13,2.9,5,trellisT,linoT,(g,w,d,h)=>{for(let x=-5;x<=5;x+=2.5)[-.9,1.2].forEach(z=>{rtab(g,x,z,.4,0xe9e4d6);[[.75,0,-PI/2],[-.75,0,PI/2]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],WICK));});
- for(let x=-5.2;x<=5.2;x+=2.6)win(g,x,1.6,d/2-.03,PI,1.9,1.8);palm(g,-6,-2);palm(g,6,-2);lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['N',-3,'restaurante'],['N',3,'corredor'],['E',0,'fumar']],'Titanic Cafe Parisien');
+ for(let x=-5.2;x<=5.2;x+=2.6)win(g,x,1.6,d/2-.03,PI,1.9,1.8);palm(g,-6,-2);palm(g,6,-2);lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['N',-3,'restaurante']],'Titanic Cafe Parisien');
 mkRoom('restaurante','Restaurante à la carte (convés B)',14,3.2,12,walnutT,carpetP,(g,w,d,h)=>{for(let x=-5;x<=5;x+=2.5)for(let z=-4.4;z<=4.4;z+=2.2)dine(g,x,z,0xa8566a,0xfaf8f2);[[-3.7,-2.2],[-3.7,2.2],[3.7,-2.2],[3.7,2.2]].forEach(p=>colm(g,p[0],p[1],h,0xb98a55));
  [-4,0,4].forEach(x=>win(g,x,1.9,-d/2+.03,0,1.5,2));lamp(0,h-.4,0,g,1,22);},[['S',-3,'cafe'],['E',0,'corredor']],'Titanic a la carte restaurant');
 mkRoom('ginasio','Ginásio (convés dos Botes, boreste)',13,2.9,5.5,pineT,linoT,(g,w,d,h)=>{const ir=km(0x2a2d33);
@@ -143,9 +177,9 @@ mkRoom('piscina','Piscina (convés F, boreste)',14,3,7.5,wtileT,wtileT,(g,w,d,h)
  for(let x=-6;x<=6;x+=3)pc(g,bx(.2,.25,d),km(0xcfd6d6),x,h-.13,0);lamp(-3,h-.4,-.6,g,.8,14);lamp(2,h-.4,-.6,g,.8,14);},[['E',-2,'turco'],['E',2,'lift']],'Titanic swimming bath');
 mkRoom('turco','Banhos turcos — sala de repouso (convés F)',9,3,7,moorT,rbtileT,(g,w,d,h)=>{[[-3,-2.6],[0,-2.6],[3,-2.6],[-3,2.6],[0,2.6]].forEach((p,i)=>{pc(g,bx(1.9,.35,.75),km(0x7a2a2a),p[0],.3,p[1]);pc(g,bx(.5,.3,.75),km(0xb88a3a),p[0]-.7,.6,p[1]);rtab(g,p[0]+1.25,p[1],.25,0x6a4420);});
  [[-2.2,0],[2.2,0]].forEach(p=>colm(g,p[0],p[1],h,0x6a4420));const c=new T.Mesh(new T.PlaneGeometry(w-.2,d-.2),km(0x8a2a22));c.rotation.x=PI/2;c.position.y=h-.02;g.add(c);for(let x=-3;x<=3;x+=2)pc(g,bx(.18,.2,d),km(0xb88a3a),x,h-.12,0);
- [-2,2].forEach(x=>{sph(.16,glow(0xffc070,.9),x,h-.7,0,g);});lamp(0,h-.8,0,g,.8,14);},[['W',-2,'piscina'],['W',2,'squash']],'Titanic Turkish bath cooling room');
+ [-2,2].forEach(x=>{sph(.16,glow(0xffc070,.9),x,h-.7,0,g);});lamp(0,h-.8,0,g,.8,14);},[['W',-2,'piscina']],'Titanic Turkish bath cooling room');
 mkRoom('squash','Quadra de squash (conveses G e F)',9.2,5,6.1,pineT,plankT,(g,w,d,h)=>{const rd=km(0xb0301c);pc(g,bx(.03,.05,d),rd,-w/2+.02,.48,0);pc(g,bx(.03,.05,d),rd,-w/2+.02,1.8,0);pc(g,bx(.03,.05,d),rd,-w/2+.02,4.4,0);pc(g,bx(.04,.01,d),rd,1,.01,0);pc(g,bx(w/2-1,.01,.04),rd,(w/2+1)/2,.01,0);
- pc(g,bx(1.6,.12,d),km(0x8a5a2e),w/2-.8,2.7,0);pc(g,bx(.06,.9,d),km(0x8a5a2e),w/2-1.6,3.2,0);lamp(-1,h-.4,0,g,1,16);},[['E',0,'turco']],'Titanic squash court');
+ pc(g,bx(1.6,.12,d),km(0x8a5a2e),w/2-.8,2.7,0);pc(g,bx(.06,.9,d),km(0x8a5a2e),w/2-1.6,3.2,0);lamp(-1,h-.4,0,g,1,16);},[],'Titanic squash court');
 mkRoom('biblioteca','Biblioteca da 2ª classe (convés C)',12,3,9,sycT,carpetB,(g,w,d,h)=>{shelf(g,-w/2+.2,0,PI/2,3.2);[-3.5,0,3.5].forEach(x=>{stab(g,x,d/2-.8,1,.6,MAHc);chair(g,x,d/2-1.5,0,GRN);win(g,x,1.8,d/2-.03,PI,1.2,1.7);win(g,x,1.8,-d/2+.03,0,1.2,1.7);});
  [[-2.5,-1],[2.5,-1],[0,1.2]].forEach(p=>{stab(g,p[0],p[1],1.4,.8,MAHc);[[.0,.75,PI],[0,-.75,0],[1,0,-PI/2],[-1,0,PI/2]].forEach(q=>chair(g,p[0]+q[0],p[1]+q[1],q[2],GRN));});[[-4,-3],[4,-3],[-4,3],[4,3]].forEach(p=>colm(g,p[0],p[1],h,0xefece2));lamp(0,h-.4,0,g,1,20);},[['E',0,'jantar'],['W',3,'cabines']],'Titanic second class library');
 mkRoom('geral3','Sala geral da 3ª classe (convés C, popa)',11,2.6,9,pineT,redFlT,(g,w,d,h)=>{[-3,0,3].forEach(x=>{bench(g,x,-1.6,2.4,0);bench(g,x,-2.2,2.4,PI);bench(g,x,2.2,2.4,0);bench(g,x,1.6,2.4,PI);});[-3.6,0,3.6].forEach(x=>bench(g,x,-d/2+.35,3,0));[-3.6,0,3.6].forEach(x=>bench(g,x,d/2-.35,3,PI));
@@ -154,7 +188,7 @@ mkRoom('fumar3','Sala de fumar da 3ª classe (convés C, popa)',9,2.6,8,oakT,red
 mkRoom('capitao','Aposentos do comandante (convés dos Botes)',8,2.6,4.2,whiteT,carpetB,(g,w,d,h)=>{pc(g,bx(.1,2.6,2.6),mT(whiteT,2,2),.6,1.3,-.8);stab(g,-1.6,-1.3,1.5,.8,MAHc);chair(g,-1.6,-.5,PI,GRN);pc(g,bx(.3,.2,.2),mBrass,-2.1,.9,-1.4);sofa(g,-2.6,1.4,PI,GRN,2);rtab(g,-.8,1.1,.35,MAHc);shelf(g,-w/2+.2,-.3,PI/2,1.4);
  bed(g,2.6,-1.4,PI,0xf2efe6);pc(g,bx(1.1,1.9,.5),mT(mahT,1,1),3.3,.95,1.7);pc(g,bx(.8,.85,.45),km(MAHc),1.4,.42,1.7);cyl(.16,.12,.1,km(0xffffff),1.4,.92,1.7,g);win(g,-2,1.6,-d/2+.03,0,.9,.9);win(g,2.6,1.6,-d/2+.03,0,.7,.7);lamp(-2,h-.3,0,g,.7,10);lamp(2.6,h-.3,0,g,.5,8);},[['W',1,'ponte']],'Titanic captain Smith cabin');
 mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP,(g,w,d,h)=>{const dm=new T.MeshStandardMaterial({map:doorT});for(let x=-11;x<=11;x+=2.75){[[-1,0],[1,PI]].forEach(q=>{if(Math.abs(x)<.1&&q[0]<0)return;const p=new T.Mesh(new T.PlaneGeometry(.85,2),dm);p.position.set(x,1,q[0]*(d/2-.03));p.rotation.y=q[1];g.add(p);knob(g,x,1.03,q[0]*(d/2-.03),Math.sin(q[1]),Math.cos(q[1]),.29,0);});}
- for(let x=-10;x<=10;x+=5)lamp(x,h-.2,0,g,.5,8);},[['E',0,'escadaria'],['W',0,'restaurante'],['N',0,'cabines'],['S',5.5,'cafe']],'Titanic first class corridor');
+ for(let x=-10;x<=10;x+=5)lamp(x,h-.2,0,g,.5,8);},[['E',0,'escadaria'],['W',0,'restaurante'],['N',0,'cabines']],'Titanic first class corridor');
 /* Áreas da tripulação: o corredor de serviço do convés E a bombordo (“working passage”, apelidado Scotland Road), um refeitório
    e um alojamento de foguistas. No navio real o refeitório dos foguistas ficava no convés C, sob o castelo, e os alojamentos nos
    conveses D a G, à vante; aqui estão reunidos ao longo do corredor para a visita. Disposição e medidas aproximadas. */
@@ -190,7 +224,7 @@ SETS.tripulacao={n:'Áreas da tripulação — Scotland Road, refeitório e aloj
  surf:[[-11.6,11.6,-1.0,1.0,0],[-6.45,-5.55,.9,1.7,0],[5.55,6.45,.9,1.7,0],[-8.6,-3.4,1.6,6.0,0],[3.4,8.6,1.6,6.0,0]]};
 /* portas nos cenários já existentes + banco de elevadores em movimento na Grande Escadaria */
 {const wrap=(id,fn)=>{const b=SETS[id].build;SETS[id].build=g=>{b(g);fn(g,SETS[id]);};};
- wrap('escadaria',(g,s)=>{addDoor(g,s,-6.5,0,9,0,-1,'lounge');addDoor(g,s,-6.5,0,-9,0,1,'leitura');addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'ginasio');addDoor(g,s,6.3,3.2,9,0,-1,'radio');addDoor(g,s,-8,3.2,6.5,1,0,'ponte');
+ wrap('escadaria',(g,s)=>{addDoor(g,s,-6.5,0,9,0,-1,'lounge');addDoor(g,s,-6.5,0,-9,0,1,'leitura');addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'ginasio');addDoor(g,s,-8,3.2,6.5,1,0,'ponte');
   const gm=new T.MeshStandardMaterial({map:gT,transparent:true,alphaTest:.3,side:DS}),cars=[];[-2.4,0,2.4].forEach((z,i)=>{[0,3.2].forEach(y=>{const f=new T.Mesh(new T.PlaneGeometry(1.6,2.4),gm);f.position.set(6.55,y+1.25,z);f.rotation.y=-PI/2;f.userData.door='lift';g.add(f);});
    [-.85,.85].forEach(o=>pc(g,bx(.12,6.2,.12),km(0x6a4420),6.55,3.1,z+o));const c=G();c.position.set(7.3,0,z);pc(c,bx(1.3,.08,1.5),km(0x6e2f1c),0,.04,0);pc(c,bx(1.3,.08,1.5),km(0x6e2f1c),0,2.3,0);pc(c,bx(.06,2.3,1.5),mT(mahT,1,1),.62,1.17,0);sph(.08,glow(0xffe2a0),0,2.15,0,c);g.add(c);cars.push({o:c,ph:i*2.1});});
   pc(g,bx(1.4,6.17,7.4),km(0x1a1512),7.32,3.105,0).material.side=T.BackSide;g.userData.cars=cars;(s.doors=s.doors||[]).push({p:[6.2,0,0],n:[-1,0],t:'lift'});(s.doors).push({p:[6.2,3.2,0],n:[-1,0],t:'lift'});});
@@ -202,7 +236,7 @@ SETS.tripulacao={n:'Áreas da tripulação — Scotland Road, refeitório e aloj
  const tx=new T.Mesh(new T.PlaneGeometry(.88,.68),pn(.88,.68,(c,w,h)=>{c.fillStyle='#24392d';c.fillRect(0,0,w,h);c.strokeStyle='#c9a35a';c.lineWidth=3;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#e6d6a6';c.font='600 16px Georgia';c.textAlign='center';c.fillText('MARCONI',w/2,34);c.font='12px Georgia';c.fillText('5 kW  ROTARY  DISC  DISCHARGER',w/2,54);[.25,.5,.75].forEach(q=>{c.fillStyle='#f0ead6';c.beginPath();c.arc(q*w,h*.62,22,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=2;c.beginPath();c.moveTo(q*w,h*.62);c.lineTo(q*w+14,h*.62-12);c.stroke();});}));tx.position.set(3.6,.36,-.69);g.add(tx);});
  wrap('tripulacao',(g,s)=>{addDoor(g,s,0,0,-1.3,0,1,'jantar');addDoor(g,s,12,0,0,-1,0,'cabines');});
  wrap('cabines',(g,s)=>{addDoor(g,s,.35,0,13.6,0,-1,'tripulacao');addDoor(g,s,2.5,0,1,-1,0,'corredor');addDoor(g,s,1.5,0,7.6,-1,0,'biblioteca');addDoor(g,s,1.4,0,13,-1,0,'geral3');});
- wrap('jantar',(g,s)=>{addDoor(g,s,-6,0,24,1,0,'tripulacao');addDoor(g,s,7,0,2.5,-1,0,'lift');addDoor(g,s,6,0,13,-1,0,'biblioteca');addDoor(g,s,6,0,24,-1,0,'geral3');});}
+ wrap('jantar',(g,s)=>{addDoor(g,s,-6,0,24,1,0,'tripulacao');addDoor(g,s,6,0,13,-1,0,'biblioteca');addDoor(g,s,6,0,24,-1,0,'geral3');});}
 if(GL){SETS.ponte={n:'Ponte de comando',ship:true};
  /* pisos caminháveis: ponte de navegação e asas; os dois recantos ao lado da casa do leme; a casa do leme, atrás do timão principal */
  WALK.ponte={spawn:[73.3,29.62,0,-PI/2],surf:[[72.45,76.45,-11.8,11.8,29.62],[69.45,72.5,-6.75,-3.75,29.62],[69.45,72.5,3.75,6.75,29.62],[68.5,70.45,-2.9,2.9,29.62]],doors:[]};
