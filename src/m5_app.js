@@ -335,7 +335,7 @@ const tv=new T.Vector3();
 function scr(v,w,h){tv.copy(v);root.localToWorld(tv);tv.project(cam);if(tv.z>1||tv.z<-1||Math.abs(tv.x)>1.05||Math.abs(tv.y)>1.05)return null;return[(tv.x*.5+.5)*w,(-tv.y*.5+.5)*h];}
 function labelsUpdate(){const w=cv.clientWidth,h=cv.clientHeight,g=LG[S.mode]||'',wide=w>=900,placed=[],off=S.visit||S.fp||S.tab==='flood'||S.tab==='sink';
  const cand=[];lbls.forEach(l=>{const p=l.p,sel=S.sel.indexOf(l.id)>=0;let on=!off&&((S.labels&&g.indexOf(p.g)>=0)||sel);if(on&&p.g==='z'&&(S.mode!=='conveses'||p.deck!==S.deck))on=false;
-  if(on&&!sel&&p.it&&p.it.inner&&!p.it.o.visible)on=false;if(on&&!sel&&S.cut&&p.it&&p.it.clip&&clip.distanceToPoint(p.av)<-.5)on=false;const s=on?scr(anchor(p),w,h):null;if(!s){l.b.style.display='none';return;}cand.push({l:l,s:s,sel:sel,z:p.g==='z'});});
+  if(on&&!sel&&p.it&&p.it.inner&&!p.it.o.visible)on=false;if(on&&!sel&&S.cut&&p.it&&clip.distanceToPoint(p.av)<-.5)on=false;const s=on?scr(anchor(p),w,h):null;if(!s){l.b.style.display='none';return;}cand.push({l:l,s:s,sel:sel,z:p.g==='z'});});
  cand.sort((a,b)=>(b.sel-a.sel));
  cand.forEach(c=>{const s=c.s;if(!c.sel)for(let i=0;i<placed.length;i++){const q=placed[i],dx=Math.abs(q[0]-s[0]),dy=Math.abs(q[1]-s[1]);if((wide||c.z)?(dx<(c.z&&!wide?64:110)&&dy<18):(dx<26&&dy<26)){c.l.b.style.display='none';return;}}
   placed.push(s);c.l.b.style.display='';c.l.b.style.transform='translate(-50%,-50%) translate('+s[0].toFixed(1)+'px,'+s[1].toFixed(1)+'px)';});
@@ -1102,8 +1102,8 @@ function animate(dt,time){const run=S.run;bergFadeStep(dt);
  {const u=seaMat.uniforms;if(run){u.uT.value+=dt;u.uX.value+=u.uV.value*dt;}u.uV.value=S.tab==='sink'?(sk.t<12?sim.kn*.5144:0):sim.kn*.5144;u.uR.value=sim.rpm;u.uRc.value=sim.trpm;sea.updateMatrixWorld(true);u.uCam.value.copy(sea.worldToLocal(tq.copy(cam.position)));u.uCam.value.y+=WL;u.uSun.value.copy(sunW).applyAxisAngle(V(0,1,0),-sea.rotation.y);}
  const smOn=!S.bp&&exOK&&S.mode!=='conveses'&&S.tab!=='flood'&&S.tab!=='sink';
  {const tw=-1.6-sim.kn*.55;sim.smX=(sim.smX===undefined?tw:sim.smX+(tw-sim.smX)*Math.min(1,dt*.3));}
- smoke.forEach(sp=>{const u=sp.userData;if(run)u.life+=dt/6;if(u.life>=1){u.life=0;const f=funnelTops[u.f];sp.position.set(f.x+Math.random(),f.y+.5+Math.random(),(Math.random()-.5)*2);u.v.set(-Math.random(),3.6+Math.random(),(Math.random()-.5));u.on=Math.random()<.15+sim.burn;sp.material.color.setScalar(.26+Math.random()*.2);sp.material.rotation=Math.random()*6.28;u.rs=(Math.random()-.5)*.25;}
-  if(run){sp.position.addScaledVector(u.v,dt);sp.position.x+=sim.smX*dt;}const k=u.life;sp.scale.setScalar(2.4+24*Math.pow(k,.75));if(run)sp.material.rotation+=(u.rs||0)*dt;sp.material.opacity=u.on?.42*Math.sin(PI*k)*Math.min(1,.2+sim.burn)*(1-.8*S.nf):0;sp.visible=smOn;});
+ const _smv=new T.Vector3();smoke.forEach(sp=>{const u=sp.userData;if(run)u.life+=dt/6;if(u.life>=1){u.life=0;const f=funnelTops[u.f];sp.position.set(f.x+Math.random(),f.y+.5+Math.random(),(Math.random()-.5)*2);u.v.set(-Math.random(),3.6+Math.random(),(Math.random()-.5));u.on=Math.random()<.15+sim.burn;sp.material.color.setScalar(.26+Math.random()*.2);sp.material.rotation=Math.random()*6.28;u.rs=(Math.random()-.5)*.25;}
+  if(run){sp.position.addScaledVector(u.v,dt);sp.position.x+=sim.smX*dt;}const k=u.life;sp.scale.setScalar(2.4+24*Math.pow(k,.75));if(run)sp.material.rotation+=(u.rs||0)*dt;sp.material.opacity=u.on?.42*Math.sin(PI*k)*Math.min(1,.2+sim.burn)*(1-.8*S.nf):0;sp.visible=smOn&&(!S.cut||clip.distanceToPoint(root.localToWorld(_smv.copy(funnelTops[u.f])))>=0);});
  if(Math.abs(S.exT-S.ex)>.001){S.ex+=(S.exT-S.ex)*Math.min(1,dt*3.2);if(Math.abs(S.exT-S.ex)<.002){S.ex=S.exT;if(S.ex===0)setTimeout(applyLook,0);}items.forEach(it=>{it.o.position.copy(it.base).addScaledVector(it.ex,S.ex);});grid.position.y=-2-36*S.ex;exFrag();}
  if(S.cut)clipSet();if(S.fp)fpMove(dt);if(navG)navG.visible=S.walk==='ponte'&&S.fp;floodStep(dt);rkStep(dt);if(flagU)flagU.uT.value=time;
 
