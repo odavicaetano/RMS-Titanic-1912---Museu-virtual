@@ -123,7 +123,7 @@ function strBuild(g){const root=G();root.userData.cordas='all';
  /* estantes diante das cadeiras */
  /* estantes diante das cadeiras; os arcos descansam centralizados na régua da estante */
  [[5.05,3.35,-.25,'v1',.75],[5.85,4.95,-.55,'v2',.75],[6.55,3.55,-.1,'vc',.72]].forEach(p=>{const s=strStand(p[3]==='vc'?.95:1.05);s.position.set(p[0],0,p[1]);s.rotation.y=-Math.PI/2+p[2];root.add(s);
-  const desk=s.children[s.children.length-1],b=strBow(p[4]);b.userData.cordas=p[3];b.userData.L=p[4];(STR.bows=STR.bows||{})[p[3]]=b;b.position.set(-p[4]/2,.006,.026);desk.add(b);});
+  const desk=s.children[s.children.length-1],b=strBow(p[4]);b.userData.cordas=p[3];b.userData.L=p[4];(STR.bows=STR.bows||{})[p[3]]=b;(STR.bowHome=STR.bowHome||{})[p[3]]={parent:desk,p:b.position.clone(),q:b.quaternion.clone()};b.position.set(-p[4]/2,.006,.026);desk.add(b);});
  g.add(root);STR.grp=root;
  /* colisão: o visitante não atravessa o conjunto */
  return [4.75,7.95,3.0,5.3];}
@@ -136,8 +136,10 @@ function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoE
 
  S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();
  const O=SETS.recepcao.O,eye=new T.Vector3(O.x+4.15,O.y,O.z+2.55),tg=new T.Vector3(O.x+6.35,O.y+.75,O.z+4.0),d=tg.clone().sub(eye);
- F.fovT=cam.aspect<.85?70:cam.aspect<1.2?60:52;strGlide({p:eye,yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(tg.y-(O.y+1.62),Math.hypot(d.x,d.z))},850);strUI();trkUI();}
-function strExit(quiet,keep){if(!S.strLock)return;if(STR.bow&&typeof arcoExit==='function')arcoExit(true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
+ F.fovT=cam.aspect<.85?70:cam.aspect<1.2?60:52;(STR.view={yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(tg.y-(O.y+1.62),Math.hypot(d.x,d.z)),fov:F.fovT},strGlide({p:eye,yaw:STR.view.yaw,pitch:STR.view.pitch},850));strUI();trkUI();}
+/* visão geral do conjunto: olhar em volta e zoom limitados, sem andar; os instrumentos continuam enquadrados */
+function strClamp(){const v=STR.view;if(!v)return;let dy=F.yaw-v.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;F.yaw=v.yaw+Math.max(-.55,Math.min(.55,dy));F.pitch=Math.max(v.pitch-.35,Math.min(v.pitch+.3,F.pitch));F.fovT=Math.max(v.fov*.6,Math.min(v.fov*1.15,F.fovT));}
+function strExit(quiet,keep){if(!S.strLock)return;STR.view=null;if(STR.bow&&typeof arcoExit==='function')arcoExit(true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
  const p=STR.prev;if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 const STR_FORMS=[['violino','Violino solo'],['violoncelo','Violoncelo solo'],['cordas','Conjunto de cordas']];
 function strPlaying(){return MUS.state!=='idle'&&MUS.inst!=='piano';}
@@ -151,6 +153,6 @@ function strTap(){/* toque nos instrumentos com o player aberto: sem efeito (sem
   if(k==='play')strPlay();else if(k==='pause')trkPause();else if(k==='out')strExit();else if(k==='outk')strExit(false,true);});
  ui.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.s)return;const was=MUS.state==='playing'&&MUS.inst!=='piano';
   if(t.dataset.s==='song'){STR.songId=t.value;if(strPlaying())trkStop();if(was)strPlay();}else if(t.dataset.s==='form'){STR.form=t.value;if(was)trkPlay(STR.songId,STR.form,{});else if(strPlaying())trkStop();}strUI();});},0);}
-window.addEventListener('keydown',e=>{if(S.strLock&&e.key==='Escape'){if(STR.bow)arcoExit();else strExit(false,true);e.preventDefault();e.stopImmediatePropagation();}},true);
+window.addEventListener('keydown',e=>{if(S.strLock&&e.key==='Escape'){/* Esc só recolhe a lista de músicas; a saída é pelo X */const pk=PNO.ui&&PNO.ui.querySelector('.pl-song-picker');if(pk)trkMenuOpen(pk,false,false);e.preventDefault();e.stopImmediatePropagation();}},true);
 /* instala o conjunto na sala de recepção */
 enrich('recepcao',(g,s)=>{const blk=strBuild(g);(s.surf.blk=s.surf.blk||[]).push(blk);});

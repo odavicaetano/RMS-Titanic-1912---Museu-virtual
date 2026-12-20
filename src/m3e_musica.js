@@ -289,8 +289,7 @@ setTimeout(()=>{const u=PNO.ui;if(!u)return;
  document.addEventListener('pointerdown',e=>{const p=u.querySelector('.pl-song-picker');if(p&&!p.contains(e.target))trkMenuOpen(p,false,false);
   if(!e.isPrimary||e.button!==0||!u.classList.contains('show')||!u.classList.contains('plm')||!trkLocked()||u.contains(e.target))return;
   /* No piano, qualquer toque fora do player mantém o modo interativo; só as cordas fecham por toque externo. */
-  if(S.pianoLock)return;
-  if(e.target===cv){e.preventDefault();e.stopImmediatePropagation();}trkDismiss();
+  /* toque fora só recolhe a lista: não fecha a experiência, não pausa a música nem ativa objetos da sala */return;
  },true);
  u.addEventListener('focusout',e=>{const p=e.target.closest('.pl-song-picker');if(p&&e.relatedTarget&&!p.contains(e.relatedTarget))trkMenuOpen(p,false,false);});
 },0);
