@@ -121,6 +121,8 @@ ZD.forEach(z=>{P[z[0]]={g:'z',n:z[7],en:'',tag:z[9],t:z[8],deck:z[1],cls:z[6],se
 ['cupula','relogio','querubim','balaustrada','elevador'].forEach(k=>P[k].set='escadaria');['timao','bussola','telegrafoP','telemotor','telefone','cartas','relogioN'].forEach(k=>P[k].set='ponte');
 ['chaveMorse','receptor','fones','transmissor'].forEach(k=>P[k].set='radio');P.piano3.set='geral3';['cab1','cab2','cab3'].forEach(k=>P[k].set='cabines');P.jan1.set='jantar';P.ponte.set='ponte';P.z_scot.set='tripulacao';P.z_trip.set='tripulacao';
 P.proa.walkLabel='Visitar a proa';
+/* sinônimos e nomes populares para a busca (comparados sem acento) */
+[['z_gin','academia exercicios bicicleta cavalo eletrico'],['z_cap','capitao smith edward cabine do capitao'],['anteparas','iceberg colisao alagamento compartimentos'],['cartas','iceberg rota mapa carta nautica'],['bote','barco baleeira lancha'],['wtd','iceberg colisao']].forEach(([k,a])=>{if(P[k])P[k].alias=((P[k].alias||'')+' '+a).trim();});
 P.bussolaPadrao={g:'e',n:'Bússola padrão Kelvin',en:'Standard compass platform',tag:'D',a:[7.2,33.4,0],r:8,
  t:'Entre a segunda e a terceira chaminés, os oficiais usavam a bússola padrão para conferir o rumo e tomar marcações com o espelho azimutal.',walkLabel:'Ir à escada'};
 P.tunelFog={g:'m',n:'Escadas em espiral e túnel dos foguistas',en:'Firemen’s spiral stairs and passage',tag:'D',a:[82,3,0],r:12,walk:'caldeiras:escadaFog',walkLabel:'Descer as escadas',
