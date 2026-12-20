@@ -4393,9 +4393,13 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   const dl=Math.min(zd-s*.45,zd+s*.45),dh=Math.max(zd-s*.45,zd+s*.45);slab(X0,X0+w,Y0,YC,lo,dl,mP);slab(X0,X0+w,Y0,YC,dh,hi,mP);slab(X0,X0+w,31.62,YC,dl,dh,mP);
   /* rodapé e porta de ré (corredor dos oficiais / aposentos do comandante) */
   slab(X0,X1,Y0,Y0+.12,oz-s*.035,oz-s*.025,mSk);slab(X0,68.2,Y0,Y0+.12,iz+s*.025,iz+s*.035,mSk);
-  const dr=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6}));dr.position.set(X0+.03,Y0+1.02,zd);dr.rotation.y=PI/2;dr.userData.door=s<0?'radio':'capitao';rg.add(dr);
-  const pq=new T.Mesh(new T.PlaneGeometry(.26,.054),new T.MeshStandardMaterial({map:plaqueT(s<0?'ALOJAMENTO DOS OFICIAIS':'COMANDANTE'),metalness:.55,roughness:.4}));pq.position.set(X0+.035,Y0+1.6,zd);pq.rotation.y=PI/2;pq.userData.door=dr.userData.door;rg.add(pq);
-  knob(rg,X0+.03,Y0+1.052,zd,1,0,.275,0);
+  if(s>0){/* porta para os aposentos do comandante: folha presa por dobradiça no batente; abre para a sala de navegação quando o visitante se aproxima */
+   const hp=G();hp.position.set(X0+.03,Y0,zd-.44);rg.add(hp);const lf=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6,side:DS}));lf.position.set(0,1.02,.44);lf.rotation.y=PI/2;hp.add(lf);
+   [-.03,.03].forEach(o=>knob(hp,o,1.052,.44,o<0?-1:1,0,.275,0));[.2,1.85].forEach(y=>slab(-.02,.02,y,y+.12,-.01,.03,mBrass,hp));
+   CMD.doors.push({h:hp,a:0,open:1.45,c:V(X0,Y0,zd),lab:'Aposentos do comandante'});}
+  else{const dr=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6}));dr.position.set(X0+.03,Y0+1.02,zd);dr.rotation.y=PI/2;dr.userData.door='radio';rg.add(dr);}
+  const pq=new T.Mesh(new T.PlaneGeometry(.26,.054),new T.MeshStandardMaterial({map:plaqueT(s<0?'ALOJAMENTO DOS OFICIAIS':'COMANDANTE'),metalness:.55,roughness:.4}));pq.position.set(X0+.035,Y0+1.6,zd+(s>0?.0:0));pq.rotation.y=PI/2;if(s<0)pq.userData.door='radio';if(s>0){pq.position.set(.012,1.6,.44);pq.position.x=.012;}(s>0?rg.children[rg.children.length-1]:rg).add(pq);
+  if(s<0)knob(rg,X0+.03,Y0+1.052,zd,1,0,.275,0);
   CMD.lights.push(ceilLamp(66.7,YC-.01,Z(5.1),rg,.7,7));
   const f=G();f.position.set(0,Y0,0);rg.add(f);
   if(s<0){/* sala de cartas: mesa de cartas sob a janela, gaveteiro, cronômetros, dois relógios-mestre, livros de sinais */
@@ -4413,6 +4417,11 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
    const br=G();br.position.set(67.6,1.4,3.43);f.add(br);box(.12,.9,.04,mT2,0,0,.02,br);const bd=new T.Mesh(new T.CircleGeometry(.09,24),new T.MeshStandardMaterial({map:cmdClock,roughness:.3}));bd.position.set(0,.3,.045);br.add(bd);cyl(.012,.012,.55,M(0xd9d4c4,{roughness:.2}),0,-.12,.045,br,null,8);
    const cr=G();cr.position.set(68.55,0,5.0);f.add(cr);box(.7,.8,1.2,mT2,0,.4,0,cr);for(let i=0;i<6;i++)box(.68,.012,1.18,mSk,0,.1+i*.12,0,cr);}
  });
+ {const C=SETS.capitao,old=C.doors;C.doors=[];const cg=G();try{C.build(cg);}finally{C.doors=old;}
+  /* sem portas de cenário (a passagem é a porta real), sem a parede de vante (a da sala de navegação faz esse papel) e sem luzes próprias */
+  const kill=[];cg.traverse(o=>{if(o.userData&&o.userData.door)kill.push(o);if(o.isLight)kill.push(o);if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.x+4)<.05&&Math.abs(o.rotation.y-PI/2)<.01)kill.push(o);});
+  kill.forEach(o=>o.parent&&o.parent.remove(o));/* a estante que ficava junto à antiga porta de cenário tamparia a passagem: vai para a parede oposta */cg.children.forEach(o=>{if(Math.abs(o.position.x+3.8)<.2&&Math.abs(o.position.z+.3)<.35){o.position.x=3.62;o.position.z=.9;o.rotation.y+=PI;}});const k=(YC-Y0)/2.6;cg.scale.set(1,k,1);cg.rotation.y=PI;cg.position.set(60.4,Y0,4.75);rg.add(cg);
+  CMD.lights.push(ceilLamp(62.2,YC-.01,4.75,rg,.6,6),ceilLamp(57.8,YC-.01,4.75,rg,.5,6));}
  regItem(add('interiorComando',rg,{ex:V(0,34.5,0),shell:true,layer:'super'}));
  CMD.lights.forEach(l=>l.visible=false);
 
@@ -4421,11 +4430,12 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
  [-1,1].forEach(s=>{const R=(x0,x1,a,b)=>W.surf.push([x0,x1,s>0?a:-b,s>0?b:-a,y]);
   R(72.45,76.1,4.5,6.2);R(72.45,75.4,6.2,7.4);R(72.4,74.75,7.4,8.4);R(72.1,74.15,8.4,9.4);R(71.95,73.55,9.4,14.35);
   R(69.45,72.6,3.75,6.75);R(69.45,70.3,3.0,3.85);R(68.3,68.85,3.0,3.7);R(64.65,68.75,3.65,6.6);});
- W.doors=[{p:[64.42,y,-5.3],n:[1,0],t:'radio'},{p:[64.42,y,5.3],n:[1,0],t:'capitao'},
+ W.surf.push([64.15,64.75,4.95,5.65,y],[56.75,64.2,3.0,6.5,y]);(W.surf.blk=W.surf.blk||[]).push([59.72,59.88,4.2,6.9],[56.75,58.9,5.3,6.9],[61.1,62.9,5.5,6.9]);
+ W.doors=[{p:[64.42,y,-5.3],n:[1,0],t:'radio'},
   /* convés dos Botes: entradas laterais da casa da Grande Escadaria (a ré dos aposentos dos oficiais) e porta do ginásio, a boreste; posições aproximadas */
   {p:[40,28.98,8.75],n:[0,1],t:'escadaria'},{p:[40,28.98,-8.75],n:[0,-1],t:'escadaria'},{p:[33.5,28.98,8.75],n:[0,1],t:'ginasio'}];
  [[40,8.75,'Grande Escadaria — entrada do convés dos Botes'],[40,-8.75,'Grande Escadaria — entrada do convés dos Botes'],[33.5,8.75,'Ginásio']].forEach(q=>CMD.doors.push({room:true,c:V(q[0],28.98,q[1]),lab:q[2]}));
- CMD.doors.push({room:true,c:V(64.45,Y0,-5.3),lab:'Corredor dos oficiais e sala Marconi'},{room:true,c:V(64.45,Y0,5.3),lab:'Aposentos do comandante'});
+ CMD.doors.push({room:true,c:V(64.45,Y0,-5.3),lab:'Corredor dos oficiais e sala Marconi'});
 
  /* ---- asa de boreste: lâmpada de sinais Morse e foguetes de socorro (usados por Boxhall na noite do naufrágio); forma aproximada ----
     Lâmpada elétrica de sinais sobre pedestal, com a cabeça acima da proteção da asa (topo a ~1,38 m do piso) para o facho passar livre.
