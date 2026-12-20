@@ -58,6 +58,29 @@ function kelvinInit(){
   group.parent.updateMatrixWorld(true);const pm=group.parent.matrixWorld,inv=pm.clone().invert(),rc=new T.Raycaster(),dn=V(0,-1,0).transformDirection(pm),prof=[];
   for(let x=3.9;x<=floor.lip+.001;x+=.02){let best=-1;for(const z of [-.2,0,.2]){rc.set(V(x,floor.y+1,z).applyMatrix4(pm),dn);rc.far=3.5;for(const h of rc.intersectObjects(ms,false)){const y=h.point.clone().applyMatrix4(inv).y;if(y<floor.y+.12){best=Math.max(best,y);break;}}}prof.push(best);}
   sd.forEach((v,q)=>q.side=v);if(prof.filter(y=>y>29).length>prof.length*.8)floor.prof=prof;}catch(e){}
+ /* acabamento da bitácula do modelo: o latão (material próprio do latão da superestrutura) ganha brilho de metal polido, sem
+    escurecer na falta de mapa de ambiente; as esferas compensadoras seguem vermelha (BB) e verde (BE), como nas Kelvin da época.
+    Sobre o capitel fica a alidade: anel de azimute graduado com pínula de fenda à ré, pínula de fio à vante e prisma,
+    que gira com a mira do painel */
+ try{group.updateMatrixWorld(true);const pm=group.parent.matrixWorld,inv=pm.clone().invert(),ms=[];group.traverse(o=>{if(o.isMesh)ms.push(o);});
+  const rc=new T.Raycaster(),dn=V(0,-1,0).transformDirection(pm);let top=null,bx=0,ped=null;
+  /* pedestal da bitácula: a coluna de madeira apoiada no piso da plataforma */
+  for(const o of ms){const bb=new T.Box3().setFromObject(o).applyMatrix4(inv),sz=bb.getSize(V());if(sz.x>.3&&sz.x<.7&&sz.z>.3&&sz.z<.7&&sz.y>.8&&sz.y<1.3&&Math.abs(bb.min.y-floor.y)<.1&&bb.min.x>floor.lip&&(!ped||sz.y>ped.s))ped={x:(bb.min.x+bb.max.x)/2,s:sz.y};}
+  const xa=ped?ped.x-.25:floor.lip+.4,xb=ped?ped.x+.25:floor.lip+2.6;
+  for(let x=xa;x<xb;x+=.01){rc.set(V(x,floor.y+2.4,0).applyMatrix4(pm),dn);const h=rc.intersectObjects(ms,false)[0];if(!h)continue;const y=h.point.clone().applyMatrix4(inv).y;if(y>floor.y+.9&&y<floor.y+1.6&&(!top||y>top.y+.001)){top={y,o:h.object};bx=x;}}
+  if(top){let x0=bx,x1=bx;for(let x=bx;x<bx+.3;x+=.01){rc.set(V(x,floor.y+2.4,0).applyMatrix4(pm),dn);const h=rc.intersectObjects(ms,false)[0];if(h&&h.point.clone().applyMatrix4(inv).y>top.y-.004)x1=x;}
+   const cx=ped?ped.x:(x0+x1)/2,b=top.o.material;if(b&&!Array.isArray(b)&&b.isMeshStandardMaterial&&!b.map){b.color.setHex(0xa77d2c);b.metalness=.38;b.roughness=.36;b.needsUpdate=true;}
+   const brass=new T.MeshStandardMaterial({color:0xb48a3a,metalness:.4,roughness:.32}),dark=new T.MeshStandardMaterial({color:0x2b2218,metalness:.2,roughness:.55}),
+    glass=new T.MeshStandardMaterial({color:0xbcd2de,metalness:.1,roughness:.05,transparent:true,opacity:.35,depthWrite:false});
+   [brass,dark,glass].forEach(m=>{m.clippingPlanes=CLIP;});
+   const R=.105,al=new T.Group();al.position.set(cx,top.y+.006,0);
+   const ring=new T.Mesh(new T.TorusGeometry(R,.007,8,48),brass);ring.rotation.x=PI/2;al.add(ring);
+   const tk=new T.InstancedMesh(new T.BoxGeometry(1,1,1),dark,72),mt=new T.Matrix4(),q=new T.Quaternion(),sc=V();
+   for(let i=0;i<72;i++){const a=i/72*PI*2;q.setFromAxisAngle(V(0,1,0),-a);sc.set(i%9?.012:.02,.003,i%9?.002:.004);mt.compose(V(Math.cos(a)*(R-.004),.0075,Math.sin(a)*(R-.004)),q,sc);tk.setMatrixAt(i,mt);}al.add(tk);
+   const vane=(x,slit)=>{const g=new T.Group();g.position.x=x;const pl=new T.Mesh(new T.BoxGeometry(.004,.07,.03),brass);pl.position.y=.038;g.add(pl);
+    if(slit){const s=new T.Mesh(new T.BoxGeometry(.006,.045,.003),dark);s.position.y=.042;g.add(s);}else{const w=new T.Mesh(new T.BoxGeometry(.0015,.066,.0015),dark);w.position.set(.003,.038,0);g.add(w);}return g;};
+   al.add(vane(R,false),vane(-R,true));const pr=new T.Mesh(new T.BoxGeometry(.02,.02,.02),glass);pr.position.set(-R+.016,.016,0);al.add(pr);
+   group.parent.add(al);KELVIN.alid=al;}}catch(e){console.warn('kelvin binnacle',e);}
  P.bussolaPadrao.av.set(floor.x,floor.y+1,0);
 }
 function kelvinHeight(x,f){
@@ -160,7 +183,7 @@ function kelvinDialog(){
   '</g></svg></div></div></div>'+
   '<section><div class="kvValues">'+
    '<div><span>Magnético</span><b id="kvMag"></b></div><div><span>Verdadeiro</span><b id="kvTrue"></b></div><div><span>Azimute</span><b id="kvAz"></b></div>'+
-  '</div><p>Gire a mira para tomar uma marcação.</p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
+  '</div><p id="kvRel"></p><p class="kvHint">Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).</p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
  document.body.appendChild(box);
  box.querySelector('button').onclick=()=>box.close();
  const card=KELVIN.card=box.querySelector('canvas'),aim=KELVIN.aim=box.querySelector('.kvAim');
@@ -175,12 +198,13 @@ function kelvinDialog(){
  aim.onpointermove=e=>{if(e.pointerId===drag)point(e);};
  aim.onpointerup=aim.onpointercancel=aim.onlostpointercapture=e=>{if(e.pointerId===drag)drag=null;};
  aim.onkeydown=e=>{
-  const step={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];
+  const step=({ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key]||0)*(e.shiftKey&&/Arrow/.test(e.key)?10:1);
   if(!step&&e.key!=='Home'&&e.key!=='End')return;
   e.preventDefault();e.stopPropagation();
   KELVIN.sight=step?bearing(Math.round(KELVIN.sight)+step):e.key==='Home'?0:359;
   kelvinRead();
  };
+ aim.parentNode.addEventListener('wheel',e=>{e.preventDefault();KELVIN.sight=bearing(Math.round(KELVIN.sight)+Math.sign(e.deltaY||e.deltaX)*(e.shiftKey?10:1));kelvinRead();},{passive:false});
  box.addEventListener('close',()=>{drag=null;});
  return box;
 }
@@ -191,13 +215,26 @@ function kelvinOpen(){
  if(!KELVIN.dialog.open)KELVIN.dialog.showModal();
  kelvinRead();
 }
+/* a mira e a alidade seguem o alvo com uma mola curta pelo caminho mais curto (sem dar a volta por 360°) e continuam do ponto em que estão quando o alvo muda no meio do giro */
+function kelvinAimGo(){
+ const k=KELVIN;if(k.shown===undefined){k.shown=k.sight;k.av=0;}
+ const draw=()=>{k.aim.style.transform='rotate('+k.shown.toFixed(2)+'deg)';if(k.alid)k.alid.rotation.y=-k.shown*PI/180;};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){k.shown=k.sight;k.av=0;draw();return;}
+ if(k.araf)return;let last=performance.now();
+ const tick=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;let d=((k.sight-k.shown)%360+540)%360-180;
+  for(let i=0;i<2;i++){const h=dt/2;k.av+=(d*420-k.av*36)*h;k.shown+=k.av*h;d=((k.sight-k.shown)%360+540)%360-180;}
+  if(Math.abs(d)<.05&&Math.abs(k.av)<.5){k.shown=k.sight;k.av=0;k.araf=0;draw();return;}
+  draw();k.araf=requestAnimationFrame(tick);};
+ k.araf=requestAnimationFrame(tick);
+}
 function kelvinRead(){
  const k=KELVIN,t=shipHeading(),m=bearing(t-k.variation),s=k.sight;
  if(t===k.lastT&&s===k.lastS)return;
  k.lastT=t;k.lastS=s;
  k.card.style.transform='rotate('+(-m)+'deg)';
- k.aim.style.transform='rotate('+s+'deg)';
+ kelvinAimGo();
  const set=(selector,value)=>{const el=$(selector);if(el.textContent!==value)el.textContent=value;};
+ const rel=Math.round(bearing(s))%360;set('#kvRel',rel===0?'Marcação relativa: 000° · pela proa':rel===180?'Marcação relativa: 180° · pela popa':'Marcação relativa: '+fullDegrees(rel)+' · '+(rel<180?'por boreste':(360-rel)+'° por bombordo'));
  set('#kvMag',fullDegrees(m));set('#kvTrue',fullDegrees(t));set('#kvAz',fullDegrees(m+s));
  k.aim.setAttribute('aria-valuenow',String(Math.round(s)%360));
  k.aim.setAttribute('aria-valuetext',fullDegrees(m+s)+' · '+quadrant(m+s));
