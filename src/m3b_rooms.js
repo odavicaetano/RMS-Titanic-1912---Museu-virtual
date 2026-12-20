@@ -176,7 +176,6 @@ SETS.tripulacao={n:'Áreas da tripulação — Scotland Road, refeitório e aloj
  const plq=(t1,t2,x,y,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(1.1,.32),new T.MeshStandardMaterial({map:ctex(352,102,(c,w,h)=>{c.fillStyle='#1d2a3a';c.fillRect(0,0,w,h);c.strokeStyle='#c9a24a';c.lineWidth=3;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#f2e8c8';c.textAlign='center';c.font='600 26px Georgia';c.fillText(t1,w/2,40);c.font='18px Georgia';c.fillText(t2,w/2,74);})}));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m);};
  plq('WORKING PASSAGE','corredor de serviço · convés E',-4,1.9,-1.25,0);
  plq('FIREMEN’S MESS','refeitório dos foguistas',-6,2.2,1.25,PI);plq('FIREMEN','alojamento dos foguistas',6,2.2,1.25,PI);
- plq('Escada em espiral','dos foguistas para o túnel (não visitável)',-11.95,1.7,0,PI/2);
  /* refeitório: mesas compridas com bancos fixos, bandejas e canecas esmaltadas, vigias */
  [2.7,4.9].forEach(z=>{stab(g,-6,z,4.2,.8,0xb08a5a);bench(g,-6,z-.65,4,0);bench(g,-6,z+.65,4,PI);for(let i=0;i<6;i++){cyl(.045,.04,.09,km(0xf4f2ea),-7.8+i*.72,.84,z-.18,g,null,10);pc(g,bx(.3,.01,.22),km(0x9a9a92),-7.8+i*.72,.8,z+.12);}});
  [-7.5,-4.5].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,20),mBrass);r.position.set(x,1.6,6.25);g.add(r);const gl=new T.Mesh(new T.CircleGeometry(.17,20),new T.MeshStandardMaterial({color:0xbfd8e8,emissive:0x6a8aa0,emissiveIntensity:.5}));gl.position.set(x,1.6,6.26);gl.rotation.y=PI;g.add(gl);});
