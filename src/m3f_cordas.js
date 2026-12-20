@@ -82,7 +82,7 @@ function strInstrument(cfg){strTex();const g=G(),k=cfg.kL,out=strOutline(cfg.kL,
  const bTop=bridgeZ+bH;[-1.5,-.5,.5,1.5].forEach((q,i)=>{const xb=q*.0112*cfg.kW,xn=q*.0053*cfg.kW,xt=q*.009*cfg.kW,mat=i===0?STRT.silver:STRT.gut,r=(i===0?.00055:.00042-.00004*i)*k;
   const seg=(a,b)=>{const d=b.clone().sub(a),m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),6),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(m);};
   const A=new T.Vector3(xt,tY0,tZ+.004*k),B=new T.Vector3(xb,bridgeY,bTop),C=new T.Vector3(xn,yNut,zNut+.0055*k),D=new T.Vector3(xn*.6,yNut+.02*k,zNut-.002*k);seg(A,B);seg(B,C);seg(C,D);});
- g.userData.rib=rib;g.userData.backZ=-rib-ar*.92;g.userData.len=[-.18*k,yNut+pbL+.03*k];return g;}
+ g.userData.br={y:bridgeY,z:bTop,dxb:.0112*cfg.kW,dxn:.0053*cfg.kW,fbEnd,yNut,zNut:zNut+.0055*k};g.userData.rib=rib;g.userData.backZ=-rib-ar*.92;g.userData.len=[-.18*k,yNut+pbL+.03*k];return g;}
 /* arco: vareta de pau-brasil com curvatura (cambra), cabeça com placa, talão de ébano com olho de madrepérola, virola e crina */
 function strBow(L){strTex();const g=G(),pts=[];for(let i=0;i<=24;i++){const t=i/24;pts.push(new T.Vector3(t*L,-Math.sin(t*Math.PI)*.011*(L/.75)+.003*t,0));}
  const c=new T.CatmullRomCurve3(pts);g.add(new T.Mesh(new T.TubeGeometry(c,60,.0033*(L/.75),8,false),STRT.stick));
@@ -121,25 +121,25 @@ function strBuild(g){const root=G();root.userData.cordas='all';
  /* estantes diante das cadeiras */
  /* estantes diante das cadeiras; os arcos descansam centralizados na régua da estante */
  [[5.05,3.35,-.25,'v1',.75],[5.85,4.95,-.55,'v2',.75],[6.55,3.55,-.1,'vc',.72]].forEach(p=>{const s=strStand(p[3]==='vc'?.95:1.05);s.position.set(p[0],0,p[1]);s.rotation.y=-Math.PI/2+p[2];root.add(s);
-  const desk=s.children[s.children.length-1],b=strBow(p[4]);b.userData.cordas=p[3];b.position.set(-p[4]/2,.006,.026);desk.add(b);});
+  const desk=s.children[s.children.length-1],b=strBow(p[4]);b.userData.cordas=p[3];b.userData.L=p[4];(STR.bows=STR.bows||{})[p[3]]=b;b.position.set(-p[4]/2,.006,.026);desk.add(b);});
  g.add(root);STR.grp=root;
  /* colisão: o visitante não atravessa o conjunto */
  return [4.75,7.95,3.0,5.3];}
 /* ---- modo das cordas: aproximação suave, interface igual à do piano, sair parando ou continuando a música ---- */
 function strGlide(to,ms){const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
  const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);};step();}
-function strEnter(role){if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};
+function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();
  if(!S.fp){const s=SETS.recepcao;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
 
  S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();
  const O=SETS.recepcao.O,eye=new T.Vector3(O.x+4.15,O.y,O.z+2.55),tg=new T.Vector3(O.x+6.35,O.y+.75,O.z+4.0),d=tg.clone().sub(eye);
  F.fovT=cam.aspect<.85?70:cam.aspect<1.2?60:52;strGlide({p:eye,yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(tg.y-(O.y+1.62),Math.hypot(d.x,d.z))},850);strUI();trkUI();}
-function strExit(quiet,keep){if(!S.strLock)return;cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
+function strExit(quiet,keep){if(!S.strLock)return;if(STR.bow&&typeof arcoExit==='function')arcoExit(true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
  const p=STR.prev;if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 const STR_FORMS=[['violino','Violino solo'],['violoncelo','Violoncelo solo'],['cordas','Conjunto de cordas']];
 function strPlaying(){return MUS.state!=='idle'&&MUS.inst!=='piano';}
-function strUI(){const u=PNO.ui;if(!S.strLock||!u)return;clearTimeout(PNO.uiT);u.classList.remove('inv');u.classList.add('plm');u.innerHTML=trkPlayer('cordas',STR.songId,'Conjunto de cordas · dois violinos e violoncelo');u.classList.add('show');}
+function strUI(){const u=PNO.ui;if(!S.strLock||!u)return;if(STR.bow&&typeof arcoUI==='function'){arcoUI();return;}u.classList.remove('arc');clearTimeout(PNO.uiT);u.classList.remove('inv');u.classList.add('plm');u.innerHTML=trkPlayer('cordas',STR.songId,'Conjunto de cordas · dois violinos e violoncelo')+(typeof arcoBowsRow==='function'?arcoBowsRow():'');u.classList.add('show');}
 function strPlay(){STR.form='cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;trkPlay(STR.songId,STR.form,{});}
 /* toque num instrumento enquanto no modo: escolhe a formação correspondente */
 const _sr=new T.Raycaster(),_sn=new T.Vector2();
@@ -149,6 +149,6 @@ function strTap(){/* toque nos instrumentos com o player aberto: sem efeito (sem
   if(k==='play')strPlay();else if(k==='pause')trkPause();else if(k==='out')strExit();else if(k==='outk')strExit(false,true);});
  ui.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.s)return;const was=MUS.state==='playing'&&MUS.inst!=='piano';
   if(t.dataset.s==='song'){STR.songId=t.value;if(strPlaying())trkStop();if(was)strPlay();}else if(t.dataset.s==='form'){STR.form=t.value;if(was)trkPlay(STR.songId,STR.form,{});else if(strPlaying())trkStop();}strUI();});},0);}
-window.addEventListener('keydown',e=>{if(S.strLock&&e.key==='Escape'){strExit(false,true);e.preventDefault();e.stopImmediatePropagation();}},true);
+window.addEventListener('keydown',e=>{if(S.strLock&&e.key==='Escape'){if(STR.bow)arcoExit();else strExit(false,true);e.preventDefault();e.stopImmediatePropagation();}},true);
 /* instala o conjunto na sala de recepção */
 enrich('recepcao',(g,s)=>{const blk=strBuild(g);(s.surf.blk=s.surf.blk||[]).push(blk);});

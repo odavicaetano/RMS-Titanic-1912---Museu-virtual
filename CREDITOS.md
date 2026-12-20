@@ -117,3 +117,6 @@ Interiores da sala de cartas e da sala de navegação, telefones, chave das port
 
 ## Amostras do violino e violoncelo (v45)
 FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleção de notas individuais. Créditos e licenças em [assets/audio/strings/LICENSE.md](assets/audio/strings/LICENSE.md). As articulações e a expressão são estimadas pelo motor do museu a partir dos eventos de notas disponíveis.
+
+- Tocar com o arco (violino 1, violino 2 e violoncelo da sala de recepção): interação do museu. O arco sai da estante e pousa sobre as cordas; arrastar passa o arco. Melodia guiada usa a parte de cada instrumento do arranjo do conjunto; modo livre em primeira posição (corda solta e quatro dedos). Som com as mesmas amostras gravadas das cordas, sustentadas em laço. Não reproduz técnica real de arco nem afinação temperada de um violinista.
+- Explodido: os triângulos que cruzavam os planos de separação das peças do modelo são cortados no plano ao carregar, para a separação ficar reta.
