@@ -595,6 +595,43 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
    add('ancora',g,{ex:V(0,0,s*46),layer:'ext'});GLX.anc.push({g:g,a:a,ch:ch,s:s,H:Hh.clone(),A0:P0.clone(),Ao:P0.clone().addScaledVector(dir,-(tO+.5)),A1:V(Hh.x,Hh.y-1,s*(Math.abs(Hh.z)+.8)),q0:new T.Quaternion(),q1:q1,len:P0.distanceTo(Cr)});}catch(e){console.warn('ancora',e);}});
   if(!GLX.anc.length)GLX.anc=null;}
  mkI('superestrutura','super',null,{ex:V(0,34.5,0),shell:true,layer:'super'});
+/* explodido: o modelo foi dividido em peças triângulo a triângulo (pelo centro de cada triângulo: acima de um plano horizontal vai para a
+   superestrutura; abaixo, para o convés e as metades do casco, que por sua vez se dividem no plano de simetria). Triângulos que cruzavam esses
+   planos ficavam inteiros de um lado e, com as peças afastadas, viravam dentes de serra. Aqui cada um é cortado exatamente no plano e cada pedaço
+   vai para a peça do seu lado: o corte fica reto. Roda uma vez, ao carregar. */
+{const NR=k=>root.getObjectByName('G_'+k),grp={super:NR('super'),hdeck:NR('hdeck'),hullS:NR('hullS'),hullP:NR('hullP')};
+ if(grp.super&&grp.hullP&&grp.hullS){root.updateMatrixWorld(true);const RI=new T.Matrix4().copy(root.matrixWorld).invert(),rl=o=>new T.Matrix4().multiplyMatrices(RI,o.matrixWorld);
+ const nf=A=>!A.normalized?1:A.array instanceof Int16Array?1/32767:A.array instanceof Int8Array?1/127:A.array instanceof Uint16Array?1/65535:A.array instanceof Uint8Array?1/255:1;
+ const meshesOf=k=>{const L=[];if(grp[k])grp[k].traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh&&!m.isInstancedMesh&&!Array.isArray(m.material))L.push(m);});return L;};
+ /* planos medidos: maior centro abaixo e menor centro acima */
+ const v=new T.Vector3();let yS=1e9,yH=-1e9,zP=-1e9,zS=1e9;
+ const scan=(k,f)=>meshesOf(k).forEach(m=>{const ge=m.geometry,p=ge.attributes.position,ix=ge.index,n=(ix?ix.count:p.count)/3,M=rl(m);for(let t=0;t<n;t++){let cx=0,cy=0,cz=0;for(let j=0;j<3;j++){v.fromBufferAttribute(p,ix?ix.getX(t*3+j):t*3+j).applyMatrix4(M);cx+=v.x;cy+=v.y;cz+=v.z;}f(cx/3,cy/3,cz/3);}});
+ scan('super',(x,y)=>{if(y<yS)yS=y;});['hdeck','hullP','hullS'].forEach(k=>scan(k,(x,y,z)=>{if(y>yH)yH=y;if(k==='hullP'&&z>zP)zP=z;if(k==='hullS'&&z<zS)zS=z;}));
+ const Y=yS>yH?(yS+yH)/2:24.33,Z=zS>zP?(zS+zP)/2:0;
+ /* corte de um polígono por um plano (Sutherland–Hodgman), com interpolação de todos os atributos */
+ const cut=(poly,d)=>{const A=[],B=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],dp=d(p),dq=d(q);if(dp>=0)A.push(p);else B.push(p);
+   if((dp>=0)!==(dq>=0)){const t=dp/(dp-dq),r={};for(const nm in p)r[nm]=p[nm].map((x,j)=>x+(q[nm][j]-x)*t);A.push(r);B.push(r);}}return [A,B];};
+ const bucket=new Map();let nCut=0;
+ const toGroup=(nm,k)=>{const o=grp[k];const M=new T.Matrix4().copy(rl(o)).invert();return M;};
+ ['super','hdeck','hullP','hullS'].forEach(k=>meshesOf(k).forEach(m=>{const ge=m.geometry,names=Object.keys(ge.attributes),p=ge.attributes.position,ix=ge.index,n=(ix?ix.count:p.count)/3,M=rl(m),NM=new T.Matrix3().getNormalMatrix(M);
+  const bb=new T.Box3().setFromBufferAttribute(p).applyMatrix4(M),hull=k==='hullP'||k==='hullS';if(!(bb.min.y<Y&&bb.max.y>Y)&&!(hull&&bb.min.z<Z&&bb.max.z>Z))return;
+  const keep={};names.forEach(nm=>keep[nm]=[]);let changed=false;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),nrm=new T.Vector3();
+  const get=i=>{const r={};names.forEach(nm=>{const A=ge.attributes[nm],f=nf(A),o=[];const G4=['getX','getY','getZ','getW'];for(let j=0;j<A.itemSize;j++)o.push(A[G4[j]](i)*f);r[nm]=o;});r._w=new T.Vector3().fromArray(r.position).applyMatrix4(M).toArray();return r;};
+  const emit=(D,poly,world)=>{for(let i=1;i+1<poly.length;i++)[poly[0],poly[i],poly[i+1]].forEach(q=>names.forEach(nm=>{if(world&&nm==='position')D[nm].push(...q._w);else if(world&&nm==='normal'){const w=new T.Vector3().fromArray(q[nm]).applyMatrix3(NM).normalize();D[nm].push(w.x,w.y,w.z);}else D[nm].push(...q[nm]);}));};
+  for(let t=0;t<n;t++){const tri=[0,1,2].map(j=>get(ix?ix.getX(t*3+j):t*3+j));
+   const ys=tri.map(q=>q._w[1]-Y),zs=tri.map(q=>q._w[2]-Z),crossY=Math.min(...ys)<-1e-4&&Math.max(...ys)>1e-4,crossZ=hull&&Math.min(...zs)<-1e-4&&Math.max(...zs)>1e-4;
+   if(!crossY&&!crossZ){emit(keep,tri,false);continue;}
+   changed=true;nCut++;a.fromArray(tri[0]._w);b.fromArray(tri[1]._w);c.fromArray(tri[2]._w);nrm.subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize();
+   let pieces=[];if(crossY){const [up,dn]=cut(tri,q=>q._w[1]-Y);if(up.length>2)pieces.push([up,'super']);if(dn.length>2)pieces.push([dn,k==='super'?(grp.hdeck&&Math.abs(nrm.y)>.7?'hdeck':'hull'):(k==='super'?'hull':k)]);}
+   else pieces.push([tri,k]);
+   const out=[];pieces.forEach(([poly,g])=>{if(g==='hull'||g==='hullP'||g==='hullS'){if(poly.some(q=>q._w[2]-Z>1e-4)&&poly.some(q=>q._w[2]-Z<-1e-4)){const [s,pp]=cut(poly,q=>q._w[2]-Z);if(s.length>2)out.push([s,'hullS']);if(pp.length>2)out.push([pp,'hullP']);}
+     else out.push([poly,g==='hull'?(poly.reduce((s,q)=>s+q._w[2],0)/poly.length<Z?'hullP':'hullS'):g]);}else out.push([poly,g]);});
+   out.forEach(([poly,g])=>{if(g===k){emit(keep,poly,false);return;}const key=g+'|'+m.material.uuid;let o=bucket.get(key);if(!o){o={g,mat:m.material,names,sz:{},A:{},src:m};names.forEach(nm=>{o.A[nm]=[];o.sz[nm]=ge.attributes[nm].itemSize;});bucket.set(key,o);}emit(o.A,poly,true);});}
+  if(!changed)return;const g2=new T.BufferGeometry();names.forEach(nm=>g2.setAttribute(nm,new T.Float32BufferAttribute(keep[nm],ge.attributes[nm].itemSize)));g2.computeBoundingSphere();m.geometry=g2;}));
+ bucket.forEach(o=>{const G2=grp[o.g];if(!G2||!o.A.position.length)return;const g2=new T.BufferGeometry();o.names.forEach(nm=>g2.setAttribute(nm,new T.Float32BufferAttribute(o.A[nm],o.sz[nm])));g2.computeBoundingSphere();
+  const mm=new T.Mesh(g2,o.mat);mm.name=o.src.name+'_corte';mm.userData.noEdge=true;mm.castShadow=o.src.castShadow;mm.receiveShadow=o.src.receiveShadow;
+  new T.Matrix4().copy(rl(G2)).invert().decompose(mm.position,mm.quaternion,mm.scale);G2.add(mm);});
+ window.__seams={cortados:nCut,Y:+Y.toFixed(3),Z:+Z.toFixed(3)};}}
  {const g=G();add('bote',g,{ex:V(0,34.5,0),shell:true,layer:'super'});GLX.boats=[];for(let i=0;i<16;i++){const n=N('boat'+i);if(n){n.traverse(m=>{if(m.isMesh){const c=m.material.clone();c.userData.win=false;if(c.emissive){c.emissive.setRGB(0,0,0);c.emissiveIntensity=1;}m.material=c;}});put(g,'boat'+i);}GLX.boats.push(n||null);}}
  FX=[61,27.5,-6.5,-40.5];[55.3,21,-13,-47].forEach((tx,i)=>{const it=mkI(i<3?'chamine':'chamine4','fun'+(i+1),V(FX[i],34.3,0),{ex:V(0,56,0),shell:true,layer:'super'});it.r0=0;funnelTops.push(V(tx,50.6,0));});
  {const g=G(),it=add('mastro',g,{ex:V(0,26,0),shell:true,layer:'super'});it.r0=0;[['mastF',98.9],['mastM',-78.4]].forEach(q=>{const p=G();p.position.set(q[1],24.3,0);g.add(p);put(p,q[0]);});const rg=G();g.add(rg);put(rg,'rig');add('antena',G(),{shell:true,layer:'super'});}
@@ -3068,7 +3105,7 @@ let flT=0;function flash(t){const w=$('#where small');if(!w)return;w.textContent
 function select(ids,focus){S.sel=ids;applyLook();if(ids.length){openTab('ficha');if(focus){const p=P[ids[0]];fly({t:root.localToWorld(anchor(p)),r:Math.max(p.r,rFor(p.r*.5)*.55)},800);}}else if(S.tab==='ficha'){hist.length=0;closeSheet();}}
 /* explodido: o modelo divide o casco em duas metades e o convés superior; pedaços da amurada branca e lascas do casco na roda de proa
    ficaram nas peças erradas e, separados, aparecem como recortes serrilhados. Somem enquanto o navio está explodido. */
-let _exFr=null;function exFrag(){if(!_exFr){_exFr=[];items.forEach(it=>{if(it.id!=='casco')return;it.o.traverse(m=>{if(!m.isMesh)return;const n=(m.material&&m.material.name)||'',hd=/hdeck/.test(m.name);if((!hd&&/^edge_color/.test(n))||(hd&&/^distortfin/.test(n)))_exFr.push(m);});});}const v=S.ex<.04;_exFr.forEach(m=>m.visible=v);}
+let _exFr=null;function exFrag(){if(!_exFr){_exFr=[];items.forEach(it=>{if(it.id!=='casco')return;it.o.traverse(m=>{if(!m.isMesh)return;const n=(m.material&&m.material.name)||'',hd=/hdeck/.test(m.name);if(hd&&/^distortfin/.test(n))_exFr.push(m);});});}const v=S.ex<.04;_exFr.forEach(m=>m.visible=v);}
 function anchor(p){const v=p.av.clone();if(p.it)v.addScaledVector(p.it.ex,S.ex);return v;}
 function goto(id,room){const p=P[id];if(!p)return;
  /* instalações técnicas já navegáveis: busca direta, sem abrir o corte como destino. */
