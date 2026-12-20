@@ -118,7 +118,7 @@ function rFor(span){return Math.max(span*.5/hTan(),span*.9);}
 function fly(o,ms){zoomCancel();tween={f:{t:C.t.clone(),th:C.th,ph:C.ph,r:C.r},to:{t:o.t||C.t.clone(),th:o.th===undefined?C.th:o.th,ph:o.ph===undefined?C.ph:o.ph,r:o.r||C.r},k:0,ms:ms||900};
  let d=tween.to.th-tween.f.th;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;tween.to.th=tween.f.th+d;}
 /* dentro dos ambientes (caminhada), a roda e a pinça mudam a lente: aproxima objetos sem precisar andar até eles */
-F.fovT=40;F.fov=40;function fpZoom(k){F.fovT=Math.max(9,Math.min(62,F.fovT*k));}
+F.fovT=40;F.fov=40;function fpZoom(k){F.fovT=Math.max(9,Math.min(S.strLock?90:62,F.fovT*k));}
 function camUpdate(dt){
  {const tf=S.fp?F.fovT:40;F.fov+=(tf-F.fov)*(1-Math.exp(-Math.min(dt,.1)*8));if(Math.abs(cam.fov-F.fov)>.005){cam.fov=F.fov;cam.updateProjectionMatrix();}}
  if(S.fp){if(F.ys===undefined||Math.abs(F.p.y-F.ys)>1.6||(!S.visit&&S.walk!=='ponte'))F.ys=F.p.y;else F.ys+=(F.p.y-F.ys)*Math.min(1,dt*12);const ey=F.ys;cam.position.set(F.p.x,ey+1.62,F.p.z);const cp=Math.cos(F.pitch),tg=V(F.p.x-Math.sin(F.yaw)*cp,ey+1.62+Math.sin(F.pitch),F.p.z-Math.cos(F.yaw)*cp);if(!S.visit){root.updateMatrixWorld(true);cam.position.applyMatrix4(root.matrixWorld);tg.applyMatrix4(root.matrixWorld);}cam.lookAt(tg);return;}
@@ -1091,9 +1091,10 @@ function animate(dt,time){const run=S.run;bergFadeStep(dt);
 const VO={x:0,y:0,tx:0,ty:0,snap:true};
 function voApply(){const w=window.innerWidth,h=window.innerHeight;if(Math.abs(VO.x)<.5&&Math.abs(VO.y)<.5)cam.clearViewOffset();else cam.setViewOffset(w,h,VO.x,VO.y,w,h);}
 function voStep(dt){if(VO.x===VO.tx&&VO.y===VO.ty)return;const k=1-Math.exp(-Math.min(dt,.1)/.12);VO.x+=(VO.tx-VO.x)*k;VO.y+=(VO.ty-VO.y)*k;if(Math.abs(VO.tx-VO.x)<.5&&Math.abs(VO.ty-VO.y)<.5){VO.x=VO.tx;VO.y=VO.ty;}voApply();}
-function resize(){const w=window.innerWidth,h=window.innerHeight;if(S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
+function resize(){const w=window.innerWidth,h=window.innerHeight;if(S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();if(S.strLock&&STR.view)strResize();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
  /* deslocamento da vista quando o painel abre: só define o alvo; voStep leva a câmera até lá aos poucos */
  if(!S.zen&&S.tab&&sheet.classList.contains('show')&&!S.fp){const r=sheet.getBoundingClientRect();if(r.width<w*.7){VO.tx=r.width/2;VO.ty=0;}else{VO.tx=0;VO.ty=Math.min(r.height,h*.5)/2;}}else{VO.tx=0;VO.ty=0;}
+ if(trkLocked())musicFrame();
  if(S.fp||VO.snap){VO.x=VO.tx;VO.y=VO.ty;VO.snap=false;}voApply();
  cam.updateProjectionMatrix();}
 window.addEventListener('resize',resize);

@@ -2,6 +2,18 @@
 (function(){
 'use strict';
 const catalog={
+ "Reproduzir músicas": ["Play music", "Reproducir música", "Seinn ceol"],
+ "Reprodutor": ["Player", "Reproductor", "Seinnteoir"],
+ "Acompanhado": ["Guided", "Acompañado", "Le tionlacan"],
+ "Livre": ["Free play", "Libre", "Saor"],
+ "No seu tempo": ["At your pace", "A tu ritmo", "Ar do luas féin"],
+ "No ritmo": ["On the beat", "Al compás", "Leis an mbuille"],
+ "Violino 1": ["Violin 1", "Violín 1", "Veidhlín 1"],
+ "Violino 2": ["Violin 2", "Violín 2", "Veidhlín 2"],
+ "Tocar com o arco": ["Play with the bow", "Tocar con el arco", "Seinn leis an mbogha"],
+ "Sem parte para este instrumento": ["No part for this instrument", "Sin parte para este instrumento", "Níl páirt ag an uirlis seo"],
+ "Sair": ["Exit", "Salir", "Scoir"],
+ "Sair (a música continua)": ["Exit and keep listening", "Salir y seguir escuchando", "Scoir agus lean ag éisteacht"],
  "Digite seu nome": [
   "Enter your name",
   "Escribe tu nombre",

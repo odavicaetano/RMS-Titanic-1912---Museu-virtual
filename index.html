@@ -2045,9 +2045,9 @@ function pianoNote(m,at,dest,vg){if(!S.snd||!ac())return;const a=AC,t=at!=null?M
  ui.addEventListener('pointerdown',e=>e.stopPropagation());ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;
   if(k==='go')pianoEnter(PNO.last);else if(k==='x'){ui.classList.remove('show');}else if(k==='out')pianoExit();else if(k==='outk'){pianoExit(false,true);trkUI();}else if(k==='play')pianoSongPlay();else if(k==='pause')pianoSongPause();});
  ui.addEventListener('change',e=>{if(e.target.matches('[data-p="choose"]')){const playing=PNO.songPlaying;pianoSongStop();PNO.songId=e.target.value;pianoUI('lock');if(playing)pianoSongPlay();}});}
-function pianoUI(mode){const u=PNO.ui;clearTimeout(PNO.uiT);if(!mode){u.classList.remove('show');return;}u.classList.toggle('inv',mode==='invite');if(mode!=='lock')u.classList.remove('pr-run');u.classList.toggle('plm',mode!=='invite');
+function pianoUI(mode){const u=PNO.ui;clearTimeout(PNO.uiT);if(!mode){u.classList.remove('show','music');VO.tx=VO.ty=0;return;}u.classList.toggle('inv',mode==='invite');if(mode==='invite')u.classList.remove('plm','arc','music');
  if(mode==='invite'){u.innerHTML='<button data-p="go"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:6px"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Tocar o piano</button><button class="sec" data-p="x" aria-label="Fechar">✕</button>';PNO.uiT=setTimeout(()=>{if(!S.pianoLock)u.classList.remove('show');},12000);}
- else{u.classList.add('plm');u.innerHTML=trkPlayer('piano',PNO.songId,'')+(typeof pracRow==='function'?pracRow():'');u.classList.toggle('pr-run',typeof PRAC!=='undefined'&&PRAC.run);}
+ else musicPanel('piano',PNO.songId);
  u.classList.add('show');}
  /* nota → [malha, índice] para o teclado do computador */
 function pianoFind(a,m){for(const o of a.userData.keys){const L=o.userData.pkey;for(let i=0;i<L.length;i++)if(L[i][0]===m)return [o,i];}return null;}
@@ -2061,23 +2061,27 @@ function pianoCam(){const a=PNO.cur;if(!a)return;a.updateMatrixWorld(true);
  const ey=portrait?1.36:1.28,eye=a.localToWorld(new T.Vector3(0,ey,.235+dz)),fr=new T.Vector3(0,0,1).transformDirection(a.matrixWorld);
  F.p.set(eye.x,eye.y-1.62,eye.z);F.ys=F.p.y;F.yaw=Math.atan2(fr.x,fr.z);F.pitch=Math.atan2(.76-ey,dz);F.fovT=fov;}
  function pianoEnter(a){if(!a||S.pianoLock)return;PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
- if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');trkUI();}
-function pianoExit(quiet,keep){if(!S.pianoLock)return;if(typeof pracStop==='function')pracStop();if(!keep)pianoSongStop();S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
+ if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.assisted=false;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');trkUI();}
+function pianoExit(quiet,keep){if(!S.pianoLock)return;if(!keep||PNO.assisted)pianoSongStop();PNO.acts.clear();PNO.assisted=false;S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
  if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 /* toque/arrasto nas teclas enquanto travado */
 const _pr=new T.Raycaster(),_pn=new T.Vector2();
 function pianoRay(e){const r=cv.getBoundingClientRect();_pn.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_pr.setFromCamera(_pn,cam);const h=_pr.intersectObjects(PNO.cur.userData.keys,false)[0];return h&&h.instanceId!==undefined?[h.object,h.instanceId]:null;}
 /* multitoque: cada dedo (pointerId) controla a sua tecla; uma tecla já sob outro dedo não é tocada de novo */
 PNO.acts=new Map();const pnoHeld=(key,id)=>{for(const [i,k] of PNO.acts)if(i!==id&&k===key)return true;return false;};
-cv.addEventListener('pointerdown',e=>{if(!S.pianoLock)return;const k=pianoRay(e),key=k?k[0].uuid+k[1]:null;const held=key&&pnoHeld(key,e.pointerId);PNO.acts.set(e.pointerId,key);if(k&&!held){pianoHit(k[0],k[1],true);if(typeof pracKey==='function')pracKey(k);}});
-cv.addEventListener('pointermove',e=>{if(!S.pianoLock||!PNO.acts.has(e.pointerId))return;const A=PNO.acts.get(e.pointerId),k=pianoRay(e);const key=k?k[0].uuid+k[1]:null;if(key&&key!==A){PNO.acts.set(e.pointerId,key);if(!pnoHeld(key,e.pointerId)){pianoHit(k[0],k[1],true);if(typeof pracKey==='function')pracKey(k);}}});
+cv.addEventListener('pointerdown',e=>{if(!S.pianoLock)return;const k=pianoRay(e),key=k?k[0].uuid+k[1]:null;const held=key&&pnoHeld(key,e.pointerId);PNO.acts.set(e.pointerId,key);if(k&&!held){pianoHit(k[0],k[1],true);}});
+cv.addEventListener('pointermove',e=>{if(!S.pianoLock||!PNO.acts.has(e.pointerId))return;const A=PNO.acts.get(e.pointerId),k=pianoRay(e);const key=k?k[0].uuid+k[1]:null;if(key&&key!==A){PNO.acts.set(e.pointerId,key);if(!pnoHeld(key,e.pointerId)){pianoHit(k[0],k[1],true);}}});
 ['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,e=>{PNO.acts.delete(e.pointerId);}));
 /* teclado do computador */
 const PKM={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16};
 window.addEventListener('keydown',e=>{if(!S.pianoLock)return;if(e.target&&e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
- if(k==='escape'){pianoExit();e.preventDefault();e.stopImmediatePropagation();return;}
- if(k===' '&&typeof PRAC!=='undefined'&&PRAC.run&&PRAC.mode==='ritmo'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)pracTap();return;}
- if(PKM[k]!==undefined){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const r=pianoFind(PNO.cur,60+12*PNO.oct+PKM[k]);if(r){pianoHit(r[0],r[1],true);if(typeof pracKey==='function')pracKey(r);}}},true);
+ if(k==='escape'){
+  const p=PNO.ui.querySelector('.pl-song-picker');
+  if(p?.querySelector('[aria-expanded="true"]'))trkMenuOpen(p,false,true);else pianoExit();e.preventDefault();e.stopImmediatePropagation();return;}
+ if(PNO.assisted&&(k===' '||PKM[k]!==undefined)){
+  if(k===' '&&(!MUS.guide||MUS.state!=='playing'||e.target.closest?.('.pl-song-list'))&&e.target.closest?.('button'))return;
+  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)beatTap();return;}
+ if(PKM[k]!==undefined){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const r=pianoFind(PNO.cur,60+12*PNO.oct+PKM[k]);if(r){pianoHit(r[0],r[1],true);}}},true);
 window.addEventListener('keyup',e=>{if(S.pianoLock&&PKM[e.key.toLowerCase()]!==undefined)e.stopImmediatePropagation();},true);
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-piano]');if(b){e.preventDefault();const s=S.visit&&SETS[S.visit];let a=null;if(s&&s.g)s.g.traverse(o=>{if(o.userData.keys)a=o;});if(a)pianoEnter(a);}});
 /* ---- modo contemplação: esconde toda a interface e deixa só o navio ----
@@ -2175,13 +2179,13 @@ function pianoTimedNotes(song){
  }
  return events;
 }
-function pianoSongPlay(){if(typeof pracStop==="function")pracStop();if(!PNO.cur)return;if(MUS.inst==='piano'&&MUS.state==='paused'&&MUS.song===PNO.songId){MUS.grp=PNO.cur;trkResume();return;}if(MUS.state==='playing'&&MUS.inst==='piano'&&MUS.song===PNO.songId)return;trkPlay(PNO.songId,'piano',{grp:PNO.cur});}
+function pianoSongPlay(){if(!PNO.cur)return;if(MUS.inst==='piano'&&MUS.state==='paused'&&MUS.song===PNO.songId){MUS.grp=PNO.cur;trkResume();return;}if(MUS.state==='playing'&&MUS.inst==='piano'&&MUS.song===PNO.songId)return;trkPlay(PNO.songId,'piano',{grp:PNO.cur,assist:PNO.assisted?'p':null});}
 
 /* ===== MÓDULO 3e — música: motor compartilhado (piano e cordas), síntese de cordas, arranjo e mini player =====
    O tempo da música é o relógio do próprio áudio (AudioContext.currentTime): quando a página vai para segundo plano e o áudio é
    suspenso, a música congela no ponto exato e continua dali ao voltar, sem notas acumuladas. Pausa manual nunca é retomada sozinha.
    Uma faixa por vez; ao terminar, para e libera os recursos (sem repetir, sem tocar a próxima). */
-const MUS={state:'idle',song:null,inst:'piano',ev:[],ix:0,t0:0,pos:0,dur:0,token:0,tm:0,vol:.8,bus:null,voices:[],grp:null,name:'',
+const MUS={state:'idle',song:null,inst:'piano',ev:[],ix:0,t0:0,pos:0,dur:0,token:0,tm:0,vol:.8,bus:null,voices:[],grp:null,name:'',assist:null,guide:null,
  INST:{piano:'Piano',violino:'Violino solo',violoncelo:'Violoncelo solo',cordas:'Conjunto de cordas'}};
 function trkBus(){if(!ac())return null;if(!MUS.bus){MUS.bus=AC.createGain();MUS.bus.gain.value=MUS.vol;MUS.bus.connect(bus());}return MUS.bus;}
 function trkSetVol(v){MUS.vol=Math.max(0,Math.min(1,v));if(MUS.bus&&AC&&!MUS.dismissed)MUS.bus.gain.setTargetAtTime(MUS.vol,AC.currentTime,.05);}
@@ -2189,7 +2193,7 @@ function trkRestoreGain(){if(!MUS.dismissed)return;clearTimeout(MUS.dismissTimer
 /* Pausa com fade de 380 ms, mantendo a posição; só a saída explícita permite música em segundo plano. */
 function trkDismiss(){const active=MUS.state!=='idle'&&(S.pianoLock?MUS.inst==='piano':S.strLock&&MUS.inst!=='piano');
  if(active){if(MUS.state==='loading'){trkStop();}else{
-  if(MUS.state==='playing'){MUS.pos=trkNow();MUS.state='paused';MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;}
+  if(MUS.state==='playing'){MUS.hold=AC.currentTime-MUS.t0;MUS.pos=trkNow();MUS.state='paused';MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;}
   MUS.dismissed=true;clearTimeout(MUS.dismissTimer);
   if(AC&&MUS.bus){const p=MUS.bus.gain,t=AC.currentTime;if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t);else{const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t);}p.linearRampToValueAtTime(0,t+.38);}
   const tok=MUS.token;MUS.dismissTimer=setTimeout(()=>{if(MUS.dismissed&&tok===MUS.token)trkSilence();},420);
@@ -2245,7 +2249,7 @@ function strSynthNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const f
  try{if(!_bowNoise){const L=a.sampleRate*.25|0,b=a.createBuffer(1,L,a.sampleRate),q=b.getChannelData(0);for(let i=0;i<L;i++)q[i]=Math.random()*2-1;_bowNoise=b;}
   const ns=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain();ns.buffer=_bowNoise;nf.type='bandpass';nf.frequency.value=Math.min(5000,f*2.5);nf.Q.value=.9;
   ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(lvl*.05,t+.03);ng.gain.exponentialRampToValueAtTime(.0001,t+.22);ns.connect(nf);nf.connect(ng);ng.connect(dest);ns.start(t);ns.stop(t+.24);}catch(_){}
- MUS.voices.push({g:g,end:end});}
+ MUS.voices.push({g,end,role});}
 /* ---- sampled strings: selected FluidR3 single-note MP3s + bow-like phrasing.
    Loaded only for string tracks; the piano's synthesis and events remain unchanged.
    Attribution: assets/audio/strings/LICENSE.md. */
@@ -2295,26 +2299,86 @@ function strNote(role,m,at,dur,dest,phr){const a=AC;if(!a||!dest)return;const in
  // Position the two violinists apart without widening either solo unnaturally.
  if(a.createStereoPanner){const pan=a.createStereoPanner();pan.pan.value=MUS.inst==='cordas'?(vc?.18:v2?.26:-.26):0;g.connect(pan);pan.connect(dest);}else g.connect(dest);
  try{send.gain.value=vc?.38:.32;g.connect(send);send.connect(strRoom(dest));}catch(_){}
- src.start(t,offset);src.stop(end+.01);MUS.voices.push({g,end:end+.01});}
+ src.start(t,offset);src.stop(end+.01);MUS.voices.push({g,end:end+.01,role});}
 /* ---- reprodução ---- */
+function trkMuteRole(role){
+ if(!AC)return;
+ const t=AC.currentTime;
+ for(const v of MUS.voices)if(v.role===role&&v.end>t){
+  v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,.025);
+ }
+}
 function trkSilence(){if(!AC)return;const now=AC.currentTime;MUS.voices.forEach(v=>{if(v.end<=now)return;try{v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,.04);}catch(_){}});MUS.voices=[];
  PNO.voices.forEach(v=>{if(v.end<=now||!v.mus)return;try{v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,.02);}catch(_){}});}
-function trkStop(){trkRestoreGain();MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;if(MUS.state!=='idle')trkSilence();MUS.state='idle';MUS.pos=0;MUS.ix=0;MUS.ev=[];MUS.song=null;trkUI();}
-function trkPause(){if(MUS.state!=='playing')return;MUS.pos=trkNow();MUS.state='paused';MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;trkSilence();trkUI();}
-function trkResume(){if(MUS.state!=='paused'||!trkBus())return;trkRestoreGain();MUS.state='playing';MUS.t0=AC.currentTime-MUS.pos+.06;MUS.ix=MUS.ev.findIndex(e=>e[0]/1000>=MUS.pos);if(MUS.ix<0)MUS.ix=MUS.ev.length;trkTick(++MUS.token);trkUI();}
-async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound');return;}const busN=trkBus();if(!busN){trkMusicError('audio');return;}const unlock=AC.state==='running'?Promise.resolve():AC.resume().catch(()=>{});trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.name=trkSongName(id);trkUI();
+function trkStop(){
+ trkRestoreGain();MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;
+ if(MUS.state!=='idle')trkSilence();
+ beatHide();MUS.guide=null;MUS.assist=null;
+ MUS.state='idle';MUS.pos=0;MUS.hold=null;MUS.ix=0;MUS.ev=[];MUS.song=null;MUS.dur=0;trkUI();
+}
+function trkPause(){
+ if(MUS.state!=='playing')return;
+ // Conservar também a antecipação da primeira nota, antes do zero.
+ MUS.hold=AC.currentTime-MUS.t0;MUS.pos=trkNow();MUS.state='paused';MUS.token++;
+ clearTimeout(MUS.tm);MUS.tm=0;beatHide();trkSilence();trkUI();
+}
+function trkResume(){
+ if(MUS.state!=='paused'||!trkBus())return;
+ trkRestoreGain();MUS.state='playing';
+ const pos=MUS.hold??MUS.pos;
+ MUS.t0=AC.currentTime-pos+.06;
+ MUS.ix=MUS.ev.findIndex(e=>e[0]/1000>=pos);if(MUS.ix<0)MUS.ix=MUS.ev.length;
+ const token=++MUS.token;
+ if(MUS.guide){
+  const cue=MUS.guide.cues[MUS.guide.next];
+  if(cue&&cue.played&&cue.time/1000>pos)beatSound(cue);
+  beatStart();
+ }
+ trkTick(token);trkUI();
+}
+async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound');return;}const busN=trkBus();if(!busN){trkMusicError('audio');return;}const unlock=AC.state==='running'?Promise.resolve():AC.resume().catch(()=>{});trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.assist=opt.assist||null;MUS.name=trkSongName(id);trkUI();
  let ev=null;try{ev=await trkEvents(id);}catch(e){console.warn('Partitura indisponível',e);}if(tok!==MUS.token)return;if(!ev){trkStop();trkMusicError('score');return;}await unlock;if(tok!==MUS.token)return;if(AC.state!=='running'){trkStop();trkMusicError('audio');return;}
  /* piano: eventos como estão; cordas: notas com duração por linha, juntas numa lista [s, nota, duração, papel] */
  let list;if(inst==='piano')list=ev.map(e=>[e[0],e[1],0,'p']);else{list=[];trkArrange(ev,inst).forEach(([role,l])=>l.forEach(n=>list.push([n[0],n[1],n[2],role,n[3]])));list.sort((a,b)=>a[0]-b[0]);}
  if(inst!=='piano'){try{await strPrepare(list);}catch(e){console.warn('Amostras de cordas indisponíveis',e);}if(tok!==MUS.token)return;}
- if(!list.length){trkStop();trkMusicError('score');return;}MUS.ev=list;MUS.dur=(list.length?(inst==='piano'?list[list.length-1][0]+1200:Math.max(...list.map(e=>e[0]+e[2]))):0)/1000;MUS.ix=0;MUS.pos=0;MUS.state='playing';MUS.t0=AC.currentTime+.12;trkTick(++MUS.token);trkUI();}
-/* agenda as notas dos próximos 0,3 s; com o áudio suspenso o relógio não anda, então nada se acumula */
-function trkTick(tok){if(tok!==MUS.token||MUS.state!=='playing'||!AC)return;const now=AC.currentTime,pos=now-MUS.t0,ahead=pos+.3,b=MUS.bus;let n=0;
- while(MUS.ix<MUS.ev.length&&MUS.ev[MUS.ix][0]/1000<=ahead&&n<24){const e=MUS.ev[MUS.ix++];const at=MUS.t0+e[0]/1000;if(at<now-.08)continue;n++;
-  if(e[3]==='p'){pianoNote(e[1],at,b,1);const g=MUS.grp;if(g&&g.parent&&trkVisible(g)){const k=pianoFind(g,e[1]);if(k)setTimeout(()=>{if(tok===MUS.token)pianoHit(k[0],k[1],true,true);},Math.max(0,(at-now)*1000));}}
-  else if(!(MUS.mute&&MUS.mute.has(e[3]))){strNote(e[3],e[1],at,e[2]/1000,b,e[4]);if(typeof strPulse==='function')setTimeout(()=>{if(tok===MUS.token)strPulse(e[3]);},Math.max(0,(at-now)*1000));}}
+ if(!list.length){trkStop();trkMusicError('score');return;}MUS.dur=list.reduce((end,e)=>Math.max(end,e[0]+(inst==='piano'?1200:e[2])),0)/1000;
+ if(MUS.assist){
+  MUS.guide=beatPlan(list,MUS.assist);
+  if(!MUS.guide.cues.length){trkStop();return;}
+  list=MUS.guide.auto;
+ }
+ MUS.ev=list;MUS.ix=0;MUS.pos=0;MUS.state='playing';const lead=MUS.guide?1.1:(inst==='cordas'&&S.strLock ? .97 : .12);
+ MUS.t0=AC.currentTime+lead;
+ if(MUS.guide)beatStart();
+ trkTick(++MUS.token);trkUI();
+}
+// A mesma saída de áudio e animação para as entradas do visitante e para as automáticas.
+function trkSound(e,at,tok){
+ const delay=Math.max(0,(at-AC.currentTime)*1000);
+ if(e[3]==='p'){
+  pianoNote(e[1],at,MUS.bus,1);
+  const g=MUS.grp;
+  if(g&&g.parent&&trkVisible(g)){
+   const k=pianoFind(g,e[1]);
+   if(k)setTimeout(()=>{if(tok===MUS.token)pianoHit(k[0],k[1],true,true);},delay);
+  }
+ }else if(!MUS.mute?.has(e[3])){
+  const late=Math.max(0,at-MUS.t0-e[0]/1000);
+  strNote(e[3],e[1],at,Math.max(.065,e[2]/1000-late),MUS.bus,e[4]);
+  if(typeof strPulse==='function')setTimeout(()=>{if(tok===MUS.token)strPulse(e[3]);},delay);
+ }
+}
+/* Agenda as notas dos próximos 0,3 s. O áudio suspenso congela o relógio. */
+function trkTick(tok){
+ if(tok!==MUS.token||MUS.state!=='playing'||!AC)return;
+ const now=AC.currentTime,pos=now-MUS.t0,ahead=pos+.3;let n=0;
+ while(MUS.ix<MUS.ev.length&&MUS.ev[MUS.ix][0]/1000<=ahead&&n<24){
+  const e=MUS.ev[MUS.ix++],at=MUS.t0+e[0]/1000;
+  if(at<now-.08)continue;
+  n++;trkSound(e,at,tok);
+ }
  MUS.voices=MUS.voices.filter(v=>v.end>now);
- if(MUS.ix>=MUS.ev.length&&pos>MUS.dur+.3){MUS.state='idle';MUS.token++;MUS.pos=0;MUS.ix=0;MUS.ev=[];MUS.song=null;trkUI();return;}
+ if(MUS.ix>=MUS.ev.length&&pos>MUS.dur+.3){trkStop();return;}
  MUS.tm=setTimeout(()=>trkTick(tok),60);if(MUS.prog)MUS.prog();}
 function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}
 /* ---- botão de música no menu lateral (entre o ingresso e o apito): aparece com uma animação suave enquanto uma música toca
@@ -2325,8 +2389,8 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
   transition:height .38s cubic-bezier(.3,.7,.3,1),margin-top .38s cubic-bezier(.3,.7,.3,1),opacity .28s ease .08s,transform .42s cubic-bezier(.2,.9,.25,1.35) .06s}
  #musMini.show{height:40px;margin-top:0;opacity:1;transform:none;pointer-events:auto}
  #musMini .mb{position:relative;width:40px;height:40px;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 35% 30%,#f3d58e 0%,#c99a45 55%,#8e6526 100%);color:#2a1806;border:1px solid #f0d08a;
-  box-shadow:inset 0 1px 0 rgba(255,240,200,.35),0 2px 6px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.2,.9,.25,1.3)}
+  background:#e6c77e;color:#2a1806;border:1px solid #f0d08a;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.9,.25,1.3)}
  #musMini .mb:hover{transform:scale(1.07)}#musMini .mb:active{transform:scale(.94)}
  #musMini .mb>svg:not(.ring){width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  #musMini .mb .ring{position:absolute;inset:-4px;width:48px;height:48px;transform:rotate(-90deg);pointer-events:none}
@@ -2335,24 +2399,24 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  @keyframes musBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) rotate(-4deg)}}
  #musMini.paused .mb{filter:saturate(.6) brightness(.9)}
  #musPanel{position:fixed;z-index:60;left:50%;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:min(94vw,420px);padding:10px 14px 11px;border-radius:28px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'hd' 'bar' 'row';
-  background:rgba(10,17,32,.95);border:1px solid rgba(201,162,74,.55);box-shadow:0 6px 24px rgba(0,0,0,.45);color:#efe6cc;font-family:Barlow,system-ui,sans-serif;
+  background:rgba(10,17,32,.95);border:1px solid rgba(201,162,74,.55);box-shadow:0 6px 24px rgba(0,0,0,.45);color:#efe6cc;font-family:Barlow,Arial,sans-serif;
   opacity:0;transform:translate(-50%,14px) scale(.97);transform-origin:center bottom;pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.9,.25,1.2)}
  #musPanel.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
  #musPanel .hd{grid-area:hd}#musPanel .row{grid-area:row}
  #musPanel .hd{display:flex;align-items:baseline;gap:8px;min-width:0;padding:0 4px}
- #musPanel .mt{flex:1;min-width:0;font:600 13.5px Barlow,system-ui,sans-serif;color:#f4ecd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #musPanel .mt{flex:1;min-width:0;font:600 13.5px Barlow,Arial,sans-serif;color:#f4ecd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #musPanel .mi{flex:none;font-size:11.5px;color:#b9c3d0}
- #musPanel .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.14);margin:6px 4px 8px;overflow:hidden}#musPanel .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b88a3e,#e8c77e)}
+ #musPanel .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.14);margin:6px 4px 8px;overflow:hidden}#musPanel .bar i{display:block;height:100%;width:0;background:#e6c77e}
  #musPanel .row{display:flex;gap:7px;align-items:center}
  #musPanel .row button{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#efe6cc;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
  #musPanel .row button svg{width:14px;height:14px;fill:currentColor}
  #musPanel .row button.st svg{fill:currentColor}
- #musPanel .row button.pp{width:38px;height:38px;border:0;color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%)}
+ #musPanel .row button.pp{width:38px;height:38px;border:0;color:#1a1206;background:#e6c77e}
  #musPanel .row button.pp svg{width:16px;height:16px}
  #musPanel .row button.back svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:16px;height:16px}
  #musPanel .vol{flex:1;display:flex;align-items:center;gap:5px;min-width:60px;color:#b9c3d0}
  #musPanel .vol svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
- #musPanel input[type=range]{flex:1;min-width:0;width:100%;margin:0;accent-color:#d9b36a}
+ #musPanel input[type=range]{flex:1;min-width:0;width:100%;margin:0;accent-color:#e6c77e}
  #musPanel .prog{grid-area:bar;display:flex;align-items:center;gap:8px;margin:6px 4px 8px;font:500 11px "IBM Plex Mono",monospace;color:#9fb0c3}#musPanel .prog .bar{flex:1;margin:0}
  body.zen #musPanel{display:none}body.zen #musMini{opacity:0!important;pointer-events:none!important}`;document.head.appendChild(st);
  const el=document.createElement('div');el.id='musMini';el.innerHTML=`<button type="button" class="mb" data-m="tog" title="Música tocando" aria-label="Música tocando: abrir controles"><svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5"/></svg><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
@@ -2385,89 +2449,250 @@ function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.ke
   const go=()=>{if(g)pianoEnter(g);};if(set&&S.visit!==set){fadeDo(()=>{visit(set);setTimeout(go,60);});}else go();}
  else{const go=()=>{if(typeof strEnter==='function')strEnter();};if(S.visit!=='recepcao'){fadeDo(()=>{visit('recepcao');setTimeout(go,80);});}else go();}}
 /* lista de músicas: repertório anterior a 1912 separado das trilhas do filme de 1997 (interpretações modernas, não música de bordo) */
-function trkMusicError(k){const lang=window.TitanicI18n?.lang||'pt';const msg={sound:{pt:'Ative o som para tocar a música.',en:'Enable sound to play music.',es:'Activa el sonido para reproducir música.',ga:'Cumasaigh an fhuaim chun ceol a sheinm.'},audio:{pt:'O áudio não iniciou. Toque em reproduzir novamente.',en:'Audio could not start. Tap play again.',es:'No se inició el audio. Pulsa reproducir otra vez.',ga:'Níor thosaigh an fhuaim. Brúigh seinn arís.'},score:{pt:'Não foi possível carregar a música. Tente novamente.',en:'Could not load the song. Try again.',es:'No se pudo cargar la música. Inténtalo de nuevo.',ga:'Níorbh fhéidir an ceol a lódáil. Bain triail eile as.'}};const u=PNO.ui;if(!u)return;const hint=u.querySelector('small');if(hint){hint.textContent=msg[k][lang]||msg[k].pt;hint.setAttribute('role','status');}}
+function trkMusicError(k){const lang=window.TitanicI18n?.lang||'pt';const msg={sound:{pt:'Ative o som para tocar a música.',en:'Enable sound to play music.',es:'Activa el sonido para reproducir música.',ga:'Cumasaigh an fhuaim chun ceol a sheinm.'},audio:{pt:'O áudio não iniciou. Toque em reproduzir novamente.',en:'Audio could not start. Tap play again.',es:'No se inició el audio. Pulsa reproducir otra vez.',ga:'Níor thosaigh an fhuaim. Brúigh seinn arís.'},score:{pt:'Não foi possível carregar a música. Tente novamente.',en:'Could not load the song. Try again.',es:'No se pudo cargar la música. Inténtalo de nuevo.',ga:'Níorbh fhéidir an ceol a lódáil. Bain triail eile as.'}};const u=PNO.ui;if(!u)return;const hint=u.querySelector('.music-error');if(hint){hint.hidden=false;hint.textContent=msg[k][lang]||msg[k].pt;hint.setAttribute('role','status');}}
 function trkMenuText(k){const lang=window.TitanicI18n?.lang||'pt';const d={history:{pt:'Repertório anterior a 1912',en:'Repertoire before 1912',es:'Repertorio anterior a 1912',ga:'Stór ceoil roimh 1912'},film:{pt:'Filme Titanic (1997) — interpretação moderna',en:'Titanic film (1997) — modern interpretation',es:'Película Titanic (1997) — interpretación moderna',ga:'Scannán Titanic (1997) — léiriú nua-aimseartha'},choose:{pt:'Escolher música',en:'Choose a song',es:'Elegir música',ga:'Roghnaigh ceol'}};return d[k][lang]||d[k].pt;}
 function trkOptions(sel){const s=PSONGS.find(q=>q.id===sel)||PSONGS[0];
  const o=q=>'<button type="button" class="pl-song-opt'+(q.id===sel?' selected':'')+'" data-pl="pick-song" data-song="'+q.id+'" aria-pressed="'+(q.id===sel?'true':'false')+'"><span>'+q.name+'</span><span class="pl-year">'+q.year+'</span></button>';
  const g=(key,songs)=>'<div class="pl-song-group"><div class="pl-group-title" data-lang>'+trkMenuText(key)+'</div>'+songs.map(o).join('')+'</div>';
  return '<div class="pl-song-picker"><button type="button" class="pl-song-toggle" data-pl="menu-song" aria-expanded="false" aria-controls="pl-song-list" aria-label="'+trkMenuText('choose')+'"><span class="pl-song-current">'+s.name+' ('+s.year+')</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="pl-song-list" class="pl-song-list" hidden>'+g('history',PSONGS.filter(q=>q.year<1912).sort((a,b)=>a.year-b.year))+g('film',PSONGS.filter(q=>q.year>=1912))+'</div></div>';}
-function trkMenuOpen(p,open,focus){if(!p)return;const b=p.querySelector('.pl-song-toggle'),list=p.querySelector('.pl-song-list');if(!b||!list)return;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const item=list.querySelector('.selected')||list.querySelector('button');if(item){list.scrollTop=Math.max(0,item.offsetTop-list.clientHeight/2);if(focus)item.focus({preventScroll:true});}}else if(focus)b.focus({preventScroll:true});}
+function trkMenuOpen(p,open,focus){if(!p)return;const b=p.querySelector('.pl-song-toggle'),list=p.querySelector('.pl-song-list');if(!b||!list)return;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){
+ // Uma linha em transformação vira o referencial da lista absoluta. Conclua a transição primeiro.
+ const line=p.closest('.music-line');
+ line?.moveAnimation?.cancel();
+ const top=PNO.ui.offsetTop;
+ list.style.bottom=top<208?'0':'calc(100% + 8px)';
+ list.style.maxHeight=Math.min(330,top<208?top+PNO.ui.offsetHeight-12:top-18)+'px';
+ const item=list.querySelector('.selected')||list.querySelector('button');if(item){list.scrollTop=Math.max(0,item.offsetTop-list.clientHeight/2);if(focus)item.focus({preventScroll:true});}}else if(focus)b.focus({preventScroll:true});}
 function trkPickSong(id){if(!PSONGS.some(s=>s.id===id))return;
  if(S.pianoLock){if(PNO.songId===id)return;const was=PNO.songPlaying||(MUS.state==='loading'&&MUS.inst==='piano');pianoSongStop();PNO.songId=id;pianoUI('lock');if(was)pianoSongPlay();}
  else if(S.strLock&&STR.bow&&typeof arcoSong==='function'){arcoSong(id);}
  else if(S.strLock){if(STR.songId===id)return;const was=(MUS.state==='playing'||MUS.state==='loading')&&MUS.inst!=='piano';if(MUS.inst!=='piano')trkStop();STR.songId=id;strUI();if(was)strPlay();}}
 
 
-/* ---- player dos instrumentos (piano e cordas): cartão arredondado com a música, progresso e tempos, botão redondo grande de
-   tocar/pausar, botão de parar e saídas em pílula com ícone (continuar ouvindo ao explorar, ou parar) ---- */
+/* Controles do piano, do conjunto e do arco */
 {const st=document.createElement('style');st.textContent=`
- #pnoUI.plm.show{display:grid}
- #pnoUI.plm{grid-template-columns:auto minmax(0,1fr);grid-template-areas:'top top' 'ctl prog';align-items:center;column-gap:14px;row-gap:8px;width:min(94vw,420px);max-width:none;padding:10px 12px;border-radius:28px;background:rgba(10,17,32,.94);border:1px solid rgba(201,162,74,.5)}
- #pnoUI.plm .pl-ctl{grid-area:ctl}#pnoUI.plm .pl-top{grid-area:top}#pnoUI.plm .pl-prog{grid-area:prog}#pnoUI.plm .pl-foot{grid-area:foot}#pnoUI.plm small{grid-area:hint}
-
- #pnoUI.plm .pl-top{display:flex;align-items:center;gap:10px}
- #pnoUI.plm .pl-ic{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(217,179,106,.16);color:#d9b36a}
- #pnoUI.plm .pl-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
- #pnoUI.plm select{flex:1;min-width:0;max-width:none;border-radius:999px;padding:6px 12px;min-height:34px;background:#16202e;border:1px solid rgba(201,162,74,.45);font:600 14px Barlow,system-ui,sans-serif}
- #pnoUI.plm .pl-song-picker,#pnoUI.arc .pl-song-picker{flex:1;min-width:0;position:static}
- #pnoUI.plm button.pl-song-toggle,#pnoUI.arc button.pl-song-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:7px;min-height:38px;padding:7px 10px;border:1px solid rgba(201,162,74,.45);border-radius:999px;background:#16202e;color:#efe6cc;font:600 14px Barlow,system-ui,sans-serif;text-align:left}
- #pnoUI.plm .pl-song-current,#pnoUI.arc .pl-song-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #pnoUI.plm .pl-song-toggle svg,#pnoUI.arc .pl-song-toggle svg{width:16px;height:16px;flex:none;fill:none;stroke:#d9b36a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
- #pnoUI.plm .pl-song-toggle[aria-expanded="true"] svg,#pnoUI.arc .pl-song-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
- #pnoUI.plm .pl-song-list,#pnoUI.arc .pl-song-list{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;max-height:min(48vh,330px);max-height:min(48dvh,330px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#101a29;border:1px solid rgba(201,162,74,.6);border-radius:18px;padding:7px;box-shadow:0 12px 34px rgba(0,0,0,.55);scrollbar-width:thin;color:#efe6cc}
- #pnoUI.plm .pl-song-list[hidden],#pnoUI.arc .pl-song-list[hidden]{display:none}
- #pnoUI.plm .pl-group-title,#pnoUI.arc .pl-group-title{padding:9px 10px 6px;color:#e1bb72;font:700 12px Barlow,system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;border-bottom:1px solid rgba(201,162,74,.22);margin:0 3px 3px;background:#101a29;position:sticky;top:-7px;z-index:1}
- #pnoUI.plm .pl-song-group+.pl-song-group,#pnoUI.arc .pl-song-group+.pl-song-group{margin-top:10px;padding-top:5px;border-top:1px solid rgba(201,162,74,.45)}
- #pnoUI.plm button.pl-song-opt,#pnoUI.arc button.pl-song-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;min-height:42px;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#efe6cc;font:500 14px Barlow,system-ui,sans-serif}
- #pnoUI.plm button.pl-song-opt:hover,#pnoUI.arc button.pl-song-opt:hover,#pnoUI.plm button.pl-song-opt:focus-visible,#pnoUI.arc button.pl-song-opt:focus-visible{background:rgba(217,179,106,.12);outline:1px solid #d9b36a}
- #pnoUI.plm button.pl-song-opt.selected,#pnoUI.arc button.pl-song-opt.selected{background:rgba(217,179,106,.16);border-color:rgba(217,179,106,.48);color:#f6dda2}
- #pnoUI.plm .pl-year,#pnoUI.arc .pl-year{flex:none;color:#b9a57f;font:500 11px "IBM Plex Mono",monospace}
- @media(max-height:460px){#pnoUI.plm .pl-song-list,#pnoUI.arc .pl-song-list{max-height:40vh;max-height:40dvh}}
- #pnoUI.plm .pl-prog{display:flex;align-items:center;gap:8px;font:500 11px "IBM Plex Mono",monospace;color:#9fb0c3}
- #pnoUI.plm .pl-bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#pnoUI.plm .pl-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#b88a3e,#e8c77e)}
- #pnoUI.plm .pl-ctl{display:flex;align-items:center;justify-content:center;gap:10px}
- #pnoUI.plm button.pl-rb{border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;min-height:0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#efe6cc;transition:transform .12s ease,filter .2s ease}
- #pnoUI.plm button.pl-rb:hover{filter:brightness(1.15)}#pnoUI.plm button.pl-rb:active{transform:scale(.93)}
- #pnoUI.plm button.pl-rb svg{fill:currentColor}
- #pnoUI.plm .pl-sm{width:38px;height:38px;flex:0 0 38px;aspect-ratio:1/1}#pnoUI.plm .pl-sm svg{width:16px;height:16px}
- #pnoUI.plm button.pl-main{width:54px;height:54px;border:0;color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%);box-shadow:inset 0 1px 0 rgba(255,245,210,.6),inset 0 -3px 6px rgba(80,50,10,.35),0 3px 10px rgba(0,0,0,.4)}
- #pnoUI.plm button.pl-main svg{width:24px;height:24px}
- #pnoUI.plm .pl-foot{display:none}
- #pnoUI.plm button.pl-x{flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;max-height:34px;aspect-ratio:1/1;box-sizing:border-box;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9d3df}
- #pnoUI.plm button.pl-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
- #pnoUI.plm button.pl-x:hover{color:#fff;background:rgba(255,255,255,.12)}
- #pnoUI.plm button.pl-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:7px 13px;min-height:34px;font:600 13px Barlow,system-ui,sans-serif;background:rgba(255,255,255,.08);color:#efe6cc;border:1px solid rgba(255,255,255,.18)}
- #pnoUI.plm button.pl-pill.go{background:rgba(217,179,106,.18);border-color:rgba(217,179,106,.55);color:#f1d999}
- #pnoUI.plm button.pl-pill svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
- #pnoUI.plm small{flex-basis:auto;text-align:center;font-size:11.5px;color:#8fa1b5}`;document.head.appendChild(st);}
+ body.pnoOn #bottom,body.pnoOn #side,body.pnoOn #where,body.pnoOn #top,body.pnoOn #deckbar,body.pnoOn #labels{visibility:hidden}
+ #pnoUI.inv button[data-p="go"]{background:#e6c77e}
+ #pnoUI.music{
+  --yellow:#e6c77e;--paper:#f1eee6;--sub:#a8b2c1;--ink:#101827;--rule:rgba(207,219,235,.15);
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(94vw,410px);max-width:none;
+  padding:13px;gap:9px;align-items:stretch;justify-content:flex-start;
+  background:none;border:0;box-shadow:none;color:var(--paper);font:600 14px Barlow,Arial,sans-serif;
+  isolation:isolate;box-sizing:border-box;touch-action:manipulation}
+ #pnoUI.music.show{display:grid;grid-template-columns:minmax(0,1fr)}
+ #pnoUI.music[data-view="arco"]{width:min(94vw,432px)}
+ #pnoUI.music [hidden]{display:none!important}
+ #pnoUI .music-bg{position:absolute;top:0;bottom:0;left:0;right:0;z-index:-1;transform-origin:50% 100%;background:rgba(16,24,39,.97);border:1px solid var(--rule);box-shadow:0 9px 26px #060c1640;border-radius:25px;pointer-events:none}
+ #pnoUI.music button{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;border:1px solid var(--rule);border-radius:999px;background:#ffffff09;color:var(--paper);font:inherit;padding:0 12px;min-height:40px;transition:background .2s,color .2s,transform .2s}
+ #pnoUI.music button:focus:not(:focus-visible){outline:none}
+ #pnoUI.music button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+ #pnoUI.music button:not(:disabled):active{transform:scale(.95)}
+ #pnoUI.music button:disabled{opacity:.36}
+ #pnoUI.music svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+ #pnoUI .music-line,#pnoUI .pl-prog,#pnoUI .ar-head,#pnoUI .ar-acc,#pnoUI .ar-f{display:grid;gap:8px;align-items:center;min-width:0}
+ #pnoUI.music button.pl-play,#pnoUI.music button.pl-stop,#pnoUI.music button.pl-x{width:40px;height:40px;padding:0}
+ #pnoUI.music button.pl-play{background:var(--yellow);color:var(--ink);border:0;width:44px;height:44px}
+ #pnoUI.music button.pl-play[aria-busy="true"]{opacity:.7}
+ #pnoUI.music button.pl-play svg,#pnoUI.music button.pl-stop svg{fill:currentColor;stroke:none}
+ #pnoUI.music button.pl-play svg{width:23px;height:23px}
+ #pnoUI.music .music-line{grid-auto-flow:column;grid-template-columns:auto minmax(0,1fr) auto}
+ #pnoUI.music[data-view="arco"] .music-line.solo{grid-template-columns:minmax(0,1fr)}
+ #pnoUI.music .pl-prog{grid-template-columns:auto auto minmax(0,1fr) auto}
+ #pnoUI.music .ar-head{grid-template-columns:minmax(0,1fr) auto auto auto}
+ #pnoUI.music .ar-acc,#pnoUI.music .ar-f{grid-auto-flow:column;grid-auto-columns:1fr}
+ #pnoUI .pl-prog{font:500 12px "IBM Plex Mono",monospace;color:var(--sub);margin-top:-4px}
+ #pnoUI .pl-prog button.pl-stop{width:38px;height:38px;min-height:38px;margin:0 3px}
+ #pnoUI .pl-bar{height:5px;flex:1;background:#ffffff1a;border-radius:4px;overflow:hidden}
+ #pnoUI .pl-bar i{display:block;height:100%;background:var(--yellow);border-radius:4px}
+ #pnoUI .pl-song-picker{flex:1;min-width:0}
+ #pnoUI.music button.pl-song-toggle{width:100%;justify-content:space-between;text-align:left}
+ #pnoUI .pl-song-current{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ #pnoUI .pl-song-toggle svg{color:var(--yellow);transition:transform .2s}
+ #pnoUI .pl-song-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+ #pnoUI .pl-song-list{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;max-height:min(47vh,330px);
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--ink);border:1px solid var(--rule);border-radius:19px;padding:7px;box-shadow:0 10px 30px #0006;scrollbar-width:thin}
+ #pnoUI .pl-group-title{position:sticky;top:-7px;z-index:1;background:var(--ink);font-size:12px;line-height:1.3;color:var(--yellow);padding:10px;border-bottom:1px solid var(--rule)}
+ #pnoUI.music button.pl-song-opt{width:100%;justify-content:space-between;padding:8px 10px;min-height:44px;background:transparent;border-color:transparent;border-radius:12px;text-align:left;font-weight:500}
+ #pnoUI.music button.pl-song-opt.selected{color:var(--yellow);background:#e6c77e19}
+ #pnoUI .pl-year{color:var(--sub);font:500 11px "IBM Plex Mono",monospace}
+ #pnoUI .music-modes{display:flex;position:relative;isolation:isolate;background:#ffffff0b;border:1px solid var(--rule);padding:3px;border-radius:24px}
+ #pnoUI .music-modes:before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:22px;background:var(--yellow);transition:transform .36s cubic-bezier(.25,.95,.32,1.12);z-index:-1}
+ #pnoUI .music-modes.right:before{transform:translateX(100%)}
+ #pnoUI.music .music-modes button{background:none;border:0;color:#c1cad5;font-size:13px;min-height:36px;flex:1;padding:4px;line-height:1.12}
+ #pnoUI.music .music-modes button[aria-pressed="true"]{color:var(--ink)}
+ #pnoUI .pl-bows{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;border-top:1px solid var(--rule);padding-top:9px}
+ #pnoUI .pl-bt{display:flex;align-items:center;justify-content:center;gap:7px;grid-column:1/-1;font-size:12px;color:var(--sub)}
+ #pnoUI.music .pl-bows button{flex-direction:column;gap:3px;border-radius:15px;padding:9px 2px;font-size:13px}
+ #pnoUI.music .pl-bows button svg{width:24px;height:24px;color:var(--yellow)}
+ #pnoUI.music .ar-head{gap:6px}
+ #pnoUI .ar-nm{flex:1;white-space:nowrap;font-size:15px}
+ #pnoUI .ar-st{font:500 11px "IBM Plex Mono",monospace;color:var(--sub);padding:7px 9px;border-radius:18px;background:#ffffff0b;white-space:nowrap}
+ #pnoUI.music button.ar-back{padding:0 10px;font-size:12px}
+ #pnoUI.music .ar-back svg{color:var(--yellow);width:16px}
+ #pnoUI .ar-notes{height:83px;cursor:default;pointer-events:none;user-select:none;overflow:hidden}
+ #pnoUI.music .ar-notes svg{width:100%;height:83px;display:block;stroke:none;font:600 14px Barlow,Arial,sans-serif}
+ #pnoUI .ar-f,#pnoUI .ar-acc{gap:6px}
+ #pnoUI.music .ar-acc button,#pnoUI.music .ar-f button{flex:1;padding:0 3px;min-width:0;font-size:13px}
+ #pnoUI.music .ar-acc button{font-size:12px;color:var(--sub);gap:4px}
+ #pnoUI.music .ar-acc button[aria-pressed="true"]{background:#e6c77e15;border-color:#e6c77e70;color:var(--yellow)}
+ #pnoUI.music .ar-f button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+ #pnoUI .ar-alt{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+ #pnoUI .ar-alt:empty{display:none}
+ #pnoUI.music .ar-alt button{font-size:12px;min-height:36px}
+ #pnoUI .ar-steps .music-modes button{font-size:12px;min-height:32px}
+ @media(hover:hover){#pnoUI.music button:not(:disabled):not([aria-pressed="true"]):not(.pl-play):hover{background-color:#ffffff14}}
+ @media(max-width:390px),(max-height:540px){
+  #pnoUI.music{padding:10px;gap:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  #pnoUI.music .ar-st{padding:6px;font-size:10px}
+  #pnoUI.music .ar-nm{font-size:13px}
+  #pnoUI.music .ar-acc button>svg:first-child{display:none}
+  #pnoUI.music .music-modes button{font-size:12px}
+ }
+ @media(max-width:359px),(min-width:620px) and (max-width:749px) and (max-height:660px){#pnoUI.music .ar-back span{display:none}#pnoUI.music button.ar-back{width:40px}}
+ @media(max-height:625px){
+  #pnoUI.music .ar-notes,#pnoUI.music .ar-notes svg{height:66px}
+  #pnoUI.music .pl-song-list{bottom:0;max-height:min(85vh,330px)}
+ }
+ #pnoUI.music.music-side{width:min(47vw,364px);left:auto;right:calc(12px + env(safe-area-inset-right,0px));margin:0}
+ #pnoUI.music.music-side .pl-song-list{left:auto;right:calc(100% + 10px);width:100%;bottom:0!important}
+ #pnoUI.music.music-side .music-bg{transform-origin:100% 100%}
+ @media(max-height:540px) and (min-width:620px){
+  #pnoUI.music[data-view="piano"]{width:min(95vw,680px);display:none;grid-template-columns:minmax(0,1fr) 44%;align-items:center;column-gap:15px}
+  #pnoUI.music.show[data-view="piano"]{display:grid}
+  #pnoUI.music .pl-prog{grid-row:2;grid-column:1/-1;margin:0}
+  #pnoUI.music .ar-steps .music-modes button{min-height:28px}
+  #pnoUI.music .ar-notes,#pnoUI.music .ar-notes svg{height:60px}
+ }
+ @media(max-height:340px){
+  #pnoUI.music .ar-notes,#pnoUI.music .ar-notes svg{height:50px}
+  #pnoUI.music .ar-nm{font-size:12px}
+  #pnoUI.music .ar-head{gap:4px}
+  #pnoUI.music .ar-back span{display:none}
+ }
+ @media(max-height:425px) and (max-width:619px){
+  #pnoUI.music{gap:4px;max-width:99vw;padding:7px}
+  #pnoUI.music .ar-steps .music-modes button{min-height:26px}
+  #pnoUI.music .ar-notes,#pnoUI.music .ar-notes svg{height:51px}
+ }
+ @media(prefers-reduced-motion:reduce){#pnoUI.music *,#pnoUI.music *:before{transition:none!important}}
+ body.zen #pnoUI.music{opacity:0;pointer-events:none}
+ `;document.head.appendChild(st);}
 const PL_I={note:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
  play:'<path d="M8 4.5v15l12-7.5z"/>',pause:'<rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2.2"/>',
  out:'<path d="M14 4h5v5"/><path d="M19 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const plSvg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I[k]+'</svg>';
 function plTime(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-/* kind: 'piano' ou 'cordas'; sel = música escolhida */
-function trkPlayer(kind,sel,hint){const mine=kind==='piano'?MUS.inst==='piano':MUS.inst!=='piano',act=mine&&MUS.state!=='idle'&&MUS.song===sel,pl=act&&(MUS.state==='playing'||MUS.state==='loading');
- return '<div class="pl-top"><span class="pl-ic">'+'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I.note+'</svg></span>'+trkOptions(sel)+
-  /* fechar: com música tocando, sai e a música continua (o botão de música do menu controla); parada, só sai */
-  '<button class="pl-rb pl-x" data-pl="'+(act?'exitk':'exit')+'" aria-label="'+(act?'Sair (a música continua)':'Sair')+'" title="'+(act?'Sair (a música continua)':'Sair')+'">'+plSvg('x')+'</button></div>'+
-  '<div class="pl-prog"><span class="pl-t0">'+plTime(act?trkNow():0)+'</span><div class="pl-bar"><i style="width:'+(act&&MUS.dur?Math.min(100,trkNow()/MUS.dur*100):0).toFixed(1)+'%"></i></div><span class="pl-t1">'+(act&&MUS.dur?plTime(MUS.dur):'--:--')+'</span></div>'+
-  '<div class="pl-ctl"><button class="pl-rb pl-main" data-pl="toggle" aria-label="'+(pl?'Pausar':'Tocar')+'" title="'+(pl?'Pausar':'Tocar')+'">'+plSvg(pl?'pause':'play')+'</button>'+
-  '<button class="pl-rb pl-sm" data-pl="stop" aria-label="Parar" title="Parar"'+(act?'':' disabled')+'>'+plSvg('stop')+'</button></div>'+
-  '';}
-function trkPlayerProg(){const u=PNO.ui;if(!u||!u.classList.contains('plm'))return;const b=u.querySelector('.pl-bar i');if(!b)return;const act=MUS.state!=='idle';
- b.style.width=(act&&MUS.dur?Math.min(100,trkNow()/MUS.dur*100):0).toFixed(1)+'%';const t0=u.querySelector('.pl-t0');if(t0)t0.textContent=plTime(act?trkNow():0);}
+/* Reprodutor único. Mantemos os controles montados ao mudar o modo, a faixa ou o andamento. */
+function musicReduced(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function musicModes(attr,a,b,x,y){
+ return '<div class="music-modes" role="group"><button type="button" data-'+attr+'="'+a+'">'+x+'</button><button type="button" data-'+attr+'="'+b+'">'+y+'</button></div>';
+}
+function musicSelect(row,right){
+ row.classList.toggle('right',right);
+ Array.from(row.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(right))));
+}
+function musicButton(action,icon,label){
+ return '<button type="button" class="pl-'+icon+'" data-pl="'+action+'" aria-label="'+label+'" title="'+label+'">'+plSvg(icon)+'</button>';
+}
+function musicPlayer(kind,sel){
+ return '<div class="music-line">'+musicButton('toggle','play','Tocar')+trkOptions(sel)+musicButton('exit','x','Sair')+'</div>'+
+ '<div class="pl-prog">'+musicButton('stop','stop','Parar')+'<span class="pl-t0"></span><div class="pl-bar"><i></i></div><span class="pl-t1"></span></div>'+
+ (kind==='piano'?musicModes('pm','listen','assist','Reproduzir músicas','Acompanhado'):arcoBowsRow());
+}
+function musicSide(){return matchMedia('(max-height:660px) and (min-width:620px)').matches;}
+function musicFrame(){
+ if(!trkLocked()||S.zen)return;
+ const u=PNO.ui,side=u.dataset.view!=='piano'&&musicSide();
+ u.classList.toggle('music-side',side);
+ VO.tx=side?(innerWidth-u.offsetLeft)/2:0;
+ VO.ty=side?0:(innerHeight-u.offsetTop)/2;
+ if(STR.bow&&ARCO.frame)arcoFit();
+ document.body.style.setProperty('--beat-x',(innerWidth/2-VO.tx)+'px');
+ document.body.style.setProperty('--beat-y',Math.max(62,(innerHeight-2*VO.ty)*.33)+'px');
+}
+function musicPanel(kind,sel){
+ const u=PNO.ui,bow=kind==='arco',fresh=u.dataset.view!==kind||!u.classList.contains('music');
+ clearTimeout(PNO.uiT);
+ const shown=u.classList.contains('show')&&u.classList.contains('music');
+ const from=shown?u.getBoundingClientRect():null;
+ const before=from?Array.from(u.children,el=>[el,el.getBoundingClientRect().top]):[];
+ u.classList.remove('inv');u.classList.add('music','show');u.dataset.view=kind;
+ if(fresh){
+  u.innerHTML='<div class="music-bg"></div>'+(bow?arcoPanel(sel):musicPlayer(kind,sel))+'<small class="music-error" role="status" hidden></small>';
+ }else if(u.dataset.song!==sel){
+  u.querySelector('.pl-song-picker').outerHTML=trkOptions(sel);
+ }
+ u.dataset.song=sel;
+ u.querySelector('.music-error').hidden=true;
+ if(bow)arcoControls();
+ if(kind==='piano')musicSelect(u.querySelector('.music-modes'),!!PNO.assisted);
+ const mine=MUS.song===sel&&(kind==='piano'?MUS.inst==='piano':MUS.inst!=='piano');
+ const active=mine&&MUS.state!=='idle',play=u.querySelector('[data-pl="toggle"]');
+ if(play){
+  const loading=active&&MUS.state==='loading',playing=active&&MUS.state==='playing';
+  const name=loading?'Parar':playing?'Pausar':'Tocar',icon=loading?'stop':playing?'pause':'play';
+  if(play.dataset.icon!==icon){
+   play.dataset.icon=icon;play.innerHTML=plSvg(icon);
+   play.setAttribute('aria-label',name);play.title=name;
+  }
+  play.setAttribute('aria-busy',String(loading));
+  u.querySelector('[data-pl="stop"]').disabled=!active;
+ }
+ if(!bow){
+  const keep=active&&!MUS.assist;
+  const x=u.querySelector('.pl-x');
+  x.dataset.pl=keep?'exitk':'exit';
+  x.setAttribute('aria-label',keep?'Sair (a música continua)':'Sair');x.title=x.getAttribute('aria-label');
+ }
+ trkPlayerProg();musicFrame();
+ // A moldura muda de tamanho sem distorcer o texto ou deslocar a área de toque.
+ if(!u.animate||musicReduced())return;
+ const to=u.getBoundingClientRect();
+ if(!from){
+  u.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+ }else if(fresh||from.height!==to.height||from.width!==to.width){
+  const ease={duration:360,easing:'cubic-bezier(.23,.95,.32,1.13)'};
+  u.firstChild.animate([{transform:'scale('+from.width/to.width+','+from.height/to.height+')'},{transform:'scale(1)'}],ease);
+  for(const el of Array.from(u.children).slice(1)){
+   if(!el.offsetHeight)continue;
+   const prev=before.find(([node])=>node===el);
+   const dy=prev&&prev[1]?prev[1]-el.getBoundingClientRect().top:7;
+   el.moveAnimation?.cancel();
+   if(dy&&!el.querySelector('[aria-expanded="true"]')){
+    el.moveAnimation=el.animate([{transform:'translateY('+dy+'px)',opacity:prev&&prev[1]?1:0},{transform:'none',opacity:1}],ease);
+   }
+  }
+ }
+}
+function trkPlayerProg(){
+ const u=PNO.ui;
+ if(!u||!trkLocked()||!u.classList.contains('music'))return;
+ const b=u.querySelector('.pl-bar i');if(!b)return;
+ const active=MUS.song===u.dataset.song&&(S.pianoLock?MUS.inst==='piano':MUS.inst!=='piano')&&MUS.dur;
+ const time=active?Math.min(MUS.dur,trkNow()):0;
+ b.style.width=(active?100*time/MUS.dur:0).toFixed(2)+'%';
+ const t0=u.querySelector('.pl-t0'),t1=u.querySelector('.pl-t1');
+ const elapsed=plTime(time),total=active?plTime(MUS.dur):'–:––';
+ if(t0.textContent!==elapsed)t0.textContent=elapsed;
+ if(t1.textContent!==total)t1.textContent=total;
+}
 setTimeout(()=>{const u=PNO.ui;if(!u)return;
  u.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b||b.tagName==='SELECT'||b.disabled)return;const k=b.dataset.pl;
   if(k==='menu-song'){const p=b.closest('.pl-song-picker');trkMenuOpen(p,b.getAttribute('aria-expanded')!=='true',e.detail===0);return;}
-  if(k==='pick-song'){const p=b.closest('.pl-song-picker');trkMenuOpen(p,false,false);trkPickSong(b.dataset.song);u.querySelector('.pl-song-toggle')?.focus({preventScroll:true});return;}
+  if(k==='pick-song'){const p=b.closest('.pl-song-picker');trkMenuOpen(p,false,false);trkPickSong(b.dataset.song);if(e.detail===0)u.querySelector('.pl-song-toggle')?.focus({preventScroll:true});return;}
   trkMenuOpen(u.querySelector('.pl-song-picker'),false,false);
   if(S.pianoLock){if(k==='toggle'){if(MUS.inst==='piano'&&MUS.state==='loading'){trkStop();}else if(MUS.inst==='piano'&&MUS.state==='playing')pianoSongPause();else pianoSongPlay();}else if(k==='stop'){pianoSongStop();pianoUI('lock');}else if(k==='exit')pianoExit();else if(k==='exitk'){trkRestoreGain();pianoExit(false,true);trkUI();}}
-  else if(S.strLock){if(k==='toggle'){if(MUS.inst!=='piano'&&MUS.state==='loading'){trkStop();}else if(MUS.inst!=='piano'&&MUS.state==='playing')trkPause();else strPlay();}else if(k==='stop'){if(MUS.inst!=='piano')trkStop();strUI();}else if(k==='exit')strExit();else if(k==='exitk'){trkRestoreGain();strExit(false,true);}}});
+  else if(S.strLock&&STR.bow){
+   if(k==='exit')strExit();
+   else if(k==='toggle'&&ARCO.mode==='ritmo')arcoPlay();
+   else if(k==='stop'){trkStop();ARCO.ix=0;arcoUIupd();}
+  }else if(S.strLock){if(k==='toggle'){if(MUS.inst!=='piano'&&MUS.state==='loading'){trkStop();}else if(MUS.inst!=='piano'&&MUS.state==='playing')trkPause();else strPlay();}else if(k==='stop'){if(MUS.inst!=='piano')trkStop();strUI();}else if(k==='exit')strExit();else if(k==='exitk'){trkRestoreGain();strExit(false,true);}}});
  u.addEventListener('keydown',e=>{const p=e.target.closest('.pl-song-picker');if(!p)return;const list=p.querySelector('.pl-song-list');if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();trkMenuOpen(p,false,true);return;}if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;e.preventDefault();if(list.hidden){trkMenuOpen(p,true,true);return;}const a=Array.from(list.querySelectorAll('button')),i=a.indexOf(document.activeElement);const n=e.key==='Home'?0:e.key==='End'?a.length-1:e.key==='ArrowDown'?Math.min(a.length-1,i+1):Math.max(0,i-1);a[n]?.focus();});
- document.addEventListener('pointerdown',e=>{const p=u.querySelector('.pl-song-picker');if(p&&!p.contains(e.target))trkMenuOpen(p,false,false);
-  if(!e.isPrimary||e.button!==0||!u.classList.contains('show')||!u.classList.contains('plm')||!trkLocked()||u.contains(e.target))return;
-  /* No piano, qualquer toque fora do player mantém o modo interativo; só as cordas fecham por toque externo. */
-  /* toque fora só recolhe a lista: não fecha a experiência, não pausa a música nem ativa objetos da sala */return;
+ document.addEventListener('pointerdown',e=>{
+  const p=u.querySelector('.pl-song-picker');
+  if(!p||p.contains(e.target)||!p.querySelector('[aria-expanded="true"]'))return;
+  trkMenuOpen(p,false,false);
+  if(e.target===cv&&S.pianoLock)e.stopPropagation();
  },true);
  u.addEventListener('focusout',e=>{const p=e.target.closest('.pl-song-picker');if(p&&e.relatedTarget&&!p.contains(e.relatedTarget))trkMenuOpen(p,false,false);});
 },0);
@@ -2593,30 +2818,70 @@ function strBuild(g){const root=G();root.userData.cordas='all';
  const tipW=vc.localToWorld(new T.Vector3(0,vc.userData.tipY,vc.userData.tipZ)),seat=chairC.localToWorld(new T.Vector3(0,chairC.userData.seatY,.205));
  let best=null,bd=9;for(let dd=.3;dd<1.1;dd+=.005){const p=vc.localToWorld(new T.Vector3(0,vc.userData.tipY+dd,vc.userData.backZ*.96));const e=Math.abs((p.y-tipW.y)-seat.y);if(e<bd){bd=e;best=p;}}
  lean.position.set(seat.x-best.x+.006,-tipW.y,seat.z-best.z);
- /* estantes diante das cadeiras */
- /* estantes diante das cadeiras; os arcos descansam centralizados na régua da estante */
- [[5.05,3.35,-.25,'v1',.75],[5.85,4.95,-.55,'v2',.75],[6.55,3.55,-.1,'vc',.72]].forEach(p=>{const s=strStand(p[3]==='vc'?.95:1.05);s.position.set(p[0],0,p[1]);s.rotation.y=-Math.PI/2+p[2];root.add(s);
-  const desk=s.children[s.children.length-1],b=strBow(p[4]);b.userData.cordas=p[3];b.userData.L=p[4];(STR.bows=STR.bows||{})[p[3]]=b;(STR.bowHome=STR.bowHome||{})[p[3]]={parent:desk,p:b.position.clone(),q:b.quaternion.clone()};b.position.set(-p[4]/2,.006,.026);desk.add(b);});
+ /* Estantes laterais voltadas para o conjunto, fora da linha de visão dos instrumentos. */
+ [[6.17,4.11,.68,'v1',.75],[6.01,5.40,.13,'v2',.75],[7.15,3.09,-.68,'vc',.72]].forEach(p=>{
+  const s=strStand(p[3]==='vc'?.94:1.0);s.position.set(p[0],0,p[1]);s.rotation.y=-Math.PI/2+p[2];root.add(s);
+  const desk=s.children[s.children.length-1],b=strBow(p[4]);b.userData.cordas=p[3];b.userData.L=p[4];
+  b.position.set(-p[4]/2,.006,.026);desk.add(b);
+  (STR.bows=STR.bows||{})[p[3]]=b;
+  (STR.bowHome=STR.bowHome||{})[p[3]]={parent:desk,p:b.position.clone(),q:b.quaternion.clone()};
+ });
  g.add(root);STR.grp=root;
  /* colisão: o visitante não atravessa o conjunto */
- return [4.75,7.95,3.0,5.3];}
+ return [4.90,7.95,2.46,5.66];}
 /* ---- modo das cordas: aproximação suave, interface igual à do piano, sair parando ou continuando a música ---- */
-function strGlide(to,ms){const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
- const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);};step();}
+function strGlide(to,ms){STR.glideTo=to;const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+ const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);else STR.glideTo=null;};step();}
 function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();
  if(!S.fp){const s=SETS.recepcao;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
 
  S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();
- const O=SETS.recepcao.O,eye=new T.Vector3(O.x+4.15,O.y,O.z+2.55),tg=new T.Vector3(O.x+6.35,O.y+.75,O.z+4.0),d=tg.clone().sub(eye);
- F.fovT=cam.aspect<.85?70:cam.aspect<1.2?60:52;(STR.view={yaw:Math.atan2(-d.x,-d.z),pitch:Math.atan2(tg.y-(O.y+1.62),Math.hypot(d.x,d.z)),fov:F.fovT},strGlide({p:eye,yaw:STR.view.yaw,pitch:STR.view.pitch},850));strUI();trkUI();}
-/* visão geral do conjunto: olhar em volta e zoom limitados, sem andar; os instrumentos continuam enquadrados */
-function strClamp(){const v=STR.view;if(!v)return;let dy=F.yaw-v.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;F.yaw=v.yaw+Math.max(-.55,Math.min(.55,dy));F.pitch=Math.max(v.pitch-.35,Math.min(v.pitch+.3,F.pitch));F.fovT=Math.max(v.fov*.6,Math.min(v.fov*1.15,F.fovT));}
-function strExit(quiet,keep){if(!S.strLock)return;STR.view=null;if(STR.bow&&typeof arcoExit==='function')arcoExit(true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
+ const v=STR.view={center:SETS.recepcao.O.clone().add(new T.Vector3(6.31,.79,3.93)),yaw:-2.18,pitch:-.34};
+ strLens(v);v.size=innerWidth+':'+innerHeight;
+ F.fovT=v.fov;
+ strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);
+ strUI();trkUI();
+}
+/* O visitante orbita o centro do trio. A altura e o raio mantêm a câmera na sala. */
+function strLens(v){
+ const side=musicSide();
+ const aspect=Math.max(.3,cam.aspect*(side?.52:1));
+ v.radius=Math.min(3.56,Math.max(2.65,1.85/aspect));
+ v.fov=Math.min(91,Math.max(side?50:(innerHeight<700?60:55),Math.atan(1.48/(v.radius*aspect))*360/Math.PI));
+}
+function strEye(yaw,pitch){
+ const v=STR.view,r=v.radius*Math.cos(pitch);
+ return v.center.clone().add(new T.Vector3(r*Math.sin(yaw),-v.radius*Math.sin(pitch)-1.62,r*Math.cos(yaw)));
+}
+function strClamp(){
+ const v=STR.view;if(!v||STR.bow)return;
+ cancelAnimationFrame(STR.glideT);STR.glideTo=null;
+ const dy=F.yaw-v.yaw;
+ F.yaw=v.yaw+Math.max(-.74,Math.min(.78,Math.atan2(Math.sin(dy),Math.cos(dy))));
+ F.pitch=Math.max(-.61,Math.min(-.08,F.pitch));
+ F.fovT=Math.max(v.fov*.64,Math.min(v.fov*1.13,F.fovT));
+ F.p.copy(strEye(F.yaw,F.pitch));F.ys=F.p.y;
+}
+function strResize(){
+ const v=STR.view;
+ const key=innerWidth+':'+innerHeight;if(key===v.size)return;
+ v.size=key;const zoom=v.fov?F.fovT/v.fov:1;
+ strLens(v);
+ if(STR.bow){
+  const prev=ARCO.prev;prev.p=strEye(prev.yaw,prev.pitch);prev.fov=v.fov;
+  arcoView();
+ }else{F.fovT=v.fov*zoom;strClamp();}
+}
+function strExit(quiet,keep){if(!S.strLock)return;STR.view=null;STR.glideTo=null;if(STR.bow&&typeof arcoExit==='function')arcoExit(true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
  const p=STR.prev;if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 const STR_FORMS=[['violino','Violino solo'],['violoncelo','Violoncelo solo'],['cordas','Conjunto de cordas']];
 function strPlaying(){return MUS.state!=='idle'&&MUS.inst!=='piano';}
-function strUI(){const u=PNO.ui;if(!S.strLock||!u)return;if(STR.bow&&typeof arcoUI==='function'){arcoUI();return;}u.classList.remove('arc');clearTimeout(PNO.uiT);u.classList.remove('inv');u.classList.add('plm');u.innerHTML=trkPlayer('cordas',STR.songId,'')+(typeof arcoBowsRow==='function'?arcoBowsRow():'');u.classList.add('show');}
+function strUI(){
+ if(!S.strLock||!PNO.ui)return;
+ if(STR.bow){arcoUI();return;}
+ musicPanel('cordas',STR.songId);
+}
 function strPlay(){STR.form='cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;trkPlay(STR.songId,STR.form,{});}
 /* toque num instrumento enquanto no modo: escolhe a formação correspondente */
 const _sr=new T.Raycaster(),_sn=new T.Vector2();
@@ -2635,12 +2900,11 @@ enrich('recepcao',(g,s)=>{const blk=strBuild(g);(s.surf.blk=s.surf.blk||[]).push
    Arrastar na tela para os lados passa o arco (a velocidade dá o volume; parado, não soa). Três jeitos de tocar:
    · Livre: o eixo vertical troca de corda e os botões escolhem a nota (primeira posição); os outros instrumentos podem tocar a música junto.
    · Acompanhado, no seu tempo: cada arcada toca a próxima nota da sua parte; os instrumentos ligados tocam o trecho correspondente.
-   · Acompanhado, no ritmo: a música segue o andamento (50, 75 ou 100%); um ponto dourado numa trilha perto das cordas mostra onde o arco
-     deve estar e um anel mostra o seu arco. O ritmo decide a nota que vale; o seu gesto produz o som.
+   · Acompanhado, no ritmo: o círculo se fecha no tempo da nota. Um toque ou uma arcada curta dispara a frase assistida.
    Com o conjunto tocando (Play no primeiro painel), os três arcos saem das estantes e executam as suas partes com as mesmas trajetórias.
    Som: as mesmas amostras gravadas das cordas, sustentadas em laço enquanto o arco se move; sem amostra, a síntese de corda do museu. */
-const ARCO={on:false,busy:false,role:null,v:null,bow:null,home:null,u:.5,uT:.5,str:2,fing:0,mode:'tempo',guide:true,seq:null,ix:0,songId:null,
- voice:null,spd:0,spdT:0,drag:false,pid:null,px:0,py:0,pt:0,dir:0,run:0,raf:0,anim:0,keyBow:false,kdir:1,kt:0,prev:null,L:.75,acc:{v1:false,v2:false,vc:false},parts:null,seqT:null,accPlay:false};
+const ARCO={on:false,busy:false,role:null,v:null,bow:null,home:null,u:.5,uT:.5,str:2,fing:0,mode:'tempo',seq:null,ix:0,songId:null,
+ voice:null,spd:0,spdT:0,drag:false,pid:null,px:0,py:0,pt:0,dir:0,run:0,raf:0,anim:0,keyBow:false,kdir:1,kt:0,prev:null,L:.75,acc:{v1:true,v2:true,vc:true},otherAcc:{v1:false,v2:false,vc:false},parts:null,seqT:null,accPlay:false};
 const ARCO_OPEN={violin:[55,62,69,76],cello:[36,43,50,57]},ARCO_FING=[0,2,4,5,7];
 const ARCO_NM={v1:'Violino 1',v2:'Violino 2',vc:'Violoncelo'},ARCO_SN={violin:['Sol','Ré','Lá','Mi'],cello:['Dó','Sol','Ré','Lá']};
 function arcoInst(r){return (r||ARCO.role)==='vc'?'cello':'violin';}
@@ -2671,30 +2935,68 @@ function arcoAt(segs,t){if(!segs||!segs.length)return {u:.5,s:2,m:null,on:false,
  if(t<g.t1){const k=(t-g.t0)/(g.t1-g.t0);return {u:g.u0+(g.u1-g.u0)*k,s:g.s,m:g.m,on:true,i:lo,dir:Math.sign(g.u1-g.u0)};}
  const n=segs[lo+1];return {u:g.u1,s:n?n.s:g.s,m:null,on:false,i:lo,next:n};}
 /* câmera do instrumento: inteiro, acima do painel */
-function arcoView(){const v=ARCO.v;v.updateMatrixWorld(true);const br=v.userData.br,yc=br.y+(br.fbEnd-br.y)*.32,vc=ARCO.role==='vc';
- const P=v.localToWorld(new T.Vector3(0,yc,br.z)),n=new T.Vector3(0,0,1).transformDirection(v.matrixWorld),a=new T.Vector3(0,1,0).transformDirection(v.matrixWorld);
- const mob=cam.aspect<.85,eye=P.clone().addScaledVector(n,vc?(mob?1.9:1.5):(mob?1.15:.8)).addScaledVector(a,vc?.12:.06);eye.y+=vc?.35:.16;const d=P.clone().addScaledVector(a,vc?.1:.04).sub(eye);
- {const yw=Math.atan2(-d.x,-d.z),rt=new T.Vector3(Math.cos(yw),0,-Math.sin(yw)),dw=new T.Vector3(1,0,0).transformDirection(v.matrixWorld);ARCO.sx=dw.dot(rt)>0?-1:1;}
- F.fovT=mob?64:50;strGlide({p:new T.Vector3(eye.x,eye.y-1.62,eye.z),yaw:Math.atan2(-d.x,-d.z),pitch:Math.max(-1.35,Math.atan2(d.y,Math.hypot(d.x,d.z))-(mob?.12:.2))},900);}
+function arcoFit(){
+ // A altura livre pode mudar ao abrir a pauta ou girar o telefone.
+ const frame=ARCO.frame,freeH=Math.max(.25,1-2*VO.ty/innerHeight),freeW=Math.max(.3,cam.aspect*(1-2*VO.tx/innerWidth));
+ const span=Math.max(frame.length/(freeH*.86),ARCO.L/(freeW*.94));
+ F.fovT=Math.max(43,Math.min(103,Math.atan(span/(2*frame.distance))*360/Math.PI));
+}
+function arcoView(){
+ const v=ARCO.v;v.updateMatrixWorld(true);
+ const {br,len,tipY}=v.userData,vc=ARCO.role==='vc',low=tipY??len[0];
+ const P=v.localToWorld(new T.Vector3(0,(low+len[1])/2,br.z*.5));
+ const n=new T.Vector3(0,0,1).transformDirection(v.matrixWorld);
+ const eye=P.clone().addScaledVector(n,vc?1.8:1.0);eye.y+=vc?.27:.14;
+ const d=P.clone().sub(eye),yaw=Math.atan2(-d.x,-d.z);
+ const rt=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ ARCO.sx=new T.Vector3(1,0,0).transformDirection(v.matrixWorld).dot(rt)>0?-1:1;
+ ARCO.frame={length:len[1]-low,distance:d.length()};arcoFit();
+ strGlide({p:new T.Vector3(eye.x,eye.y-1.62,eye.z),yaw,pitch:Math.max(-1.35,Math.atan2(d.y,Math.hypot(d.x,d.z)))},900);
+}
 function arcoLoad(role){if(!ac())return;const inst=arcoInst(role),lo=inst==='cello'?36:55;for(let r=lo;r<=lo+36;r+=3){const k=inst+':'+r;if(!STRREADY.has(k))strSample(inst,r).then(s=>STRREADY.set(k,s)).catch(()=>{});}}
 /* partes do arranjo da música (as mesmas do conjunto) */
 const ARCO_ARR={};
 async function arcoParts(id){if(ARCO_ARR[id])return ARCO_ARR[id];const ev=await trkEvents(id);if(!ev)return null;const P={};trkArrange(ev,'cordas').forEach(p=>P[p[0]]=p[1]);
  try{strPrepare(Object.keys(P).flatMap(r=>P[r].map(e=>[e[0],e[1],e[2],r])));}catch(_){}return ARCO_ARR[id]=P;}
-async function arcoSeq(){const id=ARCO.songId||STR.songId,role=ARCO.role;ARCO.songId=id;ARCO.seq=null;ARCO.ix=0;arcoUIupd();
+async function arcoSeq(){const id=ARCO.songId||STR.songId,role=ARCO.role;ARCO.songId=id;ARCO.parts=null;ARCO.seqT=null;ARCO.seq=null;ARCO.ix=0;arcoUIupd();
  try{const P=await arcoParts(id);if(!P||!ARCO.on||ARCO.role!==role||ARCO.songId!==id)return;ARCO.parts=P;const part=P[role]||[];ARCO.seqT=part.map(e=>e[0]);
-  const op=ARCO_OPEN[arcoInst()];ARCO.seq=part.map(e=>{let m=e[1];while(m<op[0])m+=12;while(m>op[3]+14)m-=12;return m;});}catch(_){}arcoUIupd();}
+  const op=ARCO_OPEN[arcoInst()];ARCO.seq=part.map(e=>{let m=e[1];while(m<op[0])m+=12;while(m>op[3]+14)m-=12;return m;});}catch(_){}arcoUIupd();musicFrame();}
 /* no seu tempo: a cada arcada, os instrumentos ligados tocam o trecho do arranjo entre esta nota e a próxima, no andamento original */
-function arcoAcc(i){const P=ARCO.parts,T0=ARCO.seqT;if(!P||!T0||!AC)return;const on=['v1','v2','vc'].filter(r=>r!==ARCO.role&&ARCO.acc[r]);if(!on.length)return;const dest=trkBus();if(!dest)return;
+function arcoAcc(i){const P=ARCO.parts,T0=ARCO.seqT;if(!P||!T0||!AC)return;MUS.voices=MUS.voices.filter(v=>v.end>AC.currentTime);const on=['v1','v2','vc'].filter(r=>r!==ARCO.role&&ARCO.acc[r]);if(!on.length)return;const dest=trkBus();if(!dest)return;
  const t0=T0[i],t1=i+1<T0.length?T0[i+1]:t0+1600,now=AC.currentTime+.02;
  on.forEach(r=>(P[r]||[]).forEach(e=>{if(e[0]>=t0-20&&e[0]<t1-20)strNote(r,e[1],now+Math.max(0,e[0]-t0)/1000,e[2]/1000,dest,e[3]);}));}
 /* música escolhida no seletor (o mesmo do player): vale para o arco e para o conjunto */
-function arcoSong(id){if(!ARCO.on)return;ARCO.songId=id;STR.songId=id;arcoRelease();ritStop();if(ARCO.accPlay&&MUS.inst!=='piano'){trkStop();ARCO.accPlay=false;}arcoUI();arcoSeq();arcoAccFree();}
+function arcoStop(){
+ ARCO.drag=false;ARCO.pid=null;ARCO.keyBow=false;ARCO.spdT=0;arcoRelease(true);
+ if(MUS.assist||ARCO.accPlay)trkStop();
+ else if(MUS.state!=='playing')trkSilence();
+ ARCO.accPlay=false;MUS.mute=null;
+}
+function arcoSong(id){
+ if(!ARCO.on||id===ARCO.songId)return;
+ const resume=ARCO.mode==='ritmo'&&MUS.assist&&(MUS.state==='playing'||MUS.state==='loading');
+ arcoStop();ARCO.songId=STR.songId=id;
+ arcoSeq();arcoUI();arcoAccFree();if(resume)arcoPlay();
+}
+function arcoMuted(){
+ return new Set(['v1','v2','vc'].filter(r=>r===ARCO.role?ARCO.mode==='livre':!ARCO.acc[r]));
+}
+function arcoPlay(){
+ if(!ARCO.on||ARCO.mode!=='ritmo')return;
+ if(MUS.assist){
+  if(MUS.state==='loading')trkStop();
+  else if(MUS.state==='playing')trkPause();
+  else if(MUS.state==='paused')trkResume();
+  return;
+ }
+ ARCO.ix=0;MUS.mute=arcoMuted();
+ trkPlay(ARCO.songId,'cordas',{assist:ARCO.role});
+}
 /* livre: os instrumentos ligados tocam a música escolhida no andamento normal; a sua parte e as desligadas ficam mudas */
 function arcoAccFree(){const on=['v1','v2','vc'].filter(r=>r!==ARCO.role&&ARCO.acc[r]);
  if(ARCO.mode==='livre'&&on.length){MUS.mute=new Set(['v1','v2','vc'].filter(r=>!on.includes(r)));const id=ARCO.songId||STR.songId;if(!(MUS.state==='playing'||MUS.state==='loading')||MUS.song!==id||MUS.inst!=='cordas'){ARCO.accPlay=true;trkPlay(id,'cordas',{});}}
  else{if(ARCO.accPlay&&MUS.inst!=='piano')trkStop();ARCO.accPlay=false;MUS.mute=null;}}
-function arcoNote(){const op=ARCO_OPEN[arcoInst()];if(ARCO.mode==='tempo'){if(!ARCO.seq||!ARCO.seq.length)return null;const i0=ARCO.ix%ARCO.seq.length,m=ARCO.seq[i0];ARCO.ix++;arcoAcc(i0);let s=0;for(let i=0;i<4;i++)if(op[i]<=m)s=i;ARCO.str=s;arcoUIupd();return m;}
+function arcoNote(){const op=ARCO_OPEN[arcoInst()];if(ARCO.mode==='tempo'){if(!ARCO.seq||!ARCO.seq.length)return null;const i0=ARCO.ix%ARCO.seq.length,m=ARCO.seq[i0];ARCO.ix=i0+1;arcoAcc(i0);let s=0;for(let i=0;i<4;i++)if(op[i]<=m)s=i;ARCO.str=s;arcoUIupd();return m;}
  return op[ARCO.str]+ARCO_FING[ARCO.fing];}
 /* voz: amostra em laço (ou síntese) com volume e brilho guiados pela velocidade do arco, e vibrato que entra devagar */
 function arcoVoice(m){const a=ac();if(!a||m==null)return;if(a.state!=='running')a.resume().catch(()=>{});const dest=trkBus();if(!dest)return;arcoRelease();
@@ -2717,27 +3019,35 @@ function arcoStrFromY(y){if(ARCO.mode!=='livre')return;const r=cv.getBoundingCli
 function arcoLoop(){if(!ARCO.on)return;ARCO.raf=requestAnimationFrame(arcoLoop);const now=performance.now();
  if(ARCO.keyBow&&!ARCO.busy){const dt=Math.min(.05,(now-(ARCO.kt||now))/1000);ARCO.kt=now;let du=ARCO.kdir*dt*.7;if(ARCO.uT+du>.97||ARCO.uT+du<.03){ARCO.kdir*=-1;du=-du;ARCO.run=0;arcoStroke();}
   if(!ARCO.voice)arcoStroke();ARCO.uT+=du;ARCO.spdT=.7;}
- ARCO.spd+=(ARCO.spdT-ARCO.spd)*.3;ARCO.spdT*=ARCO.keyBow?1:.82;ARCO.u+=(ARCO.uT-ARCO.u)*.45;if(ARCO.mode==='ritmo')ritFrame();if(!ARCO.busy)arcoApply();
+ ARCO.spd+=(ARCO.spdT-ARCO.spd)*.3;ARCO.spdT*=ARCO.keyBow?1:.82;ARCO.u+=(ARCO.uT-ARCO.u)*.45;if(ARCO.mode==='ritmo')beatBow();if(!ARCO.busy)arcoApply();
  const v=ARCO.voice;if(v&&AC){const k=Math.min(1,ARCO.spd/.8),t=AC.currentTime;v.g.gain.setTargetAtTime(v.level*Math.pow(k,.7),t,.035);v.lp.frequency.setTargetAtTime((v.vc?1300:2000)+(v.vc?2400:4000)*k,t,.05);}}
 function arcoEnter(role,mode){if(ARCO.on||ARCO.busy||!S.strLock||!STR.items[role])return;const bow=STR.bows&&STR.bows[role];if(!bow||!STR.items[role].userData.br)return;
  /* do automático para o manual: o arco que está tocando passa ao visitante; os outros voltam às estantes */
- autoHand(role);if(MUS.inst!=='piano'&&MUS.state==='playing')trkPause();
+ const view=STR.glideTo||F;
+ autoHand(role);if(MUS.state!=='idle')trkStop();
  Object.assign(ARCO,{on:true,busy:true,role,mode:mode||ARCO.mode||'tempo',songId:STR.songId,v:STR.items[role],bow,L:bow.userData.L||.75,u:.5,uT:.5,str:role==='vc'?1:2,fing:0,ix:0,seq:null,seqT:null,parts:null,spd:0,spdT:0,drag:false,keyBow:false,
-  home:STR.bowHome[role],prev:{p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT}});ARCO.guide=ARCO.mode==='tempo';STR.bow=true;
- arcoLoad(role);arcoView();arcoUI();arcoSeq();
+  home:STR.bowHome[role],prev:{p:view.p.clone(),yaw:view.yaw,pitch:view.pitch,fov:F.fovT}});STR.bow=true;
+ arcoLoad(role);arcoUI();arcoView();arcoSeq();arcoAccFree();
  STR.grp.updateMatrixWorld(true);STR.grp.attach(bow);bow.updateMatrix();const from=bow.matrix.clone();ARCO.v.updateMatrixWorld(true);
  const to=arcoInGrp(new T.Matrix4().multiplyMatrices(ARCO.v.matrixWorld,arcoPose(new T.Matrix4())));
- arcoTween(from,to,950,.28,()=>{if(!ARCO.on)return;ARCO.v.attach(bow);ARCO.busy=false;arcoApply();/* a estante do instrumento pode ficar entre a câmera e ele: some enquanto ele é tocado */if(ARCO.home.parent.parent){ARCO.stand=ARCO.home.parent.parent;ARCO.stand.visible=false;}});cancelAnimationFrame(ARCO.raf);ARCO.raf=requestAnimationFrame(arcoLoop);}
-function arcoExit(now){if(!ARCO.on)return;arcoRelease(true);ritStop(true);autoRelease(['v1','v2','vc'].filter(r=>r!==ARCO.role),!!now);if(ARCO.accPlay&&MUS.inst!=='piano')trkStop();ARCO.accPlay=false;MUS.mute=null;const bow=ARCO.bow,h=ARCO.home,p=ARCO.prev;ARCO.on=false;ARCO.drag=false;ARCO.keyBow=false;STR.bow=false;cancelAnimationFrame(ARCO.raf);cancelAnimationFrame(ARCO.anim);
- if(ARCO.stand){ARCO.stand.visible=true;ARCO.stand=null;}const fin=()=>{h.parent.attach(bow);bow.position.copy(h.p);bow.quaternion.copy(h.q);ARCO.busy=false;};
+ arcoTween(from,to,950,.28,()=>{if(!ARCO.on)return;ARCO.v.attach(bow);ARCO.busy=false;arcoApply();});cancelAnimationFrame(ARCO.raf);ARCO.raf=requestAnimationFrame(arcoLoop);}
+function arcoExit(now){if(!ARCO.on)return;arcoStop();autoRelease(['v1','v2','vc'].filter(r=>r!==ARCO.role),!!now);const bow=ARCO.bow,h=ARCO.home,p=ARCO.prev;ARCO.on=false;ARCO.frame=null;ARCO.drag=false;ARCO.keyBow=false;STR.bow=false;cancelAnimationFrame(ARCO.raf);cancelAnimationFrame(ARCO.anim);
+ const fin=()=>{h.parent.attach(bow);bow.position.copy(h.p);bow.quaternion.copy(h.q);ARCO.busy=false;};
  if(now)fin();else{ARCO.busy=true;STR.grp.updateMatrixWorld(true);STR.grp.attach(bow);bow.updateMatrix();arcoTween(bow.matrix.clone(),arcoHomeMat(ARCO.role),850,.22,fin);
   if(p){strGlide({p:p.p,yaw:p.yaw,pitch:p.pitch},800);F.fovT=p.fov;}}
  if(S.strLock&&!now)strUI();}
-function arcoMode(m){if(!ARCO.on||ARCO.mode===m)return;arcoRelease();ritStop();ARCO.mode=m;ARCO.guide=m==='tempo';ARCO.ix=0;arcoAccFree();arcoUI();}
+function arcoMode(m){
+ if(!ARCO.on||ARCO.mode===m)return;
+ arcoStop();
+ if((m==='livre')!==(ARCO.mode==='livre'))[ARCO.acc,ARCO.otherAcc]=[ARCO.otherAcc,ARCO.acc];
+ ARCO.mode=m;ARCO.ix=0;
+ if(m!=='livre')ARCO.lastGuided=m;
+ arcoAccFree();arcoUI();
+}
 /* ---- arcos automáticos: com o conjunto tocando (ou no ritmo, para as partes ligadas), cada arco segue a trajetória da sua parte ---- */
 const AUTO={r:{},song:null,raf:0,segs:null,loading:false};
 function autoState(r){return AUTO.r[r]||(AUTO.r[r]={st:'home',anim:0});}
-function autoEngage(r){const a=autoState(r);if(a.st==='on'||a.st==='going')return;const bow=STR.bows[r],v=STR.items[r];if(!bow||!v)return;a.st='going';arcoLoad(r);
+function autoEngage(r){if(ARCO.busy&&ARCO.role===r)return;const a=autoState(r);if(a.st==='on'||a.st==='going')return;const bow=STR.bows[r],v=STR.items[r];if(!bow||!v)return;a.st='going';arcoLoad(r);
  STR.grp.updateMatrixWorld(true);STR.grp.attach(bow);bow.updateMatrix();v.updateMatrixWorld(true);const to=arcoInGrp(new T.Matrix4().multiplyMatrices(v.matrixWorld,arcoPoseOf(v,r==='vc'?1:2,.5,bow.userData.L||.75,new T.Matrix4())));
  arcoTweenObj(bow,a,bow.matrix.clone(),to,900,.25,()=>{if(a.st!=='going')return;v.attach(bow);a.st='on';});}
 function autoRelease(list,now){list.forEach(r=>{const a=autoState(r);if(a.st==='home'||a.st==='back')return;const bow=STR.bows[r],h=STR.bowHome[r];cancelAnimationFrame(a.anim);
@@ -2747,216 +3057,268 @@ function autoPose(r,t){const a=AUTO.r[r];if(!a||a.st!=='on'||!AUTO.segs||!AUTO.s
  /* um pequeno balanço próprio de cada músico evita movimentos idênticos */const w=Math.sin(t/1000*(r==='v1'?.7:r==='v2'?.9:.55))*.02;arcoPoseOf(v,p.s,Math.max(.03,Math.min(.97,p.u+w)),bow.userData.L||.75,new T.Matrix4()).decompose(bow.position,bow.quaternion,_aT);}
 async function autoSong(id){if(AUTO.song===id&&AUTO.segs)return;AUTO.song=id;AUTO.segs=null;const P=await arcoParts(id);if(!P||AUTO.song!==id)return;const S2={};['v1','v2','vc'].forEach(r=>{if(P[r]&&P[r].length)S2[r]=arcoPath(P[r],arcoInst(r));});AUTO.segs=S2;}
 function autoLoop(){AUTO.raf=requestAnimationFrame(autoLoop);if(!S.strLock){autoRelease(['v1','v2','vc'],true);return;}
- if(ARCO.on){if(RIT.on&&AUTO.song===RIT.song){const t=ritTime();RIT.others.forEach(r=>autoPose(r,t));}return;}
- const play=MUS.inst==='cordas'&&(MUS.state==='playing'||MUS.state==='paused'||MUS.state==='loading');
- if(!play){autoRelease(['v1','v2','vc']);return;}
+ const roles=['v1','v2','vc'].filter(r=>!ARCO.on||r!==ARCO.role);
+ if(MUS.inst!=='cordas'||MUS.state==='idle'){autoRelease(roles);return;}
  if(AUTO.song!==MUS.song)autoSong(MUS.song);if(!AUTO.segs)return;
- const on=['v1','v2','vc'].filter(r=>AUTO.segs[r]&&!(MUS.mute&&MUS.mute.has(r)));on.forEach(autoEngage);autoRelease(['v1','v2','vc'].filter(r=>!on.includes(r)));
+ const on=roles.filter(r=>AUTO.segs[r]&&!MUS.mute?.has(r));
+ on.forEach(autoEngage);autoRelease(roles.filter(r=>!on.includes(r)));
  /* pausado: congela a pose */if(MUS.state!=='playing')return;const t=trkNow()*1000;on.forEach(r=>autoPose(r,t));}
 AUTO.raf=requestAnimationFrame(autoLoop);
-/* ---- no ritmo: uma única linha do tempo (relógio de áudio) para guia, som, acompanhamento e arcos ---- */
-const RIT={on:false,run:false,speed:1,t0:0,segs:null,song:null,others:[],idx:{},end:0,lastI:-1,hit:0};
-function ritTime(){return AC?(AC.currentTime-RIT.t0)*1000*RIT.speed:-1e9;}
-async function ritStart(){if(!ARCO.on||ARCO.mode!=='ritmo')return;const a=ac();if(!a)return;if(a.state!=='running')a.resume().catch(()=>{});const id=ARCO.songId||STR.songId;const P=await arcoParts(id);if(!P||!ARCO.on)return;
- const part=P[ARCO.role]||[];if(!part.length){RIT.on=false;arcoUIupd();return;}
- RIT.song=id;RIT.segs=arcoPath(part,arcoInst());RIT.others=['v1','v2','vc'].filter(r=>r!==ARCO.role&&ARCO.acc[r]&&P[r]&&P[r].length);RIT.idx={};RIT.others.forEach(r=>RIT.idx[r]=0);
- await autoSong(id);if(!ARCO.on)return;RIT.others.forEach(autoEngage);
- const last=Math.max(...Object.values(P).flat().map(e=>e[0]+(e[2]||300)));RIT.end=last+1200;
- /* contagem antes da primeira nota, mesmo que ela comece em zero */const lead=2.4/RIT.speed;RIT.t0=a.currentTime+lead;RIT.on=true;RIT.run=true;RIT.lastI=-1;ritBeats(a.currentTime,lead);ritGuide(true);arcoUIupd();}
-function ritBeats(t,lead){const dest=trkBus();if(!dest)return;for(let k=0;k<3;k++){const at=t+.15+k*(lead-.3)/3;try{tone(k===2?1320:990,.08,'sine',.05,at-AC.currentTime);}catch(_){}}}
-function ritStop(now){if(!RIT.on&&!RIT.run)return;RIT.on=false;RIT.run=false;arcoRelease();autoRelease(RIT.others||[],!!now);RIT.others=[];ritGuide(false);arcoUIupd();}
-/* a cada quadro: posição do guia pelo relógio de áudio; a nota que vale é a do ritmo; o som sai do gesto do visitante */
-function ritFrame(){if(!RIT.on)return;const ts=ritTime(),p=arcoAt(RIT.segs,ts);
- if(ts>RIT.end){ritStop();return;}
- /* acompanhamento das partes ligadas, agendado no relógio de áudio com um pouco de antecedência */
- const dest=trkBus();if(dest)RIT.others.forEach(r=>{const ev=ARCO_ARR[RIT.song][r];let i=RIT.idx[r];while(i<ev.length&&ev[i][0]<=ts+350*RIT.speed){const e=ev[i];if(e[0]>=ts-60)strNote(r,e[1],RIT.t0+e[0]/1000/RIT.speed,e[2]/1000/RIT.speed,dest,e[3]);i++;}RIT.idx[r]=i;});
- if(p.on){ARCO.str=p.s;if(ARCO.spd>.12){if(!ARCO.voice||ARCO.voice.m!==p.m)arcoVoice(p.m);}}else if(ARCO.voice&&!(p.next&&p.next.t0-ts<60))arcoRelease();
- if(p.i!==RIT.lastI){RIT.lastI=p.i;arcoUIupd();}
- ritDraw(ts,p);}
-/* trilha do guia: perto das cordas, acima do dedo; ponto dourado = onde o arco deve estar; anel = o arco do visitante */
-let RG=null;function ritGuide(show){if(!RG){RG=document.createElement('div');RG.id='arcoGuide';RG.innerHTML='<div class="rg-t"><i class="rg-ok"></i></div><b class="rg-d"></b><b class="rg-r"></b><span class="rg-a"></span><span class="rg-m"></span>';document.body.appendChild(RG);}RG.classList.toggle('on',!!show);if(show)RG.querySelector('.rg-m').textContent='Siga o ponto dourado e inverta o arco quando ele voltar.';}
-const _rgV=new T.Vector3();
-function ritDraw(ts,p){if(!RG)return;const v=ARCO.v,br=v.userData.br,yc=br.y+(br.fbEnd-br.y)*.32;v.localToWorld(_rgV.set(0,yc,br.z));_rgV.project(cam);
- const W=innerWidth,H=innerHeight,cx=(_rgV.x*.5+.5)*W,cy=(-_rgV.y*.5+.5)*H,w=Math.min(W*.62,520),x0=cx-w/2,sx=ARCO.sx||1,X=u=>x0+(sx>0?u:1-u)*w;
- RG.style.left=x0+'px';RG.style.top=Math.max(70,cy-74)+'px';RG.style.width=w+'px';
- const d=RG.querySelector('.rg-d'),r=RG.querySelector('.rg-r'),a=RG.querySelector('.rg-a'),m=RG.querySelector('.rg-m'),ok=RG.querySelector('.rg-ok');
- d.style.transform='translateX('+(X(p.u)-x0)+'px)';r.style.transform='translateX('+(X(ARCO.u)-x0)+'px)';
- const near=Math.abs(p.u-ARCO.u)<.11&&ARCO.spd>.1&&p.on;RIT.hit+=((near?1:0)-RIT.hit)*.15;ok.style.opacity=(RIT.hit*.9).toFixed(2);d.classList.toggle('rest',!p.on);
- /* antes da entrada: ponta inicial e sentido; perto de uma entrada tardia, contagem */const g0=RIT.segs[0],wait=g0.t0-ts;
- if(!p.on&&p.next&&p.next.t0-ts<2200){const dir=Math.sign(p.next.u1-p.next.u0)*(sx>0?1:-1);a.textContent=dir>0?'→':'←';a.style.transform='translateX('+(X(p.next.u0)-x0+(dir>0?14:-28))+'px)';a.style.opacity=1;}else a.style.opacity=0;
- m.textContent=ts<0?'Siga o ponto dourado e inverta o arco quando ele voltar.':(wait>0&&wait<3200?'Sua entrada em '+Math.ceil(wait/1000):(wait>0?'Sua parte entra em '+Math.ceil(wait/1000)+' s':''));}
-{const st=document.createElement('style');st.textContent=`
- #arcoGuide{position:fixed;z-index:44;height:44px;pointer-events:none;opacity:0;transition:opacity .3s}
- #arcoGuide.on{opacity:1}
- #arcoGuide .rg-t{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:rgba(239,230,204,.22);box-shadow:0 0 0 1px rgba(10,17,32,.35)}
- #arcoGuide .rg-ok{position:absolute;inset:-3px 0;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(232,199,126,.7),transparent);opacity:0;transition:opacity .2s}
- #arcoGuide .rg-d{position:absolute;left:-9px;top:13px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff1c2,#d9b36a 55%,#9c7432);box-shadow:0 0 12px rgba(232,199,126,.8)}
- #arcoGuide .rg-d.rest{opacity:.55;box-shadow:none}
- #arcoGuide .rg-r{position:absolute;left:-12px;top:10px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:transparent}
- #arcoGuide .rg-a{position:absolute;left:0;top:-6px;font:700 20px Barlow,system-ui,sans-serif;color:#f1d999;transition:opacity .2s;text-shadow:0 1px 3px rgba(0,0,0,.6)}
- #arcoGuide .rg-m{position:absolute;left:0;right:0;top:-24px;text-align:center;font:600 13px Barlow,system-ui,sans-serif;color:#efe6cc;text-shadow:0 1px 4px rgba(0,0,0,.8)}
- body.zen #arcoGuide{display:none}`;document.head.appendChild(st);}
-/* interface */
-{const st=document.createElement('style');st.textContent=`
- #pnoUI.arc.show{display:flex}
- #pnoUI.arc{flex-direction:column;align-items:stretch;gap:9px;width:min(94vw,420px);max-width:none;padding:12px 14px;border-radius:28px;background:rgba(10,17,32,.94);border:1px solid rgba(201,162,74,.5);color:#efe6cc;font-family:Barlow,system-ui,sans-serif}
- #pnoUI.arc .ar-top{display:flex;align-items:center;gap:9px;font:600 15px Barlow,system-ui,sans-serif}
- #pnoUI.arc .ar-ic{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(217,179,106,.16);color:#d9b36a}
- #pnoUI.arc .ar-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
- #pnoUI.arc .ar-nm{flex:1;min-width:0}#pnoUI.arc .ar-top .ar-st{flex:none}
- #pnoUI.arc .ar-x,#pnoUI.arc .ar-go{flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;max-height:34px;aspect-ratio:1/1;box-sizing:border-box;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#c9d3df;cursor:pointer}
- #pnoUI.arc .ar-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
- #pnoUI.arc .ar-go{flex-basis:44px;width:44px;height:44px;min-width:44px;max-height:44px;border:0;color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%)}
- #pnoUI.arc .ar-go svg{width:18px;height:18px;fill:currentColor}
- #pnoUI.arc .ar-seg{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
- #pnoUI.arc .ar-seg button{flex:1;border-radius:999px;padding:5px 10px;min-height:30px;background:transparent;border:0;color:#c9d3df;font:600 13px Barlow,system-ui,sans-serif;cursor:pointer}
- #pnoUI.arc .ar-seg.sm button{min-height:26px;font-size:12px}
- #pnoUI.arc .ar-seg button.on,#pnoUI.arc .ar-f button.on{color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%)}
- #pnoUI.arc .ar-row{display:flex;align-items:center;gap:8px}
- #pnoUI.arc .ar-f{justify-content:center;gap:8px}
- #pnoUI.arc .ar-f button{min-width:46px;height:42px;border-radius:999px;padding:0 8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#efe6cc;font:600 14px Barlow,system-ui,sans-serif;cursor:pointer}
- #pnoUI.arc .ar-st{font:500 12px "IBM Plex Mono",monospace;color:#9fb0c3;text-align:center}
- #pnoUI.arc .ar-notes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:center}
- #pnoUI.arc .ar-notes i{font:600 15px Barlow,system-ui,sans-serif;font-style:normal;text-align:center;color:#8fa1b5;padding:6px 0;border-radius:12px}
- #pnoUI.arc .ar-notes i.p{opacity:.45}#pnoUI.arc .ar-notes i.c{color:#1a1206;font-size:19px;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%)}
- #pnoUI.arc .ar-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- #pnoUI.arc .ar-acc button{display:flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px 6px 9px;text-align:left;min-height:36px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#9fb0c3;font:600 12.5px Barlow,system-ui,sans-serif;cursor:pointer}
- #pnoUI.arc .ar-acc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#pnoUI.arc .ar-acc .vc svg{width:21px;height:21px}
- #pnoUI.arc .ar-acc .spk{width:16px!important;height:16px!important;margin-left:auto}
- #pnoUI.arc .ar-acc button.on{color:#1a1206;border-color:transparent;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%)}
- #pnoUI.arc .ar-rit{display:flex;align-items:center;gap:10px}#pnoUI.arc .ar-rit .ar-seg{flex:1}
- #pnoUI.arc .ar-alt{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#pnoUI.arc .ar-alt button{border-radius:999px;padding:5px 12px;background:rgba(217,179,106,.12);border:1px solid rgba(217,179,106,.45);color:#f1d999;font:600 12.5px Barlow,system-ui,sans-serif;cursor:pointer}
- #pnoUI.plm .pl-bows{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:10px;margin-top:2px;border-top:1px solid rgba(255,255,255,.1)}
- #pnoUI.plm .pl-bt{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;font:600 11px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9fb0c3}
- #pnoUI.plm .pl-bt svg{width:16px;height:16px;fill:none;stroke:#d9b36a;stroke-width:1.6;stroke-linecap:round}
- #pnoUI.plm .pl-bows button{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;padding:8px 4px 7px;background:rgba(217,179,106,.1);border:1px solid rgba(217,179,106,.4);color:#f1d999;font:600 12px Barlow,system-ui,sans-serif;cursor:pointer;transition:background .15s}
- #pnoUI.plm .pl-bows button:hover{background:rgba(217,179,106,.2)}
- #pnoUI.plm .pl-bows button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#pnoUI.plm .pl-bows button.vc svg{width:28px;height:28px;margin:-2px 0}
- body.zen #pnoUI.arc{opacity:0;pointer-events:none}`;document.head.appendChild(st);}
+/* Interface dos instrumentos de cordas */
 const ARCO_BOW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L20 4"/><path d="M5 20.5L21.5 6" opacity=".55"/><path d="M3 19l2 1.5M20 4l1.5 2"/></svg>';
 const ARCO_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v5"/><path d="M9.3 9C7.4 9 6.4 10.5 6.4 12.2c0 1.2.8 1.9.8 2.5s-.9 1.2-.9 2.6c0 2.6 2.6 4.4 5.7 4.4s5.7-1.8 5.7-4.4c0-1.4-.9-2-.9-2.6s.8-1.3.8-2.5c0-1.7-1-3.2-2.9-3.2"/><path d="M12 7.5v11M10.4 16h3.2"/></svg>';
 const ARCO_SPK='<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',ARCO_MUTE='<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 const ARCO_NN=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'];
 function arcoBowsRow(){return '<div class="pl-bows"><div class="pl-bt">'+ARCO_BOW+'Tocar com o arco</div>'+['v1','v2','vc'].map(r=>'<button type="button" data-ab="'+r+'" class="'+(r==='vc'?'vc':'')+'">'+ARCO_IC+'<span>'+ARCO_NM[r]+'</span></button>').join('')+'</div>';}
-function arcoUI(){const u=PNO.ui;if(!u||!ARCO.on)return;clearTimeout(PNO.uiT);u.classList.remove('plm','inv');u.classList.add('arc','show');const sel=ARCO.songId||STR.songId,M=ARCO.mode,acc=M!=='livre';
- u.innerHTML='<div class="ar-top"><span class="ar-ic">'+ARCO_IC+'</span><span class="ar-nm">'+ARCO_NM[ARCO.role]+'</span><span class="ar-st"></span><button type="button" class="ar-x" data-a="back" aria-label="Devolver o arco" title="Devolver o arco"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
-  '<div class="ar-seg" role="group"><button type="button" data-m="livre" class="'+(M==='livre'?'on':'')+'" aria-pressed="'+(M==='livre')+'">Livre</button><button type="button" data-m="tempo" class="'+(acc?'on':'')+'" aria-pressed="'+acc+'">Acompanhado</button></div>'+
-  (acc?'<div class="ar-seg sm" role="group"><button type="button" data-m="tempo" class="'+(M==='tempo'?'on':'')+'" aria-pressed="'+(M==='tempo')+'">No seu tempo</button><button type="button" data-m="ritmo" class="'+(M==='ritmo'?'on':'')+'" aria-pressed="'+(M==='ritmo')+'">No ritmo</button></div>':'')+
-  '<div class="ar-row">'+trkOptions(sel)+'</div>'+
-  (M==='tempo'?'<div class="ar-notes"></div>':'')+
-  (M==='ritmo'?'<div class="ar-rit"><button type="button" class="ar-go" data-a="rit" aria-label="Começar">'+(RIT.on?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>')+'</button><div class="ar-seg sm" role="group">'+[.5,.75,1].map(s=>'<button type="button" data-sp="'+s+'" class="'+(RIT.speed===s?'on':'')+'">'+Math.round(s*100)+'%</button>').join('')+'</div></div><div class="ar-alt"></div>':'')+
-  (M==='livre'?'<div class="ar-row ar-f">'+ARCO_FING.map((x,i)=>'<button type="button" data-f="'+i+'" class="'+(i===ARCO.fing?'on':'')+'"></button>').join('')+'</div>':'')+
-  '<div class="ar-acc">'+['v1','v2','vc'].filter(r=>r!==ARCO.role).map(r=>'<button type="button" data-acc="'+r+'" class="'+(ARCO.acc[r]?'on':'')+(r==='vc'?' vc':'')+'" aria-pressed="'+(ARCO.acc[r]?'true':'false')+'" title="'+(ARCO.acc[r]?'Desligar ':'Tocar junto: ')+ARCO_NM[r]+'">'+ARCO_IC+'<span>'+ARCO_NM[r]+'</span>'+(ARCO.acc[r]?ARCO_SPK:ARCO_MUTE)+'</button>').join('')+'</div>';arcoUIupd();}
-function arcoUIupd(){const u=PNO.ui;if(!u||!ARCO.on)return;const e=u.querySelector('.ar-st');if(!e)return;const inst=arcoInst(),sn=ARCO_SN[inst][ARCO.str],op=ARCO_OPEN[inst][ARCO.str];
- u.querySelectorAll('[data-f]').forEach(b=>{const i=+b.dataset.f;b.textContent=ARCO_NN[(op+ARCO_FING[i])%12];b.classList.toggle('on',i===ARCO.fing);b.setAttribute('aria-label',ARCO_NN[(op+ARCO_FING[i])%12]+(i?'':' (corda solta)'));});
- if(ARCO.mode==='livre')e.textContent='Corda '+sn;else if(ARCO.mode==='tempo')e.textContent=ARCO.seq?Math.min(ARCO.ix,ARCO.seq.length)+' / '+ARCO.seq.length:'…';
- else e.textContent=RIT.on&&RIT.segs?Math.max(0,RIT.lastI+1)+' / '+RIT.segs.length:(ARCO.seq?ARCO.seq.length+' notas':'…');
- const go=u.querySelector('.ar-go');if(go)go.innerHTML=RIT.on?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
- /* parte sem notas nesta música: avisa e oferece as outras */const alt=u.querySelector('.ar-alt');if(alt){const P=ARCO.parts;if(P&&!(P[ARCO.role]||[]).length){alt.innerHTML='<span class="ar-st">Sem notas para o '+ARCO_NM[ARCO.role]+' nesta música.</span>'+['v1','v2','vc'].filter(r=>r!==ARCO.role&&P[r]&&P[r].length).map(r=>'<button type="button" data-to="'+r+'">'+ARCO_NM[r]+'</button>').join('');}else alt.innerHTML='';}
- const nt=u.querySelector('.ar-notes');if(nt){const q=ARCO.seq;if(!q){nt.innerHTML='<i>…</i>';return;}if(!q.length){nt.innerHTML='<i></i><i></i><i class="c">—</i><i></i><i></i>';return;}const n=q.length,i=ARCO.ix%n,h=[];
-  for(let k=-1;k<=3;k++){const j=i+k;if(j<0||j>=n){h.push('<i class="e"></i>');continue;}h.push('<i class="'+(k<0?'p':k===0?'c':'')+'">'+ARCO_NN[q[j]%12]+'</i>');}nt.innerHTML=h.join('');}}
-setTimeout(()=>{const u=PNO.ui;if(!u)return;
- u.addEventListener('click',e=>{const ab=e.target.closest('[data-ab]');if(ab&&S.strLock&&!ARCO.on){arcoEnter(ab.dataset.ab);return;}if(!ARCO.on)return;
-  const t=e.target.closest('[data-a],[data-f],[data-acc],[data-m],[data-sp],[data-to]');if(!t)return;
-  if(t.dataset.m){arcoMode(t.dataset.m);return;}
-  if(t.dataset.sp){if(RIT.on)ritStop();RIT.speed=+t.dataset.sp;arcoUI();return;}
-  if(t.dataset.to){const r=t.dataset.to,p=ARCO.prev,m=ARCO.mode;arcoExit(true);arcoEnter(r,m);ARCO.prev=p;return;}
-  if(t.dataset.acc){const r=t.dataset.acc;ARCO.acc[r]=!ARCO.acc[r];if(RIT.on)ritStop();arcoUI();arcoAccFree();return;}
-  if(t.dataset.f!==undefined){ARCO.fing=+t.dataset.f;arcoUIupd();if(ARCO.voice)arcoStroke();return;}
-  const k=t.dataset.a;if(k==='back')arcoExit();else if(k==='rit'){if(RIT.on)ritStop();else ritStart();}});},0);
+function arcoPanel(sel){
+ return '<div class="ar-head"><span class="ar-nm"></span><span class="ar-st"></span>'+
+  '<button type="button" class="ar-back" data-a="back" aria-label="Reprodutor">'+plSvg('note')+'<span>Reprodutor</span></button>'+
+  musicButton('exit','x','Sair')+'</div>'+
+  musicModes('m','livre','acomp','Livre','Acompanhado')+
+  '<div class="ar-steps">'+musicModes('m','tempo','ritmo','No seu tempo','No ritmo')+'</div>'+
+  '<div class="music-line">'+musicButton('toggle','play','Tocar')+trkOptions(sel)+musicButton('stop','stop','Parar')+'</div>'+
+  '<div class="ar-notes"></div><div class="ar-alt"></div>'+
+  '<div class="ar-f">'+ARCO_FING.map((_,i)=>'<button type="button" data-f="'+i+'"></button>').join('')+'</div>'+
+  '<div class="ar-acc">'+Object.keys(ARCO_NM).filter(r=>r!==ARCO.role).map(r=>
+   '<button type="button" data-acc="'+r+'">'+ARCO_IC+'<span>'+ARCO_NM[r]+'</span></button>').join('')+'</div>';
+}
+function arcoUI(){
+ if(!PNO.ui||!ARCO.on)return;
+ musicPanel('arco',ARCO.songId);
+}
+function arcoControls(){
+ const u=PNO.ui,free=ARCO.mode==='livre',beat=ARCO.mode==='ritmo';
+ u.querySelector('.ar-nm').textContent=ARCO_NM[ARCO.role];
+ const modes=u.querySelectorAll('.music-modes');
+ musicSelect(modes[0],!free);musicSelect(modes[1],beat);
+ u.querySelector('.ar-steps').hidden=free;
+ u.querySelector('.ar-notes').hidden=ARCO.mode!=='tempo';
+ u.querySelector('.ar-f').hidden=!free;
+ u.querySelector('.music-line').classList.toggle('solo',!beat);
+ u.querySelectorAll('[data-pl="toggle"],[data-pl="stop"]').forEach(b=>b.hidden=!beat);
+ u.querySelectorAll('[data-acc]').forEach(b=>{
+  const on=ARCO.acc[b.dataset.acc];
+  b.setAttribute('aria-pressed',String(on));b.querySelector('.spk')?.remove();
+  b.insertAdjacentHTML('beforeend',on?ARCO_SPK:ARCO_MUTE);
+ });
+ arcoUIupd();
+}
+// Diatônica: mi 4 na linha inferior da clave de sol e sol 2 na da clave de fá.
+function arcoStaff(box,seq,idx){
+ const key=[ARCO.role,ARCO.songId,idx].join('/');
+ if(box.dataset.key===key)return;
+ const move=box.dataset.key&&box.dataset.song===ARCO.songId;
+ box.dataset.key=key;box.dataset.song=ARCO.songId;
+ const notes=seq.slice(idx,idx+5),bottom=ARCO.role==='vc'?18:30;
+ const names=notes.map(m=>ARCO_NN[m%12]);
+ let staff='',marks='';
+ for(let i=0;i<5;i++)staff+='<path d="M6 '+(20+6*i)+'h338" stroke="#8392a7" opacity=".48"/>';
+ notes.forEach((m,i)=>{
+  const step=(Math.floor(m/12)-1)*7+[0,0,1,1,2,3,3,4,4,5,5,6][m%12]-bottom;
+  const x=35+i*70,y=44-step*3,up=step<4;
+  const tint=i===0?'#e6c77e':'#bdc8d8';
+  marks+='<g fill="'+tint+'">';
+  for(let n=step<0?-2:10;step<0?n>=step:n<=step;n+=step<0?-2:2)
+   marks+='<path d="M'+(x-11)+' '+(44-3*n)+'h22" stroke="'+tint+'"/>';
+  if(names[i].endsWith('♯'))marks+='<text x="'+(x-17)+'" y="'+(y+5)+'">♯</text>';
+  marks+='<ellipse cx="'+x+'" cy="'+y+'" rx="5.2" ry="3.7" transform="rotate(-18 '+x+' '+y+')"/>'+
+   '<path d="M'+(x+(up?4.5:-4.5))+' '+y+'v'+(up?-17:17)+'" stroke="'+tint+'" stroke-width="1.6"/>'+
+   '<text x="'+x+'" y="78" text-anchor="middle" font-size="'+(i===0?16:14)+'">'+names[i]+'</text></g>';
+ });
+ box.innerHTML='<svg viewBox="0 -7 350 91" role="img" aria-label="'+names.join(', ')+'">'+staff+'<g class="notes-moving">'+marks+'</g></svg>';
+ const group=box.querySelector('.notes-moving');
+ if(move&&group.animate&&!musicReduced())group.animate([{transform:'translateX(70px)'},{transform:'none'}],{duration:210,easing:'ease-out'});
+}
+function arcoUIupd(){
+ const u=PNO.ui;if(!u||!ARCO.on)return;
+ const e=u.querySelector('.ar-st');if(!e)return;
+ const inst=arcoInst(),op=ARCO_OPEN[inst][ARCO.str],seq=ARCO.seq,free=ARCO.mode==='livre';
+ e.textContent=free?ARCO_SN[inst][ARCO.str]:seq?Math.min(ARCO.ix,seq.length)+' / '+seq.length:'…';
+ if(free)u.querySelectorAll('[data-f]').forEach(b=>{
+  const i=+b.dataset.f,n=ARCO_NN[(op+ARCO_FING[i])%12];
+  b.textContent=n;b.setAttribute('aria-label',n+(i?'':' (corda solta)'));b.setAttribute('aria-pressed',String(i===ARCO.fing));
+ });
+ const alt=u.querySelector('.ar-alt'),empty=!free&&seq&&!seq.length;
+ if(empty){
+  alt.innerHTML='<span>Sem parte para este instrumento</span>'+Object.keys(ARCO_NM).filter(r=>r!==ARCO.role&&ARCO.parts[r]?.length)
+   .map(r=>'<button type="button" data-to="'+r+'">'+ARCO_NM[r]+'</button>').join('');
+ }else if(alt.firstChild)alt.textContent='';
+ u.querySelector('[data-pl="toggle"]').disabled=!!empty;
+ const nt=u.querySelector('.ar-notes');nt.hidden=!!empty||ARCO.mode!=='tempo';
+ if(!nt.hidden){
+  if(seq?.length)arcoStaff(nt,seq,ARCO.ix%seq.length);
+  else{nt.textContent='';delete nt.dataset.key;}
+ }
+}
+PNO.ui.addEventListener('click',e=>{
+ const ab=e.target.closest('[data-ab]');
+ if(ab&&S.strLock&&!ARCO.on){arcoEnter(ab.dataset.ab);return;}
+ if(!ARCO.on)return;
+ const t=e.target.closest('[data-a],[data-f],[data-acc],[data-m],[data-to]');if(!t)return;
+ const {m,to,acc,f,a}=t.dataset;
+ if(m){arcoMode(m==='acomp'?(ARCO.lastGuided||'tempo'):m);return;}
+ if(to){
+  const prev=ARCO.prev,mode=ARCO.mode;
+  arcoExit(true);PNO.ui.dataset.view='';arcoEnter(to,mode);ARCO.prev=prev;return;
+ }
+ if(acc){
+  ARCO.acc[acc]=!ARCO.acc[acc];if(!ARCO.acc[acc])trkMuteRole(acc);
+  if(ARCO.mode==='ritmo'&&MUS.assist)MUS.mute=arcoMuted();
+  else arcoAccFree();
+  arcoUI();return;
+ }
+ if(f!==undefined){ARCO.fing=+f;arcoUIupd();if(ARCO.voice)arcoStroke();return;}
+ if(a==='back')arcoExit();
+});
 /* arraste na tela: captura antes do olhar em primeira pessoa e do toque fora do player; no ritmo, qualquer ponto da cena serve */
-window.addEventListener('pointerdown',e=>{if(!ARCO.on||e.target!==cv)return;e.preventDefault();e.stopImmediatePropagation();if(ARCO.busy)return;ac();
- ARCO.drag=true;ARCO.pid=e.pointerId;ARCO.px=e.clientX;ARCO.pt=performance.now();ARCO.dir=0;ARCO.run=0;arcoStrFromY(e.clientY);try{cv.setPointerCapture(e.pointerId);}catch(_){}},true);
+window.addEventListener('pointerdown',e=>{if(!ARCO.on||e.target!==cv)return;e.preventDefault();e.stopImmediatePropagation();const picker=PNO.ui.querySelector('.pl-song-picker');
+ if(picker?.querySelector('[aria-expanded="true"]')){trkMenuOpen(picker,false,false);return;}
+ if(ARCO.busy||e.button!==0)return;ac();
+ ARCO.beatDone=ARCO.mode==='ritmo'&&beatTap();
+ ARCO.drag=true;ARCO.pid=e.pointerId;ARCO.px=e.clientX;ARCO.py=e.clientY;ARCO.pt=performance.now();ARCO.dir=0;ARCO.run=0;arcoStrFromY(e.clientY);try{cv.setPointerCapture(e.pointerId);}catch(_){}},true);
 window.addEventListener('pointermove',e=>{if(!ARCO.on||!ARCO.drag||e.pointerId!==ARCO.pid)return;e.preventDefault();e.stopImmediatePropagation();const now=performance.now(),r=cv.getBoundingClientRect();
+ if(ARCO.mode==='ritmo'){
+  if(!ARCO.beatDone&&Math.hypot(e.clientX-ARCO.px,e.clientY-ARCO.py)>7)ARCO.beatDone=beatTap();
+  return;
+ }
  arcoMove((ARCO.sx||1)*(e.clientX-ARCO.px)/Math.max(240,r.width*.55),(now-ARCO.pt)/1000);ARCO.px=e.clientX;ARCO.pt=now;if(Math.abs(e.clientY-ARCO.py)>r.height/8)arcoStrFromY(e.clientY);},true);
 {const up=e=>{if(!ARCO.on||!ARCO.drag||e.pointerId!==ARCO.pid)return;e.stopImmediatePropagation();ARCO.drag=false;if(ARCO.mode!=='ritmo')arcoRelease();};window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);}
 ['click','wheel','dblclick'].forEach(t=>window.addEventListener(t,e=>{if(ARCO.on&&e.target===cv)e.stopImmediatePropagation();},{capture:true,passive:true}));
 /* teclado: Espaço passa o arco, ↑ ↓ trocam de corda, 1–5 escolhem o dedo (livre) */
-window.addEventListener('keydown',e=>{if(!ARCO.on||/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;const k=e.key;
- if(k===' '){e.preventDefault();e.stopImmediatePropagation();if(!ARCO.keyBow&&!ARCO.busy){ac();ARCO.keyBow=true;ARCO.kt=performance.now();ARCO.run=0;arcoStroke();}return;}
+window.addEventListener('keydown',e=>{if(!ARCO.on||e.target.closest?.('.pl-song-picker')?.querySelector('[aria-expanded="true"]')||/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;const k=e.key;
+ if(k===' '){
+  if((!MUS.guide||MUS.state!=='playing')&&e.target.closest?.('button'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(ARCO.mode==='ritmo'){if(!e.repeat)beatTap();return;}
+  if(!ARCO.keyBow&&!ARCO.busy){ac();ARCO.keyBow=true;ARCO.kt=performance.now();ARCO.run=0;arcoStroke();}return;}
  if((k==='ArrowUp'||k==='ArrowDown')&&ARCO.mode==='livre'){e.preventDefault();e.stopImmediatePropagation();ARCO.str=Math.max(0,Math.min(3,ARCO.str+(k==='ArrowUp'?1:-1)));arcoUIupd();if(ARCO.voice)arcoStroke();return;}
  if(/^[1-5]$/.test(k)&&ARCO.mode==='livre'){e.preventDefault();e.stopImmediatePropagation();ARCO.fing=+k-1;arcoUIupd();if(ARCO.voice)arcoStroke();return;}
  if(k.startsWith('Arrow')||/^[wasd]$/i.test(k)){e.stopImmediatePropagation();}},true);
-window.addEventListener('keyup',e=>{if(ARCO.on&&e.key===' '){e.preventDefault();e.stopImmediatePropagation();ARCO.keyBow=false;if(ARCO.mode!=='ritmo')arcoRelease();}},true);
-/* página oculta: solta o som do arco e interrompe o ritmo (o relógio de áudio para) */
-document.addEventListener('visibilitychange',()=>{if(document.hidden){arcoRelease(true);if(RIT.on)ritStop(true);}});
+window.addEventListener('keyup',e=>{if(ARCO.on&&e.key===' '&&(ARCO.keyBow||MUS.guide)){e.preventDefault();e.stopImmediatePropagation();ARCO.keyBow=false;if(ARCO.mode!=='ritmo')arcoRelease();}},true);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){ARCO.drag=false;ARCO.keyBow=false;arcoRelease(true);}
+});
 
-/* ===== MÓDULO 3i — prática ao piano: Livre, Acompanhado por ritmo e Acompanhado pelas teclas =====
-   Livre: as 88 teclas como sempre, sem marcadores. Ritmo: uma pista com uma linha fixa e uma bolinha por vez; ela chega à linha no momento do
-   ataque e qualquer toque na cena (ou Espaço) toca o acorde inteiro. Teclas: marcadores descem até as teclas reais (projeção das teclas 3D na
-   câmera, inclusive as pretas, mais altas e recuadas); a tecla certa no momento certo vale. Em ambos, o resto da música toca sozinho, nos tempos
-   originais, e uma entrada perdida não fica na fila. Uma única linha do tempo (relógio de áudio) para alvos, acompanhamento e desenho. */
-const PRAC={mode:'livre',run:false,speed:1,t0:0,song:null,tg:[],au:[],ai:0,next:0,end:0,hits:0,raf:0};
-function pracTime(){return AC?(AC.currentTime-PRAC.t0)*1000*PRAC.speed:-1e9;}
-/* ataques simultâneos (até 35 ms) viram um grupo; em passagens densas só os ataques principais são alvos */
-function pracBuild(ev,mode){const g=[];ev.slice().sort((a,b)=>a[0]-b[0]).forEach(e=>{const L=g[g.length-1];if(L&&e[0]-L.t<=35)L.n.push(e[1]);else g.push({t:e[0],n:[e[1]]});});
- const tg=[],au=[],minGap=mode==='teclas'?170:130;let last=-1e9;
- g.forEach(q=>{if(q.t-last<minGap){q.n.forEach(m=>au.push([q.t,m]));return;}
-  if(mode==='teclas'){const top=Math.max(...q.n);tg.push({t:q.t,n:[top],st:0});q.n.filter(m=>m!==top).forEach(m=>au.push([q.t,m]));}
-  else tg.push({t:q.t,n:q.n.slice(),st:0});last=q.t;});
- tg.forEach((q,i)=>{const pv=tg[i-1],nx=tg[i+1];q.w=Math.min(180,(nx?nx.t-q.t:400)*.45,(pv?q.t-pv.t:400)*.45);});return {tg,au};}
-async function pracStart(){if(!S.pianoLock||!PNO.cur||PRAC.mode==='livre')return;const a=ac();if(!a)return;if(a.state!=='running')a.resume().catch(()=>{});pianoSongStop();
- const id=PNO.songId,ev=await trkEvents(id);if(!ev||!S.pianoLock)return;const B=pracBuild(ev,PRAC.mode);Object.assign(PRAC,{song:id,tg:B.tg,au:B.au,ai:0,next:0,hits:0});
- PRAC.end=Math.max(...ev.map(e=>e[0]))+1500;const lead=2.4/PRAC.speed;PRAC.t0=a.currentTime+lead;PRAC.run=true;
- for(let k=0;k<3;k++){try{tone(k===2?1320:990,.08,'sine',.05,.15+k*(lead-.3)/3);}catch(_){}}pracOverlay(true);pianoUI('lock');cancelAnimationFrame(PRAC.raf);PRAC.raf=requestAnimationFrame(pracLoop);}
-function pracStop(){if(!PRAC.run)return;PRAC.run=false;cancelAnimationFrame(PRAC.raf);pracOverlay(false);if(S.pianoLock)pianoUI('lock');}
-function pracLoop(){if(!PRAC.run)return;PRAC.raf=requestAnimationFrame(pracLoop);const ts=pracTime();if(ts>PRAC.end){pracStop();return;}
- /* acompanhamento: agenda no relógio de áudio com antecedência e afunda as teclas no tempo */
- while(PRAC.ai<PRAC.au.length&&PRAC.au[PRAC.ai][0]<=ts+300*PRAC.speed){const e=PRAC.au[PRAC.ai++];if(e[0]<ts-60)continue;pianoNote(e[1],PRAC.t0+e[0]/1000/PRAC.speed);
-  setTimeout(()=>{if(!PRAC.run)return;const r=pianoFind(PNO.cur,e[1]);if(r)pianoHit(r[0],r[1],true,true);},Math.max(0,(e[0]-ts)/PRAC.speed));}
- /* entrada perdida não fica na fila */
- while(PRAC.next<PRAC.tg.length&&PRAC.tg[PRAC.next].t+PRAC.tg[PRAC.next].w<ts){const q=PRAC.tg[PRAC.next];if(!q.st)q.st=-1;PRAC.next++;}
- pracDraw(ts);}
-/* julgamento: alvo pendente mais próximo dentro da janela */
-function pracJudge(m){const ts=pracTime();for(let i=PRAC.next;i<PRAC.tg.length;i++){const q=PRAC.tg[i];if(q.t-q.w>ts)break;if(q.st)continue;if(m!=null&&q.n.indexOf(m)<0)continue;if(Math.abs(q.t-ts)<=q.w){q.st=1;q.hitAt=performance.now();PRAC.hits++;return q;}}return null;}
-function pracTap(){if(!PRAC.run||PRAC.mode!=='ritmo')return;const q=pracJudge(null);if(!q)return;q.n.forEach(m=>{pianoNote(m);const r=pianoFind(PNO.cur,m);if(r)pianoHit(r[0],r[1],true,true);});}
-function pracKey(r){if(!PRAC.run||PRAC.mode!=='teclas'||!r)return;pracJudge(r[0].userData.pkey[r[1]][0]);}
-/* sobreposição: pista do ritmo ou marcadores sobre as teclas */
-let PG=null;function pracOverlay(on){if(!PG){PG=document.createElement('div');PG.id='pracG';PG.innerHTML='<div class="pg-lane"><i class="pg-line"></i><b class="pg-ball"></b></div><div class="pg-keys"></div><span class="pg-m"></span>';document.body.appendChild(PG);}
- PG.className=on?'on '+PRAC.mode:'';PG.querySelector('.pg-keys').innerHTML='';PG.querySelector('.pg-m').textContent=on&&PRAC.mode==='ritmo'?'Toque quando a bolinha cruzar a linha.':'';}
-const _pgV=new T.Vector3(),_pgM=new T.Matrix4();
-function pracKeyScreen(m){const r=pianoFind(PNO.cur,m);if(!r)return null;const o=r[0];o.getMatrixAt(r[1],_pgM);_pgV.setFromMatrixPosition(_pgM);o.localToWorld(_pgV);_pgV.project(cam);return {x:(_pgV.x*.5+.5)*innerWidth,y:(-_pgV.y*.5+.5)*innerHeight,black:[1,3,6,8,10].indexOf(m%12)>=0};}
-function pracDraw(ts){if(!PG)return;const look=1600*PRAC.speed;
- if(PRAC.mode==='ritmo'){const lane=PG.querySelector('.pg-lane'),ball=PG.querySelector('.pg-ball'),H=lane.clientHeight;let q=null;for(let i=PRAC.next;i<PRAC.tg.length;i++){if(!PRAC.tg[i].st){q=PRAC.tg[i];break;}}
-  if(!q||q.t-ts>look){ball.style.opacity=0;return;}const k=(q.t-ts)/look;ball.style.opacity=1;ball.style.transform='translateY('+((1-k)*(H-22)).toFixed(1)+'px)';ball.classList.toggle('near',Math.abs(q.t-ts)<q.w);return;}
- /* teclas: um marcador por alvo a até 1,6 s, descendo até a tecla */const box=PG.querySelector('.pg-keys'),seen=new Set();
- for(let i=Math.max(0,PRAC.next-2);i<PRAC.tg.length;i++){const q=PRAC.tg[i];if(q.t-ts>look)break;const key='k'+i;seen.add(key);let el=box.querySelector('[data-k="'+key+'"]');
-  const p=pracKeyScreen(q.n[0]);if(!p)continue;if(!el){el=document.createElement('b');el.dataset.k=key;el.textContent=ARCO_NN[q.n[0]%12];box.appendChild(el);}
-  const k=Math.max(0,(q.t-ts)/look),y0=Math.max(60,p.y-Math.min(innerHeight*.5,320));el.style.left=p.x+'px';el.style.top=(y0+(1-k)*(p.y-y0)).toFixed(1)+'px';el.className=(p.black?'bk ':'')+(q.st===1?'ok':q.st===-1?'miss':'');}
- box.querySelectorAll('b').forEach(el=>{if(!seen.has(el.dataset.k))el.remove();});}
-{const st=document.createElement('style');st.textContent=`
- #pracG{position:fixed;inset:0;z-index:43;pointer-events:none;opacity:0;transition:opacity .3s}#pracG.on{opacity:1}
- #pracG .pg-lane{display:none;position:absolute;left:50%;top:14%;width:44px;height:34%;margin-left:-22px;border-radius:22px;background:linear-gradient(180deg,rgba(10,17,32,0),rgba(10,17,32,.45));border:1px solid rgba(239,230,204,.18)}
- #pracG.ritmo .pg-lane{display:block}
- #pracG .pg-line{position:absolute;left:-14px;right:-14px;bottom:10px;height:3px;border-radius:2px;background:#efe6cc;opacity:.8}
- #pracG .pg-ball{position:absolute;left:11px;top:0;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff1c2,#d9b36a 55%,#9c7432);box-shadow:0 0 10px rgba(232,199,126,.7)}
- #pracG .pg-ball.near{box-shadow:0 0 18px rgba(255,236,170,1)}
- #pracG .pg-keys b{position:absolute;transform:translate(-50%,-100%);min-width:28px;padding:3px 6px;border-radius:10px;text-align:center;font:700 12px Barlow,system-ui,sans-serif;color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0,#d9b36a 52%,#9c7432);box-shadow:0 2px 6px rgba(0,0,0,.45);transition:opacity .25s}
- #pracG .pg-keys b.bk{background:#1d2738;color:#f1d999;border:1px solid #d9b36a}
- #pracG .pg-keys b.ok{opacity:0;transform:translate(-50%,-140%) scale(1.25)}#pracG .pg-keys b.miss{opacity:.25}
- #pracG .pg-m{position:absolute;left:0;right:0;top:9%;text-align:center;font:600 14px Barlow,system-ui,sans-serif;color:#efe6cc;text-shadow:0 1px 4px rgba(0,0,0,.8)}
- #pnoUI.plm .pp-row{grid-column:1/-1;display:flex;flex-direction:column;gap:7px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1)}
- #pnoUI.plm .pp-seg{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
- #pnoUI.plm .pp-seg button{flex:1;border-radius:999px;padding:5px 10px;min-height:30px;background:transparent;border:0;color:#c9d3df;font:600 13px Barlow,system-ui,sans-serif;cursor:pointer}
- #pnoUI.plm .pp-seg.sm button{min-height:26px;font-size:12px}
- #pnoUI.plm .pp-seg button.on{color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%)}
- #pnoUI.plm .pp-go{display:flex;align-items:center;gap:10px}#pnoUI.plm .pp-go .pp-seg{flex:1}
- #pnoUI.plm button.pp-b{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%);cursor:pointer}
- #pnoUI.plm button.pp-b svg{width:18px;height:18px;fill:currentColor}
- /* durante a prática o painel sobe e fica só com parar e velocidade: as teclas ficam à vista */
- #pnoUI.plm.pr-run{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
- #pnoUI.plm.pr-run .pl-top,#pnoUI.plm.pr-run .pl-prog,#pnoUI.plm.pr-run .pl-ctl,#pnoUI.plm.pr-run .pp-row>.pp-seg{display:none}
- #pnoUI.plm.pr-run .pp-row{border-top:0;padding-top:0}
- body.zen #pracG{display:none}`;document.head.appendChild(st);}
-function pracRow(){const M=PRAC.mode,acc=M!=='livre';return '<div class="pp-row"><div class="pp-seg"><button type="button" data-pm="livre" class="'+(M==='livre'?'on':'')+'">Livre</button><button type="button" data-pm="ritmo" class="'+(acc?'on':'')+'">Acompanhado</button></div>'+
- (acc?'<div class="pp-seg sm"><button type="button" data-pm="ritmo" class="'+(M==='ritmo'?'on':'')+'">Por ritmo</button><button type="button" data-pm="teclas" class="'+(M==='teclas'?'on':'')+'">Pelas teclas</button></div>'+
-  '<div class="pp-go"><button type="button" class="pp-b" data-pp="go" aria-label="'+(PRAC.run?'Parar a prática':'Começar a prática')+'">'+(PRAC.run?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>')+'</button><div class="pp-seg sm">'+[.5,.75,1].map(s=>'<button type="button" data-ps="'+s+'" class="'+(PRAC.speed===s?'on':'')+'">'+Math.round(s*100)+'%</button>').join('')+'</div></div>':'')+'</div>';}
-setTimeout(()=>{const u=PNO.ui;if(!u)return;u.addEventListener('click',e=>{if(!S.pianoLock)return;const b=e.target.closest('[data-pm],[data-ps],[data-pp]');if(!b)return;
- if(b.dataset.pm){pracStop();PRAC.mode=b.dataset.pm;pianoUI('lock');return;}if(b.dataset.ps){pracStop();PRAC.speed=+b.dataset.ps;pianoUI('lock');return;}if(b.dataset.pp){if(PRAC.run)pracStop();else pracStart();}});},0);
-/* no Ritmo, a área de toque é a cena inteira: o toque não toca a tecla sob o dedo, toca o alvo */
-cv.addEventListener('pointerdown',e=>{if(S.pianoLock&&PRAC.run&&PRAC.mode==='ritmo'){e.stopImmediatePropagation();pracTap();}},true);
-window.addEventListener('resize',()=>{if(PRAC.run&&PG)PG.querySelector('.pg-keys').innerHTML='';});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&PRAC.run)pracStop();});
+/* ===== MÓDULO 3i: guia rítmico do piano e das cordas =====
+   Há um único relógio, o do reprodutor. Cada ataque pertence ao acompanhamento
+   automático ou ao visitante. Notas muito próximas continuam na partitura. */
+const BEAT_GAP=640, BEAT_EARLY=285, BEAT_LATE=280;
+function beatPlan(list,role){
+ const part=[],auto=[],cues=[];
+ let groupTime=-Infinity,groupCue=null;
+ for(const e of list){
+  if(e[3]!==role){auto.push(e);continue;}
+  part.push(e);
+  if(role==='p'&&e[0]-groupTime<=35){
+   if(groupCue)groupCue.notes.push(e);else auto.push(e);
+   continue;
+  }
+  groupTime=e[0];groupCue=null;
+  const last=cues[cues.length-1];
+  if(!last||e[0]-last.time>=BEAT_GAP){
+   groupCue={time:e[0],notes:[e],played:false,index:part.length-1};
+   cues.push(groupCue);
+  }else auto.push(e);
+ }
+ const bows=role==='p'?null:arcoPath(part,arcoInst(role));
+ if(bows)for(const q of cues)bows[q.index].cue=q;
+ return {auto,cues,bows,role,next:0,frame:0};
+}
+function beatTime(){return 1000*(AC.currentTime-MUS.t0);}
+function beatNext(plan,ms){
+ const cues=plan.cues;
+ while(plan.next<cues.length&&ms>cues[plan.next].time+BEAT_LATE)plan.next++;
+ return cues[plan.next];
+}
+function beatSound(q){
+ const at=MUS.t0+q.time/1000;
+ for(const e of q.notes)trkSound(e,Math.max(at,AC.currentTime+.005),MUS.token);
+}
+function beatTap(){
+ const plan=MUS.guide;
+ if(!plan||MUS.state!=='playing')return false;
+ const ms=beatTime(),q=beatNext(plan,ms);
+ if(!q||q.played||ms<q.time-BEAT_EARLY)return false;
+ q.played=true;
+ beatSound(q);
+ beatPulse();
+ return true;
+}
+let beatEl;
+function beatStart(){
+ const plan=MUS.guide;
+ if(!plan)return;
+ if(!beatEl){
+  beatEl=document.createElement('div');beatEl.id='musicBeat';beatEl.setAttribute('aria-hidden','true');
+  beatEl.innerHTML='<i class="beat-ring"></i><i class="beat-core"></i><i class="beat-wave"></i>';
+  document.body.appendChild(beatEl);
+ }
+ beatEl.hidden=false;
+ const ring=beatEl.firstChild;
+ function frame(){
+  if(MUS.guide!==plan||MUS.state!=='playing')return;
+  const ms=beatTime(),q=beatNext(plan,ms);
+  const left=q?q.time-ms:Infinity;
+  const ready=q&&!q.played&&left<=BEAT_EARLY;
+  beatEl.classList.toggle('ready',!!ready);
+  beatEl.style.opacity=left<1150?'1':'.35';
+  ring.style.opacity=!q||q.played?'0':String(Math.max(0,Math.min(1,(1150-left)/200)));
+  const k=Math.max(0,Math.min(1,left/950));
+  ring.style.transform='scale('+(1+2.85*k)+')';
+  plan.frame=requestAnimationFrame(frame);
+ }
+ frame();
+}
+function beatPulse(){
+ if(!beatEl||!beatEl.animate||musicReduced())return;
+ const [ring,dot,wave]=beatEl.children;
+ ring.style.opacity='0';
+ dot.animate([{transform:'scale(1)',backgroundColor:'#e6c77e'},
+  {transform:'scale(1.45)',backgroundColor:'#fff7da',offset:.28},
+  {transform:'scale(.94)',backgroundColor:'#e6c77e',offset:.74},
+  {transform:'scale(1)',backgroundColor:'#e6c77e'}],{duration:290,easing:'ease-out'});
+ wave.animate([{transform:'scale(.9)',opacity:.95},{transform:'scale(3.4)',opacity:0}],{duration:410,easing:'ease-out'});
+}
+function beatHide(){
+ if(MUS.guide)cancelAnimationFrame(MUS.guide.frame);
+ if(beatEl)beatEl.hidden=true;
+}
+// O arco segue a frase gravada. Sem gesto, deixa passar só o ataque em destaque.
+function beatBow(){
+ const plan=MUS.guide;
+ if(!plan||!plan.bows||MUS.state!=='playing')return;
+ const p=arcoAt(plan.bows,beatTime()),seg=plan.bows[p.i];
+ if(p.on&&(!seg.cue||seg.cue.played)){
+  ARCO.str=p.s;ARCO.uT=p.u;
+ }
+ if(ARCO.ix!==p.i+1){ARCO.ix=p.i+1;arcoUIupd();}
+}
+function pianoMode(assisted){
+ if(!!PNO.assisted===assisted)return;
+ pianoSongStop();PNO.acts.clear();PNO.assisted=assisted;pianoUI('lock');
+}
+PNO.ui.addEventListener('click',e=>{
+ const b=e.target.closest('[data-pm]');
+ if(S.pianoLock&&b)pianoMode(b.dataset.pm==='assist');
+});
+/* Toda a cena participa. O painel e a lista de músicas mantêm seus próprios gestos. */
+cv.addEventListener('pointerdown',e=>{
+ if(!S.pianoLock||!PNO.assisted)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.button===0)beatTap();
+},true);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&MUS.assist&&MUS.state==='playing')trkPause();
+});
+{const style=document.createElement('style');style.textContent=`
+ #musicBeat{position:fixed;z-index:36;left:var(--beat-x,50%);top:var(--beat-y,34%);pointer-events:none;color:#e6c77e;transition:opacity .18s}
+ #musicBeat i{position:absolute;top:-14px;left:-14px;width:28px;height:28px;box-sizing:border-box;border-radius:50%}
+ #musicBeat .beat-core{background:currentColor;border:2px solid #fff3cd;box-shadow:0 0 0 4px #10182775,0 3px 12px #0007;transition:box-shadow .12s}
+ #musicBeat .beat-ring,#musicBeat .beat-wave{border:1.5px solid #fff5d8;box-shadow:0 0 0 .6px #10182790, inset 0 0 0 .6px #10182770}
+ #musicBeat .beat-wave{opacity:0}
+ #musicBeat.ready .beat-core{box-shadow:0 0 0 5px #10182770,0 0 22px 8px #ffdf8aaa}
+ body.zen #musicBeat{display:none}
+ `;document.head.appendChild(style);}
 /* ===== MÓDULO 4 — conteúdo: fichas, ambientes por convés, categorias, rota ===== */
 // tag: D = informação histórica documentada · R = reconstrução visual plausível · S = simplificação da simulação
 // [grupo, nome, inglês, tag, âncora, distância, texto]
@@ -3266,7 +3628,7 @@ function rFor(span){return Math.max(span*.5/hTan(),span*.9);}
 function fly(o,ms){zoomCancel();tween={f:{t:C.t.clone(),th:C.th,ph:C.ph,r:C.r},to:{t:o.t||C.t.clone(),th:o.th===undefined?C.th:o.th,ph:o.ph===undefined?C.ph:o.ph,r:o.r||C.r},k:0,ms:ms||900};
  let d=tween.to.th-tween.f.th;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;tween.to.th=tween.f.th+d;}
 /* dentro dos ambientes (caminhada), a roda e a pinça mudam a lente: aproxima objetos sem precisar andar até eles */
-F.fovT=40;F.fov=40;function fpZoom(k){F.fovT=Math.max(9,Math.min(62,F.fovT*k));}
+F.fovT=40;F.fov=40;function fpZoom(k){F.fovT=Math.max(9,Math.min(S.strLock?90:62,F.fovT*k));}
 function camUpdate(dt){
  {const tf=S.fp?F.fovT:40;F.fov+=(tf-F.fov)*(1-Math.exp(-Math.min(dt,.1)*8));if(Math.abs(cam.fov-F.fov)>.005){cam.fov=F.fov;cam.updateProjectionMatrix();}}
  if(S.fp){if(F.ys===undefined||Math.abs(F.p.y-F.ys)>1.6||(!S.visit&&S.walk!=='ponte'))F.ys=F.p.y;else F.ys+=(F.p.y-F.ys)*Math.min(1,dt*12);const ey=F.ys;cam.position.set(F.p.x,ey+1.62,F.p.z);const cp=Math.cos(F.pitch),tg=V(F.p.x-Math.sin(F.yaw)*cp,ey+1.62+Math.sin(F.pitch),F.p.z-Math.cos(F.yaw)*cp);if(!S.visit){root.updateMatrixWorld(true);cam.position.applyMatrix4(root.matrixWorld);tg.applyMatrix4(root.matrixWorld);}cam.lookAt(tg);return;}
@@ -4239,9 +4601,10 @@ function animate(dt,time){const run=S.run;bergFadeStep(dt);
 const VO={x:0,y:0,tx:0,ty:0,snap:true};
 function voApply(){const w=window.innerWidth,h=window.innerHeight;if(Math.abs(VO.x)<.5&&Math.abs(VO.y)<.5)cam.clearViewOffset();else cam.setViewOffset(w,h,VO.x,VO.y,w,h);}
 function voStep(dt){if(VO.x===VO.tx&&VO.y===VO.ty)return;const k=1-Math.exp(-Math.min(dt,.1)/.12);VO.x+=(VO.tx-VO.x)*k;VO.y+=(VO.ty-VO.y)*k;if(Math.abs(VO.tx-VO.x)<.5&&Math.abs(VO.ty-VO.y)<.5){VO.x=VO.tx;VO.y=VO.ty;}voApply();}
-function resize(){const w=window.innerWidth,h=window.innerHeight;if(S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
+function resize(){const w=window.innerWidth,h=window.innerHeight;if(S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();if(S.strLock&&STR.view)strResize();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
  /* deslocamento da vista quando o painel abre: só define o alvo; voStep leva a câmera até lá aos poucos */
  if(!S.zen&&S.tab&&sheet.classList.contains('show')&&!S.fp){const r=sheet.getBoundingClientRect();if(r.width<w*.7){VO.tx=r.width/2;VO.ty=0;}else{VO.tx=0;VO.ty=Math.min(r.height,h*.5)/2;}}else{VO.tx=0;VO.ty=0;}
+ if(trkLocked())musicFrame();
  if(S.fp||VO.snap){VO.x=VO.tx;VO.y=VO.ty;VO.snap=false;}voApply();
  cam.updateProjectionMatrix();}
 window.addEventListener('resize',resize);
