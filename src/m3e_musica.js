@@ -250,11 +250,11 @@ function trkPickSong(id){if(!PSONGS.some(s=>s.id===id))return;
  #pnoUI.plm button.pl-rb{border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;min-height:0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#efe6cc;transition:transform .12s ease,filter .2s ease}
  #pnoUI.plm button.pl-rb:hover{filter:brightness(1.15)}#pnoUI.plm button.pl-rb:active{transform:scale(.93)}
  #pnoUI.plm button.pl-rb svg{fill:currentColor}
- #pnoUI.plm .pl-sm{width:38px;height:38px}#pnoUI.plm .pl-sm svg{width:16px;height:16px}
+ #pnoUI.plm .pl-sm{width:38px;height:38px;flex:0 0 38px;aspect-ratio:1/1}#pnoUI.plm .pl-sm svg{width:16px;height:16px}
  #pnoUI.plm button.pl-main{width:54px;height:54px;border:0;color:#1a1206;background:radial-gradient(circle at 35% 28%,#f6dfa0 0%,#d9b36a 52%,#9c7432 100%);box-shadow:inset 0 1px 0 rgba(255,245,210,.6),inset 0 -3px 6px rgba(80,50,10,.35),0 3px 10px rgba(0,0,0,.4)}
  #pnoUI.plm button.pl-main svg{width:24px;height:24px}
  #pnoUI.plm .pl-foot{display:none}
- #pnoUI.plm button.pl-x{flex:none;width:34px;height:34px;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9d3df}
+ #pnoUI.plm button.pl-x{flex:0 0 34px;width:34px;height:34px;min-width:34px;min-height:34px;max-height:34px;aspect-ratio:1/1;box-sizing:border-box;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#c9d3df}
  #pnoUI.plm button.pl-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
  #pnoUI.plm button.pl-x:hover{color:#fff;background:rgba(255,255,255,.12)}
  #pnoUI.plm button.pl-pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:7px 13px;min-height:34px;font:600 13px Barlow,system-ui,sans-serif;background:rgba(255,255,255,.08);color:#efe6cc;border:1px solid rgba(255,255,255,.18)}
