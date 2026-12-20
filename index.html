@@ -3382,9 +3382,15 @@ function kelvinInit(){
  const group=root.getObjectByName('G_super');
  if(!group)return;
  const floor=KELVIN.floor=kelvinMeasure(group);
+ /* perfil dos degraus do próprio modelo (raios de cima para baixo no centro da escada): a caminhada segue os degraus, não uma rampa */
+ try{const ms=[],sd=new Map();group.traverse(o=>{if(o.isMesh)ms.push(o);});ms.forEach(o=>(Array.isArray(o.material)?o.material:[o.material]).forEach(q=>{sd.set(q,q.side);q.side=T.DoubleSide;}));
+  group.parent.updateMatrixWorld(true);const pm=group.parent.matrixWorld,inv=pm.clone().invert(),rc=new T.Raycaster(),dn=V(0,-1,0).transformDirection(pm),prof=[];
+  for(let x=3.9;x<=floor.lip+.001;x+=.02){let best=-1;for(const z of [-.2,0,.2]){rc.set(V(x,floor.y+1,z).applyMatrix4(pm),dn);rc.far=3.5;for(const h of rc.intersectObjects(ms,false)){const y=h.point.clone().applyMatrix4(inv).y;if(y<floor.y+.12){best=Math.max(best,y);break;}}}prof.push(best);}
+  sd.forEach((v,q)=>q.side=v);if(prof.filter(y=>y>29).length>prof.length*.8)floor.prof=prof;}catch(e){}
  P.bussolaPadrao.av.set(floor.x,floor.y+1,0);
 }
 function kelvinHeight(x,f){
+ if(f.prof&&x<f.lip){/* altura do degrau mais alto num pequeno trecho em volta do pé: nunca abaixo do degrau */let h=29.85;const i0=Math.max(0,Math.round((x-.07-3.9)/.02)),i1=Math.min(f.prof.length-1,Math.round((x+.07-3.9)/.02));for(let i=i0;i<=i1;i++)if(f.prof[i]>h)h=f.prof[i];return Math.min(f.y,h);}
  if(x>=f.lip)return f.y;
  if(x<=4.375)return 29.85+Math.max(0,x-3.96)*(.5/.415);
  return 30.35+(x-4.375)/(f.lip-4.375)*(f.y-30.35);
