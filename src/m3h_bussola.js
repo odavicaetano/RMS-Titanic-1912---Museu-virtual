@@ -81,6 +81,22 @@ function kelvinInit(){
     if(slit){const s=new T.Mesh(new T.BoxGeometry(.006,.045,.003),dark);s.position.y=.042;g.add(s);}else{const w=new T.Mesh(new T.BoxGeometry(.0015,.066,.0015),dark);w.position.set(.003,.038,0);g.add(w);}return g;};
    al.add(vane(R,false),vane(-R,true));const pr=new T.Mesh(new T.BoxGeometry(.02,.02,.02),glass);pr.position.set(-R+.016,.016,0);al.add(pr);
    group.parent.add(al);KELVIN.alid=al;}}catch(e){console.warn('kelvin binnacle',e);}
+ /* estrutura metálica da plataforma: escada e treliça são barras do modelo dentro da grande malha branca da superestrutura, com o
+    mesmo cinza fosco de tudo. As faces dentro do volume da plataforma passam para uma malha própria (mesmos vértices, sem mudar a
+    geometria): estrutura em esmalte acetinado, com tom um pouco mais baixo para que a luz do sol desenhe as barras em vez de estourar em branco, e a face de pisar dos degraus em cinza fosco de desgaste. */
+ try{const big=group.getObjectByName('M_super_76');if(big&&big.geometry.index){group.updateMatrixWorld(true);
+  const G=big.geometry,P=G.attributes.position,I=G.index.array,toP=new T.Matrix4().multiplyMatrices(group.parent.matrixWorld.clone().invert(),big.matrixWorld),
+   a=V(),b=V(),c=V(),n=V(),keep=[],frame=[],tread=[];
+  for(let i=0;i<I.length;i+=3){a.fromBufferAttribute(P,I[i]).applyMatrix4(toP);b.fromBufferAttribute(P,I[i+1]).applyMatrix4(toP);c.fromBufferAttribute(P,I[i+2]).applyMatrix4(toP);
+   const cx=(a.x+b.x+c.x)/3,cy=(a.y+b.y+c.y)/3,cz=(a.z+b.z+c.z)/3;
+   if(!(cx>3.85&&cx<floor.end+1.6&&cy>29.9&&cy<floor.y+.1&&Math.abs(cz)<2.4)){keep.push(I[i],I[i+1],I[i+2]);continue;}
+   n.subVectors(b,a).cross(c.clone().sub(a)).normalize();
+   (n.y>.9&&cx<floor.lip&&Math.abs(cz)<.5?tread:frame).push(I[i],I[i+1],I[i+2]);}
+  if(frame.length+tread.length&&frame.length+tread.length<3000){
+   const paint=new T.MeshStandardMaterial({color:0xb9b5ab,roughness:.35,metalness:.08,clippingPlanes:CLIP}),wear=new T.MeshStandardMaterial({color:0x6f6b63,roughness:.9,metalness:.1,clippingPlanes:CLIP});
+   [[frame,paint,'M_super_kelvinFrame'],[tread,wear,'M_super_kelvinTreads']].forEach(([ix,mat,nm])=>{if(!ix.length)return;const gs=new T.BufferGeometry();for(const k in G.attributes)gs.setAttribute(k,G.attributes[k]);gs.setIndex(ix);
+    const st=new T.Mesh(gs,mat);st.name=nm;st.position.copy(big.position);st.quaternion.copy(big.quaternion);st.scale.copy(big.scale);st.userData=Object.assign({},big.userData,{real:mat});big.parent.add(st);});
+   G.setIndex(keep);}}}catch(e){console.warn('kelvin frame',e);}
  P.bussolaPadrao.av.set(floor.x,floor.y+1,0);
 }
 function kelvinHeight(x,f){
