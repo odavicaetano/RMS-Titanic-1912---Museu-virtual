@@ -335,7 +335,7 @@ function trkPickSong(id){if(!PSONGS.some(s=>s.id===id))return;
  #pnoUI .pl-year{color:var(--sub);font:500 11px "IBM Plex Mono",monospace}
  #pnoUI .music-modes{display:flex;position:relative;isolation:isolate;background:#ffffff0b;border:1px solid var(--rule);padding:3px;border-radius:24px}
  #pnoUI .music-modes .music-pill{pointer-events:none;position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:22px;background:var(--yellow);z-index:-1}
- #pnoUI .music-modes.right .music-pill{transform:translateX(100%)}
+ #pnoUI .music-modes.right .music-pill:not([style]){transform:translateX(100%)}
  #pnoUI.music .music-modes button{background:none;border:0;color:#c1cad5;font-size:13px;min-height:36px;flex:1;padding:4px;line-height:1.12}
  #pnoUI.music .music-modes button[aria-pressed="true"]{color:var(--ink)}
  #pnoUI .pl-bows{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;border-top:1px solid var(--rule);padding-top:9px}
@@ -405,25 +405,28 @@ function musicReduced(){return window.matchMedia('(prefers-reduced-motion: reduc
 function musicModes(attr,a,b,x,y){
  return '<div class="music-modes" role="group"><i class="music-pill" aria-hidden="true"></i><button type="button" data-'+attr+'="'+a+'">'+x+'</button><button type="button" data-'+attr+'="'+b+'">'+y+'</button></div>';
 }
+/* indicador do seletor: mola física (posição e velocidade guardadas), então uma troca no meio do movimento continua de onde o
+   indicador está; estica na direção do movimento e comprime na altura conforme a velocidade, passa um pouco do destino e assenta.
+   Só o fundo amarelo se deforma: textos e ícones ficam intactos. */
 function musicSelect(row,right){
  const pill=row.firstElementChild;
  if(row.querySelector('[aria-pressed]')&&row.classList.contains('right')===right)return;
- const slide=row.querySelector('[aria-pressed]')&&pill.animate&&!musicReduced()&&pill.offsetWidth;
- const from=slide&&pill.getBoundingClientRect();
- pill.slide?.cancel();
+ const first=!row.querySelector('[aria-pressed]'),wasRight=row.classList.contains('right');
  row.classList.toggle('right',right);
  row.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(right))));
- if(!slide)return;
- // Partir da posição visível mesmo ao inverter o sentido no meio do movimento.
- const to=pill.getBoundingClientRect(),dx=from.left-to.left+(from.width-to.width)/2;
- const pose=(x,w,h)=>'translateX('+(right?100:0)+'%) translateX('+x+'px) scale('+w+','+h+')';
- pill.slide=pill.animate([
-  {transform:pose(dx,from.width/to.width,from.height/to.height),easing:'ease-in'},
-  {offset:.32,transform:pose(dx*.56,1.15,.9),easing:'ease-out'},
-  {offset:.66,transform:pose(-dx*.018,.96,1.06),easing:'ease-in-out'},
-  {offset:.86,transform:pose(dx*.005,1.014,.985),easing:'ease-out'},
-  {transform:pose(0,1,1)}
- ],{duration:435});
+ const W=pill.offsetWidth,sp=pill.spring||(pill.spring={x:right?W:0,v:0,raf:0,t:0});
+ pill.slide?.cancel();
+ const goal=right?W:0;if(!sp.raf){sp.x=wasRight?W:0;sp.v=0;}if(!sp.raf&&!first&&W&&!musicReduced()){pill.style.transformOrigin='50% 50%';pill.style.transform='translateX('+sp.x.toFixed(2)+'px)';}
+ if(first||!W||musicReduced()){cancelAnimationFrame(sp.raf);sp.raf=0;sp.x=goal;sp.v=0;pill.removeAttribute('style');return;}
+ sp.goal=goal;if(sp.raf)return;sp.t=performance.now();
+ const K=560,C=33,step=now=>{const dt=Math.min(.032,(now-sp.t)/1000);sp.t=now;
+  const w=pill.offsetWidth||W,g=row.classList.contains('right')?w:0;sp.goal=g;
+  for(let i=0;i<2;i++){const h=dt/2,a=-K*(sp.x-g)-C*sp.v;sp.v+=a*h;sp.x+=sp.v*h;}
+  const q=Math.abs(sp.v)/Math.max(40,w),sx=1+Math.min(.2,q*.018),sy=1-Math.min(.12,q*.011),org=sp.v>0?'0% 50%':'100% 50%';
+  pill.style.transformOrigin=org;pill.style.transform='translateX('+sp.x.toFixed(2)+'px) scale('+sx.toFixed(4)+','+sy.toFixed(4)+')';
+  if(Math.abs(sp.x-g)<.25&&Math.abs(sp.v)<4){sp.x=g;sp.v=0;sp.raf=0;pill.removeAttribute('style');return;}
+  sp.raf=requestAnimationFrame(step);};
+ sp.raf=requestAnimationFrame(step);
 }
 function musicButton(action,icon,label){
  return '<button type="button" class="pl-'+icon+'" data-pl="'+action+'" aria-label="'+label+'" title="'+label+'">'+plSvg(icon)+'</button>';
