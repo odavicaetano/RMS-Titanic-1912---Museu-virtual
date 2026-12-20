@@ -32,7 +32,7 @@ A caminhada em primeira pessoa pelos conveses usa `assets/models/conves_nav.js`:
 1. Abra o museu em `localhost` e, no console do navegador, exporte para um arquivo `tris.bin` os triângulos visíveis de `__ship.root` em coordenadas locais do navio (9 floats por triângulo).
 2. Rode `node tools/gerar-navegacao.mjs caminho/tris.bin '[[73.3,29.62,0],[48,29,12.4],[112,25.5,2.5],[-112,24.5,3],[30,23.3,11],[30,23.3,-11],[82,21.2,8.5],[82,21.2,-8.5],[-58.2,23,2],[-47,23,11],[-47,23,-11],[-92,21.2,8],[-70,20.3,12],[-100,21.2,9]]'` (o segundo argumento são os pontos de partida de cada região caminhável). Laterais de peças baixas (correntes, canos, cantoneiras, até ~95 cm) não barram o passo; superfícies planas (degraus, tampos) continuam contando. Com `COMPS=1`, o script só lista as regiões encontradas; com `PNG=mapa.png`, desenha também um mapa visto de cima.
 
-As marcas azuis no convés são acessos do museu entre áreas que, no navio real, se ligavam por escadas internas não reconstruídas. Não representam escadas históricas.
+Não há acessos artificiais no convés: as áreas sem ligação externa comprovada são abertas pelos pontos de partida do menu Explorar.
 
 ## Hospedagem
 O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/models/` com esses nomes ficam só como fonte. Publique sempre a pasta inteira (o modelo do navio, os sons e as imagens continuam em `assets/`).

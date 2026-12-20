@@ -106,9 +106,9 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  $$('.lbl').forEach(b=>b.classList.toggle('on',S.sel.indexOf(b.dataset.id)>=0));
  $('#bRocket').classList.toggle('hide',inS);$('#bExit').classList.toggle('hide',!(inS||S.walk||S.gavea));$('#bWalk').classList.toggle('hide',!inS);$('#bWalk').classList.toggle('on',S.fp);syncWalkButtons();
  {const on=S.fp&&!S.gavea&&(window.innerWidth>=900||!(S.tab&&sheet.classList.contains('show')));if(!on&&window.__joyEnd)window.__joyEnd();$('#dpad').classList.toggle('show',on);}
- const w=$('#where');if(inS){w.innerHTML=SETS[S.visit].n+'<small>Reconstrução visual · '+(S.fp?'arraste para olhar, setas para andar; atravesse uma porta para mudar de ambiente':'toque em Explorar a pé na ficha ou no botão dourado para caminhar')+'</small>';w.classList.add('show');}
- else if(S.gavea){w.innerHTML='Gávea do mastro de proa<small>Arraste para olhar em volta</small>';w.classList.add('show');}
- else if(S.walk){S.where=S.walk==='ponte'?navZone(F.p.x,F.p.y):null;w.innerHTML=(S.walk==='ponte'?S.where:S.walk==='maquinas'?'Casa de máquinas':'Salas de caldeiras')+'<small>'+(S.walk==='ponte'?(S.where==='Ponte de comando'?'Arraste para olhar · setas para andar<br>Toque: timão, telégrafo, alavanca do apito ou uma porta':'Arraste para olhar · setas para andar · escadas e portas funcionam caminhando<br>Marcas azuis: acessos do museu entre conveses'):'Arraste para olhar, setas para andar')+'</small>';w.classList.add('show');}else w.classList.remove('show');
+ const w=$('#where');if(inS){/* só o nome do ambiente e a natureza do cenário; as ações são intuitivas (tutorial inicial e Sobre explicam o resto) */w.innerHTML=SETS[S.visit].n+'<small>Reconstrução visual</small>';w.classList.add('show');}
+ else if(S.gavea){w.innerHTML='Gávea do mastro de proa';w.classList.add('show');}
+ else if(S.walk){S.where=S.walk==='ponte'?navZone(F.p.x,F.p.y):null;w.innerHTML=(S.walk==='ponte'?S.where:S.walk==='maquinas'?'Casa de máquinas':'Salas de caldeiras');w.classList.add('show');}else w.classList.remove('show');
  if(S.fp){cam.near=.1;cam.updateProjectionMatrix();}if(S.tab==='sink'&&sk.bow)sinkApply();}
 
 /* ================= CÂMERA ================= */

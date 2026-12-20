@@ -27,19 +27,13 @@ function navOpen(c,y){const d=NAV.d;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)
 function navNear(x,y,z,r){const d=NAV.d;if(!d)return null;let best=null,bd=1e9;const R=Math.ceil((r||3)/d.h),ci=Math.floor((x-d.x0)/d.h),cj=Math.floor((z-d.z0)/d.h);
  for(let i=ci-R;i<=ci+R;i++)for(let j=cj-R;j<=cj+R;j++){if(i<0||j<0||i>=d.nx||j>=d.nz)continue;const c=i*d.nz+j;for(let n=d.off[c];n<d.off[c+1];n++){if(d.e[n]!==15||!navOpen(c,d.y[n]/100))continue;const px=d.x0+(i+.5)*d.h,pz=d.z0+(j+.5)*d.h,py=d.y[n]/100;if(Math.abs(py-y)>1.2)continue;const q=Math.hypot(px-x,pz-z)+Math.abs(py-y)*3;if(q<bd){bd=q;best=[px,py,pz];}}}return best;}
 /* pontos de partida no convés (aproximados; ajustados ao piso real ao carregar) */
-const NAV_SPOTS={ponte:null,botes:[[48,29,12.4],-PI/2],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],popa:[[-112,24.5,3],PI/2],passeioA:[[30,23.3,11],-PI/2]};
+const NAV_SPOTS={ponte:null,botes:[[48,29,12.4],-PI/2],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],popa:[[-112,24.5,3],PI/2],passeioA:[[30,23.3,11],-PI/2],passeioB:[[-70,20.3,12],PI/2],passeioAre:[[-47,23,11],PI/2]};
 /* regiões, só para o letreiro do canto (ordem importa) */
 function navZone(x,y){if(y>27.4)return x>67.8?'Ponte de comando':'Convés dos Botes';if(x>129)return 'Ponta da proa';if(x>66)return 'Proa · castelo e poço de vante';if(x<-59.5&&y>20.3)return 'Popa · poço de ré e tombadilho';if(y<21)return 'Convés B · passeio de ré da 2ª classe';return 'Convés A · passeio';}
-/* Acessos do museu: ligam áreas do convés que, no navio real, se comunicavam por escadas internas não reconstruídas aqui.
-   Não são escadas históricas; aparecem como marcas circulares azuis com a legenda “acesso do museu”. */
-const NAV_LINKS=[
- {a:[[62,29,8.3],PI/2],b:[[82,21.2,8.5],-PI/2],la:'Descer à proa',lb:'Subir ao convés dos Botes'},
- {a:[[62,29,-8.3],PI/2],b:[[82,21.2,-8.5],-PI/2],la:'Descer à proa',lb:'Subir ao convés dos Botes'},
- {a:[[38,29,12.2],PI/2],b:[[38,23.3,11],PI/2],la:'Descer ao passeio do convés A',lb:'Subir ao convés dos Botes'},
- {a:[[38,29,-12.2],PI/2],b:[[38,23.3,-11],PI/2],la:'Descer ao passeio do convés A',lb:'Subir ao convés dos Botes'},
- {a:[[-62,28.6,2],PI/2],b:[[-58.2,23,2],PI/2],la:'Descer ao convés A, à ré',lb:'Subir ao convés dos Botes'},
- {a:[[-70,28.6,8],PI/2],b:[[-92,21.2,8],PI/2],la:'Descer à popa',lb:'Subir ao convés dos Botes'},
- {a:[[-70,20.3,12],PI/2],b:[[-100,21.2,9],PI/2],la:'Ir ao poço de ré',lb:'Ir ao passeio do convés B'}];
+/* Sem acessos artificiais: o convés dos Botes, a ponte e a proa se ligam pelas escadas do próprio modelo (os vãos de uma coluna
+   da geometria são fechados no gerador). A popa e os passeios dos conveses A e B, cujas ligações externas não pude comprovar nas
+   plantas, ficam acessíveis só pelos pontos de partida do menu Explorar, sem marcas nem teletransporte no convés. */
+const NAV_LINKS=[];
 let navG=null,navLock=true;
 function navMarkers(){if(navG||!NAV.d)return;navG=G();navG.visible=false;
  const rm=new T.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.75,depthWrite:false,side:DS}),rg=new T.RingGeometry(.42,.55,40);

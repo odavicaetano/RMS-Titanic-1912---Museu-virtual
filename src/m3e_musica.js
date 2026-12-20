@@ -216,6 +216,7 @@ function trkOptions(sel){const s=PSONGS.find(q=>q.id===sel)||PSONGS[0];
 function trkMenuOpen(p,open,focus){if(!p)return;const b=p.querySelector('.pl-song-toggle'),list=p.querySelector('.pl-song-list');if(!b||!list)return;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const item=list.querySelector('.selected')||list.querySelector('button');if(item){list.scrollTop=Math.max(0,item.offsetTop-list.clientHeight/2);if(focus)item.focus({preventScroll:true});}}else if(focus)b.focus({preventScroll:true});}
 function trkPickSong(id){if(!PSONGS.some(s=>s.id===id))return;
  if(S.pianoLock){if(PNO.songId===id)return;const was=PNO.songPlaying||(MUS.state==='loading'&&MUS.inst==='piano');pianoSongStop();PNO.songId=id;pianoUI('lock');if(was)pianoSongPlay();}
+ else if(S.strLock&&STR.bow&&typeof arcoSong==='function'){arcoSong(id);}
  else if(S.strLock){if(STR.songId===id)return;const was=(MUS.state==='playing'||MUS.state==='loading')&&MUS.inst!=='piano';if(MUS.inst!=='piano')trkStop();STR.songId=id;strUI();if(was)strPlay();}}
 
 
@@ -230,20 +231,20 @@ function trkPickSong(id){if(!PSONGS.some(s=>s.id===id))return;
  #pnoUI.plm .pl-ic{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(217,179,106,.16);color:#d9b36a}
  #pnoUI.plm .pl-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  #pnoUI.plm select{flex:1;min-width:0;max-width:none;border-radius:999px;padding:6px 12px;min-height:34px;background:#16202e;border:1px solid rgba(201,162,74,.45);font:600 14px Barlow,system-ui,sans-serif}
- #pnoUI.plm .pl-song-picker{flex:1;min-width:0;position:static}
- #pnoUI.plm button.pl-song-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:7px;min-height:38px;padding:7px 10px;border:1px solid rgba(201,162,74,.45);border-radius:999px;background:#16202e;color:#efe6cc;font:600 14px Barlow,system-ui,sans-serif;text-align:left}
- #pnoUI.plm .pl-song-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- #pnoUI.plm .pl-song-toggle svg{width:16px;height:16px;flex:none;fill:none;stroke:#d9b36a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
- #pnoUI.plm .pl-song-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
- #pnoUI.plm .pl-song-list{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;max-height:min(48vh,330px);max-height:min(48dvh,330px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#101a29;border:1px solid rgba(201,162,74,.6);border-radius:18px;padding:7px;box-shadow:0 12px 34px rgba(0,0,0,.55);scrollbar-width:thin;color:#efe6cc}
- #pnoUI.plm .pl-song-list[hidden]{display:none}
- #pnoUI.plm .pl-group-title{padding:9px 10px 6px;color:#e1bb72;font:700 12px Barlow,system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;border-bottom:1px solid rgba(201,162,74,.22);margin:0 3px 3px;background:#101a29;position:sticky;top:-7px;z-index:1}
- #pnoUI.plm .pl-song-group+.pl-song-group{margin-top:10px;padding-top:5px;border-top:1px solid rgba(201,162,74,.45)}
- #pnoUI.plm button.pl-song-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;min-height:42px;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#efe6cc;font:500 14px Barlow,system-ui,sans-serif}
- #pnoUI.plm button.pl-song-opt:hover,#pnoUI.plm button.pl-song-opt:focus-visible{background:rgba(217,179,106,.12);outline:1px solid #d9b36a}
- #pnoUI.plm button.pl-song-opt.selected{background:rgba(217,179,106,.16);border-color:rgba(217,179,106,.48);color:#f6dda2}
- #pnoUI.plm .pl-year{flex:none;color:#b9a57f;font:500 11px "IBM Plex Mono",monospace}
- @media(max-height:460px){#pnoUI.plm .pl-song-list{max-height:40vh;max-height:40dvh}}
+ #pnoUI.plm .pl-song-picker,#pnoUI.arc .pl-song-picker{flex:1;min-width:0;position:static}
+ #pnoUI.plm button.pl-song-toggle,#pnoUI.arc button.pl-song-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:7px;min-height:38px;padding:7px 10px;border:1px solid rgba(201,162,74,.45);border-radius:999px;background:#16202e;color:#efe6cc;font:600 14px Barlow,system-ui,sans-serif;text-align:left}
+ #pnoUI.plm .pl-song-current,#pnoUI.arc .pl-song-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #pnoUI.plm .pl-song-toggle svg,#pnoUI.arc .pl-song-toggle svg{width:16px;height:16px;flex:none;fill:none;stroke:#d9b36a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+ #pnoUI.plm .pl-song-toggle[aria-expanded="true"] svg,#pnoUI.arc .pl-song-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+ #pnoUI.plm .pl-song-list,#pnoUI.arc .pl-song-list{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;max-height:min(48vh,330px);max-height:min(48dvh,330px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#101a29;border:1px solid rgba(201,162,74,.6);border-radius:18px;padding:7px;box-shadow:0 12px 34px rgba(0,0,0,.55);scrollbar-width:thin;color:#efe6cc}
+ #pnoUI.plm .pl-song-list[hidden],#pnoUI.arc .pl-song-list[hidden]{display:none}
+ #pnoUI.plm .pl-group-title,#pnoUI.arc .pl-group-title{padding:9px 10px 6px;color:#e1bb72;font:700 12px Barlow,system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;border-bottom:1px solid rgba(201,162,74,.22);margin:0 3px 3px;background:#101a29;position:sticky;top:-7px;z-index:1}
+ #pnoUI.plm .pl-song-group+.pl-song-group,#pnoUI.arc .pl-song-group+.pl-song-group{margin-top:10px;padding-top:5px;border-top:1px solid rgba(201,162,74,.45)}
+ #pnoUI.plm button.pl-song-opt,#pnoUI.arc button.pl-song-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;min-height:42px;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#efe6cc;font:500 14px Barlow,system-ui,sans-serif}
+ #pnoUI.plm button.pl-song-opt:hover,#pnoUI.arc button.pl-song-opt:hover,#pnoUI.plm button.pl-song-opt:focus-visible,#pnoUI.arc button.pl-song-opt:focus-visible{background:rgba(217,179,106,.12);outline:1px solid #d9b36a}
+ #pnoUI.plm button.pl-song-opt.selected,#pnoUI.arc button.pl-song-opt.selected{background:rgba(217,179,106,.16);border-color:rgba(217,179,106,.48);color:#f6dda2}
+ #pnoUI.plm .pl-year,#pnoUI.arc .pl-year{flex:none;color:#b9a57f;font:500 11px "IBM Plex Mono",monospace}
+ @media(max-height:460px){#pnoUI.plm .pl-song-list,#pnoUI.arc .pl-song-list{max-height:40vh;max-height:40dvh}}
  #pnoUI.plm .pl-prog{display:flex;align-items:center;gap:8px;font:500 11px "IBM Plex Mono",monospace;color:#9fb0c3}
  #pnoUI.plm .pl-bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#pnoUI.plm .pl-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#b88a3e,#e8c77e)}
  #pnoUI.plm .pl-ctl{display:flex;align-items:center;justify-content:center;gap:10px}

@@ -38,6 +38,8 @@ function arcoAcc(i){const P=ARCO.parts,T0=ARCO.seqT;if(!P||!T0||!AC)return;const
  const t0=T0[i],t1=i+1<T0.length?T0[i+1]:t0+1600,now=AC.currentTime+.02;
  on.forEach(r=>(P[r]||[]).forEach(e=>{if(e[0]>=t0-20&&e[0]<t1-20)strNote(r,e[1],now+Math.max(0,e[0]-t0)/1000,e[2]/1000,dest,e[3]);}));}
 /* modo livre: os instrumentos ativados tocam a música escolhida no andamento normal; a sua parte e as desligadas ficam mudas */
+/* música escolhida no seletor (o mesmo do player): vale para o arco e para o conjunto */
+function arcoSong(id){if(!ARCO.on)return;ARCO.songId=id;STR.songId=id;arcoRelease();if(ARCO.accPlay&&MUS.inst!=='piano'){trkStop();ARCO.accPlay=false;}arcoUI();arcoSeq();}
 function arcoAccFree(){const on=['v1','v2','vc'].filter(r=>r!==ARCO.role&&ARCO.acc[r]);
  if(!ARCO.guide&&on.length){MUS.mute=new Set(['v1','v2','vc'].filter(r=>!on.includes(r)));const id=ARCO.songId||STR.songId;if(!(MUS.state==='playing'||MUS.state==='loading')||MUS.song!==id||MUS.inst!=='cordas'){ARCO.accPlay=true;trkPlay(id,'cordas',{});}}
  else{if(ARCO.accPlay&&MUS.inst!=='piano')trkStop();ARCO.accPlay=false;MUS.mute=null;}}
@@ -68,7 +70,7 @@ function arcoLoop(){if(!ARCO.on)return;ARCO.raf=requestAnimationFrame(arcoLoop);
  const v=ARCO.voice;if(v&&AC){const k=Math.min(1,ARCO.spd/.8),t=AC.currentTime;v.g.gain.setTargetAtTime(v.level*Math.pow(k,.7),t,.035);v.lp.frequency.setTargetAtTime((v.vc?1300:2000)+(v.vc?2400:4000)*k,t,.05);}}
 function arcoEnter(role,free){if(ARCO.on||ARCO.busy||!S.strLock||!STR.items[role])return;const bow=STR.bows&&STR.bows[role];if(!bow||!STR.items[role].userData.br)return;
  if(MUS.inst!=='piano'&&MUS.state==='playing')trkPause();
- Object.assign(ARCO,{on:true,busy:true,role,guide:!free,v:STR.items[role],bow,L:bow.userData.L||.75,u:.5,uT:.5,str:role==='vc'?1:2,fing:0,ix:0,seq:null,seqT:null,parts:null,spd:0,spdT:0,drag:false,keyBow:false,
+ Object.assign(ARCO,{on:true,busy:true,role,guide:!free,songId:STR.songId,v:STR.items[role],bow,L:bow.userData.L||.75,u:.5,uT:.5,str:role==='vc'?1:2,fing:0,ix:0,seq:null,seqT:null,parts:null,spd:0,spdT:0,drag:false,keyBow:false,
   home:{parent:bow.parent,p:bow.position.clone(),q:bow.quaternion.clone()},prev:{p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT}});STR.bow=true;
  arcoLoad();arcoView();arcoUI();arcoSeq();
  STR.grp.updateMatrixWorld(true);STR.grp.attach(bow);bow.updateMatrix();const from=bow.matrix.clone();ARCO.v.updateMatrixWorld(true);
@@ -130,7 +132,7 @@ const ARCO_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v5"/>
 function arcoUI(){const u=PNO.ui;if(!u||!ARCO.on)return;clearTimeout(PNO.uiT);u.classList.remove('plm','inv');u.classList.add('arc','show');const sel=ARCO.songId||STR.songId;
  u.innerHTML='<div class="ar-top"><span class="ar-ic">'+ARCO_IC+'</span><span class="ar-nm">'+(ARCO.guide?'':'Improvisar · ')+ARCO_NM[ARCO.role]+'</span><span class="ar-st"></span><button type="button" class="ar-x" data-a="back" aria-label="Devolver o arco" title="Devolver o arco"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
   (ARCO.guide?'<div class="ar-notes"></div>':'<div class="ar-mode">'+['v1','vc'].map(r=>'<button type="button" data-sw="'+r+'" class="'+((r==='vc')===(ARCO.role==='vc')?'on':'')+'">'+(r==='vc'?'Violoncelo':'Violino')+'</button>').join('')+'</div>')+
-  (!ARCO.guide?'':'<div class="ar-row"><select data-a="song" aria-label="Música">'+PSONGS.map(q=>'<option value="'+q.id+'"'+(q.id===sel?' selected':'')+'>'+q.name+' ('+q.year+')</option>').join('')+'</select></div>'+
+  (!ARCO.guide?'':'<div class="ar-row">'+trkOptions(sel)+'</div>'+
   '<div class="ar-acc">'+['v1','v2','vc'].filter(r=>r!==ARCO.role).map(r=>'<button type="button" data-acc="'+r+'" class="'+(ARCO.acc[r]?'on':'')+(r==='vc'?' vc':'')+'" aria-pressed="'+(ARCO.acc[r]?'true':'false')+'" title="'+(ARCO.acc[r]?'Desligar ':'Tocar junto: ')+ARCO_NM[r]+'">'+ARCO_IC+'<span>'+ARCO_NM[r]+'</span>'+(ARCO.acc[r]?ARCO_SPK:ARCO_MUTE)+'</button>').join('')+'</div>')+
   (ARCO.guide?'':'<div class="ar-row ar-f">'+ARCO_FING.map((x,i)=>'<button type="button" data-f="'+i+'" class="'+(i===ARCO.fing?'on':'')+'"></button>').join('')+'</div>')+
   '';arcoUIupd();}

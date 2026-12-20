@@ -55,6 +55,13 @@ for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=X0+(i+.5)*H,z=Z0+(j+.5)*H,h=c
    const x=X0+(i+.5)*H,z=Z0+(j+.5)*H,h=column(x,z);if(h.some(q=>q[0]>y+.45&&q[0]<y+CLEAR))continue;if(!h.some(q=>q[0]>y-.05&&q[0]<=y+.45))continue;
    (layers[c]||(layers[c]=[])).push(y);layers[c].sort((p,q)=>p-q);add++;nl++;break;}}}
  console.log('faixas baixas preenchidas',add);}
+/* vãos de uma coluna na geometria (ex.: entre o patamar e o primeiro degrau de uma escada, x ≈ 70,9 nas escadas laterais de vante):
+   se os vizinhos dos dois lados, no mesmo eixo, têm pisos a até um degrau entre si e a coluna do meio está vazia do piso até o pé-direito,
+   o vão vira piso na altura média. Só um vão de 25 cm; aberturas reais (escotilhas, poços) são mais largas e continuam sem piso */
+{let add=0;for(let i=1;i<NX-1;i++)for(let j=1;j<NZ-1;j++){const c=i*NZ+j;for(const st of [NZ,1]){const A=layers[c-st],B=layers[c+st];if(!A||!B)continue;
+  for(const y1 of A){const y2=B.find(v=>Math.abs(v-y1)<=STEP);if(y2===undefined)continue;const ym=(y1+y2)/2;if(layers[c]&&layers[c].some(v=>Math.abs(v-ym)<.6))continue;
+   const x=X0+(i+.5)*H,z=Z0+(j+.5)*H,lo=Math.min(y1,y2),hi=Math.max(y1,y2);if(column(x,z).some(q=>q[0]>lo-.05&&q[0]<hi+CLEAR))continue;
+   (layers[c]||(layers[c]=[])).push(ym);layers[c].sort((p,q)=>p-q);add++;nl++;}}}console.log('vãos de uma coluna fechados',add);}
 console.log('camadas de piso',nl);
 /* ligações entre vizinhos (+x, +z): mesma camada dentro de STEP e caminho livre na altura das pernas, do tronco e da cabeça */
 const id=new Map(),Ly=[],Lc=[];for(let c=0;c<NX*NZ;c++){const f=layers[c];if(!f)continue;f.forEach((y,k)=>{id.set(c*8+k,Ly.length);Ly.push(y);Lc.push(c);});}
