@@ -106,10 +106,12 @@ function strBuild(g){const root=G();root.userData.cordas='all';
  const chairB=strChair();chairB.position.set(6.45,0,4.75);chairB.rotation.y=-Math.PI/2-.55;root.add(chairB);
  const chairC=strChair();chairC.position.set(7.35,0,3.75);chairC.rotation.y=-Math.PI/2-.1;root.add(chairC);
  /* violinos deitados sobre o fundo nos assentos, com o arco ao lado; a voluta passa um pouco da borda, o corpo apoia inteiro no assento */
- const putViolin=(ch,role,ang,dx)=>{const v=strInstrument(VI);v.userData.cordas=role;const w=G();w.add(v);v.rotation.x=-Math.PI/2;v.position.y=-v.userData.backZ;
-  /* corpo inteiro no assento (deslocado para trás), braço e voluta passando da borda da frente */
-  w.position.set(dx,ch.userData.seatY,-.03);w.rotation.y=Math.PI+ang;ch.add(w);STR.items[role]=v;};
- putViolin(chairA,'v1',.35,.02);putViolin(chairB,'v2',-.3,.0);
+ /* violinos em pé no assento, com o fundo apoiado no travessão do encosto (como o violoncelo, encostado na cadeira):
+    a base do fundo fica no assento, a 5 cm da frente do encosto; a inclinação é a que leva o fundo a tocar o travessão superior */
+ const putViolin=(ch,role,ang,dx)=>{const v=strInstrument(VI);v.userData.cordas=role;const w=G();w.add(v);const yB=v.userData.len[0],zB=v.userData.backZ,z0=.05,rail=ch.userData.seatY-.045+.47-ch.userData.seatY-.035,th=Math.atan2(z0+.1775,rail);
+  v.rotation.x=-th;v.updateMatrix();const an=new T.Vector3(0,yB+.006,zB).applyMatrix4(v.matrix);v.position.sub(an);
+  w.position.set(dx,ch.userData.seatY,z0);w.rotation.y=ang;ch.add(w);STR.items[role]=v;};
+ putViolin(chairA,'v1',.12,.0);putViolin(chairB,'v2',-.12,.0);
  /* violoncelo apoiado: espigão no piso e fundo encostado na aresta frontal do assento da cadeira C.
     Inclina o instrumento ~20° para trás e procura, ao longo do fundo, o ponto cuja altura é a do assento; depois desloca tudo
     para esse ponto coincidir com a aresta e o espigão tocar o piso. */
