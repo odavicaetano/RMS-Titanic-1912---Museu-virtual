@@ -140,7 +140,7 @@ function addDoor(g,s,x,y,z,nx,nz,target){const ry=Math.atan2(nx,nz),sid=Object.k
  const lf=tag(new T.Mesh(new T.BoxGeometry(.9,2.08,.045),new T.MeshStandardMaterial({map:st.t,roughness:.55,metalness:st.m})));lf.position.set(.455,1.045,0);hp.add(lf);
  knob(hp,.455,1.03,0,0,1,.3,.0225);knob(hp,.455,1.03,0,0,-1,-.3,.0225);
  const hm=new T.MeshStandardMaterial({color:st.m?0x5c5a52:0xb08d4a,metalness:.7,roughness:.35});[.22,1.04,1.86].forEach(hy=>{const c=new T.Mesh(new T.CylinderGeometry(.011,.011,.1,8),hm);c.position.set(-.005,hy,.024);hp.add(c);});
- const sg=tag(new T.Mesh(new T.PlaneGeometry(.26,.058),new T.MeshStandardMaterial({map:plaqueT((DLBL[target]||target).toUpperCase()),metalness:.55,roughness:.4})));sg.position.set(.455,1.58,.024);hp.add(sg);
+ 
  let rec={p:[x,y,z],n:[nx,nz],t:target};
  if(open){/* batentes na espessura da parede e trecho curto de corredor, pouco iluminado */
   [[-.49,1.065,.02,2.13],[.49,1.065,.02,2.13]].forEach(q=>{const b=new T.Mesh(bx(q[2],q[3],.16),fr);b.position.set(q[0],q[1],-.08);dg.add(b);});{const b=new T.Mesh(bx(1,.02,.16),fr);b.position.set(0,2.14,-.08);dg.add(b);}

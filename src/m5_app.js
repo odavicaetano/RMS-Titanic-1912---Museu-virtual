@@ -1172,7 +1172,7 @@ setTimeout(()=>{const t0=performance.now();uwWarm();window.__uwWarmMs=performanc
  /* Ao abrir qualquer menu, tocar no cenário, pesquisar, usar o teclado ou rolar,
     remover imediatamente o tutorial, antes de ele se sobrepor ao painel acionado. */
  let hintVisible=true;
- const dismissHint=()=>{if(!hintVisible)return;hintVisible=false;h.style.display='none';h.style.opacity='0';};
+ const dismissHint=()=>{if(!hintVisible)return;hintVisible=false;h.style.display='none';h.style.opacity='0';try{localStorage.setItem('tt_hint','1');}catch(_){}};try{if(localStorage.getItem('tt_hint'))dismissHint();}catch(_){}
  document.addEventListener('pointerdown',dismissHint,{capture:true,passive:true});
  document.addEventListener('touchstart',dismissHint,{capture:true,passive:true});
  document.addEventListener('click',dismissHint,true);

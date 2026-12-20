@@ -203,13 +203,10 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  /* tapeçaria na parede em frente à escada (antepara de ré, entre as portas do salão de jantar) */
  {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
   pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
- /* placas: identificam a transição de museu e o que não foi reconstruído */
+ /* sem placas explicativas no cenário (curadoria v73): a transição e o que não foi reconstruído ficam na ficha e nos créditos */
  /* Janela de parallax: geometria em uma cena isolada, nunca no volume da recepção. */
  rcParallaxBuild(g,R.foot+.97,R.yC+.05);
  pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);
- rcPlaque(g,['Subir pela Grande Escadaria','transição do museu: conveses C e B não reconstruídos'],R.foot+.96,R.yC+2.78,0,-PI/2,1.5,.32);
- rcPlaque(g,['Escada para o convés E','lance estreito — não reconstruído'],-7.1,1.6,-R.well-.02,PI,1.1,.26);
- rcPlaque(g,['Elevadores da 1ª classe','posição aproximada'],-8.97,2.55,4.55,PI/2,1.1,.24);
  /* poltronas de vime, sofás, mesinhas e palmeiras */
  [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach((p,i)=>grp(g,p[0],p[1],4,i%2?WICK:0xb79a68,MAHc,1.0));
  [[-1.5,-d/2+.5,0],[-1.5,d/2-.5,PI],[4.6,-d/2+.5,0],[4.6,d/2-.5,PI]].forEach(p=>sofa(g,p[0],p[1],p[2],GRN,2));
@@ -261,7 +258,6 @@ enrich('escadaria',(g,s)=>{[-2.4,2.4].forEach(z=>[0,3.2].forEach(y=>s.doors.push
   pc(g,bx(x1-XE,.04,hw*2),M(0x050403),(x1+XE)/2,YB-.06,zc);
   /* balaustrada em três lados; a ré fica aberta, por onde se desce */
   balustrade([[x0,0,zc-hw,x1,0,zc-hw],[x0,0,zc+hw,x1,0,zc+hw],[x0,0,zc-hw,x0,0,zc+hw]],g,km(0x8a5a2c));
-  rcPlaque(g,['Escada para os conveses B, C e D','sala de recepção · transição do museu'],x0+.06,.62,zc,PI/2,1.1,.26);
   s.doors.push({p:[.55,0,zc],n:[1,0],t:'recepcao'});});});
 /* ---- viagem de elevador em primeira pessoa: a tela escurece como o interior da cabine (grade de latão correndo no sentido
    do movimento), o indicador de andar passa pelos conveses até o destino, um zumbido acompanha a subida ou descida e uma
