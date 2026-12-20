@@ -290,7 +290,7 @@ let flT=0;function flash(t){const w=$('#where small');if(!w)return;w.textContent
 function select(ids,focus){S.sel=ids;applyLook();if(ids.length){openTab('ficha');if(focus){const p=P[ids[0]];fly({t:root.localToWorld(anchor(p)),r:Math.max(p.r,rFor(p.r*.5)*.55)},800);}}else if(S.tab==='ficha'){hist.length=0;closeSheet();}}
 /* explodido: o modelo divide o casco em duas metades e o convés superior; pedaços da amurada branca e lascas do casco na roda de proa
    ficaram nas peças erradas e, separados, aparecem como recortes serrilhados. Somem enquanto o navio está explodido. */
-let _exFr=null;function exFrag(){if(!_exFr){_exFr=[];items.forEach(it=>{if(it.id!=='casco')return;it.o.traverse(m=>{if(!m.isMesh)return;const n=(m.material&&m.material.name)||'',hd=/hdeck/.test(m.name);if(hd&&/^distortfin/.test(n))_exFr.push(m);});});}const v=S.ex<.04;_exFr.forEach(m=>m.visible=v);}
+let _exFr=null;function exFrag(){if(!_exFr){_exFr=[];items.forEach(it=>{if(it.id!=='casco')return;it.o.traverse(m=>{if(!m.isMesh)return;const n=(m.material&&m.material.name)||'',hd=/hdeck/.test(m.name);if(hd&&/^distortfin/.test(n))_exFr.push(m);});});}const v=S.ex<.04;_exFr.forEach(m=>m.visible=v);/* cordame (estais e cabos das chaminés): liga peças que se afastam em alturas diferentes e atravessaria os conveses */const rg=root.getObjectByName('G_rig');if(rg)rg.visible=v;}
 function anchor(p){const v=p.av.clone();if(p.it)v.addScaledVector(p.it.ex,S.ex);return v;}
 function goto(id,room){const p=P[id];if(!p)return;
  /* instalações técnicas já navegáveis: busca direta, sem abrir o corte como destino. */
