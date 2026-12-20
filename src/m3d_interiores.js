@@ -235,12 +235,30 @@ DLBL.recepcao='Sala de recepção';
 enrich('escadaria',(g,s)=>{[-2.4,2.4].forEach(z=>[0,3.2].forEach(y=>s.doors.push({p:[6.2,y,z],n:[-1,0],t:'lift'})));
  (s.surf.blk=s.surf.blk||[]).push([6.45,8.1,-3.4,3.4]);
  const oak=km(0x6a4220),dark=M(0x120c08,{roughness:1});
- [-1,1].forEach(sd=>{const zc=sd*3.62,x0=-.6,x1=.9,hw=.66;
-  /* degraus descendo em direção à proa, sumindo na penumbra */
-  for(let i=0;i<7;i++){const y=-(i+1)*.178;pc(g,bx(.29,.06,hw*2-.04),oak,x1-.145-i*.29,y-.03,zc);}
-  /* paredes do poço abaixo do piso */
-  pc(g,bx(x1-x0,3,.04),dark,(x0+x1)/2,-1.5,zc-sd*hw);pc(g,bx(x1-x0,3,.04),dark,(x0+x1)/2,-1.5,zc+sd*hw);pc(g,bx(.04,3,hw*2),dark,x0,-1.5,zc);
-  pc(g,bx(x1-x0,.04,hw*2),dark,(x0+x1)/2,-3,zc);
+ [-1,1].forEach(sd=>{const zc=sd*3.62,x0=-.6,x1=.9,hw=.66,N=17,RI=.178,RU=.27,XE=x1-N*RU-1.3,YB=-N*RI;
+  /* lance que desce em direção à proa e continua por baixo do piso; cor escurece com a profundidade (luz que se perde no poço) */
+  const shade=(c,y)=>{const k=Math.max(.06,1+y/3.4);return new T.Color(c).multiplyScalar(k);};
+  const trM=y=>M(shade(0xa77a46,y),{roughness:.4}),riM=y=>M(shade(0x6a4220,y),{roughness:.55}),mbM=y=>M(shade(0xe6e0d2,y),{roughness:.3}),brM=y=>new T.MeshStandardMaterial({color:shade(0xc9a447,y),metalness:.8,roughness:.32});
+  for(let i=0;i<N;i++){const y=-(i+1)*RI,x=x1-(i+.5)*RU;pc(g,bx(RU,.05,hw*2-.06),trM(y),x,y-.025,zc);pc(g,bx(RU+.01,.012,hw*2-.05),mbM(y),x-.005,y+.006,zc);
+   pc(g,bx(.03,.016,hw*2-.04),brM(y),x+RU/2-.03,y+.014,zc);pc(g,bx(.025,RI,hw*2-.06),riM(y),x+RU/2,y+RI/2,zc);}
+  pc(g,bx(1.3,.05,hw*2-.06),trM(YB),x1-N*RU-.65,YB-.025,zc);
+  /* paredes do poço revestidas de carvalho em painéis, também escurecendo; teto inclinado acompanhando o lance */
+  const pnl=y=>{const m=new T.MeshStandardMaterial({map:tx(oakH,2,1),roughness:.6});m.color=shade(0xffffff,y);return m;};
+  for(let k=0;k<4;k++){const ya=-k*1.0,yb=ya-1.0,ym=(ya+yb)/2;[-1,1].forEach(w=>pc(g,bx(x1-XE,1.0,.04),pnl(ym),(x1+XE)/2,ym,zc+w*hw));pc(g,bx(.04,1.0,hw*2),pnl(ym),XE,ym,zc);}
+  pc(g,bx(.04,.9,hw*2),pnl(-.45),x1,-.45,zc);
+  /* corrimãos de carvalho inclinados nos dois lados, com balaústres de ferro e pontos de latão */
+  [-1,1].forEach(w=>{const z=zc+w*(hw-.07),L=Math.hypot(N*RU,N*RI),a=Math.atan2(N*RI,N*RU);
+   const hr=new T.Mesh(new T.BoxGeometry(L,.06,.07),M(0x6a4220,{roughness:.45}));hr.position.set(x1-N*RU/2,-N*RI/2+.88,z);hr.rotation.z=a;g.add(hr);
+   for(let i=0;i<N;i+=2){const y=-(i+1)*RI,x=x1-(i+.5)*RU;const b=new T.Mesh(new T.CylinderGeometry(.012,.012,.86,6),M(shade(0x1e1c1a,y),{metalness:.5,roughness:.5}));b.position.set(x,y+.43,z);g.add(b);
+    const k=new T.Mesh(new T.SphereGeometry(.022,8,6),brM(y));k.position.set(x,y+.58,z);g.add(k);}});
+  /* arandela no meio da descida: só o brilho (sem luz própria) */
+  {const y=-1.55,x=x1-8.7*RU;const ar=new T.Mesh(new T.SphereGeometry(.07,12,8),new T.MeshStandardMaterial({color:0xfff2d8,emissive:0xffd9a0,emissiveIntensity:.9}));ar.position.set(x,y+1.1,zc-sd*(hw-.08));g.add(ar);
+   const bk=new T.Mesh(new T.CylinderGeometry(.012,.012,.12,6),brM(0));bk.rotation.x=PI/2;bk.position.set(x,y+1.1,zc-sd*(hw-.02));g.add(bk);}
+  /* fundo: o lance some na penumbra de um patamar, com um véu escuro em degradê em vez de parede chapada */
+  {const cv=document.createElement('canvas');cv.width=8;cv.height=64;const c=cv.getContext('2d');
+   const vt=new T.CanvasTexture(cv);const gm=c.createLinearGradient(0,0,0,64);gm.addColorStop(0,'rgba(0,0,0,0)');gm.addColorStop(1,'rgba(0,0,0,1)');c.clearRect(0,0,8,64);c.fillStyle=gm;c.fillRect(0,0,8,64);vt.needsUpdate=true;
+   for(let k=0;k<3;k++){const v=new T.Mesh(new T.PlaneGeometry(hw*2,3.6),new T.MeshBasicMaterial({map:vt,transparent:true,depthWrite:false,side:DS,opacity:.55+k*.2}));v.rotation.y=PI/2;v.rotation.x=0;v.position.set(x1-N*RU*(.62+k*.17),-1.6,zc);v.rotation.z=0;g.add(v);}}
+  pc(g,bx(x1-XE,.04,hw*2),M(0x050403),(x1+XE)/2,YB-.06,zc);
   /* balaustrada em três lados; a ré fica aberta, por onde se desce */
   balustrade([[x0,0,zc-hw,x1,0,zc-hw],[x0,0,zc+hw,x1,0,zc+hw],[x0,0,zc-hw,x0,0,zc+hw]],g,km(0x8a5a2c));
   rcPlaque(g,['Escada para os conveses B, C e D','sala de recepção · transição do museu'],x0+.06,.62,zc,PI/2,1.1,.26);
