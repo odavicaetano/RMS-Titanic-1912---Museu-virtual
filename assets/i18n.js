@@ -5617,7 +5617,11 @@ const catalog={
  "Escada do mastro de proa": ["Foremast ladder","Escalera del palo trinquete","Dréimire an chrainn tosaigh"],
  "Descer pela escada do mastro": ["Climb down the mast ladder","Bajar por la escalera del palo","Téigh síos dréimire an chrainn"],
  "Escada do mastro: toque para subir à gávea": ["Mast ladder: tap to climb to the crow’s nest","Escalera del palo: toque para subir a la cofa","Dréimire an chrainn: tapáil chun dul suas go nead na préachóige"],
- "Toque na tela para acelerar": ["Tap the screen to speed up","Toque la pantalla para acelerar","Tapáil an scáileán chun dul níos tapúla"]
+ "Toque na tela para acelerar": ["Tap the screen to speed up","Toque la pantalla para acelerar","Tapáil an scáileán chun dul níos tapúla"],
+ "Ponte e asa de bombordo": ["Bridge and port wing","Puente y alerón de babor","An droichead agus an sciathán ar chlé"],
+ "Ponte e asa de boreste": ["Bridge and starboard wing","Puente y alerón de estribor","An droichead agus an sciathán ar dheis"],
+ "Estação Marconi": ["Marconi station","Estación Marconi","Stáisiún Marconi"],
+ "Corredor dos oficiais": ["Officers’ corridor","Pasillo de los oficiales","Pasáiste na n-oifigeach"]
 };
 const codes=['en','es','ga'], supported=['pt',...codes];
 function auto(){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(_){}

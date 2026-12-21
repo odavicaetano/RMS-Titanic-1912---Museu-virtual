@@ -109,7 +109,7 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  const w=$('#where');if(inS){/* só o nome do ambiente e a natureza do cenário; as ações são intuitivas (tutorial inicial e Sobre explicam o resto) */w.innerHTML=SETS[S.visit].n+'<small>Reconstrução visual</small>';w.classList.add('show');}
  else if(S.lad&&!S.walk){w.innerHTML='Escada do mastro de proa';w.classList.add('show');}
  else if(S.gavea){w.innerHTML='Gávea do mastro de proa';w.classList.add('show');}
- else if(S.walk){S.where=S.walk==='ponte'?navZone(F.p.x,F.p.y):null;w.innerHTML=(S.walk==='ponte'?S.where:S.walk==='maquinas'?'Casa de máquinas':(typeof calZone==='function'?calZone():'Salas de caldeiras'));w.classList.add('show');}else w.classList.remove('show');
+ else if(S.walk){S.where=S.walk==='ponte'?navZone(F.p.x,F.p.y,F.p.z):null;w.innerHTML=(S.walk==='ponte'?S.where:S.walk==='maquinas'?'Casa de máquinas':(typeof calZone==='function'?calZone():'Salas de caldeiras'));w.classList.add('show');}else w.classList.remove('show');
  if(kelvinHere())kelvinButton(w);
  if(S.fp){cam.near=.1;cam.updateProjectionMatrix();}if(S.tab==='sink'&&sk.bow)sinkApply();}
 
@@ -256,7 +256,7 @@ function fpMove(dt){if(KELVIN.dialog?.open||S.gavea||S.lad||S.pianoLock||S.strLo
    if(F.p.x<3||Math.abs(F.p.z)>.5)F.followLadder=false;
    else F.pitch=.38-.79*Math.min(1,Math.max(0,(F.p.x-4)/(KELVIN.floor.end-4)));
   }
-  portals();navLinks();if(S.where!==navZone(F.p.x,F.p.y))applyLook();return;}
+  portals();navLinks();if(S.where!==navZone(F.p.x,F.p.y,F.p.z))applyLook();return;}
  {const q=fogAssist(dx,dz,dt,f);if(q){dx=q[0];dz=q[1];}}
  /* passos de até 10 cm: nenhuma parede fina (porta estanque fechada, monte de carvão) é atravessada num quadro lento */
  const nS=S.walk?Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)):1;dx/=nS;dz/=nS;

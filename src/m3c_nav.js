@@ -32,7 +32,9 @@ function navNear(x,y,z,r){const d=NAV.d;if(!d)return null;let best=null,bd=1e9;c
 /* pontos de partida no convés (aproximados; ajustados ao piso real ao carregar) */
 const NAV_SPOTS={ponte:null,bussolaPadrao:[[3.25,29.85,0],-PI/2],botes:[[48,29,12.4],-PI/2],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],popa:[[-112,24.5,3],PI/2],passeioA:[[30,23.3,11],-PI/2],passeioB:[[-70,20.3,12],PI/2],passeioAre:[[-47,23,11],PI/2]};
 /* regiões, só para o letreiro do canto (ordem importa) */
-function navZone(x,y){if(kelvinPlatform(x,y))return 'Plataforma da bússola';if(y>27.4)return x>67.8?'Ponte de comando':'Convés dos Botes';if(x>129)return 'Ponta da proa';if(x>66)return 'Proa · castelo e poço de vante';if(x<-59.5&&y>20.3)return 'Popa · poço de ré e tombadilho';if(y<21)return 'Convés B · passeio de ré da 2ª classe';return 'Convés A · passeio';}
+/* ambientes internos da casa dos oficiais e do ginásio (pisos retangulares de WALK.ponte), para o letreiro indicar o ambiente de chegada */
+const NAV_ROOMS=[[18.4,30.6,2.9,8.4,'Ginásio'],[41.6,50,-4.75,-1.9,'Estação Marconi'],[41.4,64.4,-5.85,-4.75,'Corredor dos oficiais'],[64.45,68.75,-6.7,-3.6,'Sala de cartas'],[64.45,68.75,3.6,6.7,'Sala de navegação'],[56.7,64.4,2.95,6.6,'Aposentos do comandante'],[68.3,71.35,-3.25,3.25,'Casa do leme']];
+function navZone(x,y,z){if(kelvinPlatform(x,y))return 'Plataforma da bússola';if(y>27.4&&z!==undefined)for(const r of NAV_ROOMS)if(x>r[0]&&x<r[1]&&z>r[2]&&z<r[3])return r[4];if(y>27.4)return x>67.8?'Ponte de comando':'Convés dos Botes';if(x>129)return 'Ponta da proa';if(x>66)return 'Proa · castelo e poço de vante';if(x<-59.5&&y>20.3)return 'Popa · poço de ré e tombadilho';if(y<21)return 'Convés B · passeio de ré da 2ª classe';return 'Convés A · passeio';}
 /* Sem acessos artificiais: o convés dos Botes, a ponte e a proa se ligam pelas escadas do próprio modelo (os vãos de uma coluna
    da geometria são fechados no gerador). A popa e os passeios dos conveses A e B, cujas ligações externas não pude comprovar nas
    plantas, ficam acessíveis só pelos pontos de partida do menu Explorar, sem marcas nem teletransporte no convés. */

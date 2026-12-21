@@ -37,7 +37,7 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
  /* ---- portas do modelo: a folha é recortada da superestrutura e ganha dobradiça ---- */
  function hingeDoor(B,hx,hz,sz,label,lab){const h=G();h.position.copy(toSup(V(hx,Y0,hz)));sup.o.add(h);h.updateMatrixWorld(true);let n=0;
   supAll.forEach(m=>{if(!rbox(m).intersectsBox(B))return;if(splitMesh(m,allIn(B),h))n++;});if(!n){sup.o.remove(h);return null;}
-  const cx=(B.min.x+B.max.x)/2,dx=cx-hx,d={h:h,a:0,open:-sz*Math.sign(dx)*1.45,c:V(cx,Y0,(B.min.z+B.max.z)/2),lab:lab};
+  const cx=(B.min.x+B.max.x)/2,dx=cx-hx,d={h:h,a:0,open:-sz*Math.sign(dx)*1.45,c:V(cx,Y0,(B.min.z+B.max.z)/2),lab:lab,n:[0,sz],lp:'Casa do leme',lm:lab,lat:.8};
   if(false&&label){const p=new T.Mesh(new T.PlaneGeometry(.24,.05),new T.MeshStandardMaterial({map:plaqueT(label),metalness:.55,roughness:.4}));const zf=(B.min.z+B.max.z)/2-sz*.042;p.position.copy(toSup(V(cx,31.18,zf))).sub(h.position);p.rotation.y=sz>0?PI:0;h.add(p);}
   CMD.doors.push(d);return d;}
  [-1,1].forEach(s=>{
@@ -78,6 +78,12 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
  /* ---- salas de cartas (bombordo) e de navegação (boreste), dentro da casa dos oficiais, atrás da casa do leme ---- */
  const rg=G(),mP=new T.MeshStandardMaterial({map:cmdPaint,roughness:.78}),mF=new T.MeshStandardMaterial({map:cmdLino,roughness:.62}),mCl=M(0xf4f1e8,{roughness:.9}),mSk=new T.MeshStandardMaterial({map:cmdTeak,roughness:.55}),mT2=new T.MeshStandardMaterial({map:cmdMah,roughness:.42});
  const slab=(x0,x1,y0,y1,z0,z1,m,p)=>{const b=new T.Mesh(new T.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),m);b.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);(p||rg).add(b);return b;};
+ /* folha de porta em volume: chapa lisa com a mesma pintura das anteparas e duas almofadas rasas em cada face (geometrias e materiais
+    compartilhados). A folha vai de 0 a w no eixo x local (o grupo gira com ry); maçanetas nas duas faces, junto à borda de fechamento */
+ const mDr=mP.clone(),mDp=mP.clone(),dGe={},dGo=(w,h,t)=>dGe[w+'|'+h+'|'+t]||(dGe[w+'|'+h+'|'+t]=new T.BoxGeometry(w,h,t));mDr.color.setHex(0xf3efe6);mDp.color.setHex(0xe4ddcc);
+ const dLeaf=(g,w,h,ry)=>{const L=G();L.rotation.y=ry;g.add(L);const b=new T.Mesh(dGo(w,h,.045),mDr);b.position.set(w/2,h/2,0);L.add(b);
+  [[h*.71,h*.4],[h*.25,h*.3]].forEach(q=>[-1,1].forEach(f=>{const p=new T.Mesh(dGo(w-.2,q[1],.008),mDp);p.position.set(w/2,q[0],f*.026);L.add(p);}));
+  knob(L,w-.08,1.03,.0225,0,1,0,0);knob(L,w-.08,1.03,-.0225,0,-1,0,0);return L;};
  [-1,1].forEach(s=>{const zi=s*3.4,zo=s*6.85,zw=s*6.09,zd=s*5.3,X0=64.4,X1=68.97,Z=v=>s*v,lo=Math.min(zi,zo),hi=Math.max(zi,zo);
   slab(X0,X1,Y0-.02,Y0,lo,hi,mF);slab(X0,X1,YC,YC+.03,lo,hi,mCl);for(let x=X0+.6;x<X1;x+=1.1)slab(x-.05,x+.05,YC-.09,YC,lo,hi,mCl);
   const w=.05,iz=zi+s*w/2,oz=zo-s*w/2;
@@ -90,9 +96,9 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   /* rodapé e porta de ré (corredor dos oficiais / aposentos do comandante) */
   slab(X0,X1,Y0,Y0+.12,oz-s*.035,oz-s*.025,mSk);slab(X0,68.2,Y0,Y0+.12,iz+s*.025,iz+s*.035,mSk);
   {/* porta de ré: folha presa por dobradiça no batente; abre para a sala da frente quando o visitante se aproxima (boreste: aposentos do comandante; bombordo: corredor dos oficiais) */
-   const hp=G();hp.position.set(X0+.03,Y0,zd-s*.44);rg.add(hp);const lf=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6,side:DS}));lf.position.set(0,1.02,s*.44);lf.rotation.y=PI/2;hp.add(lf);
-   [-.03,.03].forEach(o=>knob(hp,o,1.052,s*.44,o<0?-1:1,0,.275*s,0));[.2,1.85].forEach(y=>slab(-.02,.02,y,y+.12,s>0?-.01:-.03,s>0?.03:.01,mBrass,hp));
-   CMD.doors.push({h:hp,a:0,open:s*1.45,c:V(X0,Y0,zd),lab:s>0?'Aposentos do comandante':'Corredor dos oficiais'});}
+   const hp=G();hp.position.set(X0+.03,Y0,zd-s*.44);rg.add(hp);dLeaf(hp,.88,2.04,s>0?-PI/2:PI/2);
+   [.2,1.85].forEach(y=>slab(-.02,.02,y,y+.12,s>0?-.01:-.03,s>0?.03:.01,mBrass,hp));
+   {const lb=s>0?'Aposentos do comandante':'Corredor dos oficiais';CMD.doors.push({h:hp,a:0,open:s*1.45,c:V(X0,Y0,zd),lab:lb,n:[1,0],lp:lb,lm:s<0?'Sala de cartas':'Sala de navegação',lat:.9});}}
 
   CMD.lights.push(ceilLamp(66.7,YC-.01,Z(5.1),rg,.7,7));
   const f=G();f.position.set(0,Y0,0);rg.add(f);
@@ -121,7 +127,7 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
  const YK=31.66;
  {const z0=-5.85,z1=-4.75,xa=41.4,xb=64.4;slab(xa,xb,Y0-.02,Y0,z0,z1,mF);slab(xa,xb,YK,YK+.03,z0,z1,mCl);slab(xa,xb,Y0,YK,z0-.05,z0,mP);slab(xa,xa+.05,Y0,YK,z0,z1,mP);
   slab(xa,xb,Y0,Y0+.12,z0,z0+.01,mSk);slab(50,xb,Y0,YK,z1,z1+.05,mP);slab(50,xb,Y0,Y0+.12,z1-.01,z1,mSk);
-  [52.6,55.6,58.6,61.6].forEach(x=>{const d=new T.Mesh(new T.PlaneGeometry(.78,2),new T.MeshStandardMaterial({map:doorT,roughness:.6}));d.position.set(x,Y0+1,z1-.012);d.rotation.y=PI;rg.add(d);knob(rg,x,Y0+1.02,z1-.012,0,-1,.25,0);
+  [52.6,55.6,58.6,61.6].forEach(x=>{const d=G();d.position.set(x+.39,Y0,z1-.03);rg.add(d);dLeaf(d,.78,2,PI);
    [[-.42,1,.04,2.06],[.42,1,.04,2.06],[0,2.04,.88,.05]].forEach(q=>slab(x+q[0]-q[2]/2,x+q[0]+q[2]/2,Y0+q[1]-q[3]/2,Y0+q[1]+q[3]/2,z1-.02,z1,mSk));});
   [61,55,48.5,43].forEach(x=>CMD.lights.push(ceilLamp(x,YK-.01,-5.3,rg,.45,5)));}
  /* estação Marconi: o cenário existente, girado e encaixado a bombordo da linha de centro (x 41,4–50; z −4,75 a −1,75), na zona da ficha;
@@ -131,13 +137,13 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   kill.forEach(o=>o.parent&&o.parent.remove(o));mg.scale.set(1,(YK-Y0-.02)/2.4,1);mg.rotation.y=PI;mg.position.set(45.8,Y0,-3.25);rg.add(mg);
   const zw=-4.75;slab(44,46.25,Y0,YK,zw-.05,zw,mP);slab(47.15,47.6,Y0,YK,zw-.05,zw,mP);slab(46.25,47.15,Y0+2.06,YK,zw-.05,zw,mP);
   [[46.25-.03,46.25+.02],[47.15-.02,47.15+.03]].forEach(q=>slab(q[0],q[1],Y0,Y0+2.08,zw-.07,zw+.02,mSk));slab(46.22,47.18,Y0+2.04,Y0+2.09,zw-.07,zw+.02,mSk);
-  const hp=G();hp.position.set(47.13,Y0,zw-.02);rg.add(hp);const lf=new T.Mesh(new T.PlaneGeometry(.86,2.02),new T.MeshStandardMaterial({map:doorT,roughness:.6,side:DS}));lf.position.set(-.43,1.01,0);hp.add(lf);
-  [-.03,.03].forEach(o=>knob(hp,-.43,1.03,o,0,o<0?-1:1,.3,0));CMD.doors.push({h:hp,a:0,open:1.45,c:V(46.7,Y0,zw),lab:'Estação Marconi'});
+  const hp=G();hp.position.set(47.13,Y0,zw-.02);rg.add(hp);dLeaf(hp,.86,2.02,PI);
+  CMD.doors.push({h:hp,a:0,open:1.45,c:V(46.7,Y0,zw),lab:'Estação Marconi',n:[0,-1],lp:'Estação Marconi',lm:'Corredor dos oficiais',lat:1.2});
   CMD.lights.push(ceilLamp(45.8,YK-.01,-3.25,rg,.6,6),ceilLamp(42.6,YK-.01,-3.25,rg,.4,4),ceilLamp(49,YK-.01,-3.25,rg,.4,4));}
  /* ginásio: o cenário existente (13 × 5,5 m), a boreste, logo a ré da entrada de boreste da Grande Escadaria (x 18–31; z 2,85–8,35).
     Espelhado para a porta do convés ficar na ponta de vante, junto à entrada da escadaria, como nas descrições do navio.
     A porta de ligação com o vestíbulo da escadaria fica fechada (a escadaria continua sendo um cenário à parte). */
- {const GY=29.27,sy=(31.72-GY)/2.9,R=SETS.ginasio,mg=G(),od=R.doors;DOOR_PLAIN=true;try{R.build(mg);}finally{DOOR_PLAIN=false;R.doors=od;}mg.updateMatrixWorld(true);const kill=[],wv=new T.Vector3();let ow=null;
+ {const GY=28.87,sy=(31.72-GY)/2.9,R=SETS.ginasio,mg=G(),od=R.doors;DOOR_PLAIN=true;try{R.build(mg);}finally{DOOR_PLAIN=false;R.doors=od;}mg.updateMatrixWorld(true);const kill=[],wv=new T.Vector3();let ow=null;
   mg.traverse(o=>{if(o.isLight)kill.push(o);else if(o.userData&&o.userData.door){if(o.getWorldPosition(wv).x<-6)delete o.userData.door;else kill.push(o);}
    else if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.z-2.75)<.01&&Math.abs(Math.abs(o.rotation.y)-PI)<.01&&o.geometry.parameters.width>12)ow=o;});
   kill.forEach(o=>o.parent&&o.parent.remove(o));const wm=ow.material;ow.parent.remove(ow);
@@ -145,12 +151,13 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   mg.scale.set(-1,sy,1);mg.position.set(24.5,GY,5.6);rg.add(mg);
   const H=2.9*sy,zw=8.33,zx=8.36;slab(18,29.75,GY,GY+H,zw,zx,wm);slab(30.65,31,GY,GY+H,zw,zx,wm);slab(29.75,30.65,GY+2.07,GY+H,zw,zx,wm);
   [[29.72,29.77],[30.63,30.68]].forEach(q=>slab(q[0],q[1],GY,GY+2.09,zw-.03,zx+.05,mSk));slab(29.72,30.68,GY+2.05,GY+2.1,zw-.03,zx+.05,mSk);
-  slab(29.75,30.65,28.86,GY-.2,zx,8.78,mF);slab(29.75,30.65,GY-.2,GY,zw,zx+.1,mF);
-  const hp=G();hp.position.set(30.64,GY,zx-.01);rg.add(hp);const lf=new T.Mesh(new T.PlaneGeometry(.88,2.04),new T.MeshStandardMaterial({map:doorT,roughness:.6,side:DS}));lf.position.set(-.45,1.02,0);hp.add(lf);
-  [-.03,.03].forEach(o=>knob(hp,-.8,1.03,o,0,o<0?-1:1,.3,0));CMD.doors.push({h:hp,a:0,open:-1.45,c:V(30.2,GY,zx),lab:'Ginásio'});
+  /* soleira de teca e guarnições pintadas por toda a espessura da antepara, até a face externa do modelo */
+  slab(29.75,30.65,28.84,GY+.04,zw-.03,8.79,mSk);slab(29.7,29.75,GY,GY+2.07,zx,8.79,mP);slab(30.65,30.7,GY,GY+2.07,zx,8.79,mP);slab(29.7,30.7,GY+2.06,GY+2.12,zx,8.79,mP);
+  const hp=G();hp.position.set(30.64,GY+.04,zx-.01);rg.add(hp);dLeaf(hp,.88,2.01,PI);
+  CMD.doors.push({h:hp,a:0,open:-1.45,c:V(30.2,GY,zx),lab:'Ginásio',n:[0,1],lp:'Ginásio',lm:'Convés dos Botes',lat:1.4});
   CMD.lights.push(ceilLamp(27.5,GY+H-.01,5.6,rg,.6,7),ceilLamp(21.5,GY+H-.01,5.6,rg,.6,7));
   /* vão da porta na antepara externa do modelo: o trecho da parede dentro desta caixa não é desenhado (desligado no explodido) */
-  const sup=items.find(i=>i.id==='superestrutura');if(sup){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),bx=new T.Box3(V(29.75,GY-.05,8.15),V(30.65,GY+2.06,8.8));
+  const sup=items.find(i=>i.id==='superestrutura');if(sup){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),bx=new T.Box3(V(29.75,GY+.035,8.15),V(30.65,GY+2.06,8.8));
    CMD.cut={on:{value:1},inv:{value:new T.Matrix4()},mn:{value:bx.min},mx:{value:bx.max}};const U=CMD.cut;
    sup.o.traverse(o=>{if(!o.isMesh||!o.geometry)return;const b=new T.Box3().setFromObject(o).applyMatrix4(inv);if(!b.intersectsBox(bx))return;
     const m=o.material.clone(),pv=o.material.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);Object.assign(sh.uniforms,{uCutOn:U.on,uCutInv:U.inv,uCutMn:U.mn,uCutMx:U.mx});
@@ -165,11 +172,10 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
  [-1,1].forEach(s=>{const R=(x0,x1,a,b)=>W.surf.push([x0,x1,s>0?a:-b,s>0?b:-a,y]);
   R(72.45,76.1,4.5,6.2);R(72.45,75.4,6.2,7.4);R(72.4,74.75,7.4,8.4);R(72.1,74.15,8.4,9.4);R(71.95,73.55,9.4,14.35);
   R(69.45,72.6,3.75,6.75);R(69.45,70.3,3.0,3.85);R(68.3,68.85,3.0,3.7);R(64.65,68.75,3.65,6.6);});
- W.surf.push([64.15,64.75,4.95,5.65,y],[56.75,64.2,3.0,6.5,y],[64.15,64.75,-5.65,-4.95,y],[41.6,64.3,-5.7,-4.9,y],[46.3,47.1,-4.95,-4.55,y],[41.6,49.8,-4.6,-1.95,y],[18.4,30.6,3.25,7.95,29.325],[29.8,30.6,7.9,8.42,29.325],[29.8,30.6,8.42,8.9,29.125]);(W.surf.blk=W.surf.blk||[]).push([26.5,28.8,3.6,5.1],[22.8,25.2,4.2,5.0],[19.5,21.8,4.0,5.2],[18.7,19.3,6.7,7.3],[30.3,30.6,6.55,7.55],[43.94,44.06,-3.8,-1.7],[43.94,44.06,-4.8,-4.5],[47.54,47.66,-3.8,-1.7],[47.54,47.66,-4.8,-4.5],[44.2,47.4,-2.6,-1.7],[59.72,59.88,4.2,6.9],[56.75,58.9,5.3,6.9],[61.1,62.9,5.5,6.9]);
- W.doors=[
-  /* convés dos Botes: entradas laterais da casa da Grande Escadaria (a ré dos aposentos dos oficiais) e porta do ginásio, a boreste; posições aproximadas */
-  {p:[40,28.98,8.75],n:[0,1],t:'escadaria'},{p:[40,28.98,-8.75],n:[0,-1],t:'escadaria'}];
- [[40,8.75,'Grande Escadaria — entrada do convés dos Botes'],[40,-8.75,'Grande Escadaria — entrada do convés dos Botes']].forEach(q=>CMD.doors.push({room:true,c:V(q[0],28.98,q[1]),lab:q[2]}));
+ W.surf.push([64.15,64.75,4.95,5.65,y],[56.75,64.2,3.0,6.5,y],[64.15,64.75,-5.65,-4.95,y],[41.6,64.3,-5.7,-4.9,y],[46.3,47.1,-4.95,-4.55,y],[41.6,49.8,-4.6,-1.95,y],[18.4,30.6,3.25,7.95,28.925],[29.8,30.6,7.9,8.95,28.925]);(W.surf.blk=W.surf.blk||[]).push([26.5,28.8,3.6,5.1],[22.8,25.2,4.2,5.0],[19.5,21.8,4.0,5.2],[18.7,19.3,6.7,7.3],[30.3,30.6,6.55,7.55],[43.94,44.06,-3.8,-1.7],[43.94,44.06,-4.8,-4.5],[47.54,47.66,-3.8,-1.7],[47.54,47.66,-4.8,-4.5],[44.2,47.4,-2.6,-1.7],[59.72,59.88,4.2,6.9],[56.75,58.9,5.3,6.9],[61.1,62.9,5.5,6.9]);
+ /* convés dos Botes: as entradas laterais da casa da Grande Escadaria existiam, mas o modelo não mostra os vãos e a posição exata delas
+    não foi confirmada; sem um vão no modelo, não há gatilho no convés (o visitante saía de uma parede). A escadaria fica no menu Explorar. */
+ W.doors=[];
  
 
  /* ---- asa de boreste: lâmpada de sinais Morse e foguetes de socorro (usados por Boxhall na noite do naufrágio); forma aproximada ----
@@ -1007,7 +1013,34 @@ function ladFrame(dt,cw,zk){const L=CMD.lad;ladStep(dt);if(S.lad&&S.walk==='cald
  let IN=false;if(S.lad){_lv2.set(F.p.x,F.p.y+1.62,F.p.z);root.localToWorld(_lv2);L.g.worldToLocal(_lv2);IN=_lv2.y>-.3&&_lv2.y<18&&Math.hypot(_lv2.x,_lv2.z)<L.rIn(_lv2.y)-.004;}
  if(IN!==L.inside){L.inside=IN;L.liner.material.depthFunc=IN?T.AlwaysDepth:T.LessEqualDepth;L.liner.renderOrder=IN?1000:-2;L.ins.forEach(m=>{m.renderOrder=IN?1001:-2;});}
  if(S.lad){const b=S.lad.K[S.lad.i+1];return b&&b.axis&&!S.lad.fast?'Toque na tela para acelerar':'';}
- return cw&&zk==='mess'&&Math.hypot(F.p.x-100.75,F.p.z)<1.9?'Escada do mastro: toque para subir à gávea':'';}
+ return '';}
+/* ---- identificação das portas só no letreiro do canto (#where): perto de uma porta acessível e olhando para ela, o nome do
+   ambiente dá lugar ao destino; ao olhar para outro lado ou se afastar, o nome volta. Cada porta tem uma normal (n) e o rótulo de cada
+   lado (lp: visitante do lado de n; lm: do outro lado), de modo que o nome nunca aparece do lado errado da antepara. ---- */
+const HUDD={tgt:null,sh:null,t:0,cur:null,vk:null,vt:null};
+function hudDoorList(){
+ if(S.walk==='ponte'&&!S.visit)return CMD.doors;
+ if(S.visit&&SETS[S.visit]&&!S.strLock&&!S.pianoLock){const st=SETS[S.visit];if(HUDD.vk!==S.visit){HUDD.vk=S.visit;const O=st.O;HUDD.vt=O?(st.doors||[]).filter(d=>DLBL[d.t]).map(d=>({c:V(O.x+d.p[0],O.y+d.p[1],O.z+d.p[2]),n:d.n,lp:DLBL[d.t],lm:DLBL[d.t],lat:1.2})):[];}return HUDD.vt;}
+ if(S.walk==='caldeiras'&&!S.visit&&CMD.lad&&!S.lad)return CMD.lad.hud||(CMD.lad.hud=[{c:V(100.27,21.35,0),n:[1,0],lp:'Gávea do mastro de proa',lm:'Gávea do mastro de proa',lat:.6}]);
+ return null;}
+function hudDoorStep(dt){const w=document.getElementById('where');if(!w)return;
+ const L=w.classList.contains('show')&&S.fp&&!S.lad&&!S.gavea?hudDoorList():null;
+ const now=performance.now();if(!L){if(HUDD.t>0){HUDD.t=0;w.style.opacity='';}HUDD.tgt=null;HUDD.sh=null;HUDD.cur=null;return;}
+ let lab=null;if(Math.abs(F.pitch)<.85){const fx=-Math.sin(F.yaw),fz=-Math.cos(F.yaw);let bs=1e9,bd=null,bl=null;
+  for(const d of L){if(!d.n)continue;const dx=d.c.x-F.p.x,dz=d.c.z-F.p.z;if(Math.abs(F.p.y-d.c.y)>1.2)continue;const r=Math.hypot(dx,dz);if(r>2.8||r<.01)continue;
+   const sd=-(dx*d.n[0]+dz*d.n[1]),lt=Math.abs(dx*d.n[1]-dz*d.n[0]);if(lt>(d.lat||1.4)||Math.abs(sd)<.03)continue;
+   const an=Math.acos(Math.max(-1,Math.min(1,(dx*fx+dz*fz)/r)));if(an>(r<1.1?1.05:.6))continue;
+   let sc=an+r*.3;if(d===HUDD.cur)sc*=.7;if(sc<bs){bs=sc;bd=d;bl=sd>0?d.lp:d.lm;}}
+  HUDD.cur=bd;lab=bl||null;}else HUDD.cur=null;
+ const want=lab?lab+(S.visit?'<small>Reconstrução visual</small>':''):hudBase();if(want===null)return;
+ /* troca suave: apaga, escreve o novo nome e acende (o catálogo de traduções reescreve o texto depois de cada troca) */
+ /* tempo real: o dt do quadro é limitado e, em aparelhos lentos, a troca demoraria segundos */
+ if(HUDD.t>0){if(now>=HUDD.t){HUDD.t=0;w.innerHTML=HUDD.tgt;HUDD.sh=undefined;w.style.opacity='';}return;}
+ if(want!==HUDD.tgt){const first=HUDD.tgt===null;HUDD.tgt=want;if(first){HUDD.sh=undefined;return;}HUDD.t=now+140;if(!w.style.transition)w.style.transition='opacity .14s';w.style.opacity='0';return;}
+ /* outro trecho do código reescreveu o letreiro (troca de zona do passeio): vale o nome calculado aqui */
+ if(HUDD.sh===undefined)HUDD.sh=w.innerHTML;else if(w.innerHTML!==HUDD.sh){w.innerHTML=HUDD.tgt;HUDD.sh=undefined;}}
+/* nome do ambiente atual, o mesmo que applyLook escreve */
+function hudBase(){if(S.visit&&SETS[S.visit])return SETS[S.visit].n+'<small>Reconstrução visual</small>';if(S.lad&&!S.walk)return 'Escada do mastro de proa';if(S.gavea)return 'Gávea do mastro de proa';if(S.walk==='ponte')return navZone(F.p.x,F.p.y,F.p.z);if(S.walk==='maquinas')return 'Casa de máquinas';if(S.walk)return calZone();return null;}
 /* nome do lugar no passeio pelos interiores (rótulo no topo da tela) */
 function calZone(){if(S.lad)return 'Escada do mastro de proa';const lp=root.worldToLocal(_lv.copy(F.p)),x=lp.x,y=lp.y,z=lp.z;
  if(x<-118.8&&y>20)return 'Popa · máquina do leme';if(x<-103.4&&y>20)return z>0?'Popa · sala geral da 3ª classe':'Popa · sala de fumar da 3ª classe';if(x<-96&&y>20)return 'Popa · entrada da 3ª classe';
@@ -1051,10 +1084,10 @@ function cmdStep(dt){caldLights();cutHideStep();const cw=S.walk==='caldeiras'&&!
  {const w=cw?1:0;if(CALD._sh!==w){CALD._sh=w;CALD.shell.forEach(m=>{const r=m.userData.real||m.material;(Array.isArray(r)?r:[r]).forEach(q=>q.color.setHex(w?0x3b302b:0x5b3a2e));});}}
  if(CMD.popa)CMD.popa.g.visible=ZV('popa');if(S.walk==='caldeiras'&&!S.visit){const zn=calZone();if(zn!==CMD._cz){CMD._cz=zn;const w=document.getElementById('where');if(w)w.textContent=zn;}}else CMD._cz=null;if(CMD.wind)CMD.wind.g.visible=ZV('wind');if(CMD.mess)CMD.mess.g.visible=ZV('mess');if(CMD.aloj){const A=CMD.aloj,on=S.walk==='caldeiras';A.g.visible=ZV('aloj');let tg=0;if(on){const lp=root.worldToLocal(F.p.clone());tg=Math.hypot(lp.x-A.c.x,lp.z-A.c.z)<2.2&&Math.abs(lp.y-A.c.y)<1.2?1:0;}A.a+=(tg-A.a)*Math.min(1,dt*(tg?4:2.5));const e=A.a*A.a*(3-2*A.a);A.h.rotation.y=e*1.4;if(A.a<.7){A.blk[0]=A.c.x-.12;A.blk[1]=A.c.x+.13;A.blk[2]=-.5;A.blk[3]=.5;}else A.blk[0]=A.blk[1]=A.blk[2]=A.blk[3]=0;}if(CMD.hold)CMD.hold.g.visible=ZV('hold');if(CMD.fog){const U=CMD.fog,on=S.walk==='caldeiras';U.g.visible=ZV('fog');U.on.value=on?1:0;U.inv.value.copy(root.matrixWorld).invert();if(!on)U.lights.forEach(l=>{if(l.visible!==on)l.visible=on;});const tg=CMD.wtd&&CMD.wtd.closed?0:1;U.a+=(tg-U.a)*Math.min(1,dt*1.2);U.door.position.y=1.75+U.a*2.2;if(U.a<.85){U.blk[0]=65.6;U.blk[1]=66.4;U.blk[2]=-1;U.blk[3]=1;if(cw&&F.p.x>65.6&&F.p.x<66.4&&Math.abs(F.p.z)<1&&F.p.y<2.8)F.p.x=F.p.x<66?65.59:66.41;}else U.blk[0]=U.blk[1]=U.blk[2]=U.blk[3]=0;}if(CMD.cut){CMD.cut.inv.value.copy(root.matrixWorld).invert();CMD.cut.on.value=S.ex>.01?0:1;}const now=performance.now(),k=Math.min(1,dt*7);if(MLAMP.step)MLAMP.step(dt);
  /* portas: abrem com o visitante perto, fecham devagar quando ele se afasta */
- let tipS='';if(S.walk==='ponte'){CMD.doors.forEach(d=>{const r=Math.hypot(F.p.x-d.c.x,F.p.z-d.c.z);if(r<1.5&&d.lab)tipS='Porta: '+d.lab;if(d.h){const tg=r<1.55?d.open:(r>2.3?0:null);if(tg!==null)d.a+=(tg-d.a)*Math.min(1,dt*(tg?4:2.2));d.h.rotation.y=d.a;}});}
+ let tipS='';if(S.walk==='ponte'){CMD.doors.forEach(d=>{const r=Math.hypot(F.p.x-d.c.x,F.p.z-d.c.z);if(d.h){const tg=r<1.55?d.open:(r>2.3?0:null);if(tg!==null)d.a+=(tg-d.a)*Math.min(1,dt*(tg?4:2.2));d.h.rotation.y=d.a;}});}
  else CMD.doors.forEach(d=>{if(d.h&&d.a){d.a+=(0-d.a)*k;d.h.rotation.y=d.a;}});
- if(S.walk!=='ponte'&&S.visit&&SETS[S.visit]&&!S.strLock){const st=SETS[S.visit],O=st.O;let best=1.8;(st.doors||[]).forEach(d=>{const nm=DLBL[d.t];if(!nm||!O)return;const r=Math.hypot(F.p.x-O.x-d.p[0],F.p.z-O.z-d.p[2]);if(r<best){best=r;tipS='→ '+nm;}});}
  if(CMD.lad)tipS=ladFrame(dt,cw,zk)||tipS;
+ hudDoorStep(dt);
  if(CMD.tip&&tipS!==CMD.tipT){CMD.tipT=tipS;if(tipS)CMD.tip.textContent=tipS;CMD.tip.style.opacity=tipS?1:0;}
  const inR=S.walk==='ponte';CMD.lights.forEach(l=>{if(l.visible!==inR)l.visible=inR;});
  /* telefone tocando: os gongos do aparelho do modelo vibram */

@@ -150,7 +150,7 @@ function addDoor(g,s,x,y,z,nx,nz,target){const ry=Math.atan2(nx,nz),sid=Object.k
   {const f=new T.Mesh(new T.PlaneGeometry(1.2,D+.16),new T.MeshStandardMaterial({color:st.m?0x5a5650:0x5a3f2a,roughness:.8}));f.rotation.x=-PI/2;f.position.set(0,.002,-(D+.16)/2);dg.add(f);}
   {const c=new T.Mesh(new T.PlaneGeometry(1.2,D+.16),pm);c.rotation.x=PI/2;c.position.set(0,2.4,-(D+.16)/2);dg.add(c);}
   rec.leaf=hp;rec.a=0;}
- (s.doors=s.doors||[]).push(rec);}
+ if(target)(s.doors=s.doors||[]).push(rec);}
 function mkRoom(id,name,w,h,d,wt,ft,fn,doors,ph){SETS[id]={n:name,ph:ph,c:[0,h*.35,0],r:Math.max(w,d)*1.5,spawn:[w/2-1.3,0,0,PI/2],surf:[[-w/2+.35,w/2-.35,-d/2+.35,d/2-.35,0]],build(g){room(w,h,d,wt,ft,g,0,0,true);fn(g,w,d,h);const s=SETS[id];doors.forEach(q=>{const o=q[1];if(q[0]==='E')addDoor(g,s,w/2,0,o,-1,0,q[2]);else if(q[0]==='W')addDoor(g,s,-w/2,0,o,1,0,q[2]);else if(q[0]==='N')addDoor(g,s,o,0,-d/2,0,1,q[2]);else addDoor(g,s,o,0,d/2,0,-1,q[2]);});}};}
 const GRN=0x2f5a3a,RED=0x7a2a2a,WICK=0xc9b182,MAHc=0x6e2f1c;
 mkRoom('lounge','Lounge da 1ª classe (convés A)',18,3.7,14,oakT,carpetG,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2);[[-4,-3.5],[-4,3.5],[1,-4],[1,4],[1,0],[5.5,-3.5],[5.5,3.5],[-4.5,0]].forEach((p,i)=>grp(g,p[0],p[1],i%2?3:4,i%3?GRN:0x8a5a3a,MAHc));/* Estante no canto da parede leste: mantém livre a porta da sala de leitura (z=3). */shelf(g,w/2-.2,d/2-1.45,-PI/2,2.4);
@@ -224,7 +224,7 @@ SETS.tripulacao={n:'Áreas da tripulação — Scotland Road, refeitório e aloj
  surf:[[-11.6,11.6,-1.0,1.0,0],[-6.45,-5.55,.9,1.7,0],[5.55,6.45,.9,1.7,0],[-8.6,-3.4,1.6,6.0,0],[3.4,8.6,1.6,6.0,0]]};
 /* portas nos cenários já existentes + banco de elevadores em movimento na Grande Escadaria */
 {const wrap=(id,fn)=>{const b=SETS[id].build;SETS[id].build=g=>{b(g);fn(g,SETS[id]);};};
- wrap('escadaria',(g,s)=>{addDoor(g,s,-6.5,0,9,0,-1,'lounge');addDoor(g,s,-6.5,0,-9,0,1,'leitura');addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'ginasio');addDoor(g,s,-8,3.2,6.5,1,0,'ponte');
+ wrap('escadaria',(g,s)=>{addDoor(g,s,-6.5,0,9,0,-1,'lounge');addDoor(g,s,-6.5,0,-9,0,1,'leitura');addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'ginasio');addDoor(g,s,-8,3.2,6.5,1,0,null);
   const gm=new T.MeshStandardMaterial({map:gT,transparent:true,alphaTest:.3,side:DS}),cars=[];[-2.4,0,2.4].forEach((z,i)=>{[0,3.2].forEach(y=>{const f=new T.Mesh(new T.PlaneGeometry(1.6,2.4),gm);f.position.set(6.55,y+1.25,z);f.rotation.y=-PI/2;f.userData.door='lift';g.add(f);});
    [-.85,.85].forEach(o=>pc(g,bx(.12,6.2,.12),km(0x6a4420),6.55,3.1,z+o));const c=G();c.position.set(7.3,0,z);pc(c,bx(1.3,.08,1.5),km(0x6e2f1c),0,.04,0);pc(c,bx(1.3,.08,1.5),km(0x6e2f1c),0,2.3,0);pc(c,bx(.06,2.3,1.5),mT(mahT,1,1),.62,1.17,0);sph(.08,glow(0xffe2a0),0,2.15,0,c);g.add(c);cars.push({o:c,ph:i*2.1});});
   pc(g,bx(1.4,6.17,7.4),km(0x1a1512),7.32,3.105,0).material.side=T.BackSide;g.userData.cars=cars;(s.doors=s.doors||[]).push({p:[6.2,0,0],n:[-1,0],t:'lift'});(s.doors).push({p:[6.2,3.2,0],n:[-1,0],t:'lift'});});
