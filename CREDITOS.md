@@ -173,3 +173,4 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Grande Escadaria (v100): corrimão central dividindo o lance em dois lados, com o querubim no pilar ao pé dele, como na foto do Olympic; os dois pilares de fora levam urnas entalhadas.
 - Portas (v101): andando, clicar numa porta abre a folha sem pintar a peça de azul; nas salas, com a porta aberta, clicar no vão escuro em degradê entra na sala ao lado (não entra mais sozinho ao chegar perto); mirando uma porta, o letreiro mostra o lugar e, embaixo, uma seta com a sala de destino. Botões da barra lateral voltam às cores e animações originais.
 - Portas (v102): o vão atrás da porta aberta vira uma caixa preta sólida, com degradê suave só junto ao batente (sem véus transparentes que formavam sombras); a folha abre para dentro do vão.
+- Troca de sala (v103): só a cena 3D escurece; menu, botões e letreiro continuam na tela durante a passagem.

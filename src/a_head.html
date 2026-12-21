@@ -285,9 +285,9 @@ table.cmp td:first-child{font:600 10px "Barlow Condensed",sans-serif;letter-spac
 #iRud{height:38px}#iRud::-webkit-slider-thumb{width:34px;height:34px;margin-top:-16px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e3b75e' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='17' stroke-width='5' fill='%230b1a2e'/%3E%3Ccircle cx='32' cy='32' r='4.5' stroke-width='3.5'/%3E%3Cpath stroke-width='3.5' d='M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(var(--r,0deg));cursor:grab}#iRud::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e3b75e' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='17' stroke-width='5' fill='%230b1a2e'/%3E%3Ccircle cx='32' cy='32' r='4.5' stroke-width='3.5'/%3E%3Cpath stroke-width='3.5' d='M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(var(--r,0deg));cursor:grab}
 figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,.25)}figure.hist img{display:block;width:100%;max-height:230px;object-fit:cover;cursor:zoom-in;filter:sepia(.15)}figure.hist figcaption{padding:7px 9px;font:400 11px/1.45 "Barlow",sans-serif;color:var(--dim)}figure.hist figcaption b{color:var(--brass);font-weight:600}figure.hist a{color:var(--line)}figure.hist.off{border-style:dashed}
 #lb{position:fixed;inset:0;z-index:40;background:rgba(3,7,13,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}#lb.on{display:flex}#lb img{max-width:100%;max-height:78vh;border:1px solid var(--line2)}#lb p{color:var(--ink);font:400 12px/1.5 "Barlow",sans-serif;max-width:720px;text-align:center;margin:10px 0 0}#lb button{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
-#fade{position:absolute;inset:0;background:#05080d;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}#fade.on{opacity:1}
+#fade{position:absolute;inset:0;background:#05080d;opacity:0;pointer-events:none;transition:opacity .25s;z-index:0}/* escurece só a cena 3D: fica acima do canvas e abaixo do menu */#fade.on{opacity:1}
 /* espera de transição: a tela escurece por inteiro e clareia quando o cenário fica pronto, sem indicador de carregamento */
-#wait{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:#05080d;opacity:0;pointer-events:none}
+#wait{position:absolute;inset:0;z-index:0;display:none;align-items:center;justify-content:center;background:#05080d;opacity:0;pointer-events:none}
 #wait.arm,#wait.out,#wait.err{display:flex}
 #wait.arm{animation:waitIn .16s ease-out both}
 #wait.out{animation:waitOut .35s ease-in both}
@@ -299,7 +299,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 #wait .wB button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid rgba(241,238,230,.22);background:transparent;color:#f1eee6;font:600 14px Barlow,system-ui,sans-serif;cursor:pointer}
 #wait .wB button[data-w="retry"]{background:#e6c77e;border-color:#e6c77e;color:#101827}
 #wait .wB button:focus-visible{outline:2px solid #e6c77e;outline-offset:2px}
-#wait.err{opacity:1;pointer-events:auto;background:rgba(7,15,28,.72)}
+#wait.err{z-index:6;opacity:1;pointer-events:auto;background:rgba(7,15,28,.72)}
 #wait.err .helm{display:none}
 #wait.err .wErr{display:grid}
 @keyframes waitIn{from{opacity:0}to{opacity:1}}
@@ -467,6 +467,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
  <canvas id="c" tabindex="0" aria-label="Modelo 3D do RMS Titanic"></canvas>
  <div id="skFade"></div>
  <div id="labels"></div>
+ <div id="fade"></div>
  <div id="wait" aria-hidden="true"><svg class="helm" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="32" cy="32" r="17" stroke-width="4"/><circle cx="32" cy="32" r="4.5" stroke-width="3"/><g stroke-width="3"><path d="M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5"/></g></g></svg><div class="wErr" role="alert"><p>Este ambiente não abriu.</p><div class="wB"><button type="button" data-w="retry">Tentar de novo</button><button type="button" data-w="back">Voltar</button></div></div></div>
  <header id="top">
   <div class="brand"><span class="tag">CASCO Nº 401 · HARLAND &amp; WOLFF · BELFAST</span><h1>RMS Titanic <em>1912</em></h1><p>White Star Line · museu virtual 3D</p></div>
@@ -509,7 +510,6 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
    <button data-m="conveses"><small>05</small>Conveses</button>
   </nav>
  </div>
- <div id="fade"></div>
  <div id="tkO"><div class="tkh"><span>Criar ingresso · White Star Line</span><button id="tkX" aria-label="Fechar o gerador" data-ic="x"></button></div><svg class="helm tkHelm" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="32" cy="32" r="17" stroke-width="4"/><circle cx="32" cy="32" r="4.5" stroke-width="3"/><g stroke-width="3"><path d="M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5"/></g></g></svg><iframe id="tkF" title="Gerador de ingressos do RMS Titanic"></iframe></div>
  <div id="lb"><button aria-label="Fechar imagem" data-ic="x"></button><img alt=""><p></p></div>
  <div id="load"><svg class="helm" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="32" cy="32" r="17" stroke-width="4"/><circle cx="32" cy="32" r="4.5" stroke-width="3"/><g stroke-width="3"><path d="M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5"/></g></g></svg><div id="loadT">CARREGANDO PLANOS…</div></div><script>document.getElementById("loadT").textContent=window.TitanicI18n?.tr("CARREGANDO PLANOS…")||"CARREGANDO PLANOS…";</script>
