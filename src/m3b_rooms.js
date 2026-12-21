@@ -91,6 +91,31 @@ function shelf(g,x,z,ry,w){const a=G();a.position.set(x,0,z);a.rotation.y=ry;con
  const P=[];for(let i=0;i<4;i++){let xx=-w/2+.05;while(xx<w/2-.08){const bw=.025+Math.random()*.035,bh=.2+Math.random()*.15;if(Math.random()<.06){xx+=.05;continue;}P.push([xx+bw/2,.075+i*.45+bh/2,bw,bh]);xx+=bw+.002;}}
  const im=new T.InstancedMesh(_bkG,_bkM,P.length),m4=new T.Matrix4(),q=new T.Quaternion(),c=new T.Color(),pal=[0x6a2a22,0x24402f,0x2d2f4c,0x6a4c22,0x4a2433,0x5a1f19,0x1f3a2e,0x3c2a18,0x7a6a4a];
  P.forEach((p,k)=>{m4.compose(V(p[0],p[1],.03),q,V(p[2],p[3],.24));im.setMatrixAt(k,m4);im.setColorAt(k,c.setHex(pal[Math.random()*pal.length|0]));});a.add(im);g.add(a);}
+/* vista para o mar nas vigias e janelas que davam para fora: um único panorama de céu e mar calculado pela direção do olhar
+   (horizonte infinitamente distante), compartilhado por todos os vidros. Ao andar de lado, a moldura próxima se desloca e o horizonte
+   fica parado, como numa janela de verdade; mar com ondulação lenta, reflexo leve no vidro, noite escura com estrelas. */
+let _seaV=null;
+function seaViewMat(){if(_seaV)return _seaV;const u={t:{value:0},nt:{value:0}};
+ _seaV=new T.ShaderMaterial({uniforms:u,
+  vertexShader:'varying vec3 vW;varying vec3 vN;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform float t;uniform float nt;varying vec3 vW;varying vec3 vN;'+
+   'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'+
+   'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
+   'float fb(vec2 p){float v=0.,a=.5;for(int k=0;k<4;k++){v+=a*n(p);p*=2.1;a*=.5;}return v;}'+
+   'void main(){vec3 d=normalize(vW-cameraPosition);vec3 hz=mix(vec3(.80,.84,.86),vec3(.10,.13,.20),nt);vec3 col;'+
+   'if(d.y>=0.){vec3 zen=mix(vec3(.42,.60,.78),vec3(.02,.03,.07),nt);col=mix(hz,zen,pow(clamp(d.y*2.,0.,1.),.6));'+
+   ' vec2 q=d.xz/(d.y+.12)*1.4+vec2(t*.004,0.);float cl=smoothstep(.55,.85,fb(q));col=mix(col,mix(vec3(.97,.97,.95),vec3(.16,.17,.22),nt),cl*.6*(1.-nt*.5));'+
+   ' float st=step(.9985,h(floor(d.xz/(d.y+.05)*260.)))*nt*smoothstep(.02,.15,d.y);col+=vec3(st);}'+
+   'else{float k=-1./min(d.y,-.004);vec2 p=d.xz*k;float w=fb(p*.35+vec2(t*.05,t*.03))*.6+fb(p*1.3-vec2(t*.09,0.))*.4;'+
+   ' vec3 deep=mix(vec3(.08,.20,.27),vec3(.01,.02,.04),nt);vec3 sh=mix(vec3(.30,.44,.50),vec3(.05,.07,.11),nt);'+
+   ' float fr=pow(1.+d.y,10.);col=mix(deep,sh,w*.55);col=mix(col,hz,fr);col+=vec3(smoothstep(.78,.95,w)*.15*(1.-nt));}'+
+   'float g=pow(1.-abs(dot(d,vN)),3.);col=mix(col,vec3(1.),g*.18+.03);gl_FragColor=vec4(col,1.);}'});
+ _seaV.userData.tick=()=>{u.t.value=performance.now()/1000;u.nt.value+=((typeof S!=='undefined'&&S.night?1:0)-u.nt.value)*.08;};return _seaV;}
+/* vidro com vista para o mar: atualiza o tempo e a noite só quando está sendo desenhado */
+function seaGlass(geo){const m=new T.Mesh(geo,seaViewMat());m.onBeforeRender=()=>_seaV.userData.tick();return m;}
+/* janela retangular com vista para o mar: vidro, caixilho e travessas em volume */
+function winSea(g,x,y,z,ry,w,h){const a=G();a.position.set(x,y,z);a.rotation.y=ry;a.add(seaGlass(new T.PlaneGeometry(w,h)));const fm=km(0xf1ece0);
+ [[0,h/2,w+.1,.06],[0,-h/2,w+.1,.08],[-w/2,0,.06,h],[w/2,0,.06,h],[0,h*.18,w,.03],[0,0,.03,h]].forEach(q=>pc(a,bx(q[2],q[3],.06),fm,q[0],q[1],.02));g.add(a);}
 function win(g,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:leadT,emissive:0xfff0c0,emissiveMap:leadT,emissiveIntensity:.65}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);}
 /* palmeira de salão em vaso (como as kentias dos interiores eduardianos): cachepô de latão sobre pé e folhas arqueadas com folíolos
    estreitos; todas as folhas de uma palmeira formam uma única malha (uma chamada de desenho) */
@@ -177,7 +202,7 @@ mkRoom('leitura','Sala de leitura e escrita (convés A)',12,3.4,9,whiteT,carpetP
 mkRoom('fumar','Salão de fumar da 1ª classe (convés A)',14,3.5,12,mahT,rbtileT,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2,'carvao','quadro');for(let x=-4;x<=4;x+=4)for(let z=-3.6;z<=3.6;z+=3.6){stab(g,x,z,.8,.8,MAHc);[[.85,0,-PI/2],[-.85,0,PI/2],[0,.85,PI],[0,-.85,0]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],GRN));}
  [-4.5,-1.5,1.5,4.5].forEach(x=>{win(g,x,2,-d/2+.03,0,1.2,1.9);win(g,x,2,d/2-.03,PI,1.2,1.9);});lamp(0,h-.5,0,g,1,22);lamp(-5,2.5,0,g,.4,10);},[['E',0,'lounge']],'Titanic first class smoking room');
 mkRoom('cafe','Café Parisien (convés B, boreste)',13,2.9,5,trellisT,linoT,(g,w,d,h)=>{for(let x=-5;x<=5;x+=2.5)[-.9,1.2].forEach(z=>{rtab(g,x,z,.4,0xe9e4d6);[[.75,0,-PI/2],[-.75,0,PI/2]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],WICK));});
- for(let x=-5.2;x<=5.2;x+=2.6)win(g,x,1.6,d/2-.03,PI,1.9,1.8);palm(g,-6,-2);palm(g,6,-2);lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['N',-3,'restaurante']],'Titanic Cafe Parisien');
+ for(let x=-5.2;x<=5.2;x+=2.6)winSea(g,x,1.6,d/2-.03,PI,1.9,1.8);palm(g,-6,-2);palm(g,6,-2);lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['N',-3,'restaurante']],'Titanic Cafe Parisien');
 mkRoom('restaurante','Restaurante à la carte (convés B)',14,3.2,12,walnutT,carpetP,(g,w,d,h)=>{for(let x=-5;x<=5;x+=2.5)for(let z=-4.4;z<=4.4;z+=2.2)dine(g,x,z,0xa8566a,0xfaf8f2);[[-3.7,-2.2],[-3.7,2.2],[3.7,-2.2],[3.7,2.2]].forEach(p=>colm(g,p[0],p[1],h,0xb98a55));
  [-4,0,4].forEach(x=>win(g,x,1.9,-d/2+.03,0,1.5,2));lamp(0,h-.4,0,g,1,22);},[['S',-3,'cafe'],['E',0,'corredor']],'Titanic a la carte restaurant');
 mkRoom('ginasio','Ginásio (convés dos Botes, boreste)',13,2.9,5.5,pineT,linoT,(g,w,d,h)=>{const ir=km(0x2a2d33);

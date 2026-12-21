@@ -310,7 +310,7 @@ enrich('cafe',(g,s)=>{const w=13,d=5,h=2.9;const lv=new T.InstancedMesh(new T.Sp
 /* ---- cabines das três classes: coletes salva-vidas de cortiça guardados na cabine, vigias, cortinas dos beliches da 2ª classe,
    tapete e campainha do camareiro na 1ª. Posições aproximadas. ---- */
 enrich('cabines',g=>{const lb=(x,y,z,ry,n)=>{for(let i=0;i<n;i++){const a=G();a.position.set(x+Math.sin(ry)*i*.06,y+i*.07,z+Math.cos(ry)*i*.06);a.rotation.y=ry;pc(a,bx(.5,.06,.34),km(0xefe9d8),0,0,0);for(let j=-1;j<=1;j++)pc(a,bx(.012,.064,.34),km(0xb9b2a0),j*.16,0,0);g.add(a);}};
- const port=(x,y,z,ry)=>{const r=new T.Mesh(new T.TorusGeometry(.17,.03,8,24),mBrass);r.position.set(x,y,z);r.rotation.y=ry;g.add(r);const gl=new T.Mesh(new T.CircleGeometry(.16,24),new T.MeshStandardMaterial({color:0xa9c8da,emissive:0x5a7f96,emissiveIntensity:.6,roughness:.1}));gl.position.set(x+Math.sin(ry)*-.005,y,z+Math.cos(ry)*-.005);gl.rotation.y=ry;g.add(gl);};
+ const port=(x,y,z,ry)=>{const r=new T.Mesh(new T.TorusGeometry(.17,.03,8,24),mBrass);r.position.set(x,y,z);r.rotation.y=ry;g.add(r);const gl=seaGlass(new T.CircleGeometry(.16,24));gl.position.set(x+Math.sin(ry)*-.005,y,z+Math.cos(ry)*-.005);gl.rotation.y=ry;g.add(gl);};
  /* 1ª classe */
  lb(-1.6,2.04,1.8,0,2);port(1.5,1.65,-2.08,0);floorOver(g,2.2,1.4,.6,.3,ctex(128,128,(c,W,H)=>{c.fillStyle='#6a2a30';c.fillRect(0,0,W,H);c.strokeStyle='#c9a24a';c.lineWidth=4;c.strokeRect(8,8,W-16,H-16);}),2.2).position.y=.003;
  pc(g,bx(.07,.1,.02),mBrass,-.35,.95,-2.08);sph(.015,km(0xf4f1e2),-.35,.95,-2.065,g);

@@ -173,6 +173,13 @@ function clockDraw(){const c=CLK.ctx,w=256,d=new Date(),sec=d.getSeconds()+d.get
 
 
 const oakH=panelTex('#b8884e','#7a5228','#d6aa6c'),tileW=ctex(64,64,(c,w,h)=>{c.fillStyle='#f0ece2';c.fillRect(0,0,w,h);c.fillStyle='#161412';c.beginPath();c.moveTo(32,18);c.lineTo(46,32);c.lineTo(32,46);c.lineTo(18,32);c.fill();c.strokeStyle='rgba(60,50,40,.22)';c.strokeRect(0,0,w,h);});
+/* roupa de cama: o leito vai de x0 a x1 (cabeceira em x0), largura W centrada em z, topo do estrado em y; cores da coberta e do lençol */
+function cabBedding(p,x0,x1,y,z,W,cov,np){const L=x1-x0,cx=(x0+x1)/2,sheet=M(0xf6f3ea,{roughness:.95}),cm=M(cov,{roughness:.92});
+ box(L-.02,.17,W-.02,M(0xefebe0,{roughness:.95}),cx,y+.085,z,p);
+ const cs=L*.68;box(cs,.035,W+.03,cm,x1-cs/2,y+.185,z,p);[-1,1].forEach(sd=>box(cs,.2,.02,cm,x1-cs/2,y+.09,z+sd*(W/2+.012),p));box(.02,.2,W+.03,cm,x1+.012,y+.09,z,p);
+ box(.16,.04,W+.03,sheet,x1-cs+.08,y+.2,z,p);
+ for(let i=0;i<(np||1);i++){const q=new T.Mesh(new T.SphereGeometry(.2,14,8),sheet);q.scale.set(.95,.3,W/(np||1)/.42);q.position.set(x0+.24,y+.22,z+(np>1?(i-.5)*W/2:0));p.add(q);}
+ const sh=new T.Mesh(new T.PlaneGeometry(L+.25,W+.25),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));sh.rotation.x=-PI/2;sh.position.set(cx,.004,z);p.add(sh);}
 const SETS={
 escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,PI/2+.1],build(g){
  const oak=mT(oakT,1,1),oakS=triMat(woodGrainT('#a87a44',1,1),.55,{roughness:.4,metalness:.04}),tread=triMat(woodGrainT('#b88a52',1,1),.7,{roughness:.36,metalness:.04}),marble=M(0xe9e4d6,{roughness:.3}),brs=new T.MeshStandardMaterial({color:0xc9a447,metalness:.85,roughness:.3});
@@ -285,12 +292,14 @@ radio:{n:'Estação Marconi — sala de operação, sala silenciosa e camarote',
 cabines:{n:'Cabines das três classes',c:[0,1,6],r:24,spawn:[1.6,0,0,PI/2],build(g){
  /* 1ª classe (convés B/C) */
  room(5,2.6,4.2,whiteT,carpetT,g,0,0);part(g.children[g.children.length-1],'cab1');
- const c1=part(G(),'cab1');box(2.05,.35,1.5,M(0xf2efe6),-1.3,.55,-1.2,c1);box(2.1,.3,1.55,M(0x6e2f1c),-1.3,.25,-1.2,c1);box(.08,1.2,1.55,mBrass,-2.36,.7,-1.2,c1);box(.06,.8,1.55,mBrass,-.26,.5,-1.2,c1);box(.5,.14,.4,M(0xffffff),-2.05,.78,-1.2,c1);
+ const c1=part(G(),'cab1');box(2.1,.22,1.55,M(0x6e2f1c),-1.3,.27,-1.2,c1);cabBedding(c1,-2.33,-.27,.38,-1.2,1.5,0xe9e3d2,2);
+ [[-2.36,1.3],[-.26,.95]].forEach(([x,hh])=>{[-1,1].forEach(sd=>{cyl(.025,.025,hh,mBrass,x,hh/2,-1.2+sd*.76,c1,null,10);sph(.04,mBrass,x,hh+.02,-1.2+sd*.76,c1);});
+  [hh-.06,hh*.55].forEach(y=>cyl(.016,.016,1.52,mBrass,x,y,-1.2,c1,'z',8));for(let i=-3;i<=3;i++)cyl(.01,.01,hh*.45,mBrass,x,hh*.55+hh*.22,-1.2+i*.19,c1,null,6);});
  box(1.8,.45,.7,M(0x6a2a30),1.2,.3,1.7,c1);box(1.8,.5,.14,M(0x6a2a30),1.2,.7,2,c1);cyl(.45,.45,.04,M(0x6e2f1c),.9,.72,.2,c1);cyl(.05,.2,.7,M(0x6e2f1c),.9,.35,.2,c1);
- box(1.2,2,.55,mT(mahT,1,1),-1.6,1,1.8,c1);box(.9,.85,.5,M(0x6e2f1c),2.2,.42,-1.4,c1);box(.95,.04,.55,M(0xe8e4dc),2.2,.87,-1.4,c1);box(.04,.8,.6,M(0xbcd0d8,{metalness:.9,roughness:.1}),2.47,1.6,-1.4,c1);cyl(.18,.14,.1,M(0xffffff),2.2,.94,-1.4,c1);
- box(.5,.4,.2,mBrass,.4,.25,-2,c1);box(.9,1.4,.06,M(0x7a1f28),0,1.7,-2.06,c1);g.add(c1);lamp(2.44,1.9,.4,g,.5,8);lamp(-2.44,1.9,0,g,.5,8);
+ box(1.2,2,.55,mT(mahT,1,1),-1.6,1,1.8,c1);box(.5,.85,.9,M(0x6e2f1c),2.22,.42,-1.4,c1);box(.55,.04,.95,M(0xe8e4dc),2.22,.87,-1.4,c1);box(.02,.8,.6,M(0xbcd0d8,{metalness:.9,roughness:.1}),2.48,1.6,-1.4,c1);cyl(.18,.14,.1,M(0xffffff),2.2,.94,-1.4,c1);
+ box(.5,.4,.2,mBrass,.4,.25,-2,c1);/* cortinas presas dos dois lados da vigia, com varão de latão */[-1,1].forEach(sd=>box(.26,.9,.04,M(0x7a1f28,{roughness:.9}),1.5+sd*.36,1.55,-2.07,c1));cyl(.012,.012,1.1,mBrass,1.5,2.03,-2.06,c1,'x',8);g.add(c1);lamp(2.44,1.9,.4,g,.5,8);lamp(-2.44,1.9,0,g,.5,8);
  /* 2ª classe */
- room(3,2.4,2.6,pineT,linoT,g,0,7);const c2=part(G(),'cab2');[.45,1.35].forEach(y=>{box(1.95,.18,.78,M(0xf2efe6),-.45,y+.12,5.95+.2,c2);box(2,.12,.82,M(0x6e2f1c),-.45,y,6.15,c2);});[-1.42,.52].forEach(x=>box(.06,1.7,.82,M(0x6e2f1c),x,.85,6.15,c2));
+ room(3,2.4,2.6,pineT,linoT,g,0,7);const c2=part(G(),'cab2');[.45,1.35].forEach(y=>{box(2,.12,.82,M(0x6e2f1c),-.45,y,6.15,c2);cabBedding(c2,-1.4,.5,y+.06,6.15,.76,0x7a2c2c,1);});[-1.42,.52].forEach(x=>box(.06,1.7,.82,M(0x6e2f1c),x,.85,6.15,c2));
  box(1.7,.4,.6,M(0x4a3a5a),-.3,.28,7.9,c2);box(.55,1.15,.4,M(0x6e2f1c),1.15,.58,6.1,c2);box(.5,.5,.04,M(0xbcd0d8,{metalness:.9,roughness:.1}),1.15,1.5,5.74,c2);g.add(c2);lamp(0,2.1,7,g,.5,6);
  /* 3ª classe — cabine de quatro leitos (havia cabines de 2, 4 e 6 leitos; esta é uma configuração entre várias).
     Dois beliches de ferro em “L”: um na antepara norte (ao longo do comprimento) e outro na antepara oeste, deixando livres a área
