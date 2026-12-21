@@ -1,4 +1,4 @@
-/* ===== MÓDULO 3b — salões e instalações (reconstruções), portas de passagem, elevadores ===== */
+/* ===== MÓDULO 3b - salões e instalações (reconstruções), portas de passagem, elevadores ===== */
 const walnutT=panelTex('#a8753f','#6a4420','#e0c070'),sycT=panelTex('#c9b182','#8f7a4f','#e6d6ae');
 const carpet2=(a,b)=>ctex(64,64,(c,w,h)=>{c.fillStyle=a;c.fillRect(0,0,w,h);c.strokeStyle=b;c.lineWidth=2;c.strokeRect(6,6,52,52);c.beginPath();c.arc(32,32,10,0,7);c.stroke();});
 const carpetG=carpet2('#2f5a44','#c9a85a'),carpetP=carpet2('#a8566a','#e9c9a0'),carpetB=carpet2('#6a4a2e','#c9a85a');
@@ -216,7 +216,7 @@ mkRoom('piscina','Piscina (convés F, boreste)',14,3,7.5,wtileT,wtileT,(g,w,d,h)
  [[-1.5,-2.75,9.4,.12],[-1.5,1.55,9.4,.12]].forEach(q=>pc(g,bx(q[2],.3,q[3]),km(0xdde3e3),q[0],.15,q[1]));[[-6.15],[3.15]].forEach(q=>pc(g,bx(.12,.3,4.4),km(0xdde3e3),q[0],.15,-.6));
  for(let x=-6;x<=5;x+=1.2)pc(g,bx(1.1,2,.9),km(0xe6e2d6),x,1,d/2-.5);rod(V(3.1,0,-2),V(3.1,1,-2),.025,.025,mBrass,g,6);rod(V(3.1,0,-1.5),V(3.1,1,-1.5),.025,.025,mBrass,g,6);
  for(let x=-6;x<=6;x+=3)pc(g,bx(.2,.25,d),km(0xcfd6d6),x,h-.13,0);lamp(-3,h-.4,-.6,g,.8,14);lamp(2,h-.4,-.6,g,.8,14);},[['E',-2,'turco'],['E',2,'lift']],'Titanic swimming bath');
-mkRoom('turco','Banhos turcos — sala de repouso (convés F)',9,3,7,moorT,rbtileT,(g,w,d,h)=>{[[-3,-2.6],[0,-2.6],[3,-2.6],[-3,2.6],[0,2.6]].forEach((p,i)=>{pc(g,bx(1.9,.35,.75),km(0x7a2a2a),p[0],.3,p[1]);pc(g,bx(.5,.3,.75),km(0xb88a3a),p[0]-.7,.6,p[1]);rtab(g,p[0]+1.25,p[1],.25,0x6a4420);});
+mkRoom('turco','Banhos turcos - sala de repouso (convés F)',9,3,7,moorT,rbtileT,(g,w,d,h)=>{[[-3,-2.6],[0,-2.6],[3,-2.6],[-3,2.6],[0,2.6]].forEach((p,i)=>{pc(g,bx(1.9,.35,.75),km(0x7a2a2a),p[0],.3,p[1]);pc(g,bx(.5,.3,.75),km(0xb88a3a),p[0]-.7,.6,p[1]);rtab(g,p[0]+1.25,p[1],.25,0x6a4420);});
  [[-2.2,0],[2.2,0]].forEach(p=>colm(g,p[0],p[1],h,0x6a4420));const c=new T.Mesh(new T.PlaneGeometry(w-.2,d-.2),km(0x8a2a22));c.rotation.x=PI/2;c.position.y=h-.02;g.add(c);for(let x=-3;x<=3;x+=2)pc(g,bx(.18,.2,d),km(0xb88a3a),x,h-.12,0);
  [-2,2].forEach(x=>{sph(.16,glow(0xffc070,.9),x,h-.7,0,g);});lamp(0,h-.8,0,g,.8,14);},[['W',-2,'piscina']],'Titanic Turkish bath cooling room');
 mkRoom('squash','Quadra de squash (conveses G e F)',9.2,5,6.1,pineT,plankT,(g,w,d,h)=>{const rd=km(0xb0301c);pc(g,bx(.03,.05,d),rd,-w/2+.02,.48,0);pc(g,bx(.03,.05,d),rd,-w/2+.02,1.8,0);pc(g,bx(.03,.05,d),rd,-w/2+.02,4.4,0);pc(g,bx(.04,.01,d),rd,1,.01,0);pc(g,bx(w/2-1,.01,.04),rd,(w/2+1)/2,.01,0);
@@ -233,7 +233,7 @@ mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP
 /* Áreas da tripulação: o corredor de serviço do convés E a bombordo (“working passage”, apelidado Scotland Road), um refeitório
    e um alojamento de foguistas. No navio real o refeitório dos foguistas ficava no convés C, sob o castelo, e os alojamentos nos
    conveses D a G, à vante; aqui estão reunidos ao longo do corredor para a visita. Disposição e medidas aproximadas. */
-SETS.tripulacao={n:'Áreas da tripulação — Scotland Road, refeitório e alojamento',ph:'Titanic Scotland Road crew',c:[0,1.2,1.5],r:20,spawn:[-10.5,0,0,-PI/2],build(g){
+SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojamento',ph:'Titanic Scotland Road crew',c:[0,1.2,1.5],r:20,spawn:[-10.5,0,0,-PI/2],build(g){
  const H=2.45,paint=km(0xe9e6dc),steel=M(0x8d918e,{metalness:.5,roughness:.5}),pipeR=M(0x7a3a2a,{metalness:.3,roughness:.6}),iron=km(0x3a3d40),wd=km(0x8a5a32);
  const fl=(w,d,ox,oz,t)=>{const f=new T.Mesh(new T.PlaneGeometry(w,d),mT(t,w/1.2,d/1.2));f.rotation.x=-PI/2;f.position.set(ox,0,oz);g.add(f);const c=new T.Mesh(new T.PlaneGeometry(w,d),km(0xf0eee6));c.rotation.x=PI/2;c.position.set(ox,H,oz);g.add(c);};
  fl(24,2.6,0,0,redFlT);fl(6,5,-6,3.8,linoT);fl(6,5,6,3.8,pineT);
@@ -287,4 +287,4 @@ if(GL){SETS.ponte={n:'Ponte de comando',ship:true};
 SETS.escadaria.surf.solid=true;SETS.escadaria.ph='Titanic grand staircase';SETS.ponte.ph='Titanic bridge wheelhouse';SETS.radio.ph='Titanic Marconi wireless room';SETS.cabines.ph='Titanic stateroom';SETS.jantar.ph='Titanic dining saloon';
 Object.keys(SETS).forEach((k,i)=>{SETS[k].O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);});
 /* destinos do elevador (os elevadores da 1ª classe serviam dos conveses A ao E) */
-const LIFT=[['A','Convés A — Grande Escadaria','escadaria'],['B','Convés B — corredor, camarotes, restaurante','corredor'],['C','Convés C — camarotes de 1ª classe','cabines'],['D','Convés D — recepção e salão de jantar','jantar'],['E','Convés E — e escada até a piscina (F)','piscina']];
+const LIFT=[['A','Convés A - Grande Escadaria','escadaria'],['B','Convés B - corredor, camarotes, restaurante','corredor'],['C','Convés C - camarotes de 1ª classe','cabines'],['D','Convés D - recepção e salão de jantar','jantar'],['E','Convés E - e escada até a piscina (F)','piscina']];

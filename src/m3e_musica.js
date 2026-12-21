@@ -1,5 +1,5 @@
 
-/* ===== MÓDULO 3e — música: motor compartilhado (piano e cordas), síntese de cordas, arranjo e mini player =====
+/* ===== MÓDULO 3e - música: motor compartilhado (piano e cordas), síntese de cordas, arranjo e mini player =====
    O tempo da música é o relógio do próprio áudio (AudioContext.currentTime): quando a página vai para segundo plano e o áudio é
    suspenso, a música congela no ponto exato e continua dali ao voltar, sem notas acumuladas. Pausa manual nunca é retomada sozinha.
    Uma faixa por vez; ao terminar, para e libera os recursos (sem repetir, sem tocar a próxima). */
@@ -19,7 +19,7 @@ function trkDismiss(){const active=MUS.state!=='idle'&&(S.pianoLock?MUS.inst==='
  if(S.pianoLock)pianoExit(false,true);else if(S.strLock)strExit(false,true);musOpen(false);}
 function trkNow(){return AC&&MUS.state==='playing'?Math.max(0,AC.currentTime-MUS.t0):MUS.pos;}
 function trkSongName(id){const s=PSONGS.find(q=>q.id===id);return s?s.name:'';}
-/* eventos da partitura: [ms, nota MIDI] — os mesmos dados do piano (arquivos MIDI e excertos), sem duplicar o repertório */
+/* eventos da partitura: [ms, nota MIDI] - os mesmos dados do piano (arquivos MIDI e excertos), sem duplicar o repertório */
 async function trkEvents(id){const s=PSONGS.find(q=>q.id===id)||PSONGS[0];const ev=s.midi?await pianoMidiNotes(s.id):pianoTimedNotes(s);return ev&&ev.length?ev:null;}
 /* ---- arranjo para cordas ----
    Agrupa notas simultâneas (até 35 ms). Melodia = nota mais aguda de cada grupo (acima do dó central); baixo = nota mais grave quando
@@ -258,7 +258,7 @@ function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.ke
  else{const go=()=>{if(typeof strEnter==='function')strEnter();};if(S.visit!=='recepcao'){fadeDo(()=>{visit('recepcao');setTimeout(go,80);});}else go();}}
 /* lista de músicas: repertório anterior a 1912 separado das trilhas do filme de 1997 (interpretações modernas, não música de bordo) */
 function trkMusicError(k){const lang=window.TitanicI18n?.lang||'pt';const msg={sound:{pt:'Ative o som para tocar a música.',en:'Enable sound to play music.',es:'Activa el sonido para reproducir música.',ga:'Cumasaigh an fhuaim chun ceol a sheinm.'},audio:{pt:'O áudio não iniciou. Toque em reproduzir novamente.',en:'Audio could not start. Tap play again.',es:'No se inició el audio. Pulsa reproducir otra vez.',ga:'Níor thosaigh an fhuaim. Brúigh seinn arís.'},score:{pt:'Não foi possível carregar a música. Tente novamente.',en:'Could not load the song. Try again.',es:'No se pudo cargar la música. Inténtalo de nuevo.',ga:'Níorbh fhéidir an ceol a lódáil. Bain triail eile as.'}};const u=PNO.ui;if(!u)return;const hint=u.querySelector('.music-error');if(hint){hint.hidden=false;hint.textContent=msg[k][lang]||msg[k].pt;hint.setAttribute('role','status');}}
-function trkMenuText(k){const lang=window.TitanicI18n?.lang||'pt';const d={history:{pt:'Repertório anterior a 1912',en:'Repertoire before 1912',es:'Repertorio anterior a 1912',ga:'Stór ceoil roimh 1912'},film:{pt:'Filme Titanic (1997) — interpretação moderna',en:'Titanic film (1997) — modern interpretation',es:'Película Titanic (1997) — interpretación moderna',ga:'Scannán Titanic (1997) — léiriú nua-aimseartha'},free:{pt:'Modo livre',en:'Free play',es:'Modo libre',ga:'Mód saor'},choose:{pt:'Escolher música',en:'Choose a song',es:'Elegir música',ga:'Roghnaigh ceol'}};return d[k][lang]||d[k].pt;}
+function trkMenuText(k){const lang=window.TitanicI18n?.lang||'pt';const d={history:{pt:'Repertório anterior a 1912',en:'Repertoire before 1912',es:'Repertorio anterior a 1912',ga:'Stór ceoil roimh 1912'},film:{pt:'Filme Titanic (1997) - interpretação moderna',en:'Titanic film (1997) - modern interpretation',es:'Película Titanic (1997) - interpretación moderna',ga:'Scannán Titanic (1997) - léiriú nua-aimseartha'},free:{pt:'Modo livre',en:'Free play',es:'Modo libre',ga:'Mód saor'},choose:{pt:'Escolher música',en:'Choose a song',es:'Elegir música',ga:'Roghnaigh ceol'}};return d[k][lang]||d[k].pt;}
 /* free: “Modo livre” como primeiro item (só nas cordas; não tem ano nem gravação) */
 function trkOptions(sel,free){const lv=sel==='livre',s=PSONGS.find(q=>q.id===sel)||PSONGS[0];
  const o=q=>'<button type="button" class="pl-song-opt'+(q.id===sel?' selected':'')+'" data-pl="pick-song" data-song="'+q.id+'" aria-pressed="'+(q.id===sel?'true':'false')+'"><span>'+q.name+'</span><span class="pl-year">'+q.year+'</span></button>';

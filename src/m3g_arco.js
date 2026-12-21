@@ -1,5 +1,5 @@
 
-/* ===== MÓDULO 3g — tocar com o arco (violino 1, violino 2, violoncelo e trio da sala de recepção) =====
+/* ===== MÓDULO 3g - tocar com o arco (violino 1, violino 2, violoncelo e trio da sala de recepção) =====
    No reprodutor do conjunto, “Tocar canções com o arco” abre a escolha: Violino 1, Violino 2, Violoncelo ou Trio. A câmera fica
    travada e arrastar na tela para os lados passa o arco (a velocidade dá o volume; parado, não soa).
    · Com uma canção, cada arcada nova toca a próxima nota da parte, no tempo do visitante; os outros instrumentos ligados tocam o

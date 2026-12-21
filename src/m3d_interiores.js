@@ -1,5 +1,5 @@
 
-/* ===== MÓDULO 3d — acabamentos dos interiores públicos e das cabines (revisão de 2026) =====
+/* ===== MÓDULO 3d - acabamentos dos interiores públicos e das cabines (revisão de 2026) =====
    Acrescenta detalhes aos cenários já existentes (sem refazê-los) e cria a sala de recepção do convés D.
    Tudo aqui é reconstrução aproximada; as fontes e o que é suposição estão em CREDITOS.md. */
 function enrich(id,fn){const s=SETS[id];if(!s)return;const b=s.build;s.build=g=>{b(g);fn(g,s);};}
@@ -219,7 +219,7 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
   [-7.8,-5.2,-3.15,-1.98,p=>RC.yL+RC.rise*Math.max(1,Math.min(RC.n,Math.floor((p.x-RC.land)/RC.run)+1))],
   [-5.2,-4.35,-3.15,-1.98,RC.yC],[-5.2,-4.35,1.98,3.15,RC.yC]]};
 /* portas: salão de jantar à ré (duas, ladeando a tapeçaria), elevadores à vante (três) e, no topo dos lances laterais, a transição
-   para a cena da Grande Escadaria — sem porta na parede: a passagem fica no próprio convés C */
+   para a cena da Grande Escadaria - sem porta na parede: a passagem fica no próprio convés C */
 enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,-2.2,-1,0,'jantar');addDoor(g,s,9,0,2.2,-1,0,'jantar');[3.75,4.65,5.55].forEach(z=>rcLiftGate(g,s,-9,z));
  [-1,1].forEach(sd=>s.doors.push({p:[-4.4,2.9,sd*2.55],n:[-1,0],t:'escadaria'}));});
 {const i=Object.keys(SETS).indexOf('recepcao');SETS.recepcao.O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);}
@@ -283,7 +283,7 @@ function liftRide(t,done){const L=LIFT,to=L.findIndex(l=>l[2]===t);let cur=L.fin
   '<div class="t2"></div><div class="t3">'+(to===cur?'Mesmo convés':(to>cur?'Descendo':'Subindo')+' · transição do museu')+'</div>';
  const N=ov.querySelector('#lrN'),T2=ov.querySelector('.t2'),labs=ov.querySelectorAll('text[data-i]');
  const set=p=>{const a=ang(p),deg=90-a*180/Math.PI;N.setAttribute('transform','rotate('+deg.toFixed(2)+' '+cx+' '+cy+')');const k=Math.round(p);
-  labs.forEach(e=>e.setAttribute('fill',+e.dataset.i===k?'#fff6dc':'#3a2a10'));T2.textContent='Convés '+L[k][0]+(k===to?' — '+L[to][1].replace(/^Convés [A-Z] — /,''):'');};
+  labs.forEach(e=>e.setAttribute('fill',+e.dataset.i===k?'#fff6dc':'#3a2a10'));T2.textContent='Convés '+L[k][0]+(k===to?' - '+L[to][1].replace(/^Convés [A-Z] - /,''):'');};
  set(cur);void ov.offsetWidth;ov.classList.add('on');
  const steps=Math.abs(to-cur),dur=Math.max(1200,900+steps*750),t0=performance.now()+350;
  try{ac();tone(70,dur/1000+.3,'sawtooth',.025);tone(105,dur/1000+.3,'triangle',.02);}catch(_){}
@@ -291,7 +291,7 @@ function liftRide(t,done){const L=LIFT,to=L.findIndex(l=>l[2]===t);let cur=L.fin
   if(!loaded&&q>.35){loaded=true;try{done();}catch(err){console.error(err);}}
   if(q<1)requestAnimationFrame(tick);else{try{tone(1318,.5,'sine',.06);tone(1046,.7,'sine',.05,.18);}catch(_){}setTimeout(()=>ov.classList.remove('on'),450);}};
  requestAnimationFrame(tick);}
-LIFT.forEach(q=>{if(q[0]==='D'){q[1]='Convés D — sala de recepção e salão de jantar';q[2]='recepcao';}});
+LIFT.forEach(q=>{if(q[0]==='D'){q[1]='Convés D - sala de recepção e salão de jantar';q[2]='recepcao';}});
 /* o salão de jantar ganha uma porta de volta para a recepção */
 enrich('jantar',(g,s)=>addDoor(g,s,-7,0,2.5,1,0,'recepcao'));
 /* ---- lounge da 1ª classe (convés A, estilo Luís XV): lustre central de bronze e a estatueta de Ártemis (Diana de Versalhes) sobre a lareira ---- */

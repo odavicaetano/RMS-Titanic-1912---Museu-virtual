@@ -1,7 +1,7 @@
-/* Service Worker — Titanic 3D. A página (navegação) vem da rede primeiro, para que uma publicação nova apareça já na primeira visita,
+/* Service Worker - Titanic 3D. A página (navegação) vem da rede primeiro, para que uma publicação nova apareça já na primeira visita,
    inclusive nos navegadores internos de aplicativos; sem rede em 4 s, usa a cópia guardada. Os demais arquivos (modelos, sons,
    imagens, bibliotecas) vêm do cache primeiro (carregamento imediato e uso offline). Para publicar uma nova versão, altere VERSION. */
-const VERSION='v93';
+const VERSION='v94';
 const CACHE='titanic3d-'+VERSION;
 const CORE=['./','index.html','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
  'assets/models/titanic_glb.js','assets/models/querubim_glb.js','assets/models/conves_nav.js','assets/models/iceberg.js',
@@ -19,7 +19,7 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.
  await Promise.allSettled(EXT.map(u=>fetch(u,{mode:'cors'}).then(r=>r.ok?c.put(u,r):0)));
  self.skipWaiting();})());});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('titanic3d-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});
-/* resposta parcial (Range) a partir do cache — necessária para áudio no Safari */
+/* resposta parcial (Range) a partir do cache - necessária para áudio no Safari */
 async function ranged(req,res){const m=/bytes=(\d*)-(\d*)/.exec(req.headers.get('range')||'');if(!m||res.status!==200)return res;const b=await res.arrayBuffer(),n=b.byteLength;
  let s=m[1]===''?Math.max(0,n-+m[2]):+m[1],e=m[1]!==''&&m[2]!==''?Math.min(+m[2],n-1):n-1;if(s>e||s>=n)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+n}});
  return new Response(b.slice(s,e+1),{status:206,statusText:'Partial Content',headers:{'Content-Type':res.headers.get('Content-Type')||'application/octet-stream','Content-Length':String(e-s+1),'Content-Range':'bytes '+s+'-'+e+'/'+n}});}

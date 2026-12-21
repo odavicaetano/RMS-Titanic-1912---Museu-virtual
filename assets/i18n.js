@@ -962,7 +962,7 @@ const catalog={
   "Sala de radio Marconi",
   "Seomra raidió Marconi"
  ],
- "Grande Escadaria — entrada": [
+ "Grande Escadaria - entrada": [
   "Grand Staircase entrance",
   "Entrada de la Gran Escalera",
   "Bealach isteach na Staighre Móire"
@@ -977,7 +977,7 @@ const catalog={
   "Gimnasio",
   "Giomnáisiam"
  ],
- "Escadaria de ré — entrada": [
+ "Escadaria de ré - entrada": [
   "Aft staircase entrance",
   "Entrada de la escalera de popa",
   "Bealach isteach staighre an deiridh"
@@ -1767,7 +1767,7 @@ const catalog={
   "Dos jardines de invierno con celosías, hiedra y muebles de mimbre.",
   "Dhá ghairdín geimhridh le trellis, eidhneán agus troscán caoladóireachta."
  ],
- "Duas suítes (uma em cada bordo) com sala, dois quartos, banheiro e um passeio fechado de 15 m — novidade do Titanic.": [
+ "Duas suítes (uma em cada bordo) com sala, dois quartos, banheiro e um passeio fechado de 15 m - novidade do Titanic.": [
   "Two suites, one on each side, with sitting room, two bedrooms, bathroom and a 15 m enclosed promenade, a Titanic innovation.",
   "Dos suites, una a cada lado, con salón, dos dormitorios, baño y paseo cerrado de 15 m, una novedad del Titanic.",
   "Dhá svuít, ceann ar gach taobh, le seomra suí, dhá sheomra leapa, seomra folctha agus promanáid iata 15 m, nuálaíocht ar an Titanic."
@@ -1897,7 +1897,7 @@ const catalog={
   "Con galería de observación en cubierta F y un instructor.",
   "Le gailearaí féachana ar dheic F agus teagascóir."
  ],
- "Cinco funcionários separavam a correspondência em viagem — daí o “RMS”, Royal Mail Ship.": [
+ "Cinco funcionários separavam a correspondência em viagem - daí o “RMS”, Royal Mail Ship.": [
   "Five clerks sorted mail during the voyage, hence RMS: Royal Mail Ship.",
   "Cinco empleados clasificaban el correo durante el viaje; de ahí RMS: Royal Mail Ship.",
   "Rinne cúigear cléireach an post a shórtáil le linn an turais; as sin RMS: Royal Mail Ship."
@@ -1932,10 +1932,10 @@ const catalog={
   "Ubicación no disponible. Se mantiene el idioma actual.",
   "Níl an suíomh ar fáil. Coinníodh an teanga reatha."
  ],
- "Grande Escadaria — entrada do convés dos Botes": [
-  "Grand Staircase — Boat Deck entrance",
-  "Gran Escalera — entrada de cubierta de botes",
-  "An Staighre Mhór — bealach isteach dheic na mbád"
+ "Grande Escadaria - entrada do convés dos Botes": [
+  "Grand Staircase - Boat Deck entrance",
+  "Gran Escalera - entrada de cubierta de botes",
+  "An Staighre Mhór - bealach isteach dheic na mbád"
  ],
  "Corredor dos oficiais e sala Marconi": [
   "Officers’ corridor and Marconi room",
@@ -2062,7 +2062,7 @@ const catalog={
   "El telégrafo solo transmite órdenes. El oficial mueve la palanca en el puente (aguja negra); en máquinas suena una campana y la aguja repite la orden. El maquinista confirma con su palanca en la misma posición (aguja roja) y después acciona las válvulas a mano. La turbina central funciona solo avante desde media fuerza; en maniobras y marcha atrás solo giran las hélices laterales. Revoluciones y velocidades son estimaciones.",
   "Ní dhéanann an teileagraf ach orduithe a tharchur. Bogann an t-oifigeach an luamhán ar an droichead (pointeoir dubh); buaileann clog i seomra na n-inneall agus athdhéanann an pointeoir an t-ordú. Deimhníonn an t-innealtóir é lena luamhán féin (pointeoir dearg), ansin oibríonn sé na comhlaí de láimh. Ní oibríonn an tuirbín lárnach ach chun tosaigh ó leathchumhacht; le linn ainlithe agus ar gcúl, ní rothlaíonn ach na liáin taobh. Is meastacháin insamhalta iad na luasanna agus na réabhlóidí."
  ],
- "o controle gira o leme do modelo; com o navio em marcha, o rumo muda e a esteira se curva. O navio permanece no centro da cena — é o mar que passa. Taxa de guinada e raio de giro são estimativas. O timão do modelo é fixo: não gira com o leme.": [
+ "o controle gira o leme do modelo; com o navio em marcha, o rumo muda e a esteira se curva. O navio permanece no centro da cena - é o mar que passa. Taxa de guinada e raio de giro são estimativas. O timão do modelo é fixo: não gira com o leme.": [
   "The control turns the model rudder; when the ship is moving, its heading changes and the wake curves. The ship stays at the centre of the scene while the sea moves. Turning rate and radius are estimates. The model wheel is fixed and does not turn with the rudder.",
   "El control gira el timón del modelo; con el buque en marcha cambia el rumbo y se curva la estela. El buque permanece en el centro mientras se mueve el mar. La velocidad y el radio de giro son estimaciones. La rueda del modelo es fija y no gira con el timón.",
   "Casann an rialtán stiúir na samhla; nuair a ghluaiseann an long, athraíonn an cúrsa agus cuarann an lorg. Fanann an long i lár an radhairc agus gluaiseann an fharraige. Is meastacháin iad ráta agus ga an chasta. Tá roth na samhla socraithe agus ní chasann sé leis an stiúir."
@@ -2082,7 +2082,7 @@ const catalog={
   "Elige un escenario hipotético o toca los compartimentos (1 = proa). El agua entra hasta igualar el nivel del mar; el buque se hunde un poco y se inclina.",
   "Roghnaigh cás hipitéiseach nó tapáil na hurranna (1 = bogha). Téann uisce isteach go leibhéal na farraige; téann an long síos beagán agus claonann sí."
  ],
- "hidrostática linear (afundamento e inclinação proporcionais ao peso da água), sem adernamento lateral. A fração de cada compartimento que a água pode ocupar foi ajustada (40% nos porões, 70% nas praças de máquinas). A água passa por cima de uma antepara quando ultrapassa o seu topo (convés E a meio-navio, D nas extremidades). O modelo foi calibrado para reproduzir o critério de projeto documentado: o navio flutua com dois compartimentos quaisquer alagados, ou com os quatro primeiros — não com cinco.": [
+ "hidrostática linear (afundamento e inclinação proporcionais ao peso da água), sem adernamento lateral. A fração de cada compartimento que a água pode ocupar foi ajustada (40% nos porões, 70% nas praças de máquinas). A água passa por cima de uma antepara quando ultrapassa o seu topo (convés E a meio-navio, D nas extremidades). O modelo foi calibrado para reproduzir o critério de projeto documentado: o navio flutua com dois compartimentos quaisquer alagados, ou com os quatro primeiros - não com cinco.": [
   "Linear hydrostatics (sinkage and trim proportional to water weight), without lateral list. The floodable fraction was adjusted (40% in holds, 70% in machinery spaces). Water spills over a bulkhead above its top (E Deck amidships, D at the ends). The model is calibrated to the documented design criterion: afloat with any two compartments flooded, or the first four, but not five.",
   "Hidrostática lineal (hundimiento e inclinación proporcionales al peso del agua), sin escora lateral. Se ajustó la fracción inundable (40% en bodegas, 70% en espacios de máquinas). El agua rebasa el mamparo al superar su parte superior (cubierta E en el centro, D en los extremos). El modelo reproduce el criterio de diseño documentado: flota con dos compartimentos cualesquiera inundados o los cuatro primeros, no con cinco.",
   "Hidreastataic líneach (tolladh agus claonadh i gcomhréir le meáchan an uisce), gan claonadh cliathánach. Coigeartaíodh an codán intuilte (40% sna boilg, 70% i spásanna innealra). Sreabhann uisce thar bhulc-cheann os cionn a bharr (deic E i lár na loinge, D ag na foircinn). Calabraíodh an tsamhail de réir an chritéir dhearaidh doiciméadaithe: fanann an long ar snámh le dhá urrann ar bith nó na chéad cheithre cinn faoi uisce, ach ní le cúig cinn."
@@ -2102,12 +2102,12 @@ const catalog={
   "Plano esquemático: muestra los espacios principales en posiciones aproximadas, no cada camarote.",
   "Plean scéimreach: na príomhsheomraí ina suíomhanna neasacha, ní gach cábán."
  ],
- "Dois vigias ficavam aqui, a cerca de 29 m acima da água, em turnos de duas horas, atentos a luzes, navios, destroços e gelo. Ao avistar algo, tocavam o sino — um toque para objeto a bombordo, dois a boreste, três bem à frente — e telefonavam à ponte, onde o oficial de quarto decidia a manobra.": [
+ "Dois vigias ficavam aqui, a cerca de 29 m acima da água, em turnos de duas horas, atentos a luzes, navios, destroços e gelo. Ao avistar algo, tocavam o sino - um toque para objeto a bombordo, dois a boreste, três bem à frente - e telefonavam à ponte, onde o oficial de quarto decidia a manobra.": [
   "Two lookouts stood here, about 29 m above the water, in two-hour watches, looking for lights, ships, debris and ice. They rang the bell: one for port, two for starboard, three for straight ahead, and phoned the bridge where the officer of the watch decided the manoeuvre.",
   "Dos vigías estaban aquí, a unos 29 m sobre el agua, en turnos de dos horas, atentos a luces, buques, restos y hielo. Tocaban la campana: una vez a babor, dos a estribor, tres justo delante, y llamaban al puente, donde el oficial de guardia decidía la maniobra.",
   "Bhíodh beirt fhaireoirí anseo, thart ar 29 m os cionn an uisce, ar sealanna dhá uair an chloig, ag faire ar shoilse, longa, smionagar agus oighear. Bhuaileadh siad an clog: uair amháin ar chlébhord, faoi dhó ar dheisbhord, trí huaire díreach chun tosaigh, agus chuiridís glaoch ar an droichead, áit a roghnaíodh an t-oifigeach faire an t-ainliú."
  ],
- "Os binóculos da gávea não estavam disponíveis na travessia: ficaram trancados num armário depois de uma troca de oficiais em Southampton. Seu efeito é discutido — binóculos ajudam a identificar o que já foi visto, mas estreitam o campo de busca. Pesaram mais as condições da noite: sem lua e com mar parado, não havia espuma quebrando na base do gelo, e o iceberg só se destacou do horizonte a poucas centenas de metros.": [
+ "Os binóculos da gávea não estavam disponíveis na travessia: ficaram trancados num armário depois de uma troca de oficiais em Southampton. Seu efeito é discutido - binóculos ajudam a identificar o que já foi visto, mas estreitam o campo de busca. Pesaram mais as condições da noite: sem lua e com mar parado, não havia espuma quebrando na base do gelo, e o iceberg só se destacou do horizonte a poucas centenas de metros.": [
   "The crow’s nest binoculars were unavailable during the voyage, locked in a cupboard after an officer change in Southampton. Their effect is debated: binoculars identify objects already seen but narrow the search field. The moonless night and calm sea mattered more; no foam broke at the ice base, and the iceberg stood out only a few hundred metres away.",
   "Los prismáticos de la cofa no estaban disponibles: quedaron bajo llave tras un cambio de oficiales en Southampton. Su efecto es discutido: ayudan a identificar lo ya visto, pero estrechan el campo de búsqueda. Pesaron más la noche sin luna y el mar en calma: no rompía espuma al pie del hielo y el iceberg solo destacó a pocos cientos de metros.",
   "Ní raibh déshúiligh nead na préachóige ar fáil: bhí siad faoi ghlas tar éis athrú oifigeach i Southampton. Tá a dtionchar faoi chaibidil: aithníonn siad rudaí atá feicthe cheana ach cúngaíonn siad an réimse cuardaigh. Bhí tábhacht níos mó leis an oíche gan ghealach agus an fharraige chiúin; ní raibh cúr ag bun an oighir agus níor sheas sé amach go dtí cúpla céad méadar."
@@ -2137,7 +2137,7 @@ const catalog={
   "Los ocho músicos del Titanic, dirigidos por el violinista Wallace Hartley, tocaron en cubierta para calmar a los pasajeros mientras se arriaban los botes; ninguno sobrevivió. Varios supervivientes dijeron que el último himno fue este del siglo XIX, sobre buscar consuelo en Dios ante la adversidad; Hartley habría dicho que lo tocaría en un naufragio. Otros relatos, como el de Harold Bride, mencionan el vals Songe d’Automne; se desconoce qué melodía se tocó. La elección sigue la tradición más conocida, no un hecho probado. La grabación fue aportada por el autor; la música es independiente del ambiente. Toca el violín para abrir el volumen (empieza la música); el botón final silencia o restaura.",
   "Sheinn ochtar ceoltóirí an Titanic, faoi stiúir an veidhleadóra Wallace Hartley, ar an deic chun paisinéirí a mhaolú agus báid á n-ísliú; níor mhair aon duine acu. Dúirt roinnt marthanóirí gurbh é an iomann seo ón 19ú haois, faoi shólás a lorg i nDia le linn trialach, an ceann deireanach; deirtear gur gheall Hartley é a sheinm i gcás longbhriste. Luann cuntais eile, cuntas Harold Bride ina measc, an válsa Songe d’Automne; ní fios cén leagan den fhonn a seinneadh. Leanann an rogha seo an traidisiún is cáiliúla, ní fíric chruthaithe. Chuir údar an mhúsaeim an taifeadadh ar fáil; tá an ceol ar leith ón bhfuaim chomhthimpeallach. Tapáil an veidhlín chun airde an cheoil a oscailt (tosaíonn an ceol); balbhaíonn nó athchóiríonn an cnaipe deiridh é."
  ],
- "a proa, afilada, teria descido num ângulo raso e planado à frente, chegando a uns 600 m da popa; a popa, cheia de ar e rompida, teria girado e caído quase na vertical. Isso é o que os destroços e as reconstruções indicam — não há registro do trajeto real, e a animação é uma representação plausível. Os tempos da descida (cerca de 5 a 10 minutos) estão comprimidos.": [
+ "a proa, afilada, teria descido num ângulo raso e planado à frente, chegando a uns 600 m da popa; a popa, cheia de ar e rompida, teria girado e caído quase na vertical. Isso é o que os destroços e as reconstruções indicam - não há registro do trajeto real, e a animação é uma representação plausível. Os tempos da descida (cerca de 5 a 10 minutos) estão comprimidos.": [
   "The streamlined bow may have descended at a shallow angle and glided forward, ending roughly 600 m from the stern; the broken, air-filled stern may have rotated and fallen almost vertically. Wreck evidence and reconstructions suggest this, but the actual path is unrecorded. The animation is plausible, with the estimated 5–10 minute descent compressed.",
   "La proa afilada habría descendido con un ángulo suave y planeado hasta unos 600 m de la popa; esta, rota y con aire, habría girado y caído casi verticalmente. Así lo sugieren los restos y reconstrucciones, pero no se registró la trayectoria real. La animación es plausible y comprime los 5–10 minutos estimados.",
   "B'fhéidir gur thit an bogha sruthlínithe ar uillinn éadomhain agus gur shleamhnaigh sé chun tosaigh, thart ar 600 m ón deireadh; b'fhéidir gur rothlaigh an deireadh briste lán d'aer agus gur thit sé beagnach go hingearach. Tugann an raic agus athchruthuithe le fios é seo, ach níl taifead ar an gconair iarbhír. Is léiriú inchreidte í an bheochan, agus tá an titim mheasta 5–10 nóiméad comhbhrúite."
@@ -2162,7 +2162,7 @@ const catalog={
   "Siete imágenes de dominio público de Wikimedia Commons aparecen en las fichas con leyenda, autoría y fuente; se indica si es un dibujo o el buque gemelo. El museo busca primero en assets/images/historical y luego en Commons; si se bloquean imágenes externas, queda el enlace a la fuente.",
   "Tá seacht n-íomhá san fhearann poiblí ó Wikimedia Commons sna bileoga cuí, le fotheidil, údair agus foinsí; aithnítear líníochtaí nó an chomhlong. Seiceálann an músaem assets/images/historical ar dtús agus Commons ansin; má chuirtear bac ar íomhánna seachtracha, fanann nasc na foinse."
  ],
- "há um único Titanic na cena — o modelo “RMS Titanic 1912”, de Renan_1912 (": [
+ "há um único Titanic na cena - o modelo “RMS Titanic 1912”, de Renan_1912 (": [
   "There is one Titanic in the scene: the RMS Titanic 1912 model by Renan_1912 (",
   "Hay un solo Titanic en escena: el modelo RMS Titanic 1912 de Renan_1912 (",
   "Tá Titanic amháin sa radharc: an tsamhail RMS Titanic 1912 le Renan_1912 ("
@@ -2207,12 +2207,12 @@ const catalog={
   "El piano reproduce arreglos clásicos y música de la película Titanic en archivos MIDI, además de fragmentos simplificados del sintetizador del navegador. Son demostraciones, no grabaciones realizadas a bordo en 1912.",
   "Seinneann an pianó cóirithe clasaiceacha agus ceol an scannáin Titanic i gcomhaid MIDI, chomh maith le sleachta simplithe ó shintéiseoir an bhrabhsálaí. Is léirithe iad seo, ní taifeadtaí a rinneadh ar bord in 1912."
  ],
- "“Nearer, My God, to Thee” — letra de Sarah Flower Adams (1841); melodia tradicional (as versões mais conhecidas são “Bethany”, de Lowell Mason, e “Horbury”, de John Bacchus Dykes). Gravação: regência de Randy Miller, álbum": [
+ "“Nearer, My God, to Thee” - letra de Sarah Flower Adams (1841); melodia tradicional (as versões mais conhecidas são “Bethany”, de Lowell Mason, e “Horbury”, de John Bacchus Dykes). Gravação: regência de Randy Miller, álbum": [
   "“Nearer, My God, to Thee”: words by Sarah Flower Adams (1841); traditional tune (best-known versions: Bethany by Lowell Mason and Horbury by John Bacchus Dykes). Recording: conducted by Randy Miller, album",
   "«Nearer, My God, to Thee»: letra de Sarah Flower Adams (1841); melodía tradicional (versiones más conocidas: Bethany de Lowell Mason y Horbury de John Bacchus Dykes). Grabación: dirección de Randy Miller, álbum",
   "“Nearer, My God, to Thee”: focail Sarah Flower Adams (1841); fonn traidisiúnta (na leaganacha is cáiliúla: Bethany le Lowell Mason agus Horbury le John Bacchus Dykes). Taifeadadh faoi stiúir Randy Miller, albam"
  ],
- "(Varèse Sarabande, 1998), distribuição Universal Music Group — dados dos metadados do YouTube informados pelo autor do museu, não conferidos na fonte original. A atribuição não substitui a autorização para usar a gravação.": [
+ "(Varèse Sarabande, 1998), distribuição Universal Music Group - dados dos metadados do YouTube informados pelo autor do museu, não conferidos na fonte original. A atribuição não substitui a autorização para usar a gravação.": [
   "(Varèse Sarabande, 1998), distributed by Universal Music Group; YouTube metadata supplied by the museum author, not verified against the original source. Attribution is not a substitute for permission to use the recording.",
   "(Varèse Sarabande, 1998), distribución Universal Music Group; metadatos de YouTube aportados por el autor, no verificados en la fuente original. La atribución no sustituye la autorización de uso.",
   "(Varèse Sarabande, 1998), dáileadh Universal Music Group; meiteashonraí YouTube a thug údar an mhúsaeim, nár fíoraíodh leis an mbunfhoinse. Ní hionann lua agus cead an taifeadadh a úsáid."
@@ -2222,7 +2222,7 @@ const catalog={
   "Reconstrucción:",
   "Athchruthú:"
  ],
- "A música do violino — “Nearer, My God, to Thee”.": [
+ "A música do violino - “Nearer, My God, to Thee”.": [
   "Violin music: “Nearer, My God, to Thee”.",
   "La música del violín: «Nearer, My God, to Thee».",
   "Ceol an veidhlín: “Nearer, My God, to Thee”."
@@ -2552,7 +2552,7 @@ const catalog={
   "Puente: orden",
   "Droichead: ordú"
  ],
- "Aço doce rebitado — cerca de 3 milhões de rebites. 269,1 m de comprimento, 28,2 m de boca e 10,5 m de calado. Preto acima da linha d’água, vermelho anti-incrustante abaixo, com uma faixa amarela sob a superestrutura branca. O casco exibido é o do modelo 3D de Renan_1912 (reconstrução visual), não um levantamento dos planos do estaleiro.": [
+ "Aço doce rebitado - cerca de 3 milhões de rebites. 269,1 m de comprimento, 28,2 m de boca e 10,5 m de calado. Preto acima da linha d’água, vermelho anti-incrustante abaixo, com uma faixa amarela sob a superestrutura branca. O casco exibido é o do modelo 3D de Renan_1912 (reconstrução visual), não um levantamento dos planos do estaleiro.": [
   "Riveted mild steel, about 3 million rivets. Length 269.1 m, beam 28.2 m, draught 10.5 m. Black above the waterline, red antifouling below, a yellow stripe beneath the white superstructure. The displayed hull is Renan_1912’s 3D visual reconstruction, not a survey of the shipyard plans.",
   "Acero dulce remachado, unos 3 millones de remaches. Eslora 269,1 m, manga 28,2 m y calado 10,5 m. Negro sobre la flotación, rojo antiincrustante debajo y franja amarilla bajo la superestructura blanca. El casco es la reconstrucción visual 3D de Renan_1912, no un levantamiento de planos del astillero.",
   "Cruach bhog seamaithe, thart ar 3 mhilliún seam. Fad 269.1 m, leithead 28.2 m agus dréacht 10.5 m. Dubh os cionn na líne uisce, dearg frithshalaithe faoi, agus stiall bhuí faoi fhorstruchtúr bán. Is athchruthú amhairc 3T le Renan_1912 í an chabhail, ní suirbhé ar phleananna an longchlóis."
@@ -2577,7 +2577,7 @@ const catalog={
   "Costillas de acero que dan forma al casco y sostienen las chapas. En el modelo hay una cuaderna cada 6 m; en el buque real, unos 90 cm en el centro y menos en los extremos.",
   "Easnacha cruach a mhúnlaíonn an chabhail agus a thacaíonn leis na plátaí. Tá fráma gach 6 m sa tsamhail; sa long iarbhír bhí an spásáil thart ar 90 cm i lár na loinge agus níos lú ag na foircinn."
  ],
- "Quinze anteparas transversais (A a P) dividiam o casco em 16 compartimentos. Subiam até o convés E a meio-navio e até o D nas extremidades — não até o topo do casco. As posições no modelo são aproximadas.": [
+ "Quinze anteparas transversais (A a P) dividiam o casco em 16 compartimentos. Subiam até o convés E a meio-navio e até o D nas extremidades - não até o topo do casco. As posições no modelo são aproximadas.": [
   "Fifteen transverse bulkheads (A to P) divided the hull into 16 compartments. They rose to E Deck amidships and D at the ends, not to the top of the ship. Model positions are approximate.",
   "Quince mamparos transversales (A a P) dividían el casco en 16 compartimentos. Llegaban a cubierta E en el centro y D en los extremos, no a la parte superior del buque. Las posiciones son aproximadas.",
   "Roinn cúig bhulc-cheann déag trasnacha (A go P) an chabhail ina 16 urrann. Shroich siad deic E i lár na loinge agus D ag na foircinn, ní barr na loinge. Tá suíomhanna na samhla neasach."
@@ -2592,12 +2592,12 @@ const catalog={
   "Diez niveles: botes, A (paseo), B (puente), C (abrigo), D (salón), E (superior), F (intermedia), G (inferior), Orlop y doble fondo. Usa el modo Cubiertas para ver los planos.",
   "Deich leibhéal: báid, A (promanáid), B (droichead), C (foscadh), D (salún), E (uachtarach), F (lár), G (íochtarach), Orlop agus barr an bhoinn dhúbailte. Úsáid mód Deiceanna chun gach plean a fheiceáil."
  ],
- "Estrutura celular entre o fundo externo e o “teto do fundo duplo”, usada para lastro e água de alimentação das caldeiras. Protegia contra encalhes, mas não se estendia pelos costados — proteção acrescentada ao Olympic e ao Britannic depois de 1912.": [
+ "Estrutura celular entre o fundo externo e o “teto do fundo duplo”, usada para lastro e água de alimentação das caldeiras. Protegia contra encalhes, mas não se estendia pelos costados - proteção acrescentada ao Olympic e ao Britannic depois de 1912.": [
   "Cellular structure between the outer bottom and tank top, used for ballast and boiler feedwater. It protected against grounding but did not extend up the sides; that protection was added to Olympic and Britannic after 1912.",
   "Estructura celular entre el fondo exterior y el techo del doble fondo, para lastre y agua de alimentación. Protegía contra encallamientos, pero no subía por los costados; esa protección se añadió al Olympic y Britannic después de 1912.",
   "Struchtúr ceallach idir an bun seachtrach agus barr an bhoinn dhúbailte, do bhallasta agus uisce beatha coirí. Chosain sé ar dhul i dtalamh ach níor shín sé suas na taobhanna; cuireadh an chosaint sin leis an Olympic agus Britannic tar éis 1912."
  ],
- "Conveses A e dos Botes. Traço que distingue o Titanic do Olympic de 1911: a metade de vante do passeio do convés A é fechada por janelas, e o convés B não tem passeio aberto — o espaço foi ocupado por camarotes, suítes com passeio privativo e o Café Parisien.": [
+ "Conveses A e dos Botes. Traço que distingue o Titanic do Olympic de 1911: a metade de vante do passeio do convés A é fechada por janelas, e o convés B não tem passeio aberto - o espaço foi ocupado por camarotes, suítes com passeio privativo e o Café Parisien.": [
   "A and Boat Decks. Titanic differed from the 1911 Olympic: the forward half of A Deck promenade was enclosed by windows, and B Deck had no open promenade, its space occupied by cabins, private promenades and Café Parisien.",
   "Cubiertas A y de botes. A diferencia del Olympic de 1911, la mitad de proa del paseo A estaba cerrada con ventanas; B no tenía paseo abierto, ocupado por camarotes, suites con paseo privado y Café Parisien.",
   "Deiceanna A agus na mbád. Murab ionann agus Olympic 1911, bhí leath tosaigh phromanáid A iata le fuinneoga agus ní raibh promanáid oscailte ar B; bhí cábáin, svuíteanna le promanáid phríobháideach agus Café Parisien ann."
@@ -2627,7 +2627,7 @@ const catalog={
   "Cuatro hilos paralelos entre los mástiles (antena en T), con bajada a la sala de radio de cubierta de botes.",
   "Ceithre shreang chomhthreomhara idir an dá chrann (aeróg T), le sreang síos chuig an seomra raidió ar dheic na mbád."
  ],
- "Vinte botes: 14 de madeira para 65 pessoas, 2 cúteres de emergência para 40 (mantidos prontos, fora da borda) e 4 desmontáveis Engelhardt para 47. Total: 1.178 lugares, para cerca de 2.200 pessoas a bordo — acima do exigido pela regra da época, baseada na tonelagem. Turcos Welin de duplo efeito, capazes de servir mais botes do que os instalados.": [
+ "Vinte botes: 14 de madeira para 65 pessoas, 2 cúteres de emergência para 40 (mantidos prontos, fora da borda) e 4 desmontáveis Engelhardt para 47. Total: 1.178 lugares, para cerca de 2.200 pessoas a bordo - acima do exigido pela regra da época, baseada na tonelagem. Turcos Welin de duplo efeito, capazes de servir mais botes do que os instalados.": [
   "Twenty boats: 14 wooden boats for 65 people, two emergency cutters for 40 (ready outboard), and four Engelhardt collapsibles for 47. Total 1,178 places for about 2,200 aboard, exceeding the tonnage-based regulation of the time. Double-acting Welin davits could handle more boats than fitted.",
   "Veinte botes: 14 de madera para 65 personas, dos cúteres de emergencia para 40 (listos fuera de borda) y cuatro plegables Engelhardt para 47. Total 1.178 plazas para unas 2.200 personas, superior a la norma por tonelaje. Pescantes Welin de doble efecto podían servir más botes.",
   "Fiche bád: 14 bhád adhmaid do 65 duine, dhá ghearrthóir éigeandála do 40 (réidh lasmuigh den taobh) agus ceithre bhád infhillte Engelhardt do 47. 1,178 áit do thart ar 2,200 duine, os cionn riail tonnáiste na linne. D'fhéadfadh deibhéid Welin dúbailte níos mó bád a láimhseáil."
@@ -2682,12 +2682,12 @@ const catalog={
   "El palo trinquete era hueco. Según el informe británico de 1912, a la cofa se llegaba por una escalera vertical de hierro dentro del palo, con una abertura en la cubierta C y otra en la cofa; el vigía salía por esta puerta estrecha, curva como el propio palo y de esquinas redondeadas. En el palo caído del pecio aún se ven la abertura y, encima, el gancho de la campana. En la cofa, toque la puerta para bajar por la escalera hasta la cubierta C; abajo, toque la abertura del palo para subir. La separación de los peldaños y la forma de la abertura de la cubierta C son reconstrucción.",
   "Bhí an crann tosaigh log. De réir thuarascáil na Breataine 1912, ba ar dhréimire ingearach iarainn taobh istigh den chrann a théití go nead na préachóige, le hoscailt ar dheic C agus ceann eile ag an nead; tháinig an faireoir amach tríd an doras cúng seo, cuartha mar an crann féin agus le coirnéil chruinne. Tá an oscailt, agus crúca an chloig os a cionn, fós le feiceáil ar chrann tite na raice. Sa nead, tapáil an doras chun dul síos an dréimire go deic C; thíos ansin, tapáil an oscailt sa chrann chun dul suas arís. Is atógáil iad an spás idir na runga agus cruth na hoscailte ar dheic C."
  ],
- "Atrás da casa do leme ficavam a sala de cartas, a bombordo — mesa de cartas com gaveteiro, cronômetros, os dois relógios-mestre que comandavam os relógios do navio e os livros de sinais —, e a sala de navegação, a boreste, usada pelo comandante e pelos oficiais para os assuntos de navegação, com passagem para os aposentos do comandante. Mobiliário e acabamento são reconstruções aproximadas: não há fotografias destes interiores no Titanic.": [
+ "Atrás da casa do leme ficavam a sala de cartas, a bombordo - mesa de cartas com gaveteiro, cronômetros, os dois relógios-mestre que comandavam os relógios do navio e os livros de sinais -, e a sala de navegação, a boreste, usada pelo comandante e pelos oficiais para os assuntos de navegação, com passagem para os aposentos do comandante. Mobiliário e acabamento são reconstruções aproximadas: não há fotografias destes interiores no Titanic.": [
   "Behind the wheelhouse, to port, was the chart room with chart table, drawers, chronometers, two master clocks and signal books. To starboard was the navigation room, used by the captain and officers, leading to the captain’s quarters. Furniture and finishes are approximate; there are no photographs of Titanic’s interiors here.",
   "Tras la timonera, a babor, sala de cartas con mesa, cajones, cronómetros, dos relojes maestros y libros de señales. A estribor, sala de navegación de capitán y oficiales, con paso a sus aposentos. Mobiliario y acabados aproximados; no hay fotos de estos interiores del Titanic.",
   "Taobh thiar den teach stiúrach ar chlébhord bhí seomra cairte le bord cairte, tarraiceáin, cronaiméadair, dhá phríomhchlog agus leabhair chomharthaí. Ar dheisbhord bhí seomra loingseoireachta an chaptaein agus na n-oifigeach le bealach chuig áitribh an chaptaein. Tá an troscán agus an bailchríoch neasach; níl grianghraif de na seomraí seo ar an Titanic."
  ],
- "Sino de latão, com cerca de 38 cm de boca, pendurado num suporte em pescoço de ganso na face de vante do mastro de proa, logo acima da porta por onde os vigias entravam na gávea — no mastro caído do naufrágio ainda se vê o gancho sobre essa porta. Tocava-se puxando o cabo preso ao badalo: um toque para objeto a bombordo, dois a boreste, três bem à frente. Às 23h40 de 14 de abril de 1912, Frederick Fleet deu três toques e telefonou à ponte. O sino foi recuperado do campo de destroços em 1987. Os detalhes do suporte e do badalo são uma reconstrução aproximada.": [
+ "Sino de latão, com cerca de 38 cm de boca, pendurado num suporte em pescoço de ganso na face de vante do mastro de proa, logo acima da porta por onde os vigias entravam na gávea - no mastro caído do naufrágio ainda se vê o gancho sobre essa porta. Tocava-se puxando o cabo preso ao badalo: um toque para objeto a bombordo, dois a boreste, três bem à frente. Às 23h40 de 14 de abril de 1912, Frederick Fleet deu três toques e telefonou à ponte. O sino foi recuperado do campo de destroços em 1987. Os detalhes do suporte e do badalo são uma reconstrução aproximada.": [
   "Brass bell about 38 cm across on a gooseneck bracket on the forward mast face, above the lookout door. The hook survives on the fallen mast. Pulling the clapper rope rang it: one for port, two for starboard, three straight ahead. At 23:40 on 14 April 1912 Frederick Fleet rang three and phoned the bridge. The bell was recovered from debris in 1987. Bracket and clapper details are approximate.",
   "Campana de latón de unos 38 cm, en soporte curvo en cara de proa del mástil, sobre la puerta de vigías. El gancho se conserva en el mástil caído. Se tiraba del cabo del badajo: un toque a babor, dos a estribor, tres delante. A las 23:40 del 14 de abril de 1912 Frederick Fleet dio tres toques y llamó al puente. Recuperada en 1987. Soporte y badajo aproximados.",
   "Clog práis thart ar 38 cm ar lúibín muineál gé ar aghaidh an chrainn tosaigh os cionn doras na bhfaireoirí. Maireann an crúca ar an gcrann tite. Tarraingt ar rópa an bhuailteora: uair ar chlébhord, faoi dhó ar dheisbhord, trí huaire chun tosaigh. Ag 23:40 ar 14 Aibreán 1912 bhuail Frederick Fleet trí huaire agus ghlaoigh ar an droichead. Fuarthas an clog sa smionagar i 1987. Tá sonraí an lúibín agus an bhuailteora neasach."
@@ -2697,7 +2697,7 @@ const catalog={
   "Un único timón central de acero fundido, de unos 24 m y más de 100 t, movido por máquinas de vapor a popa controladas por el telemotor del puente.",
   "Stiúir lárnach amháin de chruach theilgthe, thart ar 24 m ar airde agus os cionn 100 t, á bogadh ag innill stiúrtha gaile ar deireadh arna rialú ag teileamhótar an droichid."
  ],
- "Três hélices de bronze. Os laterais (7,2 m, três pás) eram movidos pelas máquinas alternativas; o central (cerca de 5,2 m), pela turbina. Nota: o número de pás do hélice central do Titanic é debatido — um caderno do estaleiro indica três pás, e não quatro como no Olympic de 1911. O modelo segue três.": [
+ "Três hélices de bronze. Os laterais (7,2 m, três pás) eram movidos pelas máquinas alternativas; o central (cerca de 5,2 m), pela turbina. Nota: o número de pás do hélice central do Titanic é debatido - um caderno do estaleiro indica três pás, e não quatro como no Olympic de 1911. O modelo segue três.": [
   "Three bronze propellers. Wing propellers (7.2 m, three blades) were driven by reciprocating engines; the central one (about 5.2 m) by the turbine. The central blade count is debated: a yard notebook suggests three rather than Olympic’s four in 1911. The model uses three.",
   "Tres hélices de bronce. Las laterales (7,2 m, tres palas) movidas por máquinas alternativas; la central (unos 5,2 m), por turbina. El número de palas centrales es debatido: un cuaderno del astillero indica tres, no cuatro como Olympic en 1911. El modelo usa tres.",
   "Trí lián cré-umha. Bhí na liáin taobh (7.2 m, trí lann) á dtiomáint ag innill chómhalartacha; an ceann lárnach (thart ar 5.2 m) ag an tuirbín. Tá líon a lann faoi chaibidil: tugann leabhar nótaí an longchlóis trí cinn le fios, seachas ceithre cinn Olympic 1911. Úsáideann an tsamhail trí cinn."
@@ -2752,7 +2752,7 @@ const catalog={
   "Turbina Parsons de escape: expandía vapor de las máquinas alternativas, a unos 9 psi (0,6 bar) absolutos, hasta casi vacío. Unos 16.000 CV (11,8 MW) a 165 rpm en hélice central. No reversible: en maniobras y marcha atrás, vapor a condensadores y hélice central parada.",
   "Tuirbín sceite Parsons a leathnaigh gal ó na hinnill chómhalartacha, thart ar 9 psi (0.6 bar) absalóideach, go beagnach folús. Thart ar 16,000 hp (11.8 MW) ag 165 rpm ar an lián lárnach. Ní raibh sé inchúlaithe: le linn ainlithe agus ar gcúl chuaigh gal chuig comhdhlúthadáin agus stop an lián lárnach."
  ],
- "Tambor de aço com cerca de 3,7 m de diâmetro e fileiras de palhetas. O vapor passa entre palhetas fixas e móveis e faz o rotor girar continuamente — sem êmbolos nem bielas, ao contrário das máquinas alternativas.": [
+ "Tambor de aço com cerca de 3,7 m de diâmetro e fileiras de palhetas. O vapor passa entre palhetas fixas e móveis e faz o rotor girar continuamente - sem êmbolos nem bielas, ao contrário das máquinas alternativas.": [
   "Steel drum about 3.7 m in diameter with rows of blades. Steam passes between fixed and moving blades to rotate it continuously, unlike reciprocating engines with pistons and rods.",
   "Tambor de acero de unos 3,7 m con filas de paletas. El vapor pasa entre paletas fijas y móviles y lo hace girar continuamente, sin pistones ni bielas.",
   "Druma cruach thart ar 3.7 m ar trastomhas le sraitheanna lann. Téann gal idir lanna seasta agus gluaisteacha chun é a rothlú go leanúnach, gan loiní ná slata ceangail."
@@ -2772,7 +2772,7 @@ const catalog={
   "Tres compartimentos consecutivos: máquinas alternativas, turbina y dinamos. Repetidores del telégrafo, válvulas y manómetros en plataforma de maniobra.",
   "Trí urrann as a chéile: innill chómhalartacha, tuirbín agus dinimónna. Bhí athsheoltóirí teileagraif, comhlaí agus tomhasairí ar an ardán ainlithe."
  ],
- "Recebe a ordem da ponte na plataforma de manobra das máquinas alternativas: o ponteiro vermelho se move e uma campainha toca. O maquinista responde levando a própria alavanca à mesma posição — só então a ponte sabe que a ordem foi entendida — e manobra as válvulas à mão. O modelo reaproveita o telégrafo da ponte, com ponteiro de ordem e gongo; a forma exata dos aparelhos da casa de máquinas do Titanic não está documentada em fotografia.": [
+ "Recebe a ordem da ponte na plataforma de manobra das máquinas alternativas: o ponteiro vermelho se move e uma campainha toca. O maquinista responde levando a própria alavanca à mesma posição - só então a ponte sabe que a ordem foi entendida - e manobra as válvulas à mão. O modelo reaproveita o telégrafo da ponte, com ponteiro de ordem e gongo; a forma exata dos aparelhos da casa de máquinas do Titanic não está documentada em fotografia.": [
   "Receives bridge orders on the reciprocating-engine manoeuvring platform: red pointer moves and bell rings. Engineer moves their lever to the same position to acknowledge, then operates valves manually. Model reuses bridge telegraph with pointer and gong; exact engine-room instruments are not documented in photographs.",
   "Recibe órdenes del puente en plataforma de maniobra: aguja roja se mueve y campana suena. Maquinista confirma con su palanca y acciona válvulas manualmente. Modelo reutiliza telégrafo del puente con aguja y gong; forma exacta de máquinas no documentada en fotos.",
   "Faigheann sé orduithe ón droichead ar ardán ainlithe: bogann pointeoir dearg agus buaileann clog. Bogann an t-innealtóir a luamhán chun admháil agus oibríonn comhlaí de láimh. Athúsáideann an tsamhail teileagraf an droichid le pointeoir agus gong; níl grianghraif de na gléasanna cruinne i seomra na n-inneall."
@@ -2827,7 +2827,7 @@ const catalog={
   "Brújula magnética en cardán con esferas de hierro dulce para compensar magnetismo del casco. Timonel mantenía rumbo; brújula patrón entre chimeneas 2 y 3 para comprobación.",
   "Compás maighnéadach ar ghimbil le sféir iarainn bhog chun maighnéadas na cabhlaigh a chúiteamh. Choinnigh an stiúrthóir an cúrsa ordaithe; bhí compás caighdeánach idir simléir 2 agus 3 le seiceáil."
  ],
- "Transmite ordens — não aciona nada. Mover a alavanca faz um ponteiro repetir a ordem na casa de máquinas e tocar uma campainha. Abra “Telégrafo” para operar.": [
+ "Transmite ordens - não aciona nada. Mover a alavanca faz um ponteiro repetir a ordem na casa de máquinas e tocar uma campainha. Abra “Telégrafo” para operar.": [
   "Transmits orders, not propulsion. Moving the lever repeats the order in the engine room and rings a bell. Open Telegraph to operate.",
   "Transmite órdenes, no acciona la propulsión. Mover palanca repite orden en máquinas y toca campana. Abre Telégrafo para operar.",
   "Tarchuireann sé orduithe, ní tiomáint. Athdhéanann bogadh an luamháin an t-ordú i seomra na n-inneall agus buaileann clog. Oscail Teileagraf chun é a oibriú."
@@ -2857,7 +2857,7 @@ const catalog={
   "Manipulador para abrir y cerrar el circuito del transmisor, formando puntos y rayas.",
   "Eochair chun ciorcad an tarchuradóra a oscailt agus a dhúnadh, ag cruthú poncanna agus daiseanna."
  ],
- "Detector magnético Marconi e sintonizador múltiplo. O sinal era ouvido como cliques e zumbidos nos fones — não havia alto-falante nem voz.": [
+ "Detector magnético Marconi e sintonizador múltiplo. O sinal era ouvido como cliques e zumbidos nos fones - não havia alto-falante nem voz.": [
   "Marconi magnetic detector and multiple tuner. Signals were heard as clicks and buzzes in headphones, without loudspeaker or voice.",
   "Detector magnético Marconi y sintonizador múltiple. Señales como clics y zumbidos en auriculares, sin altavoz ni voz.",
   "Brathadóir maighnéadach Marconi agus tiúnóir iolrach. Chualathas comharthaí mar chliceanna agus dordáin i gcluasáin, gan callaire ná guth."
@@ -2887,7 +2887,7 @@ const catalog={
   "Dos a cuatro literas de caoba, sofá cama, lavabo plegable y paredes esmaltadas de blanco. Comparable a primera clase de muchos buques menores.",
   "Dhá go ceithre leaba bhuinc mhaogany, leaba thoilg, báisín fillte agus ballaí cruanaithe bána. Inchomparáide leis an gcéad rang ar go leor long níos lú."
  ],
- "Dois a dez leitos em beliches de ferro, com colchão, cobertor e lavatório — simples, mas com camarotes fechados, quando muitos navios ainda usavam dormitórios abertos. Homens sozinhos ficavam na proa; mulheres e famílias, na popa.": [
+ "Dois a dez leitos em beliches de ferro, com colchão, cobertor e lavatório - simples, mas com camarotes fechados, quando muitos navios ainda usavam dormitórios abertos. Homens sozinhos ficavam na proa; mulheres e famílias, na popa.": [
   "Two to ten iron berths with mattresses, blankets and washbasin: simple but enclosed cabins when many ships still used open dormitories. Single men forward; women and families aft.",
   "Dos a diez literas de hierro con colchones, mantas y lavabo: sencillas pero cerradas cuando muchos buques usaban dormitorios abiertos. Hombres solos a proa; mujeres y familias a popa.",
   "Dhá go deich leaba bhuinc iarainn le tochtanna, pluideanna agus báisín: simplí ach cábáin iata nuair a bhí suanliosanna oscailte ag go leor long. Fir gan tionlacan chun tosaigh; mná agus teaghlaigh ar deireadh."
@@ -2922,7 +2922,7 @@ const catalog={
   "284 pasajeros. Comodidad comparable a primera clase de buques menores, con comedor, biblioteca, sala de fumadores y ascensor.",
   "284 paisinéir. Compord cosúil leis an gcéad rang ar longa níos lú, le seomra bia, leabharlann, seomra tobac agus ardaitheoir."
  ],
- "Cerca de 709 passageiros, muitos emigrantes da Irlanda, Escandinávia, Europa Central e Oriente Médio. Camarotes fechados, refeições incluídas e salas de convivência — padrão acima do comum na época. Homens sozinhos na proa; mulheres e famílias na popa.": [
+ "Cerca de 709 passageiros, muitos emigrantes da Irlanda, Escandinávia, Europa Central e Oriente Médio. Camarotes fechados, refeições incluídas e salas de convivência - padrão acima do comum na época. Homens sozinhos na proa; mulheres e famílias na popa.": [
   "Around 709 passengers, many emigrants from Ireland, Scandinavia, Central Europe and the Middle East. Enclosed cabins, meals included and social rooms, above the usual standard of the time. Single men forward; women and families aft.",
   "Unos 709 pasajeros, muchos emigrantes de Irlanda, Escandinavia, Europa Central y Oriente Medio. Camarotes cerrados, comidas incluidas y salas comunes, por encima del estándar de la época. Hombres solos a proa; mujeres y familias a popa.",
   "Thart ar 709 paisinéir, mórán eisimircigh as Éirinn, Críoch Lochlann, Lár na hEorpa agus an Meánoirthear. Cábáin iata, béilí san áireamh agus seomraí comhluadair, os cionn ghnáthchaighdeán na linne. Fir aonair chun tosaigh; mná agus teaghlaigh ar deireadh."
@@ -2982,7 +2982,7 @@ const catalog={
   "Buen tiempo, mar tranquilo, unos 21–22 nudos (39–41 km/h). Otros buques empiezan a avisar por radio de hielo.",
   "Aimsir bhreá, farraige chiúin, thart ar 21–22 snaidhm (39–41 km/u). Tosaíonn longa eile ag seoladh rabhaidh oighir ar raidió."
  ],
- "Chegam vários avisos — Caronia, Baltic, Amerika, Californian, Mesaba. Nem todos chegam à ponte. O navio mantém a velocidade, prática comum na época com tempo claro.": [
+ "Chegam vários avisos - Caronia, Baltic, Amerika, Californian, Mesaba. Nem todos chegam à ponte. O navio mantém a velocidade, prática comum na época com tempo claro.": [
   "Several warnings arrive: Caronia, Baltic, Amerika, Californian and Mesaba. Not all reach the bridge. The ship maintains speed, common practice in clear weather at the time.",
   "Llegan varios avisos: Caronia, Baltic, Amerika, Californian y Mesaba. No todos llegan al puente. Se mantiene la velocidad, práctica habitual con tiempo claro.",
   "Tagann roinnt rabhadh: Caronia, Baltic, Amerika, Californian agus Mesaba. Ní shroicheann gach ceann an droichead. Coinníonn an long a luas, gnáthchleachtas na linne in aimsir ghlan."
@@ -3322,8 +3322,8 @@ const catalog={
   "Orden confirmada",
   "Ordú deimhnithe"
  ],
- "Casa de máquinas: campainha — ordem recebida. O maquinista responde…": [
-  "Engine room: bell — order received. Engineer responds…",
+ "Casa de máquinas: campainha - ordem recebida. O maquinista responde…": [
+  "Engine room: bell - order received. Engineer responds…",
   "Sala de máquinas: campana, orden recibida. El maquinista responde…",
   "Seomra na n-inneall: clog, ordú faighte. Freagraíonn an t-innealtóir…"
  ],
@@ -3352,10 +3352,10 @@ const catalog={
   "Máquinas invertidas; turbina parada.",
   "Innill droim ar ais; tuirbín stoptha."
  ],
- "RMS Titanic — Gerador de Ingressos": [
-  "RMS Titanic — Ticket Generator",
-  "RMS Titanic — Generador de billetes",
-  "RMS Titanic — Gineadóir ticéad"
+ "RMS Titanic - Gerador de Ingressos": [
+  "RMS Titanic - Ticket Generator",
+  "RMS Titanic - Generador de billetes",
+  "RMS Titanic - Gineadóir ticéad"
  ],
  "RMS Titanic · Ingressos White Star Line": [
   "RMS Titanic · White Star Line tickets",
@@ -3577,7 +3577,7 @@ const catalog={
   "Definida automáticamente por la lista de pasajeros.",
   "Socraithe go huathoibríoch de réir liosta na bpaisinéirí."
  ],
- "Tripulação não tem classe na lista — escolha o modelo do ingresso.": [
+ "Tripulação não tem classe na lista - escolha o modelo do ingresso.": [
   "Crew have no class in the list; choose a ticket design.",
   "La tripulación no tiene clase en la lista; elige el modelo del billete.",
   "Níl rang ag an bhfoireann sa liosta; roghnaigh dearadh ticéid."
@@ -5655,9 +5655,9 @@ function tr(v){if(typeof v!=='string'||ix<0||!v.trim())return v;const k=v.trim()
  if(!t&&k.startsWith('Ponte: ordem “')){const m=k.match(/^Ponte: ordem “(.+)” enviada\. Aguardando a casa de máquinas…$/);if(m)t=tr('Ponte: ordem')+' “'+tr(m[1])+'” '+tr('enviada. Aguardando a casa de máquinas…');}
  if(!t&&k.startsWith('Ordem confirmada: “')){const m=k.match(/^Ordem confirmada: “(.+?)” \((.+?)\)\. Os maquinistas ajustam as válvulas\.(.*)$/);if(m)t=tr('Ordem confirmada')+': “'+tr(m[1])+'” ('+m[2]+'). '+tr('Os maquinistas ajustam as válvulas.')+(m[3]?' '+tr(m[3].trim()):'');}
  if(!t&&/^\d+° a (boreste|bombordo)$/.test(k))t=k.replace(/ a (boreste|bombordo)$/,(_,v)=>' '+tr(v));
- if(!t&&k.startsWith('Telégrafo: ')){const m=k.match(/^Telégrafo: (.*?) — (.*)$/);if(m)t=({en:'Telegraph',es:'Telégrafo',ga:'Teileagraf'})[lang]+': '+m[1]+' · '+tr(m[2]);}
+ if(!t&&k.startsWith('Telégrafo: ')){const m=k.match(/^Telégrafo: (.*?) - (.*)$/);if(m)t=({en:'Telegraph',es:'Telégrafo',ga:'Teileagraf'})[lang]+': '+m[1]+' · '+tr(m[2]);}
  if(!t&&/^\d+ (anos?|mes(?:es)?)$/.test(k)){const m=k.match(/^(\d+) (.+)$/),n=+m[1],month=m[2].startsWith('m');t=lang==='en'?n+' '+(month?(n===1?'month':'months'):(n===1?'year':'years')):lang==='es'?n+' '+(month?(n===1?'mes':'meses'):(n===1?'año':'años')):n+' '+(month?(n===1?'mhí':'mí'):(n===1?'bhliain':'bliana'));}
- if(!t&&/^\+\d+ resultados — refine a busca$/.test(k))t=k.replace('resultados — refine a busca',({en:'results — refine your search',es:'resultados — afina la búsqueda',ga:'toradh — cúngaigh an cuardach'})[lang]);
+ if(!t&&/^\+\d+ resultados - refine a busca$/.test(k))t=k.replace('resultados - refine a busca',({en:'results - refine your search',es:'resultados - afina la búsqueda',ga:'toradh - cúngaigh an cuardach'})[lang]);
  if(!t&&/ · (pausado|carregando)$/.test(k)){const m=k.match(/^(.*) · (pausado|carregando)$/);t=tr(m[1])+' · '+tr(m[2]);}
  if(!t&&k.startsWith('Porta: '))t=({en:'Door: ',es:'Puerta: ',ga:'Doras: '})[lang]+tr(k.slice(7));
  if(!t){const m=k.match(/^Sala de caldeiras nº (\d)$/);if(m)t=({en:'Boiler room No. ',es:'Sala de calderas n.º ',ga:'Seomra coirí uimh. '})[lang]+m[1];}

@@ -2,7 +2,7 @@
 
 ## Modelo 3D do navio
 
-“RMS Titanic 1912”, de Renan_1912 — https://sketchfab.com/3d-models/rms-titanic-1912-fe1019b8f4bf46eea28cdb7a866f05e0 — licença CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Alterações feitas para o museu: compressão; divisão em partes articuladas (casco, superestrutura, chaminés, mastros, cordame, botes, hélices, leme, timão e alavancas dos telégrafos); casco escurecido e com chapeamento desenhado por shader; bandeiras subdivididas para ondular; luz noturna nas janelas; retirada de 18 molduras triangulares das laterais do convés A; faixa central do convés separada como peça própria na vista explodida; suportes das hélices deixados fixos no casco (só as hélices de bronze giram).
+“RMS Titanic 1912”, de Renan_1912 - https://sketchfab.com/3d-models/rms-titanic-1912-fe1019b8f4bf46eea28cdb7a866f05e0 - licença CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Alterações feitas para o museu: compressão; divisão em partes articuladas (casco, superestrutura, chaminés, mastros, cordame, botes, hélices, leme, timão e alavancas dos telégrafos); casco escurecido e com chapeamento desenhado por shader; bandeiras subdivididas para ondular; luz noturna nas janelas; retirada de 18 molduras triangulares das laterais do convés A; faixa central do convés separada como peça própria na vista explodida; suportes das hélices deixados fixos no casco (só as hélices de bronze giram).
 
 ## Bússola padrão Kelvin
 
@@ -28,11 +28,11 @@ Pasta `assets/images/historical/`, dividida em exterior, interiors, navigation, 
 
 | Arquivo | Incluído no pacote | O que mostra | Autoria / origem | Página no Commons |
 |---|---|---|---|---|
-| blueprints/titanic-perfil-planos-1911.jpg | sim | Desenho técnico de época: perfil longitudinal do Titanic. | Arquivo fornecido pelo autor do museu (“Titanic Original Plans”); origem exata não verificada | — |
-| engineering/popa-leme-dique-seco.jpg | sim | Fotografia de época: popa, leme e hélices de um navio da classe Olympic em dique seco; não confirmado se Titanic ou Olympic. | Arquivo fornecido pelo autor do museu; autoria não verificada | — |
+| blueprints/titanic-perfil-planos-1911.jpg | sim | Desenho técnico de época: perfil longitudinal do Titanic. | Arquivo fornecido pelo autor do museu (“Titanic Original Plans”); origem exata não verificada | - |
+| engineering/popa-leme-dique-seco.jpg | sim | Fotografia de época: popa, leme e hélices de um navio da classe Olympic em dique seco; não confirmado se Titanic ou Olympic. | Arquivo fornecido pelo autor do museu; autoria não verificada | - |
 | exterior/titanic-partida-southampton-1912.jpg | não (baixar com o script) | Fotografia de 1912. O Titanic deixa Southampton em 10 de abril de 1912. | F. G. O. Stuart · domínio público | https://commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg |
 | construction/titanic-pronto-para-lancamento-1911.jpg | não (baixar com o script) | Fotografia de 1911. O casco na carreira do estaleiro Harland & Wolff, pronto para o lançamento. | Robert John Welch, fotógrafo da Harland & Wolff · domínio público | https://commons.wikimedia.org/wiki/File:RMS_Titanic_ready_for_launch%2C_1911.jpg |
-| engineering/olympic-popa-leme-helices-1911.png | não (baixar com o script) | Fotografia de 1911 — navio gêmeo. Popa, leme e hélices do Olympic em dique seco. Não se conhecem fotografias das hélices do Titanic. | Coleção George Grantham Bain, Biblioteca do Congresso dos EUA · sem restrições conhecidas | https://commons.wikimedia.org/wiki/File:View_of_the_stern_and_rudder_of_the_Olympic_in_drydock.png |
+| engineering/olympic-popa-leme-helices-1911.png | não (baixar com o script) | Fotografia de 1911 - navio gêmeo. Popa, leme e hélices do Olympic em dique seco. Não se conhecem fotografias das hélices do Titanic. | Coleção George Grantham Bain, Biblioteca do Congresso dos EUA · sem restrições conhecidas | https://commons.wikimedia.org/wiki/File:View_of_the_stern_and_rudder_of_the_Olympic_in_drydock.png |
 | interiors/titanic-ginasio-1912.jpg | não (baixar com o script) | Imagem de 1912. O ginásio, em folheto da White Star Line. | White Star Line, “White Star Line Triple Screw Steamers” · domínio público | https://commons.wikimedia.org/wiki/File:Titanic_gymnasium.jpg |
 | interiors/grande-escadaria-desenho-1912.jpg | não (baixar com o script) | Desenho de época, não fotografia. A Grande Escadaria num folheto promocional de 1912. Não se conhecem fotografias da escadaria do Titanic. | White Star Line · domínio público | https://commons.wikimedia.org/wiki/File:Drawing_of_the_Grand_Staircase_onboard_the_RMS_Titanic_from_the_1912_promotional_booklet.jpg |
 | documents/iceberg-prinz-adalbert-1912.jpg | não (baixar com o script) | Fotografia de abril de 1912. Iceberg fotografado do vapor Prinz Adalbert, apontado como o provável iceberg da colisão. | Comissário-chefe do Prinz Adalbert · domínio público | https://commons.wikimedia.org/wiki/File:Titanic_iceberg.jpg |
@@ -44,7 +44,7 @@ Pasta `assets/images/historical/`, dividida em exterior, interiors, navigation, 
 
 ## Autoria
 
-Desenvolvido por Davi Caetano — https://www.linkedin.com/in/davicaetanosilva/
+Desenvolvido por Davi Caetano - https://www.linkedin.com/in/davicaetanosilva/
 
 ## Sons
 
@@ -52,7 +52,7 @@ Mar, água no casco, máquinas, colisão, ruídos estruturais do naufrágio, cur
 
 Apito e sino: `assets/audio/ship/apito-titanic.mp3` e `assets/audio/ship/sino-titanic.mp3`, gravações fornecidas pelo autor do museu (“Apito ou buzina Titanic.mp3” e “Sino Titanic.mp3”); origem e licença não verificadas. Só se o arquivo não carregar o museu toca a versão sintetizada.
 
-Música — `assets/audio/ship/nearer-my-god-to-thee.mp3`: “Nearer, My God, to Thee”, letra de Sarah Flower Adams (1841), melodia tradicional. Gravação: regência de Randy Miller; álbum *Titanic: The Ultimate Collection* (Varèse Sarabande Records, 1998); distribuição Universal Music Group. Dados tirados dos metadados do YouTube informados pelo autor, não conferidos na fonte original. A atribuição não substitui a autorização para usar a gravação.
+Música - `assets/audio/ship/nearer-my-god-to-thee.mp3`: “Nearer, My God, to Thee”, letra de Sarah Flower Adams (1841), melodia tradicional. Gravação: regência de Randy Miller; álbum *Titanic: The Ultimate Collection* (Varèse Sarabande Records, 1998); distribuição Universal Music Group. Dados tirados dos metadados do YouTube informados pelo autor, não conferidos na fonte original. A atribuição não substitui a autorização para usar a gravação.
 
 ## Bibliotecas
 
@@ -79,7 +79,7 @@ Interiores da sala de cartas e da sala de navegação, portas da casa do leme, s
 - Art Braunschweiger, “On Titanic's Bridge” (Encyclopedia Titanica): telefones em circuitos dedicados entre a casa do leme e castelo de proa, gávea, casa das máquinas alternativas e ponte de atracação; porta de cada lado da casa do leme para a ponte e as asas; porta de ré a bombordo para a sala de cartas e o corredor dos oficiais; porta de ré a boreste para a sala de navegação, e dela para os aposentos do comandante.
 - Inquérito britânico, relatório (equipamento elétrico): telefones alto-falantes de padrão naval; portas estanques liberadas por eletroímãs.
 - *The Shipbuilder* (1911), citado no fórum da Encyclopedia Titanica: a chave das portas estanques ficava no “bridge shelter or chart room”.
-- Depoimentos de Frederick Fleet (inquéritos americano, 5239–5247, e britânico, 17278–17286): três toques no sino, telefonema à ponte, “What do you see?” — “Iceberg right ahead” — “Thank you”.
+- Depoimentos de Frederick Fleet (inquéritos americano, 5239–5247, e britânico, 17278–17286): três toques no sino, telefonema à ponte, “What do you see?” - “Iceberg right ahead” - “Thank you”.
 Interiores da sala de cartas e da sala de navegação, telefones, chave das portas estanques e porta da gávea: reconstruções aproximadas.
 
 ## Conveses caminháveis, estação Marconi, Grande Escadaria e áreas da tripulação (revisão de 2026)
@@ -160,3 +160,4 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Vista do patamar e lareiras (v91): a vista da escadaria a partir da recepção do convés D passou a usar a mesma peça do relógio do patamar (painel, relevo e mostrador com a mesma hora), em escala, no lugar de um relógio menor e diferente. Acima das lareiras, conforme o verbete "First-class facilities of the Titanic" (Wikipedia, consultado em dez. 2026): no salão de fumar ficava "Plymouth Harbour", de Norman Wilkinson (o Olympic tinha "The Approach to the New World", do mesmo pintor); como a obra se perdeu e as reproduções estão protegidas por direito autoral (Wilkinson morreu em 1971), o quadro é uma evocação de uma marinha de porto, não uma cópia. No lounge, a estatueta de Diana de Versalhes sobre o consolo, com um espelho grande acima, no lugar do quadro. Na sala de leitura e escrita a fonte não diz o que havia acima da lareira, por isso a parede ficou com os painéis lisos. Os quadros e espelhos ganharam moldura com espessura, encostada à parede, e sombra de contato.
 - Cabines e vista para o mar (v92): a cama de latão da 1ª classe ganhou estrutura de tubos, colchão, dois travesseiros, coberta com o lençol virado e sombra de contato; os leitos da 2ª classe, colchão, coberta e travesseiro. O lavatório da 1ª classe, que entrava 15 cm na antepara, foi encostado à parede, e o painel vermelho solto virou um par de cortinas com varão junto à vigia. As vigias das cabines e as janelas do Café Parisien, que davam para o mar, passaram a mostrar um único panorama de céu e mar calculado pela direção do olhar (o horizonte fica parado e a moldura se desloca ao andar), com ondulação lenta e noite escura com estrelas. As janelas do lounge e da sala de leitura (voltadas para o passeio do convés A), os vitrais iluminados do salão de fumar e as demais aberturas sem comprovação de vista direta para o mar continuam como estavam. Dimensões das cabines mantidas; cores das cobertas são aproximadas.
 - Desempenho do passeio pelas caldeiras (v93): ao entrar no passeio, as peças fixas do túnel dos foguistas, dos porões, do alojamento, do refeitório, do castelo e da popa são fundidas por material (1.320 peças viraram 69 malhas), sem mudar a aparência. Ficam independentes as portas que abrem, o automóvel, o engradado, as peças clicáveis e as transparentes. Medido no navegador de testes: no refeitório da proa, de 749 para 121 chamadas de desenho por quadro; no porão de vante, 142. Os materiais internos já eram lisos, com poucas texturas pequenas (rótulos dos engradados, chapa xadrez e placas), e não foram trocados.
+- Pontuação (v94): os travessões longos dos textos, fichas, traduções e comentários foram trocados por hífens comuns, conforme a preferência de estilo do projeto.

@@ -1,5 +1,5 @@
 
-/* ===== MÓDULO 3c — caminhada nos conveses do navio (malha de navegação gerada do modelo) =====
+/* ===== MÓDULO 3c - caminhada nos conveses do navio (malha de navegação gerada do modelo) =====
    assets/models/conves_nav.js (tools/gerar-navegacao.mjs): grade de 25 cm em coordenadas locais do navio; em cada coluna, os pisos
    com pé-direito livre e, em cada piso, as ligações com os vizinhos (degrau até 47 cm, sem parede, balaústre ou bote no caminho).
    Carregada só quando o visitante começa a caminhar. Os pisos retangulares da ponte (WALK.ponte.surf) continuam valendo. */

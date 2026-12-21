@@ -242,10 +242,10 @@ function cmdTrill(n,f1,f2,rate,vol){const a=AC;if(!a)return null;try{const t=a.c
  o1.connect(vca);o2.connect(vca);vca.connect(bp);bp.connect(g);g.connect(out());g.gain.setValueAtTime(0,t);for(let k=0;k<n;k++){g.gain.setValueAtTime(vol,t+k*1.7);g.gain.setValueAtTime(vol,t+k*1.7+1.05);g.gain.linearRampToValueAtTime(0,t+k*1.7+1.1);}
  const end=t+n*1.7+.2;[o1,o2,lfo].forEach(o=>{o.start(t);o.stop(end);});return{g:g,stop(){try{const u=a.currentTime;g.gain.cancelScheduledValues(u);g.gain.setValueAtTime(g.gain.value,u);g.gain.linearRampToValueAtTime(0,u+.06);[o1,o2,lfo].forEach(o=>o.stop(u+.1));}catch(e){}}};}catch(e){return null;}}
 function phoneRing(auto){if(!CMD.gong||CMD.call)return;ac();CMD.call=true;CMD.ring=1;CMD.ringT=performance.now();CMD.ringN=cmdTrill(4,1150,1390,24,.07);
- if(S.walk==='ponte'||S.tab==='gavea')flash('Telefone da gávea tocando na casa do leme — toque no aparelho CROW’S NEST para atender');
+ if(S.walk==='ponte'||S.tab==='gavea')flash('Telefone da gávea tocando na casa do leme - toque no aparelho CROW’S NEST para atender');
  if(auto)setTimeout(()=>{if(CMD.call)phoneAnswer(true);},1900);else setTimeout(()=>{if(CMD.call&&CMD.ring){CMD.ring=0;CMD.call=false;}},7600);}
 function phoneAnswer(auto){if(!CMD.call){return false;}CMD.call=false;CMD.ring=0;if(CMD.ringN)CMD.ringN.stop();CMD.ringN=null;CMD.lift=performance.now();
- const L=['Fleet: “Is there anyone there?” — Há alguém aí?','Moody: “Yes. What do you see?” — Sim. O que você vê?','Fleet: “Iceberg right ahead!” — Iceberg bem à frente!','Moody: “Thank you.” — e avisa o primeiro oficial Murdoch.'];
+ const L=['Fleet: “Is there anyone there?” - Há alguém aí?','Moody: “Yes. What do you see?” - Sim. O que você vê?','Fleet: “Iceberg right ahead!” - Iceberg bem à frente!','Moody: “Thank you.” - e avisa o primeiro oficial Murdoch.'];
  L.forEach((s,i)=>setTimeout(()=>flash(s),i*2300));return true;}
 function wtdToggle(force){const W=CMD.wtd;if(force!==undefined&&W.closed===force)return;ac();W.closed=force!==undefined?force:!W.closed;W.tg=W.closed?1.25:0;W.t0=performance.now();
  tone(120,.12,'square',.05);tone(85,.25,'sine',.12,.05);tone(2400,.03,'square',.02,.06);if(W.closed){cmdTrill(1,880,1060,18,.035);setTimeout(()=>{tone(48,1.2,'sine',.12);tone(62,.9,'triangle',.05,.1);},1300);}
@@ -499,15 +499,15 @@ function fogAssist(dx,dz,dt,f){const G_=CMD.fog;if(!G_||S.walk!=='caldeiras')ret
  const stack=(x0,z0,nx,nz,ny,lx,ly,lz,lines,base)=>{const z1=z0+Math.sign(z0)*nz*lz;dun(x0,x0+nx*lx,Math.min(z0,z1),Math.max(z0,z1));for(let i=0;i<nx;i++)for(let k=0;k<nz;k++)for(let j=0;j<ny;j++){if(j===ny-1&&(i+k)%3===2)continue;box(x0+lx*(i+.5),z0+Math.sign(z0)*lz*(k+.5),FY+.08+j*ly,lx-.03,ly-.02,lz-.03,lines,base);}blk.push([x0-.1,x0+nx*lx+.1,Math.min(z0,z1)-.1,Math.max(z0,z1)+.1]);};
  const fits=(x,z)=>Math.abs(z)<hw(x,FY+.3)-.25;
  /* bombordo: caixas de vinho, de livros e de mercadorias; fardos; barris */
- stack(83.4,-2.4,3,2,3,.8,.55,.65,['ACKER, MERRALL & CONDIT','WINE  —  NEW YORK'],'#bf9563');
- stack(87.0,-2.4,2,2,2,.9,.7,.75,['BARING BROS. & CO.','RUBBER  —  NEW YORK'],'#b38657');
+ stack(83.4,-2.4,3,2,3,.8,.55,.65,['ACKER, MERRALL & CONDIT','WINE  -  NEW YORK'],'#bf9563');
+ stack(87.0,-2.4,2,2,2,.9,.7,.75,['BARING BROS. & CO.','RUBBER  -  NEW YORK'],'#b38657');
  {const bale=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#b9a77e';c.fillRect(0,0,w,h);for(let i=0;i<300;i++){c.fillStyle='rgba(80,60,30,.15)';c.fillRect(Math.random()*w,Math.random()*h,2,1);}c.fillStyle='#4a3a26';[14,32,50].forEach(y=>c.fillRect(0,y,w,2));}),roughness:.95});
   for(let i=0;i<4;i++)for(let j=0;j<2;j++){const x=92.6+i*.82,z=-1.9-j*.75;if(!fits(x,z-.4))continue;const b=new T.Mesh(new T.BoxGeometry(.78,.62,.72),bale);b.position.set(x,FY+.31+((i+j)%2?0:.0),z);b.rotation.y=(i*7+j*3)%5*.03;hg.add(b);}blk.push([92.1,95.9,-3.5,-1.4]);}
  {const brl=new T.LatheGeometry([[.0,-.45],[.27,-.45],[.31,-.25],[.33,0],[.31,.25],[.27,.45],[0,.45]].map(p=>new T.Vector2(p[0],p[1])),16),bm=new T.MeshStandardMaterial({color:0x8a5e34,roughness:.75}),hm=M(0x3a3a3a,{metalness:.5});
   [[90.0,-2.2],[90.0,-2.9],[90.7,-2.55]].forEach(q=>{const b=new T.Mesh(brl,bm);b.position.set(q[0],FY+.45,q[1]);hg.add(b);[-.3,.3].forEach(y=>{const r=new T.Mesh(new T.TorusGeometry(.31,.012,4,18),hm);r.rotation.x=PI/2;r.position.set(q[0],FY+.45+y,q[1]);hg.add(r);});});blk.push([89.6,91.1,-3.3,-1.8]);}
  /* boreste, depois do carro: rolos de linóleo e caixas diversas */
  {const roll=new T.CylinderGeometry(.17,.17,1.9,12),rm=new T.MeshStandardMaterial({color:0x6b5a44,roughness:.9});for(let i=0;i<3;i++)for(let j=0;j<3-i;j++){const r=new T.Mesh(roll,rm);r.rotation.x=PI/2;r.position.set(90.2+j*.36+i*.18,FY+.25+i*.31,3.2);hg.add(r);}dun(89.9,91.4,2.2,4.2);blk.push([89.8,91.4,2.1,4.3]);}
- stack(92.0,2.3,3,1,2,.85,.6,.8,['SPENCERIAN PEN CO.','PENS  —  NEW YORK'],'#c29a68');
+ stack(92.0,2.3,3,1,2,.85,.6,.8,['SPENCERIAN PEN CO.','PENS  -  NEW YORK'],'#c29a68');
  /* ---- Renault de William E. Carter, no engradado (boreste, junto à antepara de vante) ----
     Reconstrução pela referência fotográfica de um Renault coupé de ville de 1912, vermelho e preto: capô em rampa com os
     radiadores dos lados, atrás do motor; banco do motorista aberto, com para-brisa de latão; cabine alta, com porta articulada
@@ -655,7 +655,7 @@ function fogAssist(dx,dz,dt,f){const G_=CMD.fog;if(!G_||S.walk!=='caldeiras')ret
   [[-1.2,1.9,-2.2],[3.8,1.9,-2.6],[3.8,1.9,2.6]].forEach(q=>{const l=new T.Mesh(new T.PlaneGeometry(1.4,1.4),new T.MeshBasicMaterial({color:0xfff1d6}));l.position.set(q[0],q[1],q[2]);l.rotation.x=PI/2;e.add(l);});
   const pg=new T.PMREMGenerator(R),tx=pg.fromScene(e,.03).texture;pg.dispose();em.forEach(m=>{m.envMap=tx;m.envMapIntensity=m===brs||m===nick?1.1:m===red?.45:.7;m.needsUpdate=true;});}catch(err){}},0);};}
  /* engradado de madeira: base com patins, tábuas e caibros; o lado voltado ao corredor está aberto nesta exposição */
- const cr=G();cr.position.set(CX,FY,CZ);hg.add(cr);const pine=new T.MeshStandardMaterial({map:stencil(['W. E. CARTER','1 CASE AUTO  —  NEW YORK'],'#a8814f'),roughness:.85}),pineP=M(0x9a7650,{roughness:.85}),CL=4.95,CW=2.1,CH=2.6;
+ const cr=G();cr.position.set(CX,FY,CZ);hg.add(cr);const pine=new T.MeshStandardMaterial({map:stencil(['W. E. CARTER','1 CASE AUTO  -  NEW YORK'],'#a8814f'),roughness:.85}),pineP=M(0x9a7650,{roughness:.85}),CL=4.95,CW=2.1,CH=2.6;
  [-1,1].forEach(s=>bx3(-CL/2,CL/2,0,.16,s*(CW/2-.12)-.08,s*(CW/2-.12)+.08,pineP,cr));bx3(-CL/2,CL/2,.16,.2,-CW/2,CW/2,pineP,cr);
  bx3(-CL/2,CL/2,.2,CH,CW/2-.03,CW/2,pine,cr);for(let x=-CL/2+.3;x<CL/2;x+=.9)bx3(x-.05,x+.05,.2,CH,CW/2-.08,CW/2-.03,pineP,cr);
  [-1,1].forEach(e=>{bx3(e*CL/2-.03,e*CL/2+.03,.2,CH,-CW/2,CW/2,pineP,cr);[.5,1.5].forEach(y=>bx3(e*CL/2-e*.08,e*CL/2-e*.03,y,y+.12,-CW/2,CW/2,pineP,cr));});
@@ -903,7 +903,7 @@ function fogAssist(dx,dz,dt,f){const G_=CMD.fog;if(!G_||S.walk!=='caldeiras')ret
  const sy=CY+.05;W.surf.push([XA+.3,XF-.35,-11,11,({x,z})=>Math.abs(z)<hw(x)-.35?sy:NaN]);
  W.surf.blk.push([EX-1.7,EX+2.5,-2.7,2.7],[118.25,118.95,-2.65,-1.95],[118.25,118.95,1.95,2.65],[119.0,121.0,-.95,.95]);
  W.spots.molinete=[[113.3,sy,3.2],-PI/2+.5];})();
-/* ===== popa: sob o tombadilho (convés C) — entrada e escada da 3ª classe, sala geral (boreste), sala de fumar (bombordo)
+/* ===== popa: sob o tombadilho (convés C) - entrada e escada da 3ª classe, sala geral (boreste), sala de fumar (bombordo)
    e, na ponta, a casa da máquina do leme =====
    Arranjo segundo o relatório britânico de 1912 e a Encyclopedia Titanica: entrada principal da 3ª classe sob o tombadilho, com a
    escada que descia até o convés G; a ré dela, a sala de fumar e a sala geral; entre essas salas e a popa, o aparelho de governo a vapor

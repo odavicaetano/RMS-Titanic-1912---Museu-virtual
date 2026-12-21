@@ -19,7 +19,7 @@ const CALNAV=(()=>{
  /* frentes das carvoeiras voltadas para cada praça de fornalhas; quatro portas em cada uma (duas por bordo) */
  const fronts=[];rooms.forEach(r=>{fronts.push({room:r.i,x:r.x1,into:-1,xb:r.xf});if(r.ba)fronts.push({room:r.i,x:r.x0,into:1,xb:r.xa});});
  const bdoors=[];fronts.forEach((f,j)=>[4.6,9.6].forEach((a,q)=>[-1,1].forEach(s=>bdoors.push({x:f.x,into:f.into,z:s*a,big:((j+q+(s>0?1:0))%2)===0}))));
- /* montes de carvão: [x, z, raio, altura] — junto às pás e diante das portas das carvoeiras (montes maiores em metade delas) */
+ /* montes de carvão: [x, z, raio, altura] - junto às pás e diante das portas das carvoeiras (montes maiores em metade delas) */
  const piles=rigs.map(g=>[g.pile[0],g.pile[1],.62,.36]).concat(bdoors.map(b=>[b.x+b.into*(b.big?.55:.3),b.z,b.big?.78:.36,b.big?.42:.15]));
  const doors=XB.slice(1,6);   // passagens entre as salas (a porta de x 66 é a do túnel dos foguistas; a da antepara J fica fechada)
  /* piso: uma superfície por sala (entre as frentes das carvoeiras e o costado), menos as caldeiras; passagens pelas carvoeiras */

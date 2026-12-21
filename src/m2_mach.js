@@ -1,4 +1,4 @@
-/* pá de carvão (as figuras humanas saíram das salas de caldeiras): peça rígida em escala real, cerca de 1,4 m — lâmina côncava de aço,
+/* pá de carvão (as figuras humanas saíram das salas de caldeiras): peça rígida em escala real, cerca de 1,4 m - lâmina côncava de aço,
    soquete, cabo de madeira e empunhadura em D. Referencial: origem no centro da lâmina, +y ao longo do cabo (rumo à empunhadura), face
    côncava para +z. As peças de cada material são unidas numa geometria só; todas as pás são desenhadas com duas malhas instanciadas. */
 const SHV=(()=>{const ss=(x,a,b)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u);};
@@ -38,7 +38,7 @@ function coalHeaps(list,parent,FY){FY=FY||1.8;let sd=11;const rnd=()=>{sd=(sd*16
   for(let k=0;k<nL[i];k++){const r=Math.sqrt(rnd())*R*.93,a=rnd()*6.283,y=FY+H*(1-Math.pow(r/R,1.6))+.012,s=.36+rnd()*.46;put(ims[(k+i)%ims.length],V(x+Math.cos(a)*r,y,z+Math.sin(a)*r),s,.55+rnd()*.45);}
   for(let k=0;k<nF[i];k++){const r=R*(1.02+rnd()*.85),a=rnd()*6.283,s=.22+rnd()*.22;put(fms[k%fms.length],V(x+Math.cos(a)*r,FY+.012,z+Math.sin(a)*r),s,.5+rnd()*.4);}});
  [base,sh].concat(ims,fms).forEach(im=>{im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;parent.add(im);});}
-/* ===== MÓDULO 2 — caldeiras, carvão, máquinas alternativas, turbina, eixos, dínamos ===== */
+/* ===== MÓDULO 2 - caldeiras, carvão, máquinas alternativas, turbina, eixos, dínamos ===== */
 const BRX=CALNAV.BRX;           // salas 6…1 (centro x, nº de caldeiras); a nº 1, de face simples, fica junto à antepara de ré, com a praça de fornalhas a vante
 const fireMats=[],xrayMats=[],flows={live:[],exp:[],lp:[],flue:[]},E0=new T.Quaternion();
 /* frentes das caldeiras: [x da face, z, sentido (+1 vante, −1 ré)]; fornalhas: [x da face, z, sentido, sala, caldeira, posição −1/0/+1] */
@@ -164,7 +164,7 @@ let rotor;const dynos=[];
  /* piso, plataforma, repetidor do telégrafo, quadro de manômetros */
  const r=G();const fl=new T.Mesh(new T.BoxGeometry(55,.1,25),M(0xffffff,{map:plateT}));fl.position.set(-60.5,1.75,0);fl.userData.clipMe=true;r.add(fl);box(20,.08,3,M(0x30353a,{transparent:true,opacity:.6}),EX,7.6,0,r);
  const ra=[];rail(-53,-34,-1.5,7.64,ra);rail(-53,-34,1.5,7.64,ra);lines(ra,0xaab2b8,r);add('salaMaq',r,{ex:V(0,-33,0),layer:'maq',clip:false});
- /* telégrafos da casa de máquinas: mesma geometria e materiais do telégrafo da ponte, adaptados a receptor —
+ /* telégrafos da casa de máquinas: mesma geometria e materiais do telégrafo da ponte, adaptados a receptor -
     um ponteiro repete a ordem vinda da ponte (e a campainha toca); a alavanca é a resposta do maquinista */
  const telSrc=(()=>{if(!GL||!GLX.telH||!GLX.telH[0])return null;const sup=items.find(i=>i.id==='superestrutura');if(!sup)return null;root.updateMatrixWorld(true);
   const inv=new T.Matrix4().copy(root.matrixWorld).invert(),B=new T.Box3(V(76.03,29.53,2.14),V(76.6,30.93,2.64)),O=V(76.311,29.55,2.3855),out=[],v=new T.Vector3();

@@ -1,5 +1,5 @@
 
-/* ===== MÓDULO 3f — conjunto de cordas na sala de recepção da 1ª classe (convés D) =====
+/* ===== MÓDULO 3f - conjunto de cordas na sala de recepção da 1ª classe (convés D) =====
    Homenagem aos músicos do Titanic: dois violinos, um violoncelo, arcos, estantes com partituras e cadeiras, como se os músicos
    tivessem acabado de sair. Reconstrução artística plausível: a posição dos instrumentos fora de uso não é documentada.
    Modelagem procedural por curvas (contorno Catmull-Rom com bojos, cintura e cantos; tampo e fundo abaulados por anéis sucessivos

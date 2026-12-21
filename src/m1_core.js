@@ -1,5 +1,5 @@
 (function(){'use strict';
-/* ===== MÓDULO 1 — núcleo, texturas, forma do casco, exterior ===== */
+/* ===== MÓDULO 1 - núcleo, texturas, forma do casco, exterior ===== */
 const T=THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),V=(x,y,z)=>new T.Vector3(x,y,z),PI=Math.PI;
 const cv=$('#c');let R;
 try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}
@@ -232,7 +232,7 @@ if(!GL){
 add('cavername',new T.Mesh(frameGeo(),mRed),{layer:'estr',shell:true});
 {const g=G();BH.forEach((x,i)=>g.add(new T.Mesh(bulkGeo(x,BHTOP[i]),mSteel)));add('anteparas',g,{layer:'estr',shell:true});
  const d=G(),md=M(0x9a2c22);BH.slice(3,13).forEach(x=>{box(.35,2.2,1.4,md,x-.1,2.9,0,d);box(.4,.3,1.8,mIron,x-.1,4.2,0,d);});add('portas',d,{layer:'estr',shell:true});}
-/* conveses — cada um é um item próprio (para as plantas e o explodido) */
+/* conveses - cada um é um item próprio (para as plantas e o explodido) */
 const DECKS=[['T','Teto do fundo duplo',0],['O','Orlop',3],['G','Convés G · Inferior',6],['F','Convés F · Intermediário',10],['E','Convés E · Superior',14],['D','Convés D · Salão',18],['C','Convés C · Abrigo',22],['B','Convés B · Ponte',27],['A','Convés A · Passeio',32],['BT','Convés dos Botes',37]];
 {const mk=(id,segs,mat,exy)=>{const g=G();segs.forEach(s=>g.add(new T.Mesh(deckGeo(DY[id],s[0],s[1],s[2]),mat)));add(id==='T'?'fundo':'conves',g,{ex:V(0,exy,0),shell:true,layer:'conves',deck:id});};
  mk('T',[[-104,120]],M(0x5d6468,{side:DS}),0);mk('O',[[66,116],[-116,-88]],mDeckS,3);mk('G',[[66,120],[-120,-88]],mDeckS,6);
