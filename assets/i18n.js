@@ -2797,10 +2797,10 @@ const catalog={
   "Cúpula de hierro forjado y vidrio iluminaba la escalera de día y se retroiluminaba de noche.",
   "Shoilsigh cruinneachán iarainn shaoirsithe agus gloine an staighre le solas nádúrtha sa lá agus solas taobh thiar san oíche."
  ],
- "Painel entalhado em carvalho no patamar, com duas figuras alegóricas ladeando o relógio. O entalhe aqui é apenas sugerido (reconstrução).": [
-  "Carved oak panel on the landing, with two allegorical figures flanking the clock. Carving is only suggested in the reconstruction.",
-  "Panel de roble tallado en rellano, dos figuras alegóricas a los lados del reloj. Talla solo sugerida.",
-  "Painéal darach snoite ar an staighre, dhá fhíor ailgéaracha ar dhá thaobh an chloig. Ní léirítear an tsnoíodóireacht ach go garbh."
+ "Painel entalhado em carvalho no patamar, com duas figuras aladas ladeando o relógio: à esquerda, uma ergue a coroa de louros sobre o mostrador; à direita, a outra segura uma palma. Reconstrução simplificada a partir de uma foto de 1911 do painel igual do Olympic.": [
+  "Carved oak panel on the landing, with two winged figures flanking the clock: on the left, one raises the laurel wreath above the dial; on the right, the other holds a palm. Simplified reconstruction based on a 1911 photo of the identical panel on the Olympic.",
+  "Panel de roble tallado en el rellano, con dos figuras aladas a los lados del reloj: a la izquierda, una alza la corona de laurel sobre la esfera; a la derecha, la otra sostiene una palma. Reconstrucción simplificada a partir de una foto de 1911 del panel igual del Olympic.",
+  "Painéal darach snoite ar an léibheann, le dhá fhíor sciathánacha ar dhá thaobh an chloig: ar chlé, ardaíonn ceann acu an fleasc labhrais os cionn an dhiail; ar dheis, coinníonn an ceann eile pailm. Atógáil shimplithe bunaithe ar ghrianghraf ó 1911 den phainéal céanna ar an Olympic."
  ],
  "Estatueta de bronze segurando uma luminária, ao pé do corrimão central no convés A.": [
   "Bronze statuette holding a lamp at the foot of the central handrail on A Deck.",
