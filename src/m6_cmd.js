@@ -1049,6 +1049,25 @@ function calZone(){if(S.lad)return 'Escada do mastro de proa';const lp=root.worl
 /* zona da caminhada (para mostrar só o que pode ser visto dali) */
 function calKey(x,y,z){if(S.lad)return 'mess';if(x<-96&&y>20)return 'popa';if(x>112.4&&y>20.5)return 'wind';if(x>98&&y>20.5)return 'mess';if(x>102.8&&y>17)return 'aloj';if(x>97.5)return 'esc';if(x>64&&Math.abs(z)<1.05)return 'tun';if(x>66)return 'hold';return x>-34&&y<10?'br':'out';}
 function calVis(k,n,x){if(k==='br')return n==='cg'||(n==='fog'&&x>52);if(k==='tun')return n==='fog'||(n==='cg'&&x<80);if(k==='popa')return n==='popa';return n!=='cg'&&n!=='popa';}
+/* desempenho: no passeio pelas caldeiras, as peças fixas de cada ambiente interno (túnel, porões, alojamento, refeitório, castelo, popa) são fundidas por material,
+   uma chamada de desenho por material em vez de uma por peça; a aparência não muda. Ficam independentes as portas, o automóvel e o engradado (que se movem),
+   as peças clicáveis (userData), as ocultas, as transparentes e as que têm desenho próprio */
+function cmdMerge(g,keep){g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),bins=new Map(),_m=new T.Matrix4(),dflt=T.Object3D.prototype.onBeforeRender;let n0=0,n1=0;
+ const okA=a=>Object.keys(a).every(k=>k==='position'||k==='normal'||k==='uv')&&a.position&&a.normal&&a.position.itemSize===3&&!a.position.isInterleavedBufferAttribute;
+ const walk=o=>{if(keep.has(o)||(o!==g&&(!o.visible||Object.keys(o.userData).length)))return;
+  if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.geometry&&o.geometry.isBufferGeometry&&o.material&&!Array.isArray(o.material)&&!o.material.transparent&&o.onBeforeRender===dflt&&!o.children.length&&okA(o.geometry.attributes)&&!Object.keys(o.geometry.morphAttributes).length){
+   const a=o.geometry.attributes,sig=o.material.uuid+'|'+(a.uv?1:0)+'|'+o.castShadow+o.receiveShadow+'|'+o.renderOrder+'|'+o.frustumCulled;let b=bins.get(sig);if(!b)bins.set(sig,b={o:[],uv:!!a.uv});b.o.push(o);return;}
+  o.children.slice().forEach(walk);};
+ walk(g);
+ bins.forEach(b=>{if(b.o.length<2)return;let nv=0,ni=0;b.o.forEach(o=>{const q=o.geometry;nv+=q.attributes.position.count;ni+=q.index?q.index.count:q.attributes.position.count;});
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=b.uv?new Float32Array(nv*2):null,I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let vo=0,io=0;
+  b.o.forEach(o=>{_m.multiplyMatrices(inv,o.matrixWorld);const q=o.geometry.clone();q.applyMatrix4(_m);const p=q.attributes.position,nn=q.attributes.normal,k=p.count;
+   P.set(p.array.subarray?p.array.subarray(0,k*3):p.array,vo*3);N.set(nn.array.subarray(0,k*3),vo*3);if(U)U.set(q.attributes.uv.array.subarray(0,k*2),vo*2);
+   const flip=_m.determinant()<0,ix=q.index?q.index.array:null,cnt=ix?q.index.count:k;for(let i=0;i<cnt;i+=3){const a0=ix?ix[i]:i,a1=ix?ix[i+1]:i+1,a2=ix?ix[i+2]:i+2;I[io++]=vo+a0;I[io++]=vo+(flip?a2:a1);I[io++]=vo+(flip?a1:a2);}
+   vo+=k;q.dispose();o.parent.remove(o);n0++;});
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));if(U)geo.setAttribute('uv',new T.BufferAttribute(U,2));geo.setIndex(new T.BufferAttribute(I,1));geo.computeBoundingSphere();geo.computeBoundingBox();
+  const f=b.o[0],m=new T.Mesh(geo,f.material);m.castShadow=f.castShadow;m.receiveShadow=f.receiveShadow;m.renderOrder=f.renderOrder;m.frustumCulled=f.frustumCulled;m.name='fundido';g.add(m);n1++;});
+ return [n0,n1];}
 /* ---- corte: peças que não são recortadas (máquinas, caldeiras, tubos, hélices, partes do mastro...) somem quando ficam inteiras do lado
    removido, em vez de flutuar no ar; as que atravessam o plano continuam inteiras ---- */
 const CUTH={list:null,hid:[],inst:[],key:'',was:false,cm:[]},_cpl=new T.Plane(),_rinv=new T.Matrix4(),_m4=new T.Matrix4(),_m0=new T.Matrix4().makeScale(0,0,0),_bb=new T.Box3();
@@ -1074,7 +1093,8 @@ const _lv=new T.Vector3();function caldLights(){if(S.walk!=='caldeiras'||!CMD.fo
  /* todas as luzes do conjunto ficam num grupo só, visível durante a caminhada: o número de luzes acesas não muda de uma zona para outra */
  if(!CMD.lpG){CMD.lpG=G();root.add(CMD.lpG);root.updateMatrixWorld(true);all.forEach(l=>CMD.lpG.attach(l));}
  all.map(l=>[l,Math.hypot(l.position.x-lp.x,l.position.z-lp.z)+3*Math.abs(l.position.y-lp.y)]).sort((a,b)=>a[1]-b[1]).forEach((q,i)=>{const v=i<4;if(q[0].visible!==v)q[0].visible=v;});}
-function cmdStep(dt){caldLights();cutHideStep();const cw=S.walk==='caldeiras'&&!S.visit,zk=cw?calKey(F.p.x,F.p.y,F.p.z):null,ZV=n=>cw&&calVis(zk,n,F.p.x);CMD.zk=zk;if(CMD.lpG)CMD.lpG.visible=S.walk==='caldeiras';
+function cmdStep(dt){caldLights();cutHideStep();const cw=S.walk==='caldeiras'&&!S.visit,zk=cw?calKey(F.p.x,F.p.y,F.p.z):null,ZV=n=>cw&&calVis(zk,n,F.p.x);
+ if(cw&&!CMD._mg){CMD._mg=1;const keep=new Set([CMD.fog&&CMD.fog.door,CMD.aloj&&CMD.aloj.h,CMD.hold&&CMD.hold.car,CMD.hold&&CMD.hold.crate].filter(Boolean));CMD.mgN=['fog','hold','aloj','mess','wind','popa'].map(k=>CMD[k]&&CMD[k].g?[k].concat(cmdMerge(CMD[k].g,keep)):null);}CMD.zk=zk;if(CMD.lpG)CMD.lpG.visible=S.walk==='caldeiras';
  /* zonas: nas salas de caldeiras, no túnel, no porão e nas escadas em espiral (ambientes fechados) só ficam à vista as caldeiras e o piso das salas; as peças do modelo das outras partes do navio somem */
  if(cw&&(zk==='br'||zk==='tun'||zk==='hold'||zk==='esc')){const far=zk==='hold'||zk==='esc'||(zk==='tun'&&F.p.x>80);for(const it of items){const v=!far&&(it.id==='caldeira'||it.id==='salaCald');if(it.o.visible!==v){if(!v)CMD.zh.add(it);it.o.visible=v;}}}
  else if(CMD.zh.size){const back=cw;CMD.zh.clear();if(back)items.forEach(it=>{if(!it.shell&&it.layer!=='zone'&&it.layer!=='flood')it.o.visible=true;});else applyLook();}
