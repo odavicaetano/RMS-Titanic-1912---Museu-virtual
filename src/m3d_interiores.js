@@ -31,7 +31,7 @@ enrich('jantar',g=>{
  /* 2ª classe (convés D, a ré): louça simples nas mesas compridas */
  const p2=[];[-2.4,0,2.4].forEach(z=>{for(let x=-4;x<=4;x+=.8)p2.push([x,13+z-.24,0,-.8],[x,13+z+.24,0,.8]);});tableware(g,p2,{cup:true,y:.79});
  /* 3ª classe (convés F): pratos e canecas esmaltadas, sem toalha */
- const p3=[];[-2.7,-.9,.9,2.7].forEach(z=>{for(let x=-4.4;x<=4.4;x+=.62)p3.push([x,24+z-.2,0,-.9],[x,24+z+.2,0,.9]);});tableware(g,p3,{cup:true,y:.79});});
+ const p3=[];[-2.5,0,2.5].forEach(z=>{for(let x=-4.4;x<=4.4;x+=.62)p3.push([x,24+z-.2,0,-.9],[x,24+z+.2,0,.9]);});tableware(g,p3,{cup:true,y:.79});});
 /* ---- sala de recepção (convés D): ao pé da Grande Escadaria, antes do salão de jantar ---- */
 /* ---- Sala de recepção da 1ª classe (convés D), ao pé da Grande Escadaria de vante.
    Configuração segundo as plantas do Titanic e as descrições do salão: a escadaria descia do convés C em dois lances laterais
@@ -339,7 +339,7 @@ enrich('geral3',g=>{const w=11,d=9;
    painel vazado, estante com partitura, pedais e rodízios. Toque/clique nas teclas toca a nota; o som sai pelo canal de efeitos. ---- */
 const PNO={keys:[],press:[],raf:0,voices:[],songId:'nearer',songPlaying:false,songT:0,songToken:0,songIndex:0,songPosMs:0,songStartedAt:0};
 function pianoUp(g,x,z,ry){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;
- const wt=woodGrainT('#3b2416');wt.repeat.set(2,2);const wood=new T.MeshStandardMaterial({map:wt,roughness:.35,metalness:.05}),dark=M(0x1e130b,{roughness:.4}),brass=M(0xc9a24a,{metalness:.85,roughness:.3});
+ /* verniz liso, sem desenho de veio: a forma e os filetes é que dão o detalhe */const wood=new T.MeshStandardMaterial({color:0x4a2b18,roughness:.42,metalness:.03}),dark=M(0x1e130b,{roughness:.4}),brass=M(0xc9a24a,{metalness:.85,roughness:.3});
  const W=1.48,KW=1.22,KY=.735;
  /* caixa, tampo, rodapé e montantes laterais que sustentam o teclado */
  pc(a,bx(W,1.28,.34),wood,0,.66,-.13);pc(a,bx(W+.04,.04,.4),wood,0,1.32,-.12);pc(a,bx(W,.1,.42),dark,0,.05,-.1);
@@ -348,7 +348,7 @@ function pianoUp(g,x,z,ry){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;
  pc(a,bx(KW+.02,.05,.3),wood,0,KY-.035,.17);pc(a,bx(KW+.02,.05,.025),wood,0,KY-.02,.315);pc(a,bx(KW,.012,.02),M(0x7a1a1a,{roughness:.9}),0,KY+.022,.02);
  /* painel superior vazado com fundo de seda e estante com partitura */
  const fret=new T.MeshStandardMaterial({map:ctex(256,96,(c,w,h)=>{c.fillStyle='#6a1f1f';c.fillRect(0,0,w,h);c.strokeStyle='#2a170c';c.lineWidth=7;c.strokeRect(4,4,w-8,h-8);c.lineWidth=5;for(let i=0;i<5;i++){const cx=26+i*51;c.beginPath();c.ellipse(cx,h/2,20,30,0,0,PI*2);c.stroke();c.beginPath();c.moveTo(cx-20,h/2);c.quadraticCurveTo(cx,10,cx+20,h/2);c.quadraticCurveTo(cx,h-10,cx-20,h/2);c.stroke();}}),roughness:.6});
- const fp=new T.Mesh(new T.PlaneGeometry(1.05,.36),fret);fp.position.set(0,1.08,.042);a.add(fp);pc(a,bx(1.12,.04,.03),wood,0,.88,.045);
+ [-1,1].forEach(s=>pc(a,bx(.5,.44,.012),dark,s*.31,.34,.045));[-1,1].forEach(s=>pc(a,bx(.46,.4,.014),wood,s*.31,.34,.05));pc(a,bx(W+.02,.025,.37),dark,0,1.285,-.125);const fp=new T.Mesh(new T.PlaneGeometry(1.05,.36),fret);fp.position.set(0,1.08,.042);a.add(fp);pc(a,bx(1.12,.04,.03),wood,0,.88,.045);
  const desk=pc(a,bx(.7,.02,.16),wood,0,.92,.1);desk.rotation.x=-.25;const sm=new T.Mesh(new T.PlaneGeometry(.42,.28),new T.MeshStandardMaterial({map:ctex(128,96,(c,w,h)=>{c.fillStyle='#efe6cc';c.fillRect(0,0,w,h);c.fillStyle='#333';for(let s=0;s<3;s++)for(let l=0;l<5;l++)c.fillRect(8,14+s*26+l*3,w-16,1);for(let i=0;i<24;i++)c.fillRect(10+i*4.5,12+(i%3)*26+(i*7%9),2.5,2.5);})}));sm.position.set(0,1.05,.07);sm.rotation.x=-.25;a.add(sm);
  /* tampa do teclado aberta, encostada, e pedais de latão */
  const fb=pc(a,bx(KW,.015,.12),wood,0,KY+.11,-.02);fb.rotation.x=-1.25;

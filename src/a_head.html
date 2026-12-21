@@ -421,7 +421,6 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 @media (prefers-reduced-motion:reduce){.ic .eyO,.ic .eyP,.ic .eyC{transition:none}}
 .moreInfo{border-top:1px solid var(--line2);margin-top:12px}.moreInfo summary{cursor:pointer;padding:12px 0;color:var(--line);font:600 14px/1.4 Barlow,system-ui,sans-serif}
 .moreInfo[open] summary{padding-bottom:0}
-#kelvin .kvSensor{margin:.4em 0 .2em;padding:.55em .9em;border-radius:999px;border:1px solid #c9a65d;background:transparent;color:inherit;font:inherit;cursor:pointer}#kelvin .kvSensor.on{background:#c9a65d;color:#1b1408}
 /* Bússola padrão */
 #lookKelvin{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:7px;min-height:42px;cursor:pointer}
 #kelvin{position:fixed;top:0;left:0;right:0;bottom:0;margin:auto;border:1px solid #475462;border-radius:24px;color:#f4eee1;width:min(440px,95vw);max-width:96vw;max-height:96vh;padding:14px 18px 20px;background:#101e2cf7;box-shadow:0 22px 70px #03091077;text-align:center;overscroll-behavior:contain}
@@ -430,7 +429,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 #kelvin h2{margin:0;text-align:left;font:600 20px/1.1 Barlow,system-ui,sans-serif}
 #kelvin button{flex:none;border-radius:50%;width:44px;height:44px;border:1px solid #ffffff33;background:#ffffff08;color:inherit;cursor:pointer}
 #kelvin button:focus{outline:2px solid #7fd1ff;outline-offset:2px}#kelvin button:focus:not(:focus-visible){outline:none}
-#kelvin{overflow-x:hidden}#kelvin .kvHint{margin:2px 0 0;font-size:12px;opacity:.66}
+#kelvin{overflow-x:hidden}
 #kelvin .kvWrap{width:min(100%,calc(95vh - 213px));min-width:190px;margin:10px auto 18px;position:relative}
 #kelvin .kvRim{position:relative;width:100%;padding-top:100%;border-radius:50%;isolation:isolate;background:conic-gradient(from 25deg,#886135,#e2c280 15%,#876334 26%,#c79b55 34%,#816034 53%,#d1b06f 73%,#f3d99c 81%,#886135);box-shadow:inset 1px 2px 3px #ffe3a0,inset -2px -3px 6px #472407,0 4px 10px #0006}
 #kelvin .kvRim:before,#kelvin .kvRim:after{content:"";position:absolute;top:3.3%;left:3.3%;right:3.3%;bottom:3.3%;border:1px solid #69502b;box-shadow:0 0 0 1px #fae2aa99;border-radius:50%;pointer-events:none}
@@ -448,7 +447,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 #kelvin .kvValues span{color:#bed2dd;font:500 13px/1.1 Barlow,system-ui,sans-serif}
 #kelvin .kvValues b{font:600 24px/1.25 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #kelvin #kvMag{color:#f6d58b}
-#kelvin p{margin:15px 0 4px;font-size:14px}
+#kelvin p{margin:15px 0 4px;font-size:14px}#kelvin .kvHint{margin:6px 0 8px;font-size:14px;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;color:#dfe8ef}
 #kelvin small{color:#a2b5c7;font-size:12px}
 @media(min-width:550px) and (max-height:540px){
  #kelvin[open]{display:grid;grid-template-columns:min(45vw,84vh) 1fr;gap:0 16px;align-items:center;width:min(740px,96vw);padding:12px}

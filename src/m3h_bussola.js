@@ -222,7 +222,7 @@ function kelvinDialog(){
   '</g></svg></div></div></div>'+
   '<section><div class="kvValues">'+
    '<div><span>Magnético</span><b id="kvMag"></b></div><div><span>Verdadeiro</span><b id="kvTrue"></b></div><div><span>Azimute</span><b id="kvAz"></b></div>'+
-  '</div><p id="kvRel"></p><p class="kvHint">Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).</p><button type="button" class="kvSensor" hidden>Mirar girando o telefone</button><small>Declinação estimada em 24° W · abril de 1912</small></section>';
+  '</div><p id="kvRel"></p><p class="kvHint">Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).</p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
  document.body.appendChild(box);
  box.querySelector('button').onclick=()=>box.close();
  const card=KELVIN.card=box.querySelector('canvas'),aim=KELVIN.aim=box.querySelector('.kvAim');
@@ -244,17 +244,24 @@ function kelvinDialog(){
   kelvinRead();
  };
  aim.parentNode.addEventListener('wheel',e=>{e.preventDefault();KELVIN.sight=bearing(Math.round(KELVIN.sight)+Math.sign(e.deltaY||e.deltaX)*(e.shiftKey?10:1));kelvinRead();},{passive:false});
- /* no telefone: a mira acompanha o giro do aparelho (bússola/giroscópio), a partir do azimute em que estava ao ligar; no iOS a permissão exige um toque */
- const sb=box.querySelector('.kvSensor');
- if('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches){sb.hidden=false;
-  const hd=e=>typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.alpha==null?null:bearing(360-e.alpha));
-  const on=e=>{const h=hd(e);if(h==null)return;const k=KELVIN;if(k.s0===undefined){k.s0=k.sight;k.h0=h;}k.sight=bearing(k.s0+h-k.h0);kelvinRead();};
-  const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
-  const stop=()=>{if(!KELVIN.sens)return;window.removeEventListener(ev,on);KELVIN.sens=false;KELVIN.s0=undefined;sb.textContent='Mirar girando o telefone';sb.classList.remove('on');};
-  sb.onclick=async()=>{if(KELVIN.sens){stop();return;}
-   try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted'){sb.textContent='Sensor de movimento não autorizado';return;}}catch(err){sb.textContent='Sensor de movimento indisponível';return;}
-   KELVIN.s0=undefined;window.addEventListener(ev,on);KELVIN.sens=true;sb.textContent='Parar de mirar com o telefone';sb.classList.add('on');};
-  KELVIN.sensStop=stop;}
+ /* sensor de direção, ligado sozinho ao abrir: no telefone, a mira acompanha o giro do aparelho a partir do azimute em que estava. No computador, usa o sensor de
+    direção, se houver, ou o rumo dado pela geolocalização, que o navegador só informa com o aparelho em movimento; parado, a posição não diz para onde a tela aponta */
+ const hint=box.querySelector('.kvHint'),phone=matchMedia('(pointer:coarse)').matches,say=t=>{hint.textContent=window.TitanicI18n?.tr(t)||t;};
+ const HT={on:'Gire o telefone: a mira acompanha. Também dá para arrastar com o dedo.',tap:'Toque na bússola para ligar o sensor de movimento, ou arraste a mira.',man:'Arraste a mira com o dedo.',
+  pc:'Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).',pcOn:'A mira segue a direção informada pelo computador.',pcNo:'Este computador só informa a direção em movimento. Arraste a mira ou use as setas (Shift: 10°).'};
+ const feed=h=>{if(h==null||!isFinite(h)||drag!==null)return;const k=KELVIN;if(k.s0===undefined){k.s0=k.sight;k.h0=h;say(phone?HT.on:HT.pcOn);}k.live=true;k.sight=bearing(k.s0+h-k.h0);kelvinRead();};
+ const on=e=>feed(typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.alpha==null?null:bearing(360-e.alpha+(screen.orientation?.angle||0))));
+ const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';let geo=null,wait=0;
+ KELVIN.sensStop=()=>{clearTimeout(wait);window.removeEventListener(ev,on);if(geo!==null){navigator.geolocation.clearWatch(geo);geo=null;}KELVIN.sens=false;KELVIN.live=false;KELVIN.s0=undefined;};
+ KELVIN.sensGo=async()=>{const k=KELVIN;if(k.sens)return;k.s0=undefined;k.live=false;
+  const DO=window.DeviceOrientationEvent;
+  if(DO&&typeof DO.requestPermission==='function'){say(HT.tap);try{await DO.requestPermission();}catch(_){return;/* o iOS só aceita o pedido dentro de um toque: o próximo toque na bússola tenta de novo */}if(!box.open)return;}/* sem autorização nenhuma leitura chega, e o aviso de baixo passa a pedir para arrastar */
+  k.sens=true;if(DO)window.addEventListener(ev,on);say(phone?HT.on:HT.pc);
+  if(!phone&&navigator.geolocation)geo=navigator.geolocation.watchPosition(p=>{if(p.coords.heading!=null)feed(p.coords.heading);else if(!k.live)say(HT.pcNo);},()=>{if(!k.live)say(HT.pc);},{enableHighAccuracy:true});
+  wait=setTimeout(()=>{if(!k.live&&phone)say(HT.man);},2500);};
+ aim.addEventListener('click',()=>{if(phone)KELVIN.sensGo();});
+ /* arrastar com o dedo redefine o ponto de partida do sensor */
+ aim.addEventListener('pointerdown',()=>{KELVIN.s0=undefined;});
  box.addEventListener('close',()=>{drag=null;KELVIN.sensStop?.();});
  return box;
 }
@@ -263,6 +270,7 @@ function kelvinOpen(){
  if(!KELVIN.dialog){KELVIN.sight=45;KELVIN.dialog=kelvinDialog();}
  window.__joyEnd?.();
  if(!KELVIN.dialog.open)KELVIN.dialog.showModal();
+ KELVIN.sensGo();
  kelvinRead();
 }
 /* a mira e a alidade seguem o alvo com uma mola curta pelo caminho mais curto (sem dar a volta por 360°) e continuam do ponto em que estão quando o alvo muda no meio do giro */
