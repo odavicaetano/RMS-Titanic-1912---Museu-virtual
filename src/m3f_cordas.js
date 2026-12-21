@@ -4,7 +4,7 @@
    tivessem acabado de sair. Reconstrução artística plausível: a posição dos instrumentos fora de uso não é documentada.
    Modelagem procedural por curvas (contorno Catmull-Rom com bojos, cintura e cantos; tampo e fundo abaulados por anéis sucessivos
    do contorno), tomando como referência tipológica violinos e violoncelos de fins do séc. XIX e início do XX (ver CREDITOS.md). */
-const STR={lock:false,songId:'nearer',form:'cordas',prev:null,grp:null,items:{},glideT:0};
+const STR={lock:false,songId:'nearer',form:'cordas',prev:null,grp:null,items:{},glideT:0,pick:false};
 /* ---- texturas de madeira (procedurais, sem fotografias) ---- */
 const STRT={};
 function strTex(){if(STRT.spruce)return STRT;
@@ -134,7 +134,8 @@ function strBuild(g){const root=G();root.userData.cordas='all';
 /* ---- modo das cordas: aproximação suave, interface igual à do piano, sair parando ou continuando a música ---- */
 function strGlide(to,ms){STR.glideTo=to;const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
  const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);else STR.glideTo=null;};step();}
-function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};
+function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;
+ /* reabrir o reprodutor com o conjunto tocando recupera a mesma sessão */if(MUS.inst==='cordas'&&MUS.state!=='idle'&&MUS.song)STR.songId=MUS.song;
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();
  if(!S.fp){const s=SETS.recepcao;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
 
@@ -172,11 +173,17 @@ function strResize(){
  strLens(v);
  if(STR.bow){
   const prev=ARCO.prev;prev.p=strEye(prev.yaw,prev.pitch);prev.fov=v.fov;
-  arcoView();
+  if(ARCO.role==='trio'){F.fovT=v.fov;strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},300);}else arcoView();
  }else{F.fovT=v.fov*zoom;strClamp();}
 }
-function strExit(quiet,keep){if(!S.strLock)return;STR.view=null;STR.glideTo=null;if(STR.bow&&typeof arcoExit==='function')arcoExit(true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
- const p=STR.prev;if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
+/* X: encerra (para a música; os arcos voltam às estantes). keep (“Sair e escutar”): a música segue, o painel some e o visitante
+   volta a andar, de onde estava antes de abrir o conjunto, olhando para os instrumentos. */
+function strExit(quiet,keep){if(!S.strLock)return;STR.view=null;STR.glideTo=null;STR.pick=false;if(STR.bow&&typeof arcoExit==='function')arcoExit(false,true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
+ const p=STR.prev;if(!quiet&&p){
+  if(keep){const s=SETS.recepcao,to=p.fp?p.p.clone():new T.Vector3(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]),c=s.O.clone().add(new T.Vector3(6.31,.79,3.93)),d=c.sub(new T.Vector3(to.x,to.y+1.62,to.z));
+   S.fp=true;F.fovT=p.fp?p.fov:fpFov('in');applyLook();strGlide({p:to,yaw:Math.atan2(-d.x,-d.z),pitch:Math.max(-.55,Math.min(.25,Math.atan2(d.y,Math.hypot(d.x,d.z))))},950);}
+  else{F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}}
+ trkUI();}
 const STR_FORMS=[['violino','Violino solo'],['violoncelo','Violoncelo solo'],['cordas','Conjunto de cordas']];
 function strPlaying(){return MUS.state!=='idle'&&MUS.inst!=='piano';}
 function strUI(){
@@ -184,7 +191,9 @@ function strUI(){
  if(STR.bow){arcoUI();return;}
  musicPanel('cordas',STR.songId);
 }
-function strPlay(){STR.form='cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;trkPlay(STR.songId,STR.form,{});}
+/* escolha dos instrumentos (Violino 1, Violino 2, Violoncelo, Trio): aparece depois do toque em “Tocar canções com o arco”; no Modo livre não há Trio */
+function strPanelSync(u,free){const r=u.querySelector('.pl-roles'),b=u.querySelector('[data-pl="bows"]');if(!r||!b)return;r.hidden=!STR.pick;b.setAttribute('aria-expanded',String(!!STR.pick));const t=r.querySelector('[data-ab="trio"]');if(t)t.hidden=free;}
+function strPlay(){if(STR.songId==='livre')return;STR.form='cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;MUS.mute=null;trkPlay(STR.songId,STR.form,{});}
 /* toque num instrumento enquanto no modo: escolhe a formação correspondente */
 const _sr=new T.Raycaster(),_sn=new T.Vector2();
 function strTap(){/* toque nos instrumentos com o player aberto: sem efeito (sempre o conjunto) */}

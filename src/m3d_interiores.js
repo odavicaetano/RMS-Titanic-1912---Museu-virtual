@@ -403,8 +403,8 @@ function pianoCam(){const a=PNO.cur;if(!a)return;a.updateMatrixWorld(true);
  const ey=portrait?1.36:1.28,eye=a.localToWorld(new T.Vector3(0,ey,.235+dz)),fr=new T.Vector3(0,0,1).transformDirection(a.matrixWorld);
  F.p.set(eye.x,eye.y-1.62,eye.z);F.ys=F.p.y;F.yaw=Math.atan2(fr.x,fr.z);F.pitch=Math.atan2(.76-ey,dz);F.fovT=fov;}
  function pianoEnter(a){if(!a||S.pianoLock)return;PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
- if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.assisted=false;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');trkUI();}
-function pianoExit(quiet,keep){if(!S.pianoLock)return;if(!keep||PNO.assisted)pianoSongStop();PNO.acts.clear();PNO.assisted=false;S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
+ if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');trkUI();}
+function pianoExit(quiet,keep){if(!S.pianoLock)return;if(!keep)pianoSongStop();PNO.acts.clear();S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
  if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 /* toque/arrasto nas teclas enquanto travado */
 const _pr=new T.Raycaster(),_pn=new T.Vector2();
@@ -420,9 +420,6 @@ window.addEventListener('keydown',e=>{if(!S.pianoLock)return;if(e.target&&e.targ
  if(k==='escape'){
   const p=PNO.ui.querySelector('.pl-song-picker');
   if(p?.querySelector('[aria-expanded="true"]'))trkMenuOpen(p,false,true);else pianoExit();e.preventDefault();e.stopImmediatePropagation();return;}
- if(PNO.assisted&&(k===' '||PKM[k]!==undefined)){
-  if(k===' '&&(!MUS.guide||MUS.state!=='playing'||e.target.closest?.('.pl-song-list'))&&e.target.closest?.('button'))return;
-  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)beatTap();return;}
  if(PKM[k]!==undefined){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const r=pianoFind(PNO.cur,60+12*PNO.oct+PKM[k]);if(r){pianoHit(r[0],r[1],true);}}},true);
 window.addEventListener('keyup',e=>{if(S.pianoLock&&PKM[e.key.toLowerCase()]!==undefined)e.stopImmediatePropagation();},true);
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-piano]');if(b){e.preventDefault();const s=S.visit&&SETS[S.visit];let a=null;if(s&&s.g)s.g.traverse(o=>{if(o.userData.keys)a=o;});if(a)pianoEnter(a);}});
@@ -521,4 +518,4 @@ function pianoTimedNotes(song){
  }
  return events;
 }
-function pianoSongPlay(){if(!PNO.cur)return;if(MUS.inst==='piano'&&MUS.state==='paused'&&MUS.song===PNO.songId){MUS.grp=PNO.cur;trkResume();return;}if(MUS.state==='playing'&&MUS.inst==='piano'&&MUS.song===PNO.songId)return;trkPlay(PNO.songId,'piano',{grp:PNO.cur,assist:PNO.assisted?'p':null});}
+function pianoSongPlay(){if(!PNO.cur)return;if(MUS.inst==='piano'&&MUS.state==='paused'&&MUS.song===PNO.songId){MUS.grp=PNO.cur;trkResume();return;}if(MUS.state==='playing'&&MUS.inst==='piano'&&MUS.song===PNO.songId)return;trkPlay(PNO.songId,'piano',{grp:PNO.cur});}
