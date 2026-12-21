@@ -1092,6 +1092,8 @@ function hudDoorList(){
  if(S.visit&&SETS[S.visit]&&!S.strLock&&!S.pianoLock){const st=SETS[S.visit];if(HUDD.vk!==S.visit){HUDD.vk=S.visit;const O=st.O;HUDD.vt=O?(st.doors||[]).filter(d=>DLBL[d.t]).map(d=>({c:V(O.x+d.p[0],O.y+d.p[1],O.z+d.p[2]),n:d.n,lp:DLBL[d.t],lm:DLBL[d.t],lat:1.2})):[];}return HUDD.vt;}
  if(S.walk==='caldeiras'&&!S.visit&&CMD.lad&&!S.lad)return CMD.lad.hud||(CMD.lad.hud=[{c:V(100.27,21.35,0),n:[1,0],lp:'Gávea do mastro de proa',lm:'Gávea do mastro de proa',lat:.6}]);
  return null;}
+/* clique numa porta do modelo (coordenadas do navio): abre se estiver fechada, fecha se estiver aberta */
+function cmdDoorClick(lp){let bd=null,bs=1.15;for(const d of CMD.doors){if(!d.h)continue;const r=Math.hypot(lp.x-d.c.x,lp.z-d.c.z);if(r<bs&&lp.y>d.c.y-.3&&lp.y<d.c.y+2.5){bs=r;bd=d;}}if(!bd)return false;bd.force=!(Math.abs(bd.a)>.5&&bd.force);if(!bd.force&&Math.hypot(F.p.x-bd.c.x,F.p.z-bd.c.z)<.9)bd.force=true;ac();tone(180,.12,'triangle',.04);return true;}
 function hudDoorStep(dt){const w=document.getElementById('where');if(!w)return;
  const L=w.classList.contains('show')&&S.fp&&!S.lad&&!S.gavea?hudDoorList():null;
  const now=performance.now();if(!L){if(HUDD.t>0){HUDD.t=0;w.style.opacity='';}HUDD.tgt=null;HUDD.sh=null;HUDD.cur=null;return;}
@@ -1101,7 +1103,7 @@ function hudDoorStep(dt){const w=document.getElementById('where');if(!w)return;
    const an=Math.acos(Math.max(-1,Math.min(1,(dx*fx+dz*fz)/r)));if(an>(r<1.1?1.05:.6))continue;
    let sc=an+r*.3;if(d===HUDD.cur)sc*=.7;if(sc<bs){bs=sc;bd=d;bl=sd>0?d.lp:d.lm;}}
   HUDD.cur=bd;lab=bl||null;}else HUDD.cur=null;
- const want=lab?lab+(S.visit?'<small>Reconstrução visual</small>':''):hudBase();if(want===null)return;
+ const base=hudBase(),want=lab?(base?String(base).replace(/<small>[\s\S]*$/,''):lab)+'<small>&#8594; '+lab+'</small>':base;if(want===null)return;
  /* troca suave: apaga, escreve o novo nome e acende (o catálogo de traduções reescreve o texto depois de cada troca) */
  /* tempo real: o dt do quadro é limitado e, em aparelhos lentos, a troca demoraria segundos */
  if(HUDD.t>0){if(now>=HUDD.t){HUDD.t=0;w.innerHTML=HUDD.tgt;HUDD.sh=undefined;w.style.opacity='';}return;}
@@ -1173,7 +1175,7 @@ function cmdStep(dt){caldLights();cutHideStep();const cw=S.walk==='caldeiras'&&!
  {const w=cw?1:0;if(CALD._sh!==w){CALD._sh=w;CALD.shell.forEach(m=>{const r=m.userData.real||m.material;(Array.isArray(r)?r:[r]).forEach(q=>q.color.setHex(w?0x3b302b:0x5b3a2e));});}}
  if(CMD.popa)CMD.popa.g.visible=ZV('popa');if(S.walk==='caldeiras'&&!S.visit){const zn=calZone();if(zn!==CMD._cz){CMD._cz=zn;const w=document.getElementById('where');if(w)w.textContent=zn;}}else CMD._cz=null;if(CMD.wind)CMD.wind.g.visible=ZV('wind');if(CMD.mess)CMD.mess.g.visible=ZV('mess');if(CMD.aloj){const A=CMD.aloj,on=S.walk==='caldeiras';A.g.visible=ZV('aloj');let tg=0;if(on){const lp=root.worldToLocal(F.p.clone());tg=Math.hypot(lp.x-A.c.x,lp.z-A.c.z)<2.2&&Math.abs(lp.y-A.c.y)<1.2?1:0;}A.a+=(tg-A.a)*Math.min(1,dt*(tg?4:2.5));const e=A.a*A.a*(3-2*A.a);A.h.rotation.y=e*1.4;if(A.a<.7){A.blk[0]=A.c.x-.12;A.blk[1]=A.c.x+.13;A.blk[2]=-.5;A.blk[3]=.5;}else A.blk[0]=A.blk[1]=A.blk[2]=A.blk[3]=0;}if(CMD.hold)CMD.hold.g.visible=ZV('hold');if(CMD.fog){const U=CMD.fog,on=S.walk==='caldeiras';U.g.visible=ZV('fog');U.on.value=on?1:0;U.inv.value.copy(root.matrixWorld).invert();if(!on)U.lights.forEach(l=>{if(l.visible!==on)l.visible=on;});const tg=CMD.wtd&&CMD.wtd.closed?0:1;U.a+=(tg-U.a)*Math.min(1,dt*1.2);U.door.position.y=1.75+U.a*2.2;if(U.a<.85){U.blk[0]=65.6;U.blk[1]=66.4;U.blk[2]=-1;U.blk[3]=1;if(cw&&F.p.x>65.6&&F.p.x<66.4&&Math.abs(F.p.z)<1&&F.p.y<2.8)F.p.x=F.p.x<66?65.59:66.41;}else U.blk[0]=U.blk[1]=U.blk[2]=U.blk[3]=0;}if(CMD.cut){CMD.cut.inv.value.copy(root.matrixWorld).invert();CMD.cut.on.value=S.ex>.01?0:1;}if(CMD.ancCut){CMD.ancCut.inv.value.copy(root.matrixWorld).invert();CMD.ancCut.on.value=S.ex>.01?0:1;if(CMD.ancG)CMD.ancG.visible=!(S.ex>.01);}const now=performance.now(),k=Math.min(1,dt*7);if(MLAMP.step)MLAMP.step(dt);
  /* portas: abrem com o visitante perto, fecham devagar quando ele se afasta */
- let tipS='';if(S.walk==='ponte'){CMD.doors.forEach(d=>{const r=Math.hypot(F.p.x-d.c.x,F.p.z-d.c.z);if(d.h){const tg=r<1.55?d.open:(r>2.3?0:null);if(tg!==null)d.a+=(tg-d.a)*Math.min(1,dt*(tg?4:2.2));d.h.rotation.y=d.a;}});}
+ let tipS='';if(S.walk==='ponte'){CMD.doors.forEach(d=>{const r=Math.hypot(F.p.x-d.c.x,F.p.z-d.c.z);if(d.h){if(d.force&&(r>5||Math.abs(F.p.y-d.c.y)>1.5))d.force=false;const tg=d.force||r<.9?d.open:(r>1.4?0:null);if(tg!==null)d.a+=(tg-d.a)*Math.min(1,dt*(tg?4:2.2));d.h.rotation.y=d.a;}});}
  else CMD.doors.forEach(d=>{if(d.h&&d.a){d.a+=(0-d.a)*k;d.h.rotation.y=d.a;}});
  if(CMD.lad)tipS=ladFrame(dt,cw,zk)||tipS;
  hudDoorStep(dt);
