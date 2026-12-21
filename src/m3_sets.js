@@ -69,6 +69,12 @@ function triMat(map,sc,o){const m=new T.MeshStandardMaterial(Object.assign({map:
   .replace('#include <map_fragment>','vec3 an=pow(abs(normalize(vON)),vec3(6.));an/=(an.x+an.y+an.z+1e-4);vec4 tc=texture2D(map,vOP.zy*'+sc.toFixed(3)+')*an.x+texture2D(map,vec2(vOP.x,vOP.z)*'+sc.toFixed(3)+')*an.y+texture2D(map,vOP.xy*'+sc.toFixed(3)+')*an.z;diffuseColor*=tc;');};
  m.customProgramCacheKey=()=>'tri'+sc;return m;}
 /* painel do relógio: baixo-relevo em madeira (duas figuras aladas ladeando o relógio, arco, grinaldas), desenhado por código */
+/* mapa normal a partir da luminância de uma textura de tela (relevo raso: claro = saliente) */
+function clkNormal(t,str){const src=t.image,w=src.width,h=src.height,d=src.getContext('2d').getImageData(0,0,w,h).data,H=new Float32Array(w*h);
+ for(let i=0;i<w*h;i++)H[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)/255;
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d'),o=cx.createImageData(w,h),q=o.data,at=(x,y)=>H[((y+h)%h)*w+((x+w)%w)];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(at(x+1,y)-at(x-1,y))*str,dy=(at(x,y+1)-at(x,y-1))*str,l=Math.hypot(dx,dy,1),k=(y*w+x)*4;q[k]=(-dx/l*.5+.5)*255;q[k+1]=(dy/l*.5+.5)*255;q[k+2]=(1/l*.5+.5)*255;q[k+3]=255;}
+ cx.putImageData(o,0,0);const n=new T.CanvasTexture(cv);n.wrapS=t.wrapS;n.wrapT=t.wrapT;n.repeat.copy(t.repeat);return n;}
 function clockPanelT(){return ctex(512,832,(c,w,h)=>{
  const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#8a5427');g.addColorStop(.5,'#b57a3c');g.addColorStop(1,'#8a5427');c.fillStyle=g;c.fillRect(0,0,w,h);
  for(let i=0;i<500;i++){c.fillStyle=(Math.random()<.5?'rgba(45,22,6,':'rgba(240,195,125,')+(Math.random()*.14)+')';c.fillRect(Math.random()*w,0,.6+Math.random()*1.6,h);}
@@ -93,10 +99,12 @@ function clockPanelT(){return ctex(512,832,(c,w,h)=>{
   c.strokeStyle='rgba(250,215,150,.6)';c.lineWidth=2;for(let k=-14;k<=40;k+=11){c.beginPath();c.moveTo(k,372);c.bezierCurveTo(k-4,470,k-8,560,k-2,632);c.stroke();}
   c.strokeStyle='#7a4a22';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(-8,400);c.quadraticCurveTo(-40,360,-52,300);c.stroke();/* braço erguido */
   c.restore();};
- fig(168,1);fig(344,-1);
+ /* as figuras ficam só no relevo em volume (abaixo); aqui, o fundo rebaixado do painel com veios */
+ c.fillStyle='rgba(60,32,12,.18)';c.fillRect(124,264,264,402);
  /* palma no alto e coroa embaixo */
  c.strokeStyle='#e0b472';c.lineWidth=3;c.beginPath();c.moveTo(150,290);c.quadraticCurveTo(256,250,360,290);c.stroke();for(let i=0;i<9;i++){const x=170+i*20;c.beginPath();c.moveTo(x,282-Math.sin(i/8*PI)*18);c.lineTo(x-6,300-Math.sin(i/8*PI)*18);c.stroke();}
- c.strokeStyle='#6a3e1a';c.lineWidth=12;c.beginPath();c.arc(342,620,36,0,7);c.stroke();c.strokeStyle='#e0b472';c.lineWidth=2;c.beginPath();c.arc(342,620,36,0,7);c.stroke();
+ /* coroa de louros ao pé do pedestal, como na foto de 1911 */
+ for(let i=0;i<16;i++){const a=i/16*PI*2;c.fillStyle=i%2?'#7a4a22':'#9a6330';c.beginPath();c.ellipse(318+30*Math.cos(a),628+18*Math.sin(a),9,4,a+PI/2,0,7);c.fill();}
  /* pedestal do relógio */
  c.fillStyle='#6e4020';c.fillRect(236,470,40,150);c.fillStyle='#d6a45e';c.fillRect(226,612,60,12);
  /* grinaldas laterais */
@@ -115,7 +123,7 @@ function clockDraw(){const c=CLK.ctx,w=256,d=new Date(),sec=d.getSeconds()+d.get
  for(let i=0;i<12;i++){const a=i*PI/6-PI/2;c.save();c.translate(128+80*Math.cos(a),128+80*Math.sin(a));c.rotate(a+PI/2);c.fillText(R[i],0,0);c.restore();}
  for(let i=0;i<60;i++){const a=i*PI/30,l=i%5?4:9;c.strokeStyle='#2a2216';c.lineWidth=i%5?1:2;c.beginPath();c.moveTo(128+100*Math.cos(a),128+100*Math.sin(a));c.lineTo(128+(100-l)*Math.cos(a),128+(100-l)*Math.sin(a));c.stroke();}
  const hand=(ang,len,wd,col)=>{c.strokeStyle=col;c.lineWidth=wd;c.lineCap='round';c.beginPath();c.moveTo(128-len*.16*Math.sin(ang),128+len*.16*Math.cos(ang));c.lineTo(128+len*Math.sin(ang),128-len*Math.cos(ang));c.stroke();};
- hand(hr*PI/6,56,7,'#1a1409');hand(mi*PI/30,82,5,'#1a1409');hand(sec*PI/30,90,2,'#9b1c1c');c.fillStyle='#1a1409';c.beginPath();c.arc(128,128,6,0,7);c.fill();CLK.tex.needsUpdate=true;}
+ hand(hr*PI/6,56,7,'#1a1409');hand(mi*PI/30,82,5,'#1a1409');c.fillStyle='#1a1409';c.beginPath();c.arc(128,128,6,0,7);c.fill();CLK.tex.needsUpdate=true;}
 
 
 const oakH=panelTex('#b8884e','#7a5228','#d6aa6c'),tileW=ctex(64,64,(c,w,h)=>{c.fillStyle='#f0ece2';c.fillRect(0,0,w,h);c.fillStyle='#161412';c.beginPath();c.moveTo(32,18);c.lineTo(46,32);c.lineTo(32,46);c.lineTo(18,32);c.fill();c.strokeStyle='rgba(60,50,40,.22)';c.strokeRect(0,0,w,h);});
@@ -132,12 +140,12 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
  for(let i=0;i<9;i++){const h=(i+1)*.178;box(.5,h,5,tread,1-(i+.5)*.5,h*.5,0,g);box(.5,.014,5.02,marble,1-(i+.5)*.5,h+.007,0,g);box(.05,.022,5.04,brs,1-i*.5-.03,h+.012,0,g);[-3.6,3.6].forEach(z=>{const y=1.6+h;box(.5,.22,1.8,tread,-3.5+(i+.5)*.5,y-.11,z,g);box(.5,.014,1.82,marble,-3.5+(i+.5)*.5,y+.007,z,g);box(.05,.022,1.84,brs,-3.5+i*.5+.03,y+.012,z,g);});}
  box(2,1.6,9,tread,-4.5,.8,0,g);[-1,1].forEach(s=>{const st=box(4.9,.5,.1,oakS,-1.25,2.2,s*2.72,g);st.rotation.z=.34;const s2=box(4.9,.5,.1,oakS,-1.25,2.2,s*4.5,g);s2.rotation.z=.34;});
  [[-6.75,0,2.5,18],[6.25,0,3.5,18],[-.5,6.8,10,4.4],[-.5,-6.8,10,4.4],[2.75,3.6,3.5,2],[2.75,-3.6,3.5,2]].forEach(r=>box(r[2],.25,r[3],oakS,r[0],3.075,r[1],g));
- const pn=part(new T.Mesh(new T.PlaneGeometry(2.6,4.2),new T.MeshStandardMaterial({map:clockPanelT(),roughness:.55})),'relogio');pn.position.set(-5.47,3.75,0);pn.rotation.y=PI/2;g.add(pn);{const cf=new T.Mesh(new T.CircleGeometry(.52,40),new T.MeshStandardMaterial({map:clockFace(),roughness:.35,emissive:0x2a2418,emissiveMap:CLK.tex,emissiveIntensity:.5}));cf.position.set(-5.44,4.07,0);cf.rotation.y=PI/2;part(cf,'relogio');g.add(cf);}wall(9,6.3,mT(oakH,6,2),-5.49,3.15,0,PI/2,g);
+ const pn=part(new T.Mesh(new T.PlaneGeometry(2.6,4.2),(()=>{const t=clockPanelT();return new T.MeshStandardMaterial({map:t,normalMap:clkNormal(t,3),normalScale:new T.Vector2(.8,.8),roughness:.55});})()),'relogio');pn.position.set(-5.47,3.75,0);pn.rotation.y=PI/2;g.add(pn);{const cf=new T.Mesh(new T.CircleGeometry(.52,40),new T.MeshStandardMaterial({map:clockFace(),roughness:.35,emissive:0x2a2418,emissiveMap:CLK.tex,emissiveIntensity:.5}));cf.position.set(-5.44,4.07,0);cf.rotation.y=PI/2;part(cf,'relogio');g.add(cf);}wall(9,6.3,mT(oakH,6,2),-5.49,3.15,0,PI/2,g);
  /* “Honour and Glory Crowning Time”: entalhe em relevo, em carvalho, em volta do relógio. À esquerda a Honra, com um livro;
     à direita a Glória, erguendo uma coroa de louros para o mostrador. Figuras simplificadas em baixo-relevo (silhuetas extrudadas),
     pilastras caneluradas e arco moldurado; reconstrução aproximada, não cópia da peça original. */
- {const cg=G();cg.position.set(-5.465,0,0);cg.rotation.y=PI/2;const ok=new T.MeshStandardMaterial({map:woodGrainT('#8e5a2c'),roughness:.48,metalness:.05});ok.map.repeat.set(3,3);
-  const okD=new T.MeshStandardMaterial({map:ok.map,color:0xb08a66,roughness:.5});
+ {const cg=G();cg.position.set(-5.465,0,0);cg.rotation.y=PI/2;const ok=new T.MeshStandardMaterial({map:woodGrainT('#a2703f'),roughness:.48,metalness:.05});ok.map.repeat.set(3,3);ok.normalMap=clkNormal(ok.map,2.2);ok.normalScale=new T.Vector2(.5,.5);
+  const okD=new T.MeshStandardMaterial({map:ok.map,normalMap:ok.normalMap,normalScale:ok.normalScale,color:0xb08a66,roughness:.5});
   const ex=(sh,d,bev)=>new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:2,curveSegments:10});
   /* figura sentada, voltada para a direita (x+), base em (0,0), cerca de 1 m de altura */
   const fig=glory=>{const s=new T.Shape();s.moveTo(-.26,0);s.lineTo(.44,0);s.quadraticCurveTo(.47,.2,.36,.36);s.lineTo(.3,.46);
