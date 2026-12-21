@@ -402,7 +402,7 @@ function pianoCam(){const a=PNO.cur;if(!a)return;a.updateMatrixWorld(true);
  const dz=portrait?Math.max(1.75,pianoKeysWidth/(2*keyboardFill*Math.tan(fov*PI/360)*Math.max(.2,cam.aspect))):mobile?Math.max(1.15,1.7/(2*Math.tan(fov*PI/360)*cam.aspect)):.72;
  const ey=portrait?1.36:1.28,eye=a.localToWorld(new T.Vector3(0,ey,.235+dz)),fr=new T.Vector3(0,0,1).transformDirection(a.matrixWorld);
  F.p.set(eye.x,eye.y-1.62,eye.z);F.ys=F.p.y;F.yaw=Math.atan2(fr.x,fr.z);F.pitch=Math.atan2(.76-ey,dz);F.fovT=fov;}
- function pianoEnter(a){if(!a||S.pianoLock)return;PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
+ function pianoEnter(a){if(!a||S.pianoLock)return;if(typeof waitArm==='function')waitArm();PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
  if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');trkUI();}
 function pianoExit(quiet,keep){if(!S.pianoLock)return;if(!keep)pianoSongStop();PNO.acts.clear();S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
  if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
@@ -436,7 +436,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
  body.zen.zenAct #zenB:hover,body.zen.zenAct #zenB:focus-visible{opacity:.92;background:rgba(12,20,36,.5);border-color:rgba(255,255,255,.42)}
  @media (hover:none){body.zen.zenAct #zenB{opacity:.6}}
  /* botão de moldura (Wallpaper) com o mesmo acabamento 3D dos botões escuros da coluna */
- #bZen{background:radial-gradient(circle at 35% 28%,#46597a 0%,#1f2e49 48%,#0a1220 100%);border-color:rgba(170,205,240,.5);color:#eaf3ff;box-shadow:inset 0 1px 0 rgba(200,225,255,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:transform .15s ease,filter .2s ease}
+ #bZen{background:#0f1b2d;border-color:rgba(241,238,230,.18);color:#f1eee6;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .15s ease,filter .2s ease}
  #bZen:hover{filter:brightness(1.12)}#bZen:active{transform:scale(.94)}
  #side{left:calc(14px + env(safe-area-inset-left,0px))}@media (max-width:899px){#side{left:auto;right:env(safe-area-inset-right,0px)}}
  /* computador com janela baixa: a coluna desliza (mesma técnica do celular; a largura extra transparente deixa os painéis dos botões abrirem sem corte) */

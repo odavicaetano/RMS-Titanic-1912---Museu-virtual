@@ -452,22 +452,26 @@ function musicPanel(kind,sel){
   const ease={duration:410,easing:'cubic-bezier(.23,.95,.32,1.13)'};
   const bg=u.firstElementChild;
   bg.resizeMotion?.cancel();
-  const sx=from.width/to.width,sy=from.height/to.height;
-  const scale=(x,y)=>'scale('+x+','+y+')';
-  const bounce=Math.max(-.035,Math.min(.035,(1-sy)*.11));
+  /* a moldura parte do tamanho visível (também no meio de outra animação), passa um pouco do novo tamanho, comprime de leve e
+     assenta. Anima as bordas da moldura, não uma escala: cantos e contorno não se deformam e o conteúdo não estica. */
+  const d={top:from.top-to.top,left:from.left-to.left,right:to.right-from.right,bottom:to.bottom-from.bottom};
+  const at=f=>{const o={};for(const k in d)o[k]=(d[k]*f).toFixed(1)+'px';return o;};
+  const big=Math.max(Math.abs(d.top),Math.abs(d.left),Math.abs(d.right),Math.abs(d.bottom))||1,over=-Math.min(.06,8/big);
   bg.resizeMotion=bg.animate([
-   {transform:scale(sx,sy),easing:'cubic-bezier(.25,.68,.3,1)'},
-   {offset:.59,transform:scale(.991,1+bounce),easing:'ease-in-out'},
-   {offset:.83,transform:scale(1.004,1-bounce*.32),easing:'ease-out'},
-   {transform:scale(1,1)}
-  ],{duration:445});
+   {...at(1),easing:'cubic-bezier(.25,.68,.3,1)'},
+   {offset:.58,...at(over),easing:'ease-in-out'},
+   {offset:.82,...at(-over*.35),easing:'ease-out'},
+   {...at(0)}
+  ],{duration:460});
   for(const el of Array.from(u.children).slice(1)){
    if(!el.offsetHeight)continue;
    const prev=before.find(([node])=>node===el);
    const dy=prev&&prev[1]?prev[1]-el.getBoundingClientRect().top:7;
    el.moveAnimation?.cancel();
    if(dy&&!el.querySelector('[aria-expanded="true"]')){
-    el.moveAnimation=el.animate([{transform:'translateY('+dy+'px)',opacity:prev&&prev[1]?1:0},{transform:'none',opacity:1}],ease);
+    /* linhas que já existiam deslizam no mesmo compasso da moldura (nenhum texto escapa da borda); as novas surgem com um leve fade */
+    el.moveAnimation=prev&&prev[1]?el.animate([{transform:'translateY('+dy+'px)',easing:'cubic-bezier(.25,.68,.3,1)'},{offset:.58,transform:'translateY('+(dy*over).toFixed(1)+'px)',easing:'ease-in-out'},{offset:.82,transform:'translateY('+(-dy*over*.35).toFixed(1)+'px)',easing:'ease-out'},{transform:'none'}],{duration:460})
+     :el.animate([{transform:'translateY('+dy+'px)',opacity:0},{transform:'none',opacity:1}],ease);
    }
   }
  }

@@ -252,6 +252,16 @@ const catalog={
   "Volver",
   "Ar ais"
  ],
+ "Este ambiente não abriu.": [
+  "This area did not open.",
+  "Este espacio no se abrió.",
+  "Níor osclaíodh an limistéar seo."
+ ],
+ "Tentar de novo": [
+  "Try again",
+  "Intentar de nuevo",
+  "Bain triail eile as"
+ ],
  "Categorias": [
   "Categories",
   "Categorías",

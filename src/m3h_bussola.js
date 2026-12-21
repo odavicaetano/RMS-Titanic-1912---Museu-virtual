@@ -48,27 +48,50 @@ function kelvinMeasure(group){
  const x=post.length>8?post[Math.floor(post.length/2)]:lip+(front-lip)*.63;
  return {lip,y,x,end:Math.max(lip+.16,x-.52)};
 }
+/* triângulos do modelo na região da escada e da bitácula, no referencial do pai de G_super. Os raios verticais da caminhada e do
+   acabamento da bitácula são testados só contra eles: percorrer a superestrutura inteira a cada raio travava a 1ª visita à ponte
+   por cerca de 11 s. Mesmas regras do Raycaster do three.js: face de cada material, grupos de materiais, instâncias e camada 0. */
+function kelvinTris(group,y0){
+ const inv=group.parent.matrixWorld.clone().invert(),box=new T.Box3(V(3.5,y0-3.3,-.7),V(10.5,y0+2.8,.7)),P=[],O=[],Sd=[],L0=new T.Layers();
+ const a=V(),b=V(),c=V(),tb=new T.Box3(),mat=new T.Matrix4(),im=new T.Matrix4();
+ group.traverse(m=>{if(!m.isMesh||!m.layers.test(L0))return;const geo=m.geometry,p=geo&&geo.attributes.position;if(!p)return;const ix=geo.index?geo.index.array:null,n=ix?ix.length:p.count;
+  const mats=Array.isArray(m.material)?m.material:null,side=i=>{if(!mats)return m.material?m.material.side:undefined;for(const q of geo.groups)if(i>=q.start&&i<q.start+q.count)return mats[q.materialIndex]?mats[q.materialIndex].side:undefined;return undefined;};
+  if(!geo.boundingBox)geo.computeBoundingBox();
+  for(let k=0,kn=m.isInstancedMesh?m.count:1;k<kn;k++){mat.multiplyMatrices(inv,m.matrixWorld);if(m.isInstancedMesh){m.getMatrixAt(k,im);mat.multiply(im);}
+   if(!tb.copy(geo.boundingBox).applyMatrix4(mat).intersectsBox(box))continue;const flip=mat.determinant()<0;
+   for(let i=0;i+2<n;i+=3){a.fromBufferAttribute(p,ix?ix[i]:i).applyMatrix4(mat);b.fromBufferAttribute(p,ix?ix[i+1]:i+1).applyMatrix4(mat);c.fromBufferAttribute(p,ix?ix[i+2]:i+2).applyMatrix4(mat);
+    tb.makeEmpty().expandByPoint(a).expandByPoint(b).expandByPoint(c);if(!tb.intersectsBox(box))continue;const sd=side(i);if(sd===undefined)continue;
+    if(flip)P.push(a.x,a.y,a.z,c.x,c.y,c.z,b.x,b.y,b.z);else P.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);O.push(m);Sd.push(sd);}}});
+ return {P:new Float32Array(P),O,Sd,s:group.parent.matrixWorld.getMaxScaleOnAxis()};}
+let _kS=null;
+/* pontos atingidos por um raio que desce em (x,z) a partir da altura y, do mais alto para o mais baixo; far em unidades do mundo */
+function kelvinDown(K,x,y,z,far,dbl){const W=_kS||(_kS={r:new T.Ray(),a:V(),b:V(),c:V(),p:V()}),_kR=W.r,_kA=W.a,_kB=W.b,_kC=W.c,_kP=W.p,P=K.P,hs=[];_kR.origin.set(x,y,z);_kR.direction.set(0,-1,0);
+ for(let i=0,t=0;i<P.length;i+=9,t++){if(x<Math.min(P[i],P[i+3],P[i+6])||x>Math.max(P[i],P[i+3],P[i+6])||z<Math.min(P[i+2],P[i+5],P[i+8])||z>Math.max(P[i+2],P[i+5],P[i+8]))continue;
+  _kA.set(P[i],P[i+1],P[i+2]);_kB.set(P[i+3],P[i+4],P[i+5]);_kC.set(P[i+6],P[i+7],P[i+8]);const sd=dbl?T.DoubleSide:K.Sd[t];
+  const h=sd===T.BackSide?_kR.intersectTriangle(_kC,_kB,_kA,true,_kP):_kR.intersectTriangle(_kA,_kB,_kC,sd!==T.DoubleSide,_kP);if(!h)continue;
+  const d=(y-h.y)*K.s;if(d<0||d>far)continue;hs.push({y:h.y,o:K.O[t]});}
+ return hs.sort((p,q)=>q.y-p.y);}
 function kelvinInit(){
  if(KELVIN.floor)return;
  const group=root.getObjectByName('G_super');
  if(!group)return;
  const floor=KELVIN.floor=kelvinMeasure(group);
  /* perfil dos degraus do próprio modelo (raios de cima para baixo no centro da escada): a caminhada segue os degraus, não uma rampa */
- try{const ms=[],sd=new Map();group.traverse(o=>{if(o.isMesh)ms.push(o);});ms.forEach(o=>(Array.isArray(o.material)?o.material:[o.material]).forEach(q=>{sd.set(q,q.side);q.side=T.DoubleSide;}));
-  group.parent.updateMatrixWorld(true);const pm=group.parent.matrixWorld,inv=pm.clone().invert(),rc=new T.Raycaster(),dn=V(0,-1,0).transformDirection(pm),prof=[];
-  for(let x=3.9;x<=floor.lip+.001;x+=.02){let best=-1;for(const z of [-.2,0,.2]){rc.set(V(x,floor.y+1,z).applyMatrix4(pm),dn);rc.far=3.5;for(const h of rc.intersectObjects(ms,false)){const y=h.point.clone().applyMatrix4(inv).y;if(y<floor.y+.12){best=Math.max(best,y);break;}}}prof.push(best);}
-  sd.forEach((v,q)=>q.side=v);if(prof.filter(y=>y>29).length>prof.length*.8)floor.prof=prof;}catch(e){}
+ let K=null;try{group.parent.updateMatrixWorld(true);K=kelvinTris(group,floor.y);}catch(e){}
+ try{const prof=[];if(!K)throw 0;
+  for(let x=3.9;x<=floor.lip+.001;x+=.02){let best=-1;for(const z of [-.2,0,.2]){const h=kelvinDown(K,x,floor.y+1,z,3.5,true).find(q=>q.y<floor.y+.12);if(h)best=Math.max(best,h.y);}prof.push(best);}
+  if(prof.filter(y=>y>29).length>prof.length*.8)floor.prof=prof;}catch(e){}
  /* acabamento da bitácula do modelo: o latão (material próprio do latão da superestrutura) ganha brilho de metal polido, sem
     escurecer na falta de mapa de ambiente; as esferas compensadoras seguem vermelha (BB) e verde (BE), como nas Kelvin da época.
     Sobre o capitel fica a alidade: anel de azimute graduado com pínula de fenda à ré, pínula de fio à vante e prisma,
     que gira com a mira do painel */
- try{group.updateMatrixWorld(true);const pm=group.parent.matrixWorld,inv=pm.clone().invert(),ms=[];group.traverse(o=>{if(o.isMesh)ms.push(o);});
-  const rc=new T.Raycaster(),dn=V(0,-1,0).transformDirection(pm);let top=null,bx=0,ped=null;
+ try{if(!K)throw 0;group.updateMatrixWorld(true);const pm=group.parent.matrixWorld,inv=pm.clone().invert(),ms=[];group.traverse(o=>{if(o.isMesh)ms.push(o);});
+  let top=null,bx=0,ped=null;
   /* pedestal da bitácula: a coluna de madeira apoiada no piso da plataforma */
   for(const o of ms){const bb=new T.Box3().setFromObject(o).applyMatrix4(inv),sz=bb.getSize(V());if(sz.x>.3&&sz.x<.7&&sz.z>.3&&sz.z<.7&&sz.y>.8&&sz.y<1.3&&Math.abs(bb.min.y-floor.y)<.1&&bb.min.x>floor.lip&&(!ped||sz.y>ped.s))ped={x:(bb.min.x+bb.max.x)/2,s:sz.y};}
   const xa=ped?ped.x-.25:floor.lip+.4,xb=ped?ped.x+.25:floor.lip+2.6;
-  for(let x=xa;x<xb;x+=.01){rc.set(V(x,floor.y+2.4,0).applyMatrix4(pm),dn);const h=rc.intersectObjects(ms,false)[0];if(!h)continue;const y=h.point.clone().applyMatrix4(inv).y;if(y>floor.y+.9&&y<floor.y+1.6&&(!top||y>top.y+.001)){top={y,o:h.object};bx=x;}}
-  if(top){let x0=bx,x1=bx;for(let x=bx;x<bx+.3;x+=.01){rc.set(V(x,floor.y+2.4,0).applyMatrix4(pm),dn);const h=rc.intersectObjects(ms,false)[0];if(h&&h.point.clone().applyMatrix4(inv).y>top.y-.004)x1=x;}
+  for(let x=xa;x<xb;x+=.01){const h=kelvinDown(K,x,floor.y+2.4,0,Infinity)[0];if(!h)continue;const y=h.y;if(y>floor.y+.9&&y<floor.y+1.6&&(!top||y>top.y+.001)){top={y,o:h.o};bx=x;}}
+  if(top){let x0=bx,x1=bx;for(let x=bx;x<bx+.3;x+=.01){const h=kelvinDown(K,x,floor.y+2.4,0,Infinity)[0];if(h&&h.y>top.y-.004)x1=x;}
    const cx=ped?ped.x:(x0+x1)/2,b=top.o.material;if(b&&!Array.isArray(b)&&b.isMeshStandardMaterial&&!b.map){b.color.setHex(0xa77d2c);b.metalness=.38;b.roughness=.36;b.needsUpdate=true;}
    const brass=new T.MeshStandardMaterial({color:0xb48a3a,metalness:.4,roughness:.32}),dark=new T.MeshStandardMaterial({color:0x2b2218,metalness:.2,roughness:.55}),
     glass=new T.MeshStandardMaterial({color:0xbcd2de,metalness:.1,roughness:.05,transparent:true,opacity:.35,depthWrite:false});
