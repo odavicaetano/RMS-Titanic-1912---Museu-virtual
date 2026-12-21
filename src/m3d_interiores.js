@@ -14,14 +14,17 @@ const linoTile=ctex(256,256,(c,w,h)=>{c.fillStyle='#e9e1cc';c.fillRect(0,0,w,h);
 function floorOver(g,w,d,x,z,tex,r){const t=tex.clone();t.needsUpdate=true;t.repeat.set(w/(r||1.2),d/(r||1.2));const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map:t,roughness:.55}));m.rotation.x=-PI/2;m.position.set(x,.004,z);g.add(m);return m;}
 /* louça e copos em instâncias (uma chamada de desenho por tipo de peça) */
 function tableware(g,places,opt){opt=opt||{};const m4=new T.Matrix4(),n=places.length;
- const pl=new T.InstancedMesh(new T.CylinderGeometry(.12,.1,.015,16),new T.MeshStandardMaterial({color:0xfbfaf4,roughness:.25}),n);
+ const pl=new T.InstancedMesh(new T.LatheGeometry([[0,-.006],[.07,-.006],[.084,0],[.118,.012],[.122,.013],[.116,.007],[.075,-.008],[0,-.008]].map(q=>new T.Vector2(q[0],q[1])),24),new T.MeshStandardMaterial({color:0xfbfaf4,roughness:.25,side:DS}),n);
  const rim=opt.rim?new T.InstancedMesh(new T.TorusGeometry(.1,.0035,4,24),new T.MeshStandardMaterial({color:0xc9a24a,metalness:.8,roughness:.3}),n):null;
  const gl=opt.glass?new T.InstancedMesh(new T.LatheGeometry([[0,0],[.03,0],[.004,.01],[.004,.08],[.035,.1],[.04,.16],[0,.16]].map(q=>new T.Vector2(q[0],q[1])),10),new T.MeshStandardMaterial({color:0xdfeaf0,transparent:true,opacity:.45,roughness:.05}),n):null;
- const cup=opt.cup?new T.InstancedMesh(new T.CylinderGeometry(.045,.04,.09,10),new T.MeshStandardMaterial({color:0xf4f2ea,roughness:.3}),n):null;
+ const cup=opt.cup?new T.InstancedMesh(mqMerge([[new T.LatheGeometry([[0,-.041],[.034,-.041],[.038,.043],[.041,.045],[.044,.042],[.041,-.045],[0,-.045]].map(q=>new T.Vector2(q[0],q[1])),18)],[new T.TorusGeometry(.024,.005,6,12,PI*1.1),.041,0,0,0,0,-PI*.55]]),new T.MeshStandardMaterial({color:0xf4f2ea,roughness:.3,side:DS}),n):null;
  const y=opt.y||.8,q=new T.Quaternion(),e=new T.Euler(PI/2,0,0),sc=new T.Vector3(1,1,1),v=new T.Vector3();
  places.forEach((p,i)=>{m4.makeTranslation(p[0],y+.008,p[1]);pl.setMatrixAt(i,m4);if(rim){q.setFromEuler(e);m4.compose(v.set(p[0],y+.017,p[1]),q,sc);rim.setMatrixAt(i,m4);}
   const gx=p[0]+(p[2]||0)*.17,gz=p[1]+(p[3]||0)*.17;if(gl){m4.makeTranslation(gx,y,gz);gl.setMatrixAt(i,m4);}if(cup){m4.makeTranslation(gx,y+.045,gz);cup.setMatrixAt(i,m4);}});
- [pl,rim,gl,cup].forEach(o=>{if(o)g.add(o);});}
+ /* talheres: garfo à esquerda, faca e colher à direita de quem se senta */
+ const ct=new T.InstancedMesh(mqMerge([[mqB(.008,.004,.12),.155,.003,-.03],[mqB(.024,.004,.016),.155,.004,.03],...[-.009,-.003,.003,.009].map(o=>[mqB(.003,.003,.045),.155+o,.005,.055]),[mqB(.012,.005,.09),-.152,.003,-.055],[mqB(.017,.002,.12),-.152,.004,.045],[mqB(.007,.004,.13),-.182,.003,-.03],[new T.SphereGeometry(.017,8,5,0,PI*2,0,PI/2),-.182,.001,.05]]),new T.MeshStandardMaterial({color:0xd4d6d8,metalness:.75,roughness:.3}),n),up=new T.Vector3(0,1,0);
+ places.forEach((p,i)=>{const a=p[2]||0,b=p[3]||0,f=Math.abs(a)>.5?[a-b,a+b]:[0,b];q.setFromAxisAngle(up,Math.atan2(f[0],f[1]));m4.compose(v.set(p[0],y,p[1]),q,sc);ct.setMatrixAt(i,m4);});
+ [pl,rim,gl,cup,ct].forEach(o=>{if(o)g.add(o);});}
 /* ---- salões de jantar ---- */
 enrich('jantar',g=>{
  /* 1ª classe (convés D): forro jacobino em relevo, piso de linóleo em ladrilhos, louça de borda dourada, copos e aparadores */
@@ -29,9 +32,9 @@ enrich('jantar',g=>{
  const p1=[];for(let x=-5;x<=5;x+=2.5)for(let z=-3.4;z<=3.4;z+=2.27){p1.push([x-.33,z,.6,-.6],[x+.33,z,-.6,.6],[x,z-.32,.6,.6],[x,z+.32,-.6,-.6]);}tableware(g,p1,{rim:true,glass:true,y:.79});
  [-6.5,6.5].forEach(x=>{const a=G();a.position.set(x,0,0);pc(a,bx(.55,.9,2.4),km(0xe9e6de),0,.45,0);pc(a,bx(.6,.05,2.45),km(0x6e2f1c),0,.92,0);pc(a,bx(.02,.6,2.2),km(0xd8d2c2),x<0?.28:-.28,.45,0);g.add(a);});
  /* 2ª classe (convés D, a ré): louça simples nas mesas compridas */
- const p2=[];[-2.4,0,2.4].forEach(z=>{for(let x=-4;x<=4;x+=.8)p2.push([x,13+z-.24,0,-.8],[x,13+z+.24,0,.8]);});tableware(g,p2,{cup:true,y:.79});
+ const p2=[];[-2.4,0,2.4].forEach(z=>{for(let x=-4;x<=4;x+=.8)p2.push([x,13+z-.24,-.45,.7],[x,13+z+.24,.45,-.7]);});tableware(g,p2,{cup:true,y:.79});
  /* 3ª classe (convés F): pratos e canecas esmaltadas, sem toalha */
- const p3=[];[-2.5,0,2.5].forEach(z=>{for(let x=-4.4;x<=4.4;x+=.62)p3.push([x,24+z-.2,0,-.9],[x,24+z+.2,0,.9]);});tableware(g,p3,{cup:true,y:.79});});
+ const p3=[];[-2.5,0,2.5].forEach(z=>{for(let x=-4.4;x<=4.4;x+=.62)p3.push([x,24+z-.2,-.45,.62],[x,24+z+.2,.45,-.62]);});tableware(g,p3,{cup:true,y:.79});});
 /* ---- sala de recepção (convés D): ao pé da Grande Escadaria, antes do salão de jantar ---- */
 /* ---- Sala de recepção da 1ª classe (convés D), ao pé da Grande Escadaria de vante.
    Configuração segundo as plantas do Titanic e as descrições do salão: a escadaria descia do convés C em dois lances laterais
@@ -324,7 +327,7 @@ enrich('cabines',g=>{const lb=(x,y,z,ry,n)=>{for(let i=0;i<n;i++){const a=G();a.
  [.45,1.35].forEach(y=>{const m=new T.Mesh(new T.PlaneGeometry(.7,.75),ct);m.position.set(-1.05,y+.55,6.58);g.add(m);pc(g,bx(2,.02,.02),mBrass,-.45,y+.93,6.58);});
  port(-.3,1.6,8.28,PI);pc(g,bx(.38,.03,.6),km(0x6e2f1c),-1.3,1.955,7.4);lb(-1.3,2.0,7.4,PI/2,2);
  /* 3ª classe: coletes numa prateleira alta */
- pc(g,bx(.9,.03,.36),km(0xdcdcd6),0,2.0,11.6);lb(0,2.05,11.6,0,3);});
+ pc(g,bx(.9,.03,.3),km(0xe6e2d6),.9,1.98,11.57);lb(.9,2.03,11.57,0,2);});
 /* ---- biblioteca da 2ª classe (convés C): cortinas de seda presas nas laterais das janelas, com bandô ---- */
 enrich('biblioteca',g=>{const d=9,cm=new T.MeshStandardMaterial({map:ctex(64,128,(c,W,H)=>{c.fillStyle='#7d8a5e';c.fillRect(0,0,W,H);for(let x=0;x<W;x+=10){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,0,3,H);c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x+5,0,3,H);}}),side:DS,roughness:.6});
  [-3.5,0,3.5].forEach(x=>[[d/2-.06,PI],[-d/2+.06,0]].forEach(([z,ry])=>{[-1,1].forEach(sd=>{const m=new T.Mesh(new T.PlaneGeometry(.38,2.1),cm);m.position.set(x+sd*.78,1.72,z);m.rotation.y=ry;g.add(m);});

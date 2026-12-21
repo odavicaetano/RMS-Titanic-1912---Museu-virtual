@@ -6,6 +6,8 @@ const tileT=ctex(64,64,(c,w,h)=>{c.fillStyle='#e6dcc3';c.fillRect(0,0,w,h);c.fil
 const carpetT=ctex(64,64,(c,w,h)=>{c.fillStyle='#7a1f28';c.fillRect(0,0,w,h);c.strokeStyle='#b88a3a';c.lineWidth=2;c.beginPath();c.arc(32,32,14,0,7);c.stroke();c.fillStyle='#b88a3a';c.fillRect(0,0,4,4);c.fillRect(60,60,4,4);});
 const linoT=ctex(64,64,(c,w,h)=>{c.fillStyle='#b9a27a';c.fillRect(0,0,w,h);c.fillStyle='#8c7550';c.fillRect(0,0,32,32);c.fillRect(32,32,32,32);});
 const blueT=ctex(64,64,(c,w,h)=>{c.fillStyle='#2c4f7a';c.fillRect(0,0,w,h);c.fillStyle='#c9a85a';c.fillRect(28,28,8,8);c.strokeStyle='#a33';c.strokeRect(8,8,48,48);});
+/* 3ª classe: cor lisa (o detalhe vem da geometria, no módulo 3i) */
+const pine3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#e3dfd3';c.fillRect(0,0,w,h);}),oak3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#7d5630';c.fillRect(0,0,w,h);}),salm3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#b9806c';c.fillRect(0,0,w,h);});
 const redFlT=ctex(32,32,(c,w,h)=>{c.fillStyle='#7c4638';c.fillRect(0,0,w,h);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,0,w,1);});
 const leadT=ctex(64,96,(c,w,h)=>{c.fillStyle='#f2e6b8';c.fillRect(0,0,w,h);c.strokeStyle='#3a3a3a';for(let i=-96;i<160;i+=12){c.beginPath();c.moveTo(i,0);c.lineTo(i+96,96);c.stroke();c.beginPath();c.moveTo(i+96,0);c.lineTo(i,96);c.stroke();}c.lineWidth=4;c.strokeRect(0,0,w,h);});
 const grilleT=ctex(64,96,(c,w,h)=>{c.fillStyle='#2a1c10';c.fillRect(0,0,w,h);c.strokeStyle='#caa25a';for(let x=4;x<w;x+=8){c.beginPath();c.moveTo(x,6);c.lineTo(x,h-6);c.stroke();}c.lineWidth=3;c.strokeRect(2,2,w-4,h-4);});
@@ -159,14 +161,14 @@ function cabBedding(p,x0,x1,y,z,W,cov,np){const L=x1-x0,cx=(x0+x1)/2,sheet=M(0xf
  box(L-.02,.17,W-.02,M(0xefebe0,{roughness:.95}),cx,y+.085,z,p);
  const cs=L*.68;box(cs,.035,W+.03,cm,x1-cs/2,y+.185,z,p);[-1,1].forEach(sd=>box(cs,.2,.02,cm,x1-cs/2,y+.09,z+sd*(W/2+.012),p));box(.02,.2,W+.03,cm,x1+.012,y+.09,z,p);
  box(.16,.04,W+.03,sheet,x1-cs+.08,y+.2,z,p);
- for(let i=0;i<(np||1);i++){const q=new T.Mesh(new T.SphereGeometry(.2,14,8),sheet);q.scale.set(.95,.3,W/(np||1)/.42);q.position.set(x0+.24,y+.22,z+(np>1?(i-.5)*W/2:0));p.add(q);}
+ for(let i=0;i<(np||1);i++){const q=new T.Mesh(fnPad(.4,.15,W/(np||1)-.07,.06),sheet);q.rotation.z=.08;q.position.set(x0+.25,y+.245,z+(np>1?(i-.5)*W/2:0));p.add(q);}
  const sh=new T.Mesh(new T.PlaneGeometry(L+.25,W+.25),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));sh.rotation.x=-PI/2;sh.position.set(cx,.004,z);p.add(sh);}
 const SETS={
 escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,PI/2+.1],build(g){
- const oak=mT(oakT,1,1),oakS=triMat(woodGrainT('#a4743f',1,1),.55,{roughness:.42,metalness:.04}),tread=triMat(woodGrainT('#b89670',1,1),.7,{roughness:.4,metalness:.04}),marble=M(0xcfc4ae,{roughness:.5}),brs=new T.MeshStandardMaterial({color:0xc9a447,metalness:.85,roughness:.3});/* tons mais escuros do carvalho envernizado (o material triplanar ignora a codificação da textura, então o escurecimento vai pela cor) */oakS.color=new T.Color(0x4c2e16);tread.color=new T.Color(0x5a381c);
+ const oak=mT(oakT,1,1),oakS=triMat(woodGrainT('#a4743f',1,1),.55,{roughness:.42,metalness:.04}),tread=triMat(woodGrainT('#b89670',1,1),.7,{roughness:.8,metalness:0}),marble=M(0x94897a,{roughness:.85}),brs=new T.MeshStandardMaterial({color:0xc9a447,metalness:.85,roughness:.3});/* tons mais escuros do carvalho envernizado (o material triplanar ignora a codificação da textura, então o escurecimento vai pela cor) */oakS.color=new T.Color(0x4c2e16);tread.color=new T.Color(0x5a381c);
  /* piso com as duas aberturas da escada que desce aos conveses inferiores (ao lado do pé dos lances) */
  const fs_=new T.Shape();fs_.moveTo(-8,-9);fs_.lineTo(8,-9);fs_.lineTo(8,9);fs_.lineTo(-8,9);fs_.lineTo(-8,-9);[-1,1].forEach(sd=>{const h=new T.Path(),z0=sd*3.62-.66,z1=sd*3.62+.66;h.moveTo(-.6,z0);h.lineTo(-.6,z1);h.lineTo(.9,z1);h.lineTo(.9,z0);h.lineTo(-.6,z0);fs_.holes.push(h);});
- const f=new T.Mesh(new T.ShapeGeometry(fs_),mT(tileW,1,1));f.material.color=new T.Color(0xb8ae9c);f.rotation.x=-PI/2;g.add(f);
+ const f=new T.Mesh(new T.ShapeGeometry(fs_),mT(tileW,1,1));f.material.color=new T.Color(0x958b79);f.material.roughness=.85;f.rotation.x=-PI/2;g.add(f);
  wall(18,6.3,mT(oakH,12,3),8,3.15,0,-PI/2,g);wall(18,6.3,mT(oakH,12,3),-8,3.15,0,PI/2,g);wall(16,6.3,mT(oakH,10,3),0,3.15,9,PI,g);wall(16,6.3,mT(oakH,10,3),0,3.15,-9,0,g);
  const cs=new T.Shape();cs.moveTo(-8,-9);cs.lineTo(8,-9);cs.lineTo(8,9);cs.lineTo(-8,9);cs.lineTo(-8,-9);const hp=new T.Path();hp.absarc(-1,0,4,0,PI*2,true);cs.holes.push(hp);const ce=new T.Mesh(new T.ShapeGeometry(cs,32),M(0xbfae8c,{side:T.BackSide}));ce.rotation.x=-PI/2;ce.position.y=6.3;g.add(ce);
  const dm=part(new T.Mesh(new T.SphereGeometry(4,32,12,0,PI*2,0,PI/2),new T.MeshStandardMaterial({map:tx(domeT,2,1),side:DS,emissive:0xfff0c8,emissiveMap:tx(domeT,2,1),emissiveIntensity:.45})),'cupula');dm.scale.y=.55;dm.position.set(-1,6.3,0);g.add(dm);
@@ -191,7 +193,7 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
  if(SETS.escadaria&&SETS.escadaria.surf){const sf=SETS.escadaria.surf,bl=sf.blk=sf.blk||[];if(!bl.some(b=>b[0]===-3.55))bl.push([-3.55,1.5,-.12,.12]);}
  const oakD=M(0x3a2414,{roughness:.6}),gild=new T.MeshStandardMaterial({color:0xb8913c,metalness:.8,roughness:.35});
  NW.forEach(p=>{const n=G();n.position.set(p[0],p[1],p[2]);g.add(n);box(.46,.16,.46,oakS,0,.08,0,n);box(.38,.92,.38,oakS,0,.62,0,n);[[0,.2],[PI/2,.2],[PI,.2],[-PI/2,.2]].forEach(([a])=>{const pn=box(.26,.66,.012,oakD,0,.62,0,n);pn.rotation.y=a;pn.translateZ(.192);const fr=box(.3,.7,.006,gild,0,.62,0,n);fr.rotation.y=a;fr.translateZ(.1915);});
-  box(.44,.06,.44,gild,0,1.11,0,n);box(.5,.08,.5,oakS,0,1.18,0,n);if(p[2]!==0){lathe([[.1,0],[.07,.05],[.13,.2],[.15,.3],[.07,.38],[.09,.44],[0,.47]],oakS,0,1.22,0,n,12);}});
+  box(.44,.06,.44,gild,0,1.11,0,n);box(.5,.08,.5,oakS,0,1.18,0,n);if(p[2]!==0){/* pinha entalhada sobre folhas, como nos pilares do Olympic */lathe([[.13,0],[.1,.03],[.06,.05],[.06,.08],[.125,.12],[.14,.19],[.13,.27],[.095,.35],[.045,.41],[0,.43]],oakS,0,1.22,0,n,14);for(let i=0;i<8;i++){const a=i*PI/4,lf=box(.075,.13,.02,gild,Math.sin(a)*.128,1.345,Math.cos(a)*.128,n);lf.rotation.y=a;lf.rotation.x=.12;}for(let r=0;r<3;r++)for(let i=0;i<9;i++){const a=(i+r*.5)*2*PI/9,rr=[.136,.124,.09][r],kb=box(.038,.05,.03,oakS,Math.sin(a)*rr,1.44+r*.068,Math.cos(a)*rr,n);kb.rotation.y=a;kb.rotation.z=PI/4;}}});
  const q=part(G(),'querubim');g.add(q);
  querubimLoad(o=>{if(!o){const bd=sph(.085,M(0x8a6a3a,{metalness:.6,roughness:.4}),1.25,1.3,0,q);bd.scale.set(1,1.7,1);return;}const c=o.clone(true);c.traverse(m=>{if(m.isMesh){const mm=m.material;/* bronze com as texturas do autor: cor, normal e metálico-rugosidade; leve reforço para o salão de luz quente e pouco reflexo */if(mm.map){mm.map.encoding=T.sRGBEncoding;mm.map.anisotropy=4;}mm.color=new T.Color(0xffffff);mm.metalness=.85;mm.roughness=1;if(mm.normalMap)mm.normalScale=new T.Vector2(1.2,-1.2);mm.emissive=new T.Color(0x1a1006);mm.envMapIntensity=1;mm.needsUpdate=true;m.frustumCulled=false;}});const k=new T.Group();k.add(c);k.rotation.y=PI/2;const bb=new T.Box3().setFromObject(c),sc=1.05/(bb.max.y-bb.min.y);c.scale.setScalar(sc);bb.setFromObject(c);
  /* centro da base: vértices dos 6% mais baixos da escultura (sem o braço e a tocha, que puxariam o centro para o lado) */
@@ -203,8 +205,7 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
  if(tip){const fl=new T.Mesh(new T.SphereGeometry(.04,12,10),new T.MeshBasicMaterial({color:0xfff1c4}));fl.scale.set(1,1.5,1);fl.position.set(tip.x,tip.y-.1,tip.z);q.add(fl);const cv=document.createElement('canvas');cv.width=cv.height=64;{const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,200,.95)');gr.addColorStop(.3,'rgba(255,215,140,.4)');gr.addColorStop(1,'rgba(255,200,110,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);}const hl=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));hl.scale.set(.42,.42,1);hl.position.copy(fl.position);q.add(hl);const pl=new T.PointLight(0xffe2a8,1.3,15,1.5);pl.position.set(tip.x,tip.y+.2,tip.z);q.add(pl);}});
  [[4.5,2.6],[4.5,-2.6],[-5.5,4.6],[-5.5,-4.6],[1,4.6],[1,-4.6]].forEach(p=>{lathe([[.2,0],[.2,.25],[.14,.35],[.13,2.85],[.2,2.98],[.2,3.08]],oakS,p[0],0,p[1],g,14);});
  [-2.4,0,2.4].forEach(z=>{const d=part(new T.Mesh(new T.PlaneGeometry(1.6,2.3),new T.MeshStandardMaterial({map:grilleT})),'elevador');d.position.set(7.96,1.2,z);d.rotation.y=-PI/2;g.add(d);});
- [-6,6].forEach(z=>{const w=new T.Mesh(new T.PlaneGeometry(1.4,2.2),new T.MeshStandardMaterial({map:leadT,emissive:0xfff0c0,emissiveMap:leadT,emissiveIntensity:.6}));w.position.set(z>0?0:0,4.6,z>0?8.96:-8.96);w.rotation.y=z>0?PI:0;g.add(w);});
- {const l=new T.PointLight(0xffd59a,.8,34,1.5);l.position.set(-1,5.6,0);g.add(l);}lamp(5,2.6,6,g,.5,16);lamp(5,2.6,-6,g,.5,16);lamp(-6.8,5.4,0,g,.5,16);},
+ {const l=new T.PointLight(0xffe2b4,.95,34,1.4);l.position.set(-1,6.1,0);g.add(l);}},
  surf:[[-8,8,-9,9,0],[-3.5,1.45,-2.92,2.92,stCen],[-5.5,-3.5,-4.5,4.5,1.6],[-3.5,1,2.7,4.5,stSide],[-3.5,1,-4.5,-2.7,stSide],[-8,-5.5,-9,9,3.2],[4.5,8,-9,9,3.2],[-5.5,4.5,4.6,9,3.2],[-5.5,4.5,-9,-4.6,3.2],[1,4.5,2.6,4.6,3.2],[1,4.5,-4.6,-2.6,3.2]]},
 
 ponte:{n:'Ponte de comando',c:[0,1.2,0],r:24,spawn:[-.4,0,5.5,-PI/2],build(g){
@@ -299,27 +300,8 @@ cabines:{n:'Cabines das três classes',c:[0,1,6],r:24,spawn:[1.6,0,0,PI/2],build
  /* 3ª classe - cabine de quatro leitos (havia cabines de 2, 4 e 6 leitos; esta é uma configuração entre várias).
     Dois beliches de ferro em “L”: um na antepara norte (ao longo do comprimento) e outro na antepara oeste, deixando livres a área
     junto às portas (leste, para a sala geral; sul, para o corredor da tripulação) e o centro da cabine. Disposição aproximada. */
- room(2.8,2.3,2.2,pineT,redFlT,g,0,12.5);const c3=part(G(),'cab3');
- {const iron=M(0xcfcbc2,{metalness:.35,roughness:.5}),spring=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#3a3b3d';c.fillRect(0,0,w,h);c.strokeStyle='#8d8f92';c.lineWidth=2;for(let i=0;i<=w;i+=8){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke();c.beginPath();c.moveTo(0,i);c.lineTo(w,i);c.stroke();}},6,2),metalness:.4,roughness:.6}),
-  tick=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#eeeadf';c.fillRect(0,0,w,h);c.fillStyle='#5d6f8a';for(let x=0;x<w;x+=16)c.fillRect(x,0,5,h);c.fillStyle='#9aa7ba';for(let x=8;x<w;x+=16)c.fillRect(x,0,1,h);},5,1),roughness:.9}),
-  sheet=M(0xf4f1e8,{roughness:.95}),wool=M(0x6f5a46,{roughness:1}),wool2=M(0x5c4a3a,{roughness:1}),pil=M(0xf7f4ec,{roughness:.95});
-  /* beliche de comprimento L ao longo do eixo x local, centrado em (x,z), girado ry */
-  const bunk=(x,z,ry)=>{const b=G();b.position.set(x,0,z);b.rotation.y=ry;const Lh=.95,W=.37;
-   [[-Lh,-W],[Lh,-W],[-Lh,W],[Lh,W]].forEach(p=>{cyl(.019,.019,1.72,iron,p[0],.86,p[1],b,null,8);sph(.026,iron,p[0],1.73,p[1],b);});
-   [.3,1.22].forEach(y=>{[-W,W].forEach(z2=>cyl(.016,.016,2*Lh,iron,0,y,z2,b,'x',6));[-Lh,Lh].forEach(x2=>{cyl(.016,.016,2*W,iron,x2,y,0,b,'z',6);cyl(.012,.012,2*W,iron,x2,y+.3,0,b,'z',6);});
-    const sp=new T.Mesh(new T.BoxGeometry(2*Lh-.04,.012,2*W-.04),spring);sp.position.set(0,y+.005,0);b.add(sp);
-    box(2*Lh-.08,.13,2*W-.08,tick,0,y+.075,0,b);
-    box(2*Lh-.5,.012,2*W-.06,sheet,.2,y+.146,0,b);
-    /* cobertor de lã dobrado aos pés e travesseiro à cabeceira */
-    box(.42,.05,2*W-.1,wool,Lh-.28,y+.17,0,b);box(.42,.012,2*W-.08,wool2,Lh-.28,y+.2,0,b);
-    const p=new T.Mesh(new T.SphereGeometry(.2,14,8),pil);p.scale.set(1,.26,1.6);p.position.set(-Lh+.25,y+.2,0);b.add(p);});
-   /* placa de número do leito */
-   box(.07,.04,.005,M(0x8a6a3a,{metalness:.6,roughness:.4}),Lh-.1,1.55,W+.02,b);c3.add(b);};
-  bunk(.43,11.81,0);bunk(-1.0,12.6,PI/2);
-  /* espelho pequeno e cabide na antepara sul, entre o beliche e a porta */
-  box(.3,.4,.02,M(0x6e4a2a,{roughness:.6}),-.32,1.55,13.585,c3);box(.24,.32,.01,M(0xbcd0d8,{metalness:.9,roughness:.1}),-.32,1.55,13.57,c3);
-  [-.5,-.14].forEach(x=>cyl(.012,.012,.08,M(0x8a6a3a,{metalness:.6}),x,1.85,13.55,c3,'z',6));
-  g.add(c3);lamp(.2,2,12.6,g,.45,5);}},
+ room(2.8,2.3,2.2,pine3T,salm3T,g,0,12.5);
+ /* beliches, lavatório, ganchos e malas: módulo 3i */lampCage(.2,2.12,12.6,g,.55,5);},
  surf:[[-2.3,2.3,-1.9,1.9,0],[-1.3,1.3,5.9,8.1,0],[-.58,1.33,12.24,13.52,0]]},
 jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0,PI/2],build(g){
  const tabs=(list,w,d,col)=>fnTables(list,g,w,d,col);
@@ -330,8 +312,8 @@ jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0
  /* 2ª: painéis de carvalho, mesas longas, cadeiras giratórias fixas */
  room(12,2.8,8,oakT,linoT,g,0,13);const t2=[],c2=[];[-2.4,0,2.4].forEach(z=>{t2.push([0,13+z]);for(let x=-4;x<=4;x+=.8){c2.push([x,13+z-.65,-1],[x,13+z+.65,1]);}});tabs(t2,9,.8,0xfaf8f2);chairs(c2,g,0x8a2a2a);box(1.5,1.2,.6,M(0x4a2c12),-5.2,.6,13,g);lamp(0,2.5,13,g,.9,18);
  /* 3ª: esmalte branco, mesas longas, cadeiras de madeira */
- room(12,2.5,8,pineT,redFlT,g,0,24);const t3=[],c3=[];[-2.5,0,2.5].forEach(z=>{t3.push([0,24+z]);for(let x=-4.4;x<=4.4;x+=.62){c3.push([x,24+z-.55,-1],[x,24+z+.55,1]);}});tabs(t3,9.6,.7,0xcfae7c);chairs(c3,g,0x9a7447);
- for(let x=-5;x<=5;x+=1)box(.04,.04,.1,mIron,x,1.7,20.06,g);lamp(-3,2.2,24,g,.6,12);lamp(3,2.2,24,g,.6,12);},
+ room(12,2.5,8,pine3T,redFlT,g,0,24);const t3=[],c3=[];[-2.5,0,2.5].forEach(z=>{t3.push([0,24+z]);for(let x=-4.4;x<=4.4;x+=.62){c3.push([x,24+z-.55,-1],[x,24+z+.55,1]);}});tabs(t3,9.6,.7,0xcfae7c);chairs(c3,g,0x9a7447);
+ [-4,0,4].forEach(x=>lampCage(x,2.3,24,g,.75,11));},
  surf:[[-6.6,6.6,-4.6,4.6,0],[-5.6,5.6,9.4,16.6,0],[-5.6,5.6,20.4,27.6,0]]}
 };
 Object.keys(SETS).forEach((k,i)=>{SETS[k].O=V(i*140-280,-600,0);});

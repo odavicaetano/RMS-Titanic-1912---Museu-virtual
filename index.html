@@ -1143,34 +1143,110 @@ const _fw=[];function fireWalk(){const w=S.walk==='caldeiras'&&!S.visit&&typeof 
   for(const g of CALD.rigs)if(g.open&&Math.abs(g.face-f[0])<.01&&Math.abs(g.z-f[1])<2)bo=Math.max(bo,g.open);l.intensity*=.55+1.6*bo;}}
 const fireL=[38,3,-14].map(x=>{const l=new T.PointLight(0xff7a2a,1,30,1.6);l.position.set(x,3.6,0);root.add(l);return l;});
 
-/* máquinas alternativas: 4 cilindros, tripla expansão (BP · AP · MP · BP) */
+/* máquinas alternativas: 4 cilindros, tripla expansão; de vante para ré BP · AP · MP · BP (ordem, diâmetros e curso documentados).
+   Manivelas na sequência do balanceamento Yarrow-Schlick-Tweedy: AP, MP 106° depois, BP de vante mais 100°, BP de ré mais 54°.
+   Colunas bifurcadas na base, êmbolo-haste-cruzeta-biela e comando de válvulas Stephenson (dois excêntricos por cilindro, setor e haste).
+   Perfis, espessuras e o desenho das peças menores são reconstrução. Cada conjunto móvel é uma malha por material. */
 const engines=[],CR=.95,CL=4,EX=-43.5,EZ=6.4,SY=3.2;
-const CX=[5.85,1.95,-1.95,-5.85],CD=[2.46,1.37,2.13,2.46],CN=['BP','AP','MP','BP'];
-[-1,1].forEach(s=>{const g=G();g.position.set(EX,SY,s*EZ);const cyls=[];
- box(17.5,1.2,4.4,mIron,0,-1.7,0,g);cyl(.36,.36,17.5,mBright,0,0,0,g,'x');
- [7.8,3.9,0,-3.9,-7.8].forEach(x=>{const c=box(.6,7,.9,mIronG,x,2.4,-1.6,g);c.rotation.x=-.1;cyl(.16,.16,7,mBright,x,2.4,1.7,g);box(.9,.8,3,mIron,x,-.8,0,g);});
+const CX=[5.85,1.95,-1.95,-5.85],CD=[2.46,1.37,2.13,2.46],CN=['BP','AP','MP','BP'],CPH=[206,0,106,260];
+const MQW={cov:[],plat:[]};/* tampas dos cortes (só na visita a pé) e plataforma da vista técnica (some na visita a pé) */
+/* junta geometrias num grupo só: [geometria, x,y,z, rx,ry,rz] */
+function mqMerge(L){let nv=0,ni=0;L=L.map(q=>{const g=q[0].index?q[0]:q[0];nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count;return q;});
+ const P=new Float32Array(nv*3),N=new Float32Array(nv*3),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),m=new T.Matrix4(),q4=new T.Quaternion(),e=new T.Euler(),one=V(1,1,1);let vo=0,io=0;
+ L.forEach(q=>{const g=q[0].clone();m.compose(V(q[1]||0,q[2]||0,q[3]||0),q4.setFromEuler(e.set(q[4]||0,q[5]||0,q[6]||0)),one);g.applyMatrix4(m);const k=g.attributes.position.count;P.set(g.attributes.position.array.subarray(0,k*3),vo*3);N.set(g.attributes.normal.array.subarray(0,k*3),vo*3);
+  const ix=g.index?g.index.array:null,n=ix?ix.length:k;for(let i=0;i<n;i++)I[io++]=vo+(ix?ix[i]:i);vo+=k;g.dispose();});
+ const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(P,3));o.setAttribute('normal',new T.BufferAttribute(N,3));o.setIndex(new T.BufferAttribute(I,1));return o;}
+const mqB=(a,b,c)=>new T.BoxGeometry(a,b,c),mqC=(a,b,l,s)=>new T.CylinderGeometry(a,b,l,s||18);
+/* cilindro ao longo de x */
+const mqX=(r,l,x,y,z,s)=>[mqC(r,r,l,s||22),x,y,z,0,0,PI/2];
+/* barra entre dois pontos */
+function mqR(a,b,r,s){const d=b.clone().sub(a),g=mqC(r,r,d.length(),s||8);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize())));return [g,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2];}
+/* viga de seção retangular entre dois pontos, com largura em x (w) e profundidade em z (d), afinando de (w0,d0) a (w1,d1) */
+function mqBeam(a,b,w0,d0,w1,d1){const g=mqB(1,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)+.5,w=w0+(w1-w0)*t,d=d0+(d1-d0)*t;p.setXYZ(i,a.x+(b.x-a.x)*t+p.getX(i)*w,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t+p.getZ(i)*d);}g.computeVertexNormals();return [g];}
+/* braço de manivela: contorno que envolve o eixo (raio a) e o pino (raio b), espessura t em x, centrado em x=0; pino para cima */
+function mqWeb(a,b,c,t){const k=Math.asin((a-b)/c),s=new T.Shape(),n=10;for(let i=0;i<=n;i++){const u=-k+PI+(PI+2*k)*i/n;s[i?'lineTo':'moveTo'](a*Math.cos(u),a*Math.sin(u));}for(let i=0;i<=n;i++){const u=k+(PI-2*k)*i/n;s.lineTo(b*Math.cos(u),c+b*Math.sin(u));}
+ const g=new T.ExtrudeGeometry(s,{depth:t-.05,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:1,curveSegments:6});g.translate(0,0,-(t-.05)/2);g.rotateY(PI/2);return g;}
+const mqBolts=(n,R,y,r,h,x,z)=>Array.from({length:n},(_,i)=>[mqC(r,r,h,6),(x||0)+R*Math.cos(i/n*2*PI),y,(z||0)+R*Math.sin(i/n*2*PI)]);
+[-1,1].forEach(s=>{const g=G();g.position.set(EX,SY,s*EZ);const cyls=[],GR=[],DK=[],BT=[],BS=[];
+ /* base: longarinas com poço aberto sob cada manivela, travessas e mancais principais (dois por manivela), com capa e parafusos */
+ [-1,1].forEach(k=>{GR.push([mqB(17.5,.62,.5),0,-1.09,k*1.78],[mqB(17.6,.08,.7),0,-.76,k*1.78],[mqB(17.6,.08,.8),0,-1.37,k*1.8]);for(let x=-8.4;x<=8.5;x+=1.05)GR.push([mqB(.06,.56,.2),x,-1.09,k*2.08]);});
+ DK.push([mqB(17.4,.04,3.2),0,-1.385,0]);
+ CX.forEach(cx=>[-1,1].forEach(k=>{const x=cx+k*1.0;GR.push([mqB(.56,.75,3.1),x,-1.0,0],[mqB(.56,.62,1.1),x,-.35,0],[mqC(.52,.52,.5,20),x,.04,0,0,0,PI/2],[mqB(.5,.12,1.3),x,.02,0]);[-1,1].forEach(z=>{BT.push([mqC(.045,.045,.5,8),x-.14,.16,z*.56],[mqC(.045,.045,.5,8),x+.14,.16,z*.56]);BS.push([mqC(.05,.03,.12,8),x,.6,z*.12]);});}));
+ /* colunas de ferro fundido: uma de cada lado de cada cilindro, inteiras em cima e bifurcadas embaixo, com a guia da cruzeta na face interna */
+ CX.forEach(cx=>[-1,1].forEach(k=>{GR.push(mqBeam(V(cx,2.75,k*1.02),V(cx,5.62,k*1.12),1.0,.62,1.3,.8));[-1,1].forEach(q=>{GR.push(mqBeam(V(cx+q*1.02,-.74,k*1.82),V(cx+q*.27,2.85,k*1.03),.52,.6,.48,.6),[mqB(.72,.12,.86),cx+q*1.02,-.68,k*1.82]);[-.24,.24].forEach(u=>BT.push([mqC(.035,.035,.14,6),cx+q*1.02+u,-.58,k*2.18]));});
+  GR.push([mqB(.16,.5,.62),cx,2.62,k*1.05]);BT.push([mqB(.62,2.75,.05),cx,4.08,k*.675]);GR.push([mqB(.72,2.85,.08),cx,4.08,k*.73]);[2.95,5.25].forEach(y=>[-.27,.27].forEach(u=>BT.push([mqC(.03,.03,.05,6),cx+u,y,k*.64,PI/2])));
+  GR.push([mqB(1.5,.12,1.0),cx,5.62,k*1.14]);}));
+ [-1,1].forEach(k=>{GR.push([mqB(13.1,.3,.2),0,5.4,k*1.44]);/* corrimão polido preso às pernas das colunas por suportes */BT.push(mqR(V(-6.6,1.55,k*1.98),V(6.6,1.55,k*1.98),.035,8));CX.forEach(cx=>[-.54,.54].forEach(o=>{BT.push([mqC(.024,.03,.42,8),cx+o,1.55,k*1.79,PI/2],[new T.SphereGeometry(.052,10,8),cx+o,1.55,k*1.98]);}));});
+ /* cilindros: camisa com corte aberto na vista técnica, cintas de latão no revestimento, tampas com nervuras e parafusos */
+ const CV=[],CBS=[];
+ CX.forEach((cx,i)=>{const r=CD[i]/2+.16;GR.push([new T.CylinderGeometry(r,r,2.9,36,1,true,.9,PI*2-1.8),cx,7.3,0]);CV.push([new T.CylinderGeometry(r,r,2.9,16,1,true,-.9,1.8),cx,7.3,0]);
+  [6.2,7.3,8.4].forEach(y=>{BS.push([new T.CylinderGeometry(r+.012,r+.012,.05,36,1,true,.9,PI*2-1.8),cx,y,0]);CBS.push([new T.CylinderGeometry(r+.012,r+.012,.05,16,1,true,-.9,1.8),cx,y,0]);});
+  GR.push([mqC(r+.12,r+.12,.16,36),cx,8.83,0],[mqC(r-.1,r-.02,.12,36),cx,8.97,0],[mqC(r+.12,r+.12,.16,36),cx,5.79,0],[mqC(.3,.36,.16,18),cx,9.07,0]);for(let q=0;q<6;q++)GR.push([mqB(r*.62,.07,.06),cx+Math.cos(q*PI/3)*r*.55,9.05,Math.sin(q*PI/3)*r*.55,0,-q*PI/3]);
+  BT.push(...mqBolts(CD[i]>2?24:16,r+.045,8.94,.035,.1,cx,0));DK.push([mqC(.24,.28,.26,18),cx,5.6,0]);BT.push(...mqBolts(6,.22,5.46,.025,.08,cx,0));
+  /* válvulas de segurança do cilindro e torneira de purga */
+  BS.push([mqC(.05,.06,.22,10),cx+.45,9.12,.35],[mqC(.03,.03,.16,8),cx,5.66,s*-(r-.05)]);});
+ /* caixas de válvulas: gavetas nos BP (caixa retangular), um distribuidor cilíndrico no AP e dois no MP */
+ const VX=[7.85,3.7,-3.8,-7.85];
+ VX.forEach((x,i)=>{const cx=CX[i],d=Math.sign(x-cx),r=CD[i]/2+.1;
+  if(i===0||i===3){GR.push([mqB(.85,2.75,2.3),x,7.3,0],[mqB(.95,.14,2.42),x,8.72,0],[mqB(.95,.14,2.42),x,5.88,0]);for(let y=6.25;y<8.5;y+=.55)GR.push([mqB(.93,.06,2.36),x,y,0]);for(let z=-1.05;z<=1.06;z+=.35)BT.push([mqC(.03,.03,.08,6),x+.4*d,8.82,z]);}
+  else(i===1?[0]:[-.52,.52]).forEach(z=>{const q=i===1?.44:.42;GR.push([mqC(q,q,2.8,22),x,7.3,z],[mqC(q+.08,q+.08,.12,22),x,8.74,z],[mqC(q+.08,q+.08,.12,22),x,5.88,z]);BT.push(...mqBolts(8,q+.03,8.83,.028,.08,x,z));BS.push([mqC(q+.01,q+.01,.05,22),x,7.3,z]);});
+  /* passagem entre a caixa e o cilindro */
+  const a=cx+d*r*.8,l=Math.abs(x-a);[6.3,8.3].forEach(y=>GR.push([mqB(l,.42,i===1?.6:1.1),(a+x)/2,y,0]));});
+ /* eixo de mudança de marcha, com alavancas, ao longo da máquina; servomotor (Brown) na ponta, junto ao posto de manobra */
+ const wz=-s*1.2;BT.push(mqR(V(-7.9,3.05,wz),V(7.9,3.05,wz),.07,10));VX.forEach(x=>{BT.push(mqR(V(x,3.05,wz),V(x,2.72,wz+s*.52),.045,8));GR.push([mqB(.16,.2,.22),x+.5*Math.sign(x),3.05,wz]);});
+ [GR,DK,BT,BS].forEach((L,i)=>g.add(new T.Mesh(mqMerge(L),[mIronG,mIron,mBright,mBrass][i])));
+ const cv=G();cv.add(new T.Mesh(mqMerge(CV),mIronG),new T.Mesh(mqMerge(CBS),mBrass));cv.visible=false;g.add(cv);MQW.cov.push(cv);
+ /* ---- peças móveis ---- */
  const mv=part(G(),'bielas');g.add(mv);
- CX.forEach((cx,i)=>{const r=CD[i]/2+.16;const c=new T.Mesh(new T.CylinderGeometry(r,r,2.9,26,1,true,.9,PI*2-1.8),mIronG);c.position.set(cx,7.3,0);g.add(c);cyl(r+.1,r+.1,.22,mIronG,cx,8.86,0,g,null,26);cyl(r+.1,r+.1,.18,mIronG,cx,5.78,0,g,null,26);
-  cyl(.42,.42,2.4,mIronG,cx,7.3,-(r+.46),g);
-  const pg=G();pg.position.x=cx;cyl(CD[i]/2,CD[i]/2,.32,mBright,0,3.3,0,pg,null,22);cyl(.1,.1,3.3,mBright,0,1.65,0,pg);box(.56,.4,.66,mIron,0,0,0,pg);mv.add(pg);
-  box(.16,2.6,.66,mIron,cx,4,-.66,g);
-  const rg=G();rg.position.x=cx;box(.26,CL,.3,mBright,0,-CL/2,0,rg);mv.add(rg);
-  const cr=G();cr.position.x=cx;[-.42,.42].forEach(o=>box(.22,1.45,.7,mIron,o,.42,0,cr));cyl(.2,.2,.84,mBright,0,CR,0,cr,'x');mv.add(cr);
-  cyls.push({pg:pg,rg:rg,cr:cr,ph:i*PI/2});});
- engines.push({g:g,s:s,c:cyls});add('maquina',g,{ex:V(0,-28,0),layer:'maq',clip:false});});
+ /* virabrequim inteiro: trechos de eixo entre os braços, braços, pinos, flanges de união e excêntricos */
+ const sh=G(),SB=[],SD=[],SR=[];mv.add(sh);let xp=8.75;CX.concat([null]).forEach(cx=>{const a=cx===null?-8.75:cx+.3;SB.push(mqX(.34,xp-a,(xp+a)/2,0,0,28));xp=cx-.3;});
+ const EC=.15;
+ CX.forEach((cx,i)=>{const ph=-s*CPH[i]*PI/180;[-1,1].forEach(k=>{const w=mqWeb(.56,.42,CR,.3);SD.push([w,cx+k*.42,0,0,ph]);SB.push([mqC(.09,.09,.32,12),cx+k*.42,Math.cos(ph)*CR,Math.sin(ph)*CR,0,0,PI/2]);});SB.push([mqC(.25,.25,.6,22),cx,Math.cos(ph)*CR,Math.sin(ph)*CR,0,0,PI/2]);
+  /* excêntricos de marcha avante e a ré, adiantados em relação à manivela */
+  [1,-1].forEach(k=>{const an=ph+k*s*(PI/2+.5);SD.push([mqC(.5,.5,.13,26),VX[i]+k*.11,Math.cos(an)*EC,Math.sin(an)*EC,0,0,PI/2]);});});
+ [.08,-.08,3.05,2.89,-3.05,-2.89].forEach(x=>{if(Math.abs(x)<1)SD.push(mqX(.54,.14,x,0,0,28));});for(let q=0;q<8;q++){const u=q*PI/4;SB.push([mqC(.045,.045,.42,8),0,Math.cos(u)*.44,Math.sin(u)*.44,0,0,PI/2]);}
+ SD.push(mqX(.54,.14,-8.68,0,0,28),mqX(.5,.12,8.7,0,0,28));
+ sh.add(new T.Mesh(mqMerge(SB),mBright),new T.Mesh(mqMerge(SD),mIron));
+ CX.forEach((cx,i)=>{const pr=CD[i]/2;
+  /* êmbolo com anéis, haste, cruzeta com pino e sapatas que correm nas guias */
+  const pg=G();pg.position.x=cx;mv.add(pg);const A=[[mqC(pr,pr,.1,36),0,3.42,0],[mqC(pr,pr,.1,36),0,3.24,0],[mqC(.1,.1,3.1,16),0,1.75,0],mqX(.13,.74,0,0,0,18)],D=[[mqC(pr-.03,pr-.03,.3,36),0,3.33,0],[mqC(.17,.2,.14,16),0,3.54,0],[mqB(.34,.5,.4),0,.08,0],[mqC(.16,.2,.22,16),0,.42,0]];[-1,1].forEach(k=>{D.push([mqB(.3,.34,.24),0,0,k*.3],[mqB(.56,.8,.12),0,0,k*.5]);A.push([mqB(.54,.76,.03),0,0,k*.575]);});
+  pg.add(new T.Mesh(mqMerge(A),mBright),new T.Mesh(mqMerge(D),mIron));
+  /* biela: garfo em cima (abraça o pino da cruzeta), corpo cônico e cabeça bipartida embaixo, com bronzes e dois parafusos */
+  const rg=G();rg.position.x=cx;mv.add(rg);const B=[[mqC(.11,.155,CL-1.15,18),0,-CL/2-.02,0],[mqB(.62,.16,.26),0,-.46,0]],E=[];[-1,1].forEach(k=>B.push([mqB(.11,.5,.26),k*.27,-.24,0],[mqC(.2,.2,.12,20),k*.27,0,0,0,0,PI/2]));
+  B.push([mqB(.44,.3,.74),0,-CL+.35,0],[mqB(.44,.24,.74),0,-CL-.32,0],[mqC(.17,.24,.2,18),0,-CL+.58,0]);[-1,1].forEach(k=>B.push([mqC(.05,.05,.98,10),0,-CL+.02,k*.31],[mqC(.08,.08,.09,6),0,-CL+.54,k*.31],[mqC(.08,.08,.09,6),0,-CL-.48,k*.31]));
+  E.push([mqB(.42,.46,.56),0,-CL+.01,0]);rg.add(new T.Mesh(mqMerge(B),mBright),new T.Mesh(mqMerge(E),mBrass));
+  /* comando Stephenson: hastes dos excêntricos, setor e haste da válvula */
+  const ex=[1,-1].map(k=>{const o=G();o.position.x=VX[i]+k*.11;const L=2.32;o.add(new T.Mesh(mqMerge([[mqC(.055,.075,L-.5,10),0,L/2+.25,0],[mqB(.1,.16,.3),0,.6,0],[mqC(.09,.09,.12,12),0,L,0,0,0,PI/2]]),mBright),new T.Mesh(mqMerge([[new T.TorusGeometry(.535,.05,8,28),0,0,0,0,PI/2]]),mBrass));mv.add(o);return {o,an:-s*CPH[i]*PI/180+k*s*(PI/2+.5),L};});
+  const lk=G();lk.position.x=VX[i];lk.add(new T.Mesh(mqMerge([[mqB(.05,.12,.86),-.045,0,0],[mqB(.05,.12,.86),.045,0,0],[mqB(.16,.16,.06),0,0,.42],[mqB(.16,.16,.06),0,0,-.42]]),mIron));mv.add(lk);
+  const vz=i===2?[-.52,.52]:[0],sp=G();sp.position.x=VX[i];const VS=[[mqB(.12,.2,.16),0,0,0]];if(vz.length>1)VS.push([mqB(.12,.12,1.2),0,1.55,0],[mqC(.045,.045,1.5,10),0,.75,0]);vz.forEach(z=>VS.push(vz.length>1?[mqC(.045,.045,2,10),0,2.5,z]:[mqC(.045,.045,3.5,10),0,1.75,0]));sp.add(new T.Mesh(mqMerge(VS),mBright));mv.add(sp);
+  cyls.push({pg,rg,ph:-s*CPH[i]*PI/180,ex,lk,sp});});
+ engines.push({g:g,s:s,c:cyls,sh:sh,
+  /* posição de todas as peças para o ângulo th do virabrequim */
+  pose(th0){this.sh.rotation.x=th0;for(const c of this.c){const th=th0+c.ph,sn=Math.sin(th),y=CR*Math.cos(th)+Math.sqrt(CL*CL-CR*CR*sn*sn);c.pg.position.y=y;c.rg.position.y=y;c.rg.rotation.x=-Math.asin(CR*sn/CL);
+   const h=[0,0];for(let k=0;k<2;k++){const e=c.ex[k],a=th0+e.an,ey=Math.cos(a)*EC,ez=Math.sin(a)*EC,tz=(k?-1:1)*.3,q=Math.asin((tz-ez)/e.L);e.o.position.y=ey;e.o.position.z=ez;e.o.rotation.x=q;h[k]=ey+e.L*Math.cos(q);}
+   c.lk.position.y=(h[0]+h[1])/2;c.lk.rotation.x=-Math.atan2(h[0]-h[1],.6);c.sp.position.y=c.lk.position.y+(h[0]-h[1])*.3;}}});
+ engines[engines.length-1].pose(0);add('maquina',g,{ex:V(0,-28,0),layer:'maq',clip:false});});
 /* turbina Parsons de baixa pressão, condensadores, válvulas de mudança */
 let rotor;const dynos=[];
 {const g=G(),tx=-62.5;const cs=new T.Mesh(new T.CylinderGeometry(2.7,2.7,9.5,30,1,true,.9,PI*2-1.8),mIronG);cs.rotation.z=PI/2;cs.rotation.y=0;cs.position.set(tx,SY+.6,0);
- const cw=G();cw.position.set(tx,SY+.6,0);const c2=new T.Mesh(new T.CylinderGeometry(2.7,2.7,9.5,30,1,true,-.2,PI*1.25),mIronG);c2.rotation.z=PI/2;cw.add(c2);cw.rotation.x=-.5;g.add(cw);
+ const cw=G();cw.position.set(tx,SY+.6,0);const c2=new T.Mesh(new T.CylinderGeometry(2.7,2.7,9.5,30,1,true,-.2,PI*1.25),mIronG);c2.rotation.z=PI/2;cw.add(c2);{const c3=new T.Mesh(new T.CylinderGeometry(2.7,2.7,9.5,30,1,true,PI*1.25-.2,PI*.75),mIronG);c3.rotation.z=PI/2;c3.visible=false;cw.add(c3);MQW.cov.push(c3);}cw.rotation.x=-.5;g.add(cw);
+ /* flange horizontal da carcaça, com parafusos, reforços em arco, mancais das pontas e tubo de admissão */
+ {const L=[],K=[];[-1,1].forEach(k=>{L.push([mqB(9.7,.26,.3),tx,SY+.6,k*2.78]);for(let x=-4.5;x<=4.6;x+=.6)K.push([mqC(.05,.05,.38,6),tx+x,SY+.6,k*2.82]);});[-3.1,-1,1.1,3.2].forEach(x=>L.push([new T.TorusGeometry(2.72,.07,6,36),tx+x,SY+.6,0,0,PI/2]));
+  [-5.6,5.6].forEach(x=>{L.push([mqB(1.1,1.5,1.5),tx+x,SY-.35,0],mqX(.72,.9,tx+x,SY+.6,0,24));K.push([mqC(.06,.06,.3,8),tx+x,SY+1.4,.2],[mqC(.06,.06,.3,8),tx+x,SY+1.4,-.2]);});K.push(mqX(.42,1.6,tx-5.7,SY+.6,0,24));g.add(new T.Mesh(mqMerge(L),mIronG),new T.Mesh(mqMerge(K),mBright));}
  [-4.85,4.85].forEach(o=>cyl(2.8,2.8,.3,mIronG,tx+o,SY+.6,0,g,'x',30));box(11,1.4,6,mIron,tx,1.9,0,g);
  rotor=part(G(),'rotor');rotor.position.set(tx,SY+.6,0);cyl(1.7,1.7,8.6,mBright,0,0,0,rotor,'x',24);for(let i=0;i<9;i++)cyl(2.1+i*.05,2.1+i*.05,.18,M(0xd9b36a,{metalness:.8,roughness:.3}),-3.8+i*.95,0,0,rotor,'x',30);box(.3,.5,.5,mBrass,4.5,1.2,0,rotor);g.add(rotor);
  add('turbina',g,{ex:V(0,-28,0),layer:'maq',clip:false});
- const c=G();[-1,1].forEach(s=>{box(10,4.4,3.4,mIronG,tx,4,s*9.6,c);cyl(1.2,1.2,.3,mIron,tx-5.2,4,s*9.6,c,'x');});add('condensador',c,{ex:V(0,-28,0),layer:'maq',clip:false});
- const v=G();[-1,1].forEach(s=>{cyl(.9,.9,1.6,mIron,-54.6,11.6,s*EZ,v);const hw=new T.Mesh(new T.TorusGeometry(.6,.07,6,16),mBrass);hw.position.set(-54.6,12.7,s*EZ);hw.rotation.x=PI/2;v.add(hw);sph(.5,mIron,-33.6,11,s*EZ,v);const h2=new T.Mesh(new T.TorusGeometry(.5,.06,6,16),mBrass);h2.position.set(-33.6,11.8,s*EZ);h2.rotation.x=PI/2;v.add(h2);});
+ const c=G();[-1,1].forEach(s=>{const sh=new T.Shape();[[0,2.5],[.75,2.35],[1.1,1.7],[1.3,.6],[1.65,-.5],[1.7,-1.2],[1.35,-1.9],[.7,-2.2],[0,-2.25],[-.7,-2.2],[-1.35,-1.9],[-1.7,-1.2],[-1.65,-.5],[-1.3,.6],[-1.1,1.7],[-.75,2.35]].forEach((p,i)=>sh[i?'lineTo':'moveTo'](p[0],p[1]));
+  const pe=(l,k)=>{const q=new T.ExtrudeGeometry(sh,{depth:l,bevelEnabled:false});q.translate(0,0,-l/2);q.scale(k,k,1);q.rotateY(PI/2);return q;};const L=[[pe(9.4,1),tx,4.12,s*9.6]],K=[];[-4.7,-1.6,1.6,4.7].forEach(x=>L.push([pe(.16,1.06),tx+x,4.12,s*9.6]));[-3.4,3.4].forEach(x=>L.push([mqB(1.1,.5,2.6),tx+x,2.0,s*9.6]));
+  [-1,1].forEach(e=>{K.push(mqX(.55,.7,tx+e*4.95,3.3,s*9.6,22),mqX(.7,.12,tx+e*5.25,3.3,s*9.6,22));});c.add(new T.Mesh(mqMerge(L),mIronG),new T.Mesh(mqMerge(K),mIron));});add('condensador',c,{ex:V(0,-28,0),layer:'maq',clip:false});
+ const v=G();[-1,1].forEach(s=>{const z=s*EZ,D=[],K=[],Y=[],whl=(x,y,r)=>{Y.push([new T.TorusGeometry(r,r*.1,8,28),x,y,z,PI/2],[mqC(.09,.09,.1,12),x,y,z]);for(let i=0;i<3;i++)Y.push([mqC(r*.055,r*.055,r*1.95,6),x,y,z,PI/2,0,i*PI/3]);};
+  D.push([mqC(.78,.78,1.3,24),-54.6,11.6,z],[mqC(.92,.92,.14,24),-54.6,12.28,z],[mqC(.92,.92,.14,24),-54.6,10.92,z],[mqC(.2,.3,.3,14),-54.6,12.5,z]);K.push(...mqBolts(10,.85,12.38,.04,.1,-54.6,z),[mqC(.05,.05,.7,10),-54.6,12.85,z]);whl(-54.6,13.15,.5);
+  D.push([new T.SphereGeometry(.44,18,12),-33.75,11,z],mqX(.42,.12,-33.42,11,z,22),mqX(.32,.5,-33.4,11,z,20),[mqC(.17,.24,.3,14),-33.75,11.5,z],[mqC(.4,.4,.1,20),-33.75,11.42,z]);K.push([mqC(.04,.04,.6,10),-33.75,11.85,z]);whl(-33.75,12.12,.36);
+  v.add(new T.Mesh(mqMerge(D),mIron),new T.Mesh(mqMerge(K),mBright),new T.Mesh(mqMerge(Y),mBrass));});
  add('valvulas',v,{ex:V(0,-28,0),layer:'maq',clip:false});
  /* piso, plataforma, repetidor do telégrafo, quadro de manômetros */
- const r=G();const fl=new T.Mesh(new T.BoxGeometry(55,.1,25),M(0xffffff,{map:plateT}));fl.position.set(-60.5,1.75,0);fl.userData.clipMe=true;r.add(fl);box(20,.08,3,M(0x30353a,{transparent:true,opacity:.6}),EX,7.6,0,r);
- const ra=[];rail(-53,-34,-1.5,7.64,ra);rail(-53,-34,1.5,7.64,ra);lines(ra,0xaab2b8,r);add('salaMaq',r,{ex:V(0,-33,0),layer:'maq',clip:false});
+ const r=G();const fl=new T.Mesh(new T.BoxGeometry(55,.1,25),M(0xffffff,{map:plateT}));fl.position.set(-60.5,1.75,0);fl.userData.clipMe=true;r.add(fl);{const pl=G();r.add(pl);MQW.plat.push(pl);box(20,.08,3,M(0x30353a,{transparent:true,opacity:.6}),EX,7.6,0,pl);
+ const ra=[];rail(-53,-34,-1.5,7.64,ra);rail(-53,-34,1.5,7.64,ra);lines(ra,0xaab2b8,pl);}add('salaMaq',r,{ex:V(0,-33,0),layer:'maq',clip:false});
  /* telégrafos da casa de máquinas: mesma geometria e materiais do telégrafo da ponte, adaptados a receptor -
     um ponteiro repete a ordem vinda da ponte (e a campainha toca); a alavanca é a resposta do maquinista */
  const telSrc=(()=>{if(!GL||!GLX.telH||!GLX.telH[0])return null;const sup=items.find(i=>i.id==='superestrutura');if(!sup)return null;root.updateMatrixWorld(true);
@@ -1191,11 +1267,15 @@ let rotor;const dynos=[];
    const gg=sph(.065,mBrass,-.16,.7,0,u);gg.scale.set(.45,1,1);cyl(.012,.012,.1,mBrass,-.11,.7,0,u,'x',8);}
   else{lathe([[.3,0],[.14,.15],[.1,1.1],[.2,1.2],[0,1.2]],mBrass,0,0,0,u,12);const dm=M(0xffffff,{map:dialTex()}),d=new T.Mesh(new T.CylinderGeometry(.42,.42,.2,24),[mBrass,dm,dm]);d.rotation.z=PI/2;d.position.y=1.45;u.add(d);const hd=G();hd.position.set(0,1.45,0);box(.05,.6,.05,mDark,-.15,.3,0,hd);u.add(hd);tHs.push(hd);}});
  t.userData.hs=tHs;t.userData.ns=tNs;t.userData.k=telSrc?.36:.5;
- /* manômetros junto ao posto de manobra de cada máquina: vapor, receptor e vácuo, num quadro pequeno preso às colunas */[-1,1].forEach(s=>{box(1.5,.56,.05,mIron,EX,3.55,s*4.38,t);box(1.56,.04,.07,mBrass,EX,3.85,s*4.38,t);box(1.56,.04,.07,mBrass,EX,3.25,s*4.38,t);});/* manômetros com escala em libras por polegada quadrada e ponteiro (valores de leitura ilustrativos) */
+ /* quadro de manômetros do posto de manobra de cada máquina, sobre dois montantes, voltado para o maquinista (o desenho do quadro é reconstrução) */
+ [-1,1].forEach(s=>{const z=s*4.06,L=[[mqB(2.75,.98,.05),EX,3.84,z]],K=[];[-1.2,1.2].forEach(o=>{L.push([mqC(.045,.045,2.5,10),EX+o,3.05,z+s*.06],[mqC(.12,.14,.06,12),EX+o,1.84,z+s*.06]);});[-.5,.5].forEach(o=>K.push([mqB(2.83,.045,.075),EX,3.84+o,z]));[-1.4,1.4].forEach(o=>K.push([mqB(.045,1.04,.075),EX+o,3.84,z]));
+  /* tubos de cobre dos manômetros */[-2,-1,0,1,2].forEach(k=>K.push([mqC(.014,.014,1.5,6),EX+k*.5,2.65,z+s*.05]));K.push([mqC(.02,.02,2.2,6),EX,1.95,z+s*.05,0,0,PI/2]);t.add(new T.Mesh(mqMerge(L),mIronG),new T.Mesh(mqMerge(K),mBrass));});
+ /* mostradores com escala e ponteiro (leituras ilustrativas) */
  const gT=(v,lab)=>ctex(128,128,(c,w,h)=>{c.fillStyle='#f3efe2';c.fillRect(0,0,w,h);c.strokeStyle='#222';c.fillStyle='#222';c.lineWidth=2;c.textAlign='center';c.font='9px Georgia';
   for(let k=0;k<=10;k++){const an=PI*.75+k/10*PI*1.5;c.beginPath();c.moveTo(64+Math.cos(an)*44,64+Math.sin(an)*44);c.lineTo(64+Math.cos(an)*(k%5?50:54),64+Math.sin(an)*(k%5?50:54));c.stroke();if(k%2===0)c.fillText(String(k*25),64+Math.cos(an)*34,67+Math.sin(an)*34);}
-  c.font='bold 9px Georgia';c.fillText(lab,64,108);c.font='8px Georgia';c.fillText('LBS',64,118);const an=PI*.75+v*PI*1.5;c.strokeStyle='#8a1a12';c.lineWidth=3;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(an)*42,64+Math.sin(an)*42);c.stroke();c.beginPath();c.arc(64,64,4,0,PI*2);c.fill();});
- [['STEAM',.85],['STEAM',.83],['RECEIVER',.3],['RECEIVER',.12],['VACUUM',.55],['VACUUM',.56]].forEach((q,i)=>{const gm=new T.MeshStandardMaterial({map:gT(q[1],q[0]),roughness:.3});const s=i<3?-1:1,k=i%3,ord=[0,2,4,1,3,5][i];const q2=[['STEAM',.85],['RECEIVER',.3],['VACUUM',.55]][k],fm=new T.MeshStandardMaterial({map:gT(q2[1],q2[0]),roughness:.35}),o=G();o.position.set(EX+(k-1)*.47,3.55,s*4.35);o.rotation.y=s>0?PI:0;const rm=new T.Mesh(new T.TorusGeometry(.19,.022,8,24),mBrass);rm.position.z=.02;o.add(rm);const fc=new T.Mesh(new T.CircleGeometry(.185,24),fm);fc.position.z=.018;o.add(fc);t.add(o);});
+  c.font='bold 9px Georgia';c.fillText(lab,64,108);c.font='8px Georgia';c.fillText(lab==='REVS.'?'P. MIN.':lab==='VACUUM'?'INS.':'LBS',64,118);const an=PI*.75+v*PI*1.5;c.strokeStyle='#8a1a12';c.lineWidth=3;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(an)*42,64+Math.sin(an)*42);c.stroke();c.beginPath();c.arc(64,64,4,0,PI*2);c.fill();});
+ const gFm=[['STEAM',.85],['H.P. REC.',.42],['L.P. REC.',.2],['VACUUM',.72],['REVS.',.68]].map(q=>new T.MeshStandardMaterial({map:gT(q[1],q[0]),roughness:.35,emissive:0x2a2820}));
+ [-1,1].forEach(s=>gFm.forEach((fm,k)=>{const o=G(),r=k===0||k===4?.22:.2;o.position.set(EX+(k-2)*.51*-s,3.9,s*4.03);o.rotation.y=s>0?PI:0;const rm=new T.Mesh(new T.TorusGeometry(r,.026,8,28),mBrass);rm.position.z=.03;o.add(rm);const fc=new T.Mesh(new T.CircleGeometry(r-.004,28),fm);fc.position.z=.028;o.add(fc);const pl=new T.Mesh(mqB(.3,.06,.012),mBrass);pl.position.set(0,-.32,.03);o.add(pl);t.add(o);}));
  add('telegrafoM',t,{ex:V(0,-28,0),layer:'maq',clip:false});
  /* sala dos dínamos: 4 grupos de 400 kW */
  const d=G();[[-76,-4.5],[-76,4.5],[-83,-4.5],[-83,4.5]].forEach(p=>{box(2.4,2.6,1.6,mIronG,p[0]+1.6,3.2,p[1],d);cyl(1.25,1.25,1.8,M(0x2c4a3a),p[0]-.9,3.2,p[1],d,'x',20);const fw=G();fw.position.set(p[0]+.25,3.2,p[1]);cyl(1.1,1.1,.22,mIron,0,0,0,fw,'x',20);box(.24,.3,.3,mBrass,0,.9,0,fw);d.add(fw);dynos.push(fw);cyl(.25,.25,.5,mBrass,p[0]-2,3.2,p[1],d,'x');});
@@ -1204,18 +1284,26 @@ let rotor;const dynos=[];
  add('dinamo',d,{ex:V(0,-28,0),layer:'maq',clip:false});}
 /* linhas de eixo */
 const spin=[];
-{const g=G();[[-1,-52.5,-100],[1,-52.5,-100]].forEach(q=>{const s=q[0],z=s*EZ;rod(V(-52.5,SY+.15,z),V(-109.3,3.16,s*6.45),.34,.34,mBright,g,16);const sp=G();sp.position.set(0,SY+.15,z);for(let x=-58;x>=-96;x-=9){cyl(.6,.6,.36,mIron,x,0,0,sp,'x');box(.4,.2,.2,mBrass,x,.62,0,sp);}g.add(sp);spin.push({o:sp,s:s,k:1});box(2.4,2.2,2.2,mIronG,-54.5,2.9,z,g);});
- rod(V(-67.5,SY,0),V(-117.3,3.63,0),.3,.3,mBright,g,16);const sc=G();sc.position.set(0,SY,0);for(let x=-72;x>=-110;x-=10){cyl(.52,.52,.3,mIron,x,0,0,sc,'x');box(.34,.18,.18,mBrass,x,.54,0,sc);}g.add(sc);spin.push({o:sc,s:1,k:2.2});box(2,1.9,1.9,mIronG,-69.5,2.8,0,g);
+/* cada linha é uma peça só, alinhada do flange da máquina (ou da turbina) ao hélice: eixo, flanges de união aos pares com parafusos, colares do
+   mancal de escora (14, documentados) e mancais de apoio fixos no piso */
+{const g=G(),line=(a,b,r,x0,dx,s,k,thr)=>{const d=b.clone().sub(a),L=d.length(),o=G(),sp=G(),B=[],D=[];o.position.copy(a);o.quaternion.setFromUnitVectors(V(-1,0,0),d.clone().normalize());g.add(o);o.add(sp);
+  B.push(mqX(r,L,-L/2,0,0,24));D.push(mqX(r*1.6,.14,-.07,0,0,26));
+  const F=[],T2=[];for(let x=x0;x<L-6;x+=dx){D.push(mqX(r*1.62,.13,-x-.07,0,0,26),mqX(r*1.62,.13,-x+.07,0,0,26));for(let q=0;q<8;q++){const u=q*PI/4;B.push([mqC(.04,.04,.36,6),-x,Math.cos(u)*r*1.36,Math.sin(u)*r*1.36,0,0,PI/2]);}
+   /* mancal de apoio no meio de cada trecho */const xb=x+dx/2;if(xb<L-8){const h=a.y+d.y*xb/L-1.8;F.push([mqB(.5,h,1.1),-xb,-h/2,0],[mqC(r+.16,r+.16,.5,20),-xb,0,0,0,0,PI/2],[mqB(.62,.1,1.4),-xb,-h+.05,0]);T2.push([mqC(.05,.03,.12,8),-xb,r+.22,0]);}}
+  if(thr){for(let i=0;i<14;i++)B.push(mqX(r+.17,.06,-thr-(i-6.5)*.15,0,0,26));const h=a.y-1.8;F.push([mqB(2.7,h-.12,1.7),-thr,-(h+.12)/2,0],[mqB(2.9,.14,2.1),-thr,-h+.07,0]);[-1,1].forEach(z=>F.push([mqB(2.6,.34,.34),-thr,.02,z*.72]));for(let i=0;i<7;i++)F.push([mqB(.1,.3,1.5),-thr-(i-3)*.33,.0,0]);for(const u of [-1.38,1.38])F.push([mqC(r+.2,r+.2,.3,20),-thr-u,0,0,0,0,PI/2]);[-1,1].forEach(z=>[-1.1,0,1.1].forEach(u=>T2.push([mqC(.05,.05,.3,8),-thr-u,.28,z*.72])));}
+  sp.add(new T.Mesh(mqMerge(B),mBright),new T.Mesh(mqMerge(D),mIron));if(F.length)o.add(new T.Mesh(mqMerge(F),mIronG));if(T2.length)o.add(new T.Mesh(mqMerge(T2),mBrass));spin.push({o:sp,s:s,k:k});};
+ [-1,1].forEach(s=>line(V(EX-8.75,SY,s*EZ),V(-109.3,3.16,s*6.45),.32,6,8.5,s,1,3.35));
+ line(V(-68.9,SY+.6,0),V(-117.3,3.63,0),.28,5,9,1,2.2);
  add('eixo',g,{ex:V(0,-28,0),layer:'maq',clip:false});}
 /* tubulação de vapor e percursos das partículas */
 {const g=G(),mT=M(0xd8d2c0,{roughness:.9,transparent:true,opacity:.32,depthWrite:false});
  const Pp=(pts,r,k)=>{pipe(pts,r,mT,g);flows[k].push(pts);};
  [-3.2,3.2].forEach(z=>{Pp([V(60,9.2,z),V(-32,9.2,z)],.3,'live');});
  BRX.forEach(b=>[-1,1].forEach(s=>Pp([V(b[0],7.1,s*7.5),V(b[0],9.2,s*7.5),V(b[0],9.2,s*3.2)],.2,'live')));
- [-1,1].forEach(s=>{const z=s*EZ,x=i=>EX+CX[i];Pp([V(-32,9.2,s*3.2),V(-33.6,11,z),V(x(1)+1.2,12.4,z),V(x(1),12.2,z)],.28,'live');
+ [-1,1].forEach(s=>{const z=s*EZ,x=i=>EX+CX[i];Pp([V(-32,9.2,s*3.2),V(-33.75,11,z),V(-34.5,13.05,z),V(EX+3.7,13.05,z),V(EX+3.7,11.95,z)],.24,'live');
   Pp([V(x(1),12.2,z),V(x(1)-.8,13,z),V(x(2)+.8,13,z),V(x(2),12.2,z)],.34,'exp');
   Pp([V(x(2),12.2,z),V(x(2)-.6,13.4,z),V(x(3)+.8,13.4,z),V(x(3),12.2,z)],.42,'exp');Pp([V(x(2),12.2,z),V(x(2),13.9,z),V(x(0)-.6,13.9,z),V(x(0),12.2,z)],.42,'exp');
-  Pp([V(x(3),12.2,z),V(-54.6,11.6,z),V(-58,9.5,s*2),V(-60,6.9,s*.8)],.7,'lp');Pp([V(-62.5,6.4,s*1.5),V(-62.5,6.4,s*6),V(-62.5,5.6,s*8.4)],.8,'lp');});
+  Pp([V(x(3),12.2,z),V(-54.6,11.6,z),V(-58,9.5,s*2),V(-60,6.9,s*.8)],.7,'lp');Pp([V(-62.5,6.4,s*1.5),V(-62.5,6.4,s*6),V(-62.5,5.4,s*9.3)],.8,'lp');});
  add('tubos',g,{ex:V(0,-18,0),layer:'maq',clip:false});}
 function Flow(paths,color,size,dens){this.t=[];const self=this;paths.forEach(p=>{let Ls=0;const seg=[];for(let i=0;i<p.length-1;i++){const d=p[i].distanceTo(p[i+1]);seg.push(d);Ls+=d;}const n=Math.max(2,Math.round(Ls*dens));for(let i=0;i<n;i++)self.t.push({p:p,seg:seg,L:Ls,o:i/n+Math.random()*.03});});
  const g=new T.BufferGeometry();this.a=new Float32Array(this.t.length*3);g.setAttribute('position',new T.BufferAttribute(this.a,3));this.o=new T.Points(g,new T.PointsMaterial({size:size,map:dotT,color:color,transparent:true,opacity:.95,depthWrite:false}));this.o.frustumCulled=false;this.s=0;root.add(this.o);}
@@ -1235,6 +1323,8 @@ const tileT=ctex(64,64,(c,w,h)=>{c.fillStyle='#e6dcc3';c.fillRect(0,0,w,h);c.fil
 const carpetT=ctex(64,64,(c,w,h)=>{c.fillStyle='#7a1f28';c.fillRect(0,0,w,h);c.strokeStyle='#b88a3a';c.lineWidth=2;c.beginPath();c.arc(32,32,14,0,7);c.stroke();c.fillStyle='#b88a3a';c.fillRect(0,0,4,4);c.fillRect(60,60,4,4);});
 const linoT=ctex(64,64,(c,w,h)=>{c.fillStyle='#b9a27a';c.fillRect(0,0,w,h);c.fillStyle='#8c7550';c.fillRect(0,0,32,32);c.fillRect(32,32,32,32);});
 const blueT=ctex(64,64,(c,w,h)=>{c.fillStyle='#2c4f7a';c.fillRect(0,0,w,h);c.fillStyle='#c9a85a';c.fillRect(28,28,8,8);c.strokeStyle='#a33';c.strokeRect(8,8,48,48);});
+/* 3ª classe: cor lisa (o detalhe vem da geometria, no módulo 3i) */
+const pine3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#e3dfd3';c.fillRect(0,0,w,h);}),oak3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#7d5630';c.fillRect(0,0,w,h);}),salm3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#b9806c';c.fillRect(0,0,w,h);});
 const redFlT=ctex(32,32,(c,w,h)=>{c.fillStyle='#7c4638';c.fillRect(0,0,w,h);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,0,w,1);});
 const leadT=ctex(64,96,(c,w,h)=>{c.fillStyle='#f2e6b8';c.fillRect(0,0,w,h);c.strokeStyle='#3a3a3a';for(let i=-96;i<160;i+=12){c.beginPath();c.moveTo(i,0);c.lineTo(i+96,96);c.stroke();c.beginPath();c.moveTo(i+96,0);c.lineTo(i,96);c.stroke();}c.lineWidth=4;c.strokeRect(0,0,w,h);});
 const grilleT=ctex(64,96,(c,w,h)=>{c.fillStyle='#2a1c10';c.fillRect(0,0,w,h);c.strokeStyle='#caa25a';for(let x=4;x<w;x+=8){c.beginPath();c.moveTo(x,6);c.lineTo(x,h-6);c.stroke();}c.lineWidth=3;c.strokeRect(2,2,w-4,h-4);});
@@ -1388,14 +1478,14 @@ function cabBedding(p,x0,x1,y,z,W,cov,np){const L=x1-x0,cx=(x0+x1)/2,sheet=M(0xf
  box(L-.02,.17,W-.02,M(0xefebe0,{roughness:.95}),cx,y+.085,z,p);
  const cs=L*.68;box(cs,.035,W+.03,cm,x1-cs/2,y+.185,z,p);[-1,1].forEach(sd=>box(cs,.2,.02,cm,x1-cs/2,y+.09,z+sd*(W/2+.012),p));box(.02,.2,W+.03,cm,x1+.012,y+.09,z,p);
  box(.16,.04,W+.03,sheet,x1-cs+.08,y+.2,z,p);
- for(let i=0;i<(np||1);i++){const q=new T.Mesh(new T.SphereGeometry(.2,14,8),sheet);q.scale.set(.95,.3,W/(np||1)/.42);q.position.set(x0+.24,y+.22,z+(np>1?(i-.5)*W/2:0));p.add(q);}
+ for(let i=0;i<(np||1);i++){const q=new T.Mesh(fnPad(.4,.15,W/(np||1)-.07,.06),sheet);q.rotation.z=.08;q.position.set(x0+.25,y+.245,z+(np>1?(i-.5)*W/2:0));p.add(q);}
  const sh=new T.Mesh(new T.PlaneGeometry(L+.25,W+.25),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));sh.rotation.x=-PI/2;sh.position.set(cx,.004,z);p.add(sh);}
 const SETS={
 escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,PI/2+.1],build(g){
- const oak=mT(oakT,1,1),oakS=triMat(woodGrainT('#a4743f',1,1),.55,{roughness:.42,metalness:.04}),tread=triMat(woodGrainT('#b89670',1,1),.7,{roughness:.4,metalness:.04}),marble=M(0xcfc4ae,{roughness:.5}),brs=new T.MeshStandardMaterial({color:0xc9a447,metalness:.85,roughness:.3});/* tons mais escuros do carvalho envernizado (o material triplanar ignora a codificação da textura, então o escurecimento vai pela cor) */oakS.color=new T.Color(0x4c2e16);tread.color=new T.Color(0x5a381c);
+ const oak=mT(oakT,1,1),oakS=triMat(woodGrainT('#a4743f',1,1),.55,{roughness:.42,metalness:.04}),tread=triMat(woodGrainT('#b89670',1,1),.7,{roughness:.8,metalness:0}),marble=M(0x94897a,{roughness:.85}),brs=new T.MeshStandardMaterial({color:0xc9a447,metalness:.85,roughness:.3});/* tons mais escuros do carvalho envernizado (o material triplanar ignora a codificação da textura, então o escurecimento vai pela cor) */oakS.color=new T.Color(0x4c2e16);tread.color=new T.Color(0x5a381c);
  /* piso com as duas aberturas da escada que desce aos conveses inferiores (ao lado do pé dos lances) */
  const fs_=new T.Shape();fs_.moveTo(-8,-9);fs_.lineTo(8,-9);fs_.lineTo(8,9);fs_.lineTo(-8,9);fs_.lineTo(-8,-9);[-1,1].forEach(sd=>{const h=new T.Path(),z0=sd*3.62-.66,z1=sd*3.62+.66;h.moveTo(-.6,z0);h.lineTo(-.6,z1);h.lineTo(.9,z1);h.lineTo(.9,z0);h.lineTo(-.6,z0);fs_.holes.push(h);});
- const f=new T.Mesh(new T.ShapeGeometry(fs_),mT(tileW,1,1));f.material.color=new T.Color(0xb8ae9c);f.rotation.x=-PI/2;g.add(f);
+ const f=new T.Mesh(new T.ShapeGeometry(fs_),mT(tileW,1,1));f.material.color=new T.Color(0x958b79);f.material.roughness=.85;f.rotation.x=-PI/2;g.add(f);
  wall(18,6.3,mT(oakH,12,3),8,3.15,0,-PI/2,g);wall(18,6.3,mT(oakH,12,3),-8,3.15,0,PI/2,g);wall(16,6.3,mT(oakH,10,3),0,3.15,9,PI,g);wall(16,6.3,mT(oakH,10,3),0,3.15,-9,0,g);
  const cs=new T.Shape();cs.moveTo(-8,-9);cs.lineTo(8,-9);cs.lineTo(8,9);cs.lineTo(-8,9);cs.lineTo(-8,-9);const hp=new T.Path();hp.absarc(-1,0,4,0,PI*2,true);cs.holes.push(hp);const ce=new T.Mesh(new T.ShapeGeometry(cs,32),M(0xbfae8c,{side:T.BackSide}));ce.rotation.x=-PI/2;ce.position.y=6.3;g.add(ce);
  const dm=part(new T.Mesh(new T.SphereGeometry(4,32,12,0,PI*2,0,PI/2),new T.MeshStandardMaterial({map:tx(domeT,2,1),side:DS,emissive:0xfff0c8,emissiveMap:tx(domeT,2,1),emissiveIntensity:.45})),'cupula');dm.scale.y=.55;dm.position.set(-1,6.3,0);g.add(dm);
@@ -1420,7 +1510,7 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
  if(SETS.escadaria&&SETS.escadaria.surf){const sf=SETS.escadaria.surf,bl=sf.blk=sf.blk||[];if(!bl.some(b=>b[0]===-3.55))bl.push([-3.55,1.5,-.12,.12]);}
  const oakD=M(0x3a2414,{roughness:.6}),gild=new T.MeshStandardMaterial({color:0xb8913c,metalness:.8,roughness:.35});
  NW.forEach(p=>{const n=G();n.position.set(p[0],p[1],p[2]);g.add(n);box(.46,.16,.46,oakS,0,.08,0,n);box(.38,.92,.38,oakS,0,.62,0,n);[[0,.2],[PI/2,.2],[PI,.2],[-PI/2,.2]].forEach(([a])=>{const pn=box(.26,.66,.012,oakD,0,.62,0,n);pn.rotation.y=a;pn.translateZ(.192);const fr=box(.3,.7,.006,gild,0,.62,0,n);fr.rotation.y=a;fr.translateZ(.1915);});
-  box(.44,.06,.44,gild,0,1.11,0,n);box(.5,.08,.5,oakS,0,1.18,0,n);if(p[2]!==0){lathe([[.1,0],[.07,.05],[.13,.2],[.15,.3],[.07,.38],[.09,.44],[0,.47]],oakS,0,1.22,0,n,12);}});
+  box(.44,.06,.44,gild,0,1.11,0,n);box(.5,.08,.5,oakS,0,1.18,0,n);if(p[2]!==0){/* pinha entalhada sobre folhas, como nos pilares do Olympic */lathe([[.13,0],[.1,.03],[.06,.05],[.06,.08],[.125,.12],[.14,.19],[.13,.27],[.095,.35],[.045,.41],[0,.43]],oakS,0,1.22,0,n,14);for(let i=0;i<8;i++){const a=i*PI/4,lf=box(.075,.13,.02,gild,Math.sin(a)*.128,1.345,Math.cos(a)*.128,n);lf.rotation.y=a;lf.rotation.x=.12;}for(let r=0;r<3;r++)for(let i=0;i<9;i++){const a=(i+r*.5)*2*PI/9,rr=[.136,.124,.09][r],kb=box(.038,.05,.03,oakS,Math.sin(a)*rr,1.44+r*.068,Math.cos(a)*rr,n);kb.rotation.y=a;kb.rotation.z=PI/4;}}});
  const q=part(G(),'querubim');g.add(q);
  querubimLoad(o=>{if(!o){const bd=sph(.085,M(0x8a6a3a,{metalness:.6,roughness:.4}),1.25,1.3,0,q);bd.scale.set(1,1.7,1);return;}const c=o.clone(true);c.traverse(m=>{if(m.isMesh){const mm=m.material;/* bronze com as texturas do autor: cor, normal e metálico-rugosidade; leve reforço para o salão de luz quente e pouco reflexo */if(mm.map){mm.map.encoding=T.sRGBEncoding;mm.map.anisotropy=4;}mm.color=new T.Color(0xffffff);mm.metalness=.85;mm.roughness=1;if(mm.normalMap)mm.normalScale=new T.Vector2(1.2,-1.2);mm.emissive=new T.Color(0x1a1006);mm.envMapIntensity=1;mm.needsUpdate=true;m.frustumCulled=false;}});const k=new T.Group();k.add(c);k.rotation.y=PI/2;const bb=new T.Box3().setFromObject(c),sc=1.05/(bb.max.y-bb.min.y);c.scale.setScalar(sc);bb.setFromObject(c);
  /* centro da base: vértices dos 6% mais baixos da escultura (sem o braço e a tocha, que puxariam o centro para o lado) */
@@ -1432,8 +1522,7 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
  if(tip){const fl=new T.Mesh(new T.SphereGeometry(.04,12,10),new T.MeshBasicMaterial({color:0xfff1c4}));fl.scale.set(1,1.5,1);fl.position.set(tip.x,tip.y-.1,tip.z);q.add(fl);const cv=document.createElement('canvas');cv.width=cv.height=64;{const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,200,.95)');gr.addColorStop(.3,'rgba(255,215,140,.4)');gr.addColorStop(1,'rgba(255,200,110,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);}const hl=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));hl.scale.set(.42,.42,1);hl.position.copy(fl.position);q.add(hl);const pl=new T.PointLight(0xffe2a8,1.3,15,1.5);pl.position.set(tip.x,tip.y+.2,tip.z);q.add(pl);}});
  [[4.5,2.6],[4.5,-2.6],[-5.5,4.6],[-5.5,-4.6],[1,4.6],[1,-4.6]].forEach(p=>{lathe([[.2,0],[.2,.25],[.14,.35],[.13,2.85],[.2,2.98],[.2,3.08]],oakS,p[0],0,p[1],g,14);});
  [-2.4,0,2.4].forEach(z=>{const d=part(new T.Mesh(new T.PlaneGeometry(1.6,2.3),new T.MeshStandardMaterial({map:grilleT})),'elevador');d.position.set(7.96,1.2,z);d.rotation.y=-PI/2;g.add(d);});
- [-6,6].forEach(z=>{const w=new T.Mesh(new T.PlaneGeometry(1.4,2.2),new T.MeshStandardMaterial({map:leadT,emissive:0xfff0c0,emissiveMap:leadT,emissiveIntensity:.6}));w.position.set(z>0?0:0,4.6,z>0?8.96:-8.96);w.rotation.y=z>0?PI:0;g.add(w);});
- {const l=new T.PointLight(0xffd59a,.8,34,1.5);l.position.set(-1,5.6,0);g.add(l);}lamp(5,2.6,6,g,.5,16);lamp(5,2.6,-6,g,.5,16);lamp(-6.8,5.4,0,g,.5,16);},
+ {const l=new T.PointLight(0xffe2b4,.95,34,1.4);l.position.set(-1,6.1,0);g.add(l);}},
  surf:[[-8,8,-9,9,0],[-3.5,1.45,-2.92,2.92,stCen],[-5.5,-3.5,-4.5,4.5,1.6],[-3.5,1,2.7,4.5,stSide],[-3.5,1,-4.5,-2.7,stSide],[-8,-5.5,-9,9,3.2],[4.5,8,-9,9,3.2],[-5.5,4.5,4.6,9,3.2],[-5.5,4.5,-9,-4.6,3.2],[1,4.5,2.6,4.6,3.2],[1,4.5,-4.6,-2.6,3.2]]},
 
 ponte:{n:'Ponte de comando',c:[0,1.2,0],r:24,spawn:[-.4,0,5.5,-PI/2],build(g){
@@ -1528,27 +1617,8 @@ cabines:{n:'Cabines das três classes',c:[0,1,6],r:24,spawn:[1.6,0,0,PI/2],build
  /* 3ª classe - cabine de quatro leitos (havia cabines de 2, 4 e 6 leitos; esta é uma configuração entre várias).
     Dois beliches de ferro em “L”: um na antepara norte (ao longo do comprimento) e outro na antepara oeste, deixando livres a área
     junto às portas (leste, para a sala geral; sul, para o corredor da tripulação) e o centro da cabine. Disposição aproximada. */
- room(2.8,2.3,2.2,pineT,redFlT,g,0,12.5);const c3=part(G(),'cab3');
- {const iron=M(0xcfcbc2,{metalness:.35,roughness:.5}),spring=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#3a3b3d';c.fillRect(0,0,w,h);c.strokeStyle='#8d8f92';c.lineWidth=2;for(let i=0;i<=w;i+=8){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke();c.beginPath();c.moveTo(0,i);c.lineTo(w,i);c.stroke();}},6,2),metalness:.4,roughness:.6}),
-  tick=new T.MeshStandardMaterial({map:ctex(64,64,(c,w,h)=>{c.fillStyle='#eeeadf';c.fillRect(0,0,w,h);c.fillStyle='#5d6f8a';for(let x=0;x<w;x+=16)c.fillRect(x,0,5,h);c.fillStyle='#9aa7ba';for(let x=8;x<w;x+=16)c.fillRect(x,0,1,h);},5,1),roughness:.9}),
-  sheet=M(0xf4f1e8,{roughness:.95}),wool=M(0x6f5a46,{roughness:1}),wool2=M(0x5c4a3a,{roughness:1}),pil=M(0xf7f4ec,{roughness:.95});
-  /* beliche de comprimento L ao longo do eixo x local, centrado em (x,z), girado ry */
-  const bunk=(x,z,ry)=>{const b=G();b.position.set(x,0,z);b.rotation.y=ry;const Lh=.95,W=.37;
-   [[-Lh,-W],[Lh,-W],[-Lh,W],[Lh,W]].forEach(p=>{cyl(.019,.019,1.72,iron,p[0],.86,p[1],b,null,8);sph(.026,iron,p[0],1.73,p[1],b);});
-   [.3,1.22].forEach(y=>{[-W,W].forEach(z2=>cyl(.016,.016,2*Lh,iron,0,y,z2,b,'x',6));[-Lh,Lh].forEach(x2=>{cyl(.016,.016,2*W,iron,x2,y,0,b,'z',6);cyl(.012,.012,2*W,iron,x2,y+.3,0,b,'z',6);});
-    const sp=new T.Mesh(new T.BoxGeometry(2*Lh-.04,.012,2*W-.04),spring);sp.position.set(0,y+.005,0);b.add(sp);
-    box(2*Lh-.08,.13,2*W-.08,tick,0,y+.075,0,b);
-    box(2*Lh-.5,.012,2*W-.06,sheet,.2,y+.146,0,b);
-    /* cobertor de lã dobrado aos pés e travesseiro à cabeceira */
-    box(.42,.05,2*W-.1,wool,Lh-.28,y+.17,0,b);box(.42,.012,2*W-.08,wool2,Lh-.28,y+.2,0,b);
-    const p=new T.Mesh(new T.SphereGeometry(.2,14,8),pil);p.scale.set(1,.26,1.6);p.position.set(-Lh+.25,y+.2,0);b.add(p);});
-   /* placa de número do leito */
-   box(.07,.04,.005,M(0x8a6a3a,{metalness:.6,roughness:.4}),Lh-.1,1.55,W+.02,b);c3.add(b);};
-  bunk(.43,11.81,0);bunk(-1.0,12.6,PI/2);
-  /* espelho pequeno e cabide na antepara sul, entre o beliche e a porta */
-  box(.3,.4,.02,M(0x6e4a2a,{roughness:.6}),-.32,1.55,13.585,c3);box(.24,.32,.01,M(0xbcd0d8,{metalness:.9,roughness:.1}),-.32,1.55,13.57,c3);
-  [-.5,-.14].forEach(x=>cyl(.012,.012,.08,M(0x8a6a3a,{metalness:.6}),x,1.85,13.55,c3,'z',6));
-  g.add(c3);lamp(.2,2,12.6,g,.45,5);}},
+ room(2.8,2.3,2.2,pine3T,salm3T,g,0,12.5);
+ /* beliches, lavatório, ganchos e malas: módulo 3i */lampCage(.2,2.12,12.6,g,.55,5);},
  surf:[[-2.3,2.3,-1.9,1.9,0],[-1.3,1.3,5.9,8.1,0],[-.58,1.33,12.24,13.52,0]]},
 jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0,PI/2],build(g){
  const tabs=(list,w,d,col)=>fnTables(list,g,w,d,col);
@@ -1559,8 +1629,8 @@ jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0
  /* 2ª: painéis de carvalho, mesas longas, cadeiras giratórias fixas */
  room(12,2.8,8,oakT,linoT,g,0,13);const t2=[],c2=[];[-2.4,0,2.4].forEach(z=>{t2.push([0,13+z]);for(let x=-4;x<=4;x+=.8){c2.push([x,13+z-.65,-1],[x,13+z+.65,1]);}});tabs(t2,9,.8,0xfaf8f2);chairs(c2,g,0x8a2a2a);box(1.5,1.2,.6,M(0x4a2c12),-5.2,.6,13,g);lamp(0,2.5,13,g,.9,18);
  /* 3ª: esmalte branco, mesas longas, cadeiras de madeira */
- room(12,2.5,8,pineT,redFlT,g,0,24);const t3=[],c3=[];[-2.5,0,2.5].forEach(z=>{t3.push([0,24+z]);for(let x=-4.4;x<=4.4;x+=.62){c3.push([x,24+z-.55,-1],[x,24+z+.55,1]);}});tabs(t3,9.6,.7,0xcfae7c);chairs(c3,g,0x9a7447);
- for(let x=-5;x<=5;x+=1)box(.04,.04,.1,mIron,x,1.7,20.06,g);lamp(-3,2.2,24,g,.6,12);lamp(3,2.2,24,g,.6,12);},
+ room(12,2.5,8,pine3T,redFlT,g,0,24);const t3=[],c3=[];[-2.5,0,2.5].forEach(z=>{t3.push([0,24+z]);for(let x=-4.4;x<=4.4;x+=.62){c3.push([x,24+z-.55,-1],[x,24+z+.55,1]);}});tabs(t3,9.6,.7,0xcfae7c);chairs(c3,g,0x9a7447);
+ [-4,0,4].forEach(x=>lampCage(x,2.3,24,g,.75,11));},
  surf:[[-6.6,6.6,-4.6,4.6,0],[-5.6,5.6,9.4,16.6,0],[-5.6,5.6,20.4,27.6,0]]}
 };
 Object.keys(SETS).forEach((k,i)=>{SETS[k].O=V(i*140-280,-600,0);});
@@ -1785,7 +1855,9 @@ function palm(g,x,z){if(!_palmM.leaf){_palmM.leaf=new T.MeshStandardMaterial({co
  const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(pos,3));ge.setAttribute('color',new T.Float32BufferAttribute(col,3));ge.setIndex(idx);ge.computeVertexNormals();
  const m=new T.Mesh(ge,new T.MeshStandardMaterial({vertexColors:true,roughness:.68,side:DS}));a.add(m);return a;}
 function colm(g,x,z,h,c){lathe([[.2,0],[.2,.3],[.13,.4],[.13,h-.35],[.2,h-.15],[.2,h]],km(c),x,0,z,g,12);}
-function bed(g,x,z,ry,c){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;pc(a,bx(2,.3,1.1),km(0x6e2f1c),0,.25,0);pc(a,bx(1.95,.25,1.05),km(c||0xf2efe6),0,.52,0);pc(a,bx(.08,1,1.1),km(0x6e2f1c),-1,.6,0);g.add(a);}
+/* cama de mogno: cabeceira e pés almofadados, colchão, lençol dobrado, colcha e travesseiro */
+function bed(g,x,z,ry,c){const w=0x6e3a20,cv=c||0xf2efe6;fnPut(g,fnGet('bed'+cv,()=>{const L=[[fnB(1.9,.2,1.04),w,0,.3,0],[fnPad(1.86,.18,1.0,.05),0xefebe0,0,.48,0],[fnPad(1.3,.08,1.08,.03),cv,.28,.57,0],[fnPad(.2,.09,1.085,.03),0xfaf8f2,-.3,.575,0],[fnPad(.4,.16,.74,.065),0xfaf8f2,-.7,.62,0,0,0,.1]];[-1,1].forEach(s=>L.push([fnB(1.3,.2,.014),fnDark(cv,.95),.28,.48,s*.535]));
+ [[-.98,1.05],[.98,.72]].forEach(([u,h])=>{L.push([fnB(.045,h-.2,1.0),w,u,h/2+.05,0],[fnB(.07,.05,1.14),fnDark(w,1.15),u,h,0],[fnB(.06,h*.4,.36),fnDark(w,1.25),u,h*.62,-.24],[fnB(.06,h*.4,.36),fnDark(w,1.25),u,h*.62,.24]);[-1,1].forEach(s=>L.push([fnC(.035,.028,h+.03,10),w,u,h/2,s*.53],[new T.SphereGeometry(.042,10,8),w,u,h+.05,s*.53]));});return L;}),x,z,ry);}
 /* portas de passagem: registram-se em set.doors e levam a outro ambiente */
 const DLBL={escadaria:'Grande Escadaria',lounge:'Lounge',leitura:'Sala de leitura',fumar:'Salão de fumar',cafe:'Café Parisien',restaurante:'Restaurante',ginasio:'Ginásio',piscina:'Piscina',turco:'Banhos turcos',squash:'Squash',biblioteca:'Biblioteca 2ª',geral3:'Sala geral 3ª',fumar3:'Fumar 3ª',capitao:'Comandante',cartas:'Sala de cartas',navega:'Sala de navegação',leme:'Casa do leme',corredor:'Corredor B',cabines:'Camarotes',jantar:'Salão de jantar',ponte:'Convés dos Botes',radio:'Rádio Marconi',lift:'Elevador',tripulacao:'Scotland Road'};
 /* plaquinha de latão gravada na própria porta (em vez da placa grande iluminada) */
@@ -1887,9 +1959,9 @@ mkRoom('squash','Quadra de squash (conveses G e F)',9.2,5,6.1,pineT,plankT,(g,w,
  pc(g,bx(1.6,.12,d),km(0x8a5a2e),w/2-.8,2.7,0);pc(g,bx(.06,.9,d),km(0x8a5a2e),w/2-1.6,3.2,0);lamp(-1,h-.4,0,g,1,16);},[],'Titanic squash court');
 mkRoom('biblioteca','Biblioteca da 2ª classe (convés C)',12,3,9,sycT,carpetB,(g,w,d,h)=>{shelf(g,-w/2+.2,0,PI/2,3.2);[-3.5,0,3.5].forEach(x=>{stab(g,x,d/2-.8,1,.6,MAHc);chair(g,x,d/2-1.5,0,GRN);win(g,x,1.8,d/2-.03,PI,1.2,1.7);win(g,x,1.8,-d/2+.03,0,1.2,1.7);});
  [[-2.5,-1],[2.5,-1],[0,1.2]].forEach(p=>{stab(g,p[0],p[1],1.4,.8,MAHc);[[.0,.75,PI],[0,-.75,0],[1,0,-PI/2],[-1,0,PI/2]].forEach(q=>chair(g,p[0]+q[0],p[1]+q[1],q[2],GRN));});[[-4,-3],[4,-3],[-4,3],[4,3]].forEach(p=>colm(g,p[0],p[1],h,0xefece2));lamp(0,h-.4,0,g,1,20);},[['E',0,'jantar'],['W',3,'cabines']],'Titanic second class library');
-mkRoom('geral3','Sala geral da 3ª classe (convés C, popa)',11,2.6,9,pineT,redFlT,(g,w,d,h)=>{/* dois conjuntos de mesa e bancos de cada lado; livres a faixa do meio, a das portas de vante e a frente do piano */[-1.75,1.75].forEach(x=>[-2.15,2.15].forEach(z=>{stab(g,x,z,1.7,.7,0x9a6a3a);bench(g,x,z-.68,1.7,0);bench(g,x,z+.68,1.7,PI);}));[-3.6,0,3.6].forEach(x=>bench(g,x,-d/2+.35,3,0));[-3.6,0,3.6].forEach(x=>bench(g,x,d/2-.35,3,PI));
- pianoUp(g,-w/2+.4,2.5,PI/2);/* banqueta torneada de assento redondo */fnPut(g,fnGet('banq',()=>[[fnC(.165,.175,.045,32),0x5a2a1c,0,.5,0],[fnC(.155,.14,.03,32),0x2e1b10,0,.465,0],[fnC(.022,.03,.3,12),0x2e1b10,0,.32,0],[fnC(.055,.04,.05,14),0x2e1b10,0,.17,0],...[0,1,2].map(i=>[fnB(.035,.035,.22),0x2e1b10,Math.sin(i*2.094)*.11,.08,Math.cos(i*2.094)*.11,.45,i*2.094])]),-w/2+1.02,2.5,0);for(let x=-4;x<=4;x+=2)pc(g,bx(.9,.6,.02),km(0xd9c9a0),x,1.7,-d/2+.03);[[-3,0],[3,0]].forEach(p=>cyl(.08,.08,h,km(0xdcdcd6),p[0],h/2,p[1],g,null,8));lamp(-2.5,h-.3,0,g,.7,14);lamp(2.5,h-.3,0,g,.7,14);},[['E',-2,'fumar3'],['E',2,'jantar'],['W',0,'cabines']],'Titanic third class general room');
-mkRoom('fumar3','Sala de fumar da 3ª classe (convés C, popa)',9,2.6,8,oakT,redFlT,(g,w,d,h)=>{[-2.5,0,2.5].forEach(x=>{bench(g,x,-d/2+.35,2.2,0);bench(g,x,d/2-.35,2.2,PI);});[[-2,-1.2],[2,-1.2],[-2,1.2],[2,1.2]].forEach(p=>{stab(g,p[0],p[1],.9,.9,0x7a5a3a);[[.8,0,-PI/2],[-.8,0,PI/2]].forEach(q=>chair(g,p[0]+q[0],p[1]+q[1],q[2],0x7a5a3a));cyl(.1,.07,.12,mBrass,p[0]+.58,.06,p[1]+.58,g,null,10);});lamp(0,h-.3,0,g,.8,14);},[['E',0,'geral3']],'Titanic third class smoking room');
+mkRoom('geral3','Sala geral da 3ª classe (convés C, popa)',11,2.6,9,pine3T,redFlT,(g,w,d,h)=>{/* dois conjuntos de mesa e bancos de cada lado; livres a faixa do meio, a das portas de vante e a frente do piano */[-1.75,1.75].forEach(x=>[-2.15,2.15].forEach(z=>{stab(g,x,z,1.7,.7,0x9a6a3a);bench(g,x,z-.68,1.7,0);bench(g,x,z+.68,1.7,PI);}));[-3.6,0,3.6].forEach(x=>bench(g,x,-d/2+.35,3,0));[-3.6,0,3.6].forEach(x=>bench(g,x,d/2-.35,3,PI));
+ pianoUp(g,-w/2+.4,2.5,PI/2);/* banqueta torneada de assento redondo */fnPut(g,fnGet('banq',()=>[[fnC(.165,.175,.045,32),0x5a2a1c,0,.5,0],[fnC(.155,.14,.03,32),0x2e1b10,0,.465,0],[fnC(.022,.03,.3,12),0x2e1b10,0,.32,0],[fnC(.055,.04,.05,14),0x2e1b10,0,.17,0],...[0,1,2].map(i=>[fnB(.035,.035,.22),0x2e1b10,Math.sin(i*2.094)*.11,.08,Math.cos(i*2.094)*.11,.45,i*2.094])]),-w/2+1.02,2.5,0);[[-3,0],[3,0]].forEach(p=>cyl(.08,.08,h,km(0xdcdcd6),p[0],h/2,p[1],g,null,8));lampCage(-2.6,h-.18,.6,g,.8,12);lampCage(2.6,h-.18,.6,g,.8,12);},[['E',-2,'fumar3'],['E',2,'jantar'],['W',0,'cabines']],'Titanic third class general room');
+mkRoom('fumar3','Sala de fumar da 3ª classe (convés C, popa)',9,2.6,8,oak3T,redFlT,(g,w,d,h)=>{[-2.5,0,2.5].forEach(x=>{bench(g,x,-d/2+.35,2.2,0);bench(g,x,d/2-.35,2.2,PI);});[[-2,-1.2],[2,-1.2],[-2,1.2],[2,1.2]].forEach(p=>{stab(g,p[0],p[1],.9,.9,0x7a5a3a);[[.8,0,-PI/2],[-.8,0,PI/2]].forEach(q=>chair(g,p[0]+q[0],p[1]+q[1],q[2],0x7a5a3a));cyl(.1,.07,.12,mBrass,p[0]+.58,.06,p[1]+.58,g,null,10);});lampCage(-2,h-.18,.4,g,.8,12);lampCage(2,h-.18,.4,g,.8,12);},[['E',0,'geral3']],'Titanic third class smoking room');
 mkRoom('capitao','Aposentos do comandante (convés dos Botes)',8,2.6,4.2,whiteT,carpetB,(g,w,d,h)=>{pc(g,bx(.1,2.6,2.6),mT(whiteT,2,2),.6,1.3,-.8);stab(g,-1.6,-1.3,1.5,.8,MAHc);chair(g,-1.6,-.5,PI,GRN);pc(g,bx(.3,.2,.2),mBrass,-2.1,.9,-1.4);sofa(g,-2.6,1.4,PI,GRN,2);rtab(g,-.8,1.1,.35,MAHc);shelf(g,-w/2+.2,-.3,PI/2,1.4);
  bed(g,2.6,-1.4,PI,0xf2efe6);pc(g,bx(1.1,1.9,.5),mT(mahT,1,1),3.3,.95,1.7);pc(g,bx(.8,.85,.45),km(MAHc),1.4,.42,1.7);cyl(.16,.12,.1,km(0xffffff),1.4,.92,1.7,g);win(g,-2,1.6,-d/2+.03,0,.9,.9);win(g,2.6,1.6,-d/2+.03,0,.7,.7);lamp(-2,h-.3,0,g,.7,10);lamp(2.6,h-.3,0,g,.5,8);},[['W',1,'ponte']],'Titanic captain Smith cabin');
 mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP,(g,w,d,h)=>{const dm=new T.MeshStandardMaterial({map:doorT});for(let x=-11;x<=11;x+=2.75){[[-1,0],[1,PI]].forEach(q=>{if(Math.abs(x)<.1&&q[0]<0)return;const p=new T.Mesh(new T.PlaneGeometry(.85,2),dm);p.position.set(x,1,q[0]*(d/2-.03));p.rotation.y=q[1];g.add(p);knob(g,x,1.0,q[0]*(d/2-.03),Math.sin(q[1]),Math.cos(q[1]),.35,0);});}
@@ -2023,14 +2095,17 @@ const linoTile=ctex(256,256,(c,w,h)=>{c.fillStyle='#e9e1cc';c.fillRect(0,0,w,h);
 function floorOver(g,w,d,x,z,tex,r){const t=tex.clone();t.needsUpdate=true;t.repeat.set(w/(r||1.2),d/(r||1.2));const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map:t,roughness:.55}));m.rotation.x=-PI/2;m.position.set(x,.004,z);g.add(m);return m;}
 /* louça e copos em instâncias (uma chamada de desenho por tipo de peça) */
 function tableware(g,places,opt){opt=opt||{};const m4=new T.Matrix4(),n=places.length;
- const pl=new T.InstancedMesh(new T.CylinderGeometry(.12,.1,.015,16),new T.MeshStandardMaterial({color:0xfbfaf4,roughness:.25}),n);
+ const pl=new T.InstancedMesh(new T.LatheGeometry([[0,-.006],[.07,-.006],[.084,0],[.118,.012],[.122,.013],[.116,.007],[.075,-.008],[0,-.008]].map(q=>new T.Vector2(q[0],q[1])),24),new T.MeshStandardMaterial({color:0xfbfaf4,roughness:.25,side:DS}),n);
  const rim=opt.rim?new T.InstancedMesh(new T.TorusGeometry(.1,.0035,4,24),new T.MeshStandardMaterial({color:0xc9a24a,metalness:.8,roughness:.3}),n):null;
  const gl=opt.glass?new T.InstancedMesh(new T.LatheGeometry([[0,0],[.03,0],[.004,.01],[.004,.08],[.035,.1],[.04,.16],[0,.16]].map(q=>new T.Vector2(q[0],q[1])),10),new T.MeshStandardMaterial({color:0xdfeaf0,transparent:true,opacity:.45,roughness:.05}),n):null;
- const cup=opt.cup?new T.InstancedMesh(new T.CylinderGeometry(.045,.04,.09,10),new T.MeshStandardMaterial({color:0xf4f2ea,roughness:.3}),n):null;
+ const cup=opt.cup?new T.InstancedMesh(mqMerge([[new T.LatheGeometry([[0,-.041],[.034,-.041],[.038,.043],[.041,.045],[.044,.042],[.041,-.045],[0,-.045]].map(q=>new T.Vector2(q[0],q[1])),18)],[new T.TorusGeometry(.024,.005,6,12,PI*1.1),.041,0,0,0,0,-PI*.55]]),new T.MeshStandardMaterial({color:0xf4f2ea,roughness:.3,side:DS}),n):null;
  const y=opt.y||.8,q=new T.Quaternion(),e=new T.Euler(PI/2,0,0),sc=new T.Vector3(1,1,1),v=new T.Vector3();
  places.forEach((p,i)=>{m4.makeTranslation(p[0],y+.008,p[1]);pl.setMatrixAt(i,m4);if(rim){q.setFromEuler(e);m4.compose(v.set(p[0],y+.017,p[1]),q,sc);rim.setMatrixAt(i,m4);}
   const gx=p[0]+(p[2]||0)*.17,gz=p[1]+(p[3]||0)*.17;if(gl){m4.makeTranslation(gx,y,gz);gl.setMatrixAt(i,m4);}if(cup){m4.makeTranslation(gx,y+.045,gz);cup.setMatrixAt(i,m4);}});
- [pl,rim,gl,cup].forEach(o=>{if(o)g.add(o);});}
+ /* talheres: garfo à esquerda, faca e colher à direita de quem se senta */
+ const ct=new T.InstancedMesh(mqMerge([[mqB(.008,.004,.12),.155,.003,-.03],[mqB(.024,.004,.016),.155,.004,.03],...[-.009,-.003,.003,.009].map(o=>[mqB(.003,.003,.045),.155+o,.005,.055]),[mqB(.012,.005,.09),-.152,.003,-.055],[mqB(.017,.002,.12),-.152,.004,.045],[mqB(.007,.004,.13),-.182,.003,-.03],[new T.SphereGeometry(.017,8,5,0,PI*2,0,PI/2),-.182,.001,.05]]),new T.MeshStandardMaterial({color:0xd4d6d8,metalness:.75,roughness:.3}),n),up=new T.Vector3(0,1,0);
+ places.forEach((p,i)=>{const a=p[2]||0,b=p[3]||0,f=Math.abs(a)>.5?[a-b,a+b]:[0,b];q.setFromAxisAngle(up,Math.atan2(f[0],f[1]));m4.compose(v.set(p[0],y,p[1]),q,sc);ct.setMatrixAt(i,m4);});
+ [pl,rim,gl,cup,ct].forEach(o=>{if(o)g.add(o);});}
 /* ---- salões de jantar ---- */
 enrich('jantar',g=>{
  /* 1ª classe (convés D): forro jacobino em relevo, piso de linóleo em ladrilhos, louça de borda dourada, copos e aparadores */
@@ -2038,9 +2113,9 @@ enrich('jantar',g=>{
  const p1=[];for(let x=-5;x<=5;x+=2.5)for(let z=-3.4;z<=3.4;z+=2.27){p1.push([x-.33,z,.6,-.6],[x+.33,z,-.6,.6],[x,z-.32,.6,.6],[x,z+.32,-.6,-.6]);}tableware(g,p1,{rim:true,glass:true,y:.79});
  [-6.5,6.5].forEach(x=>{const a=G();a.position.set(x,0,0);pc(a,bx(.55,.9,2.4),km(0xe9e6de),0,.45,0);pc(a,bx(.6,.05,2.45),km(0x6e2f1c),0,.92,0);pc(a,bx(.02,.6,2.2),km(0xd8d2c2),x<0?.28:-.28,.45,0);g.add(a);});
  /* 2ª classe (convés D, a ré): louça simples nas mesas compridas */
- const p2=[];[-2.4,0,2.4].forEach(z=>{for(let x=-4;x<=4;x+=.8)p2.push([x,13+z-.24,0,-.8],[x,13+z+.24,0,.8]);});tableware(g,p2,{cup:true,y:.79});
+ const p2=[];[-2.4,0,2.4].forEach(z=>{for(let x=-4;x<=4;x+=.8)p2.push([x,13+z-.24,-.45,.7],[x,13+z+.24,.45,-.7]);});tableware(g,p2,{cup:true,y:.79});
  /* 3ª classe (convés F): pratos e canecas esmaltadas, sem toalha */
- const p3=[];[-2.5,0,2.5].forEach(z=>{for(let x=-4.4;x<=4.4;x+=.62)p3.push([x,24+z-.2,0,-.9],[x,24+z+.2,0,.9]);});tableware(g,p3,{cup:true,y:.79});});
+ const p3=[];[-2.5,0,2.5].forEach(z=>{for(let x=-4.4;x<=4.4;x+=.62)p3.push([x,24+z-.2,-.45,.62],[x,24+z+.2,.45,-.62]);});tableware(g,p3,{cup:true,y:.79});});
 /* ---- sala de recepção (convés D): ao pé da Grande Escadaria, antes do salão de jantar ---- */
 /* ---- Sala de recepção da 1ª classe (convés D), ao pé da Grande Escadaria de vante.
    Configuração segundo as plantas do Titanic e as descrições do salão: a escadaria descia do convés C em dois lances laterais
@@ -2333,7 +2408,7 @@ enrich('cabines',g=>{const lb=(x,y,z,ry,n)=>{for(let i=0;i<n;i++){const a=G();a.
  [.45,1.35].forEach(y=>{const m=new T.Mesh(new T.PlaneGeometry(.7,.75),ct);m.position.set(-1.05,y+.55,6.58);g.add(m);pc(g,bx(2,.02,.02),mBrass,-.45,y+.93,6.58);});
  port(-.3,1.6,8.28,PI);pc(g,bx(.38,.03,.6),km(0x6e2f1c),-1.3,1.955,7.4);lb(-1.3,2.0,7.4,PI/2,2);
  /* 3ª classe: coletes numa prateleira alta */
- pc(g,bx(.9,.03,.36),km(0xdcdcd6),0,2.0,11.6);lb(0,2.05,11.6,0,3);});
+ pc(g,bx(.9,.03,.3),km(0xe6e2d6),.9,1.98,11.57);lb(.9,2.03,11.57,0,2);});
 /* ---- biblioteca da 2ª classe (convés C): cortinas de seda presas nas laterais das janelas, com bandô ---- */
 enrich('biblioteca',g=>{const d=9,cm=new T.MeshStandardMaterial({map:ctex(64,128,(c,W,H)=>{c.fillStyle='#7d8a5e';c.fillRect(0,0,W,H);for(let x=0;x<W;x+=10){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,0,3,H);c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x+5,0,3,H);}}),side:DS,roughness:.6});
  [-3.5,0,3.5].forEach(x=>[[d/2-.06,PI],[-d/2+.06,0]].forEach(([z,ry])=>{[-1,1].forEach(sd=>{const m=new T.Mesh(new T.PlaneGeometry(.38,2.1),cm);m.position.set(x+sd*.78,1.72,z);m.rotation.y=ry;g.add(m);});
@@ -3837,6 +3912,112 @@ function kelvinRead(){
  k.aim.setAttribute('aria-valuenow',String(Math.round(s)%360));
  k.aim.setAttribute('aria-valuetext',fullDegrees(m+s)+' · '+quadrant(m+s));
 }
+/* ===== MÓDULO 3i - Grande Escadaria e 3ª classe: acabamentos em geometria, quase sem textura =====
+   Grande Escadaria: o que as fotografias do Olympic e as descrições da época registram: carvalho entalhado, forro claro de gesso, luminárias douradas de
+   contas de cristal sob o convés dos Botes e o convés A, lustre no centro da cúpula, janelas em arco no nível dos Botes, poltronas e sofás azuis,
+   palmeiras em vasos e um piano de armário no nível dos Botes. Não se conhecem fotografias da escadaria do Titanic. Número e posição das peças,
+   desenho dos lustres e das molduras são reconstrução aproximada.
+   3ª classe: pinho pintado de branco em tábuas simples, chapa esmaltada no salão de jantar, linóleo liso, vaus e canos à vista, beliches de ferro. */
+const stGilt=()=>stGilt.m||(stGilt.m=new T.MeshStandardMaterial({color:0xc39a45,metalness:.75,roughness:.32}));
+const stOak=()=>stOak.m||(stOak.m=new T.MeshStandardMaterial({color:0x351a0b,roughness:.42,metalness:.04}));
+const stPlas=()=>stPlas.m||(stPlas.m=new T.MeshStandardMaterial({color:0xd6cdb8,roughness:.9,emissive:0x2a2418,emissiveIntensity:.8}));
+const stBead=()=>stBead.m||(stBead.m=new T.MeshStandardMaterial({color:0xfff6e2,emissive:0xffdf9e,emissiveIntensity:.72,roughness:.18}));
+const acM=(g,L,m)=>{const o=new T.Mesh(mqMerge(L),m);g.add(o);return o;};
+/* luminária de teto: aro dourado, fios de contas de cristal formando a taça e remate */
+let _stL=null;function stFixGeo(){if(_stL)return _stL;const A=[[mqC(.24,.2,.05,24),0,-.025,0],[new T.TorusGeometry(.235,.018,6,28),0,-.055,0,PI/2],[new T.TorusGeometry(.13,.01,6,20),0,-.215,0,PI/2],[new T.SphereGeometry(.028,8,6),0,-.3,0]],B=[[new T.SphereGeometry(.09,12,8),0,-.1,0]];
+ const bd=new T.OctahedronGeometry(.0165);for(let i=0;i<18;i++){const a=i/18*2*PI;for(let k=0;k<7;k++){const t=k/6,r=.225*Math.cos(t*1.32)+.012;B.push([bd,Math.cos(a)*r,-.075-.19*Math.sin(t*1.45),Math.sin(a)*r]);}}
+ for(let i=0;i<12;i++){const a=i/12*2*PI;B.push([mqC(.006,.011,.05,5),Math.cos(a)*.235,-.095,Math.sin(a)*.235]);}return _stL=[mqMerge(A),mqMerge(B)];}
+function stFix(g,list){const q=stFixGeo();[[q[0],stGilt()],[q[1],stBead()]].forEach(([ge,m])=>{const im=new T.InstancedMesh(ge,m,list.length),x=new T.Matrix4();list.forEach((p,i)=>im.setMatrixAt(i,x.makeTranslation(p[0],p[1],p[2])));g.add(im);});}
+/* lustre central da cúpula: haste, três coroas douradas com lâmpadas e cascata de contas */
+function stLustre(g,x,y,z,top){const A=[[mqC(.012,.012,top-y,6),0,(top-y)/2,0],[mqC(.09,.05,.08,14),0,top-y-.04,0],[mqC(.05,.09,.16,14),0,.02,0],[mqC(.035,.035,.95,10),0,-.42,0],[new T.SphereGeometry(.055,12,8),0,-.98,0]],B=[],bd=new T.OctahedronGeometry(.019),bu=new T.SphereGeometry(.034,8,6);
+ [[.62,-.5,16],[.42,-.22,10],[.24,.02,8]].forEach(([r,yy,n],j)=>{A.push([new T.TorusGeometry(r,.02,6,36),0,yy,0,PI/2]);for(let i=0;i<n;i++){const a=i/n*2*PI,c=Math.cos(a),s=Math.sin(a);A.push([mqC(.022,.012,.05,8),c*r,yy+.035,s*r]);B.push([bu,c*r,yy+.09,s*r]);if(i%2===0)A.push(mqR(V(0,yy+.03,0),V(c*r,yy,s*r),.009,5));}
+  const n2=n*2,nx=[[.42,-.22],[.24,.02],[.05,.1]][j];for(let i=0;i<n2;i++){const a=i/n2*2*PI;for(let k=1;k<7;k++){const t=k/7,q=r+(nx[0]-r)*t;B.push([bd,Math.cos(a)*q,yy+(nx[1]-yy)*t-.1*Math.sin(t*PI),Math.sin(a)*q]);}}});
+ for(let i=0;i<20;i++){const a=i/20*2*PI;for(let k=1;k<7;k++){const t=k/7,q=.62*(1-t);B.push([bd,Math.cos(a)*q,-.5-.48*Math.sin(t*PI/2),Math.sin(a)*q]);}}
+ const o=G();o.position.set(x,y,z);acM(o,A,stGilt());acM(o,B,stBead());g.add(o);}
+/* janela em arco com vidro voltado para o mar, moldura de carvalho e caixilhos claros numa malha cada */
+function stWin(g,x,y,z,ry,w,h){const a=G();a.position.set(x,y,z);a.rotation.y=ry;const R=w/2,yb=-h/2,ya=h/2-R,sh=new T.Shape();sh.moveTo(-R,yb);sh.lineTo(R,yb);sh.lineTo(R,ya);sh.absarc(0,ya,R,0,PI,false);sh.lineTo(-R,yb);a.add(seaGlass(new T.ShapeGeometry(sh,16)));
+ const F=[[mqB(.022,ya-yb,.03),-R/3,(ya+yb)/2,.02],[mqB(.022,ya-yb,.03),R/3,(ya+yb)/2,.02],[mqB(w,.022,.03),0,ya,.02],[mqB(w,.022,.03),0,yb+(ya-yb)/2,.02],[new T.TorusGeometry(R*.5,.012,5,16,PI),0,ya,.02]];[PI/4,PI/2,PI*3/4].forEach(t=>F.push(mqR(V(R*.5*Math.cos(t),ya+R*.5*Math.sin(t),.02),V(R*Math.cos(t),ya+R*Math.sin(t),.02),.011,5)));
+ acM(a,F,km(0xe9e2d0));
+ const O=[[mqB(.1,ya-yb,.09),-R-.04,(ya+yb)/2,.03],[mqB(.1,ya-yb,.09),R+.04,(ya+yb)/2,.03],[new T.TorusGeometry(R+.04,.05,6,24,PI),0,ya,.03],[mqB(w+.32,.07,.17),0,yb-.03,.06],[mqB(w+.22,.12,.05),0,yb-.12,.03],[mqB(.13,.2,.13),0,ya+R+.05,.05]];acM(a,O,stOak());g.add(a);}
+/* piano de armário fechado (nível dos Botes), só forma */
+function stPiano(g,x,y,z,ry){const w=0x4a2b18,d=0x22150c,L=[[fnB(1.46,1.24,.36),w,0,.64,-.1],[fnB(1.52,.045,.44),w,0,1.28,-.08],[fnB(1.4,.1,.4),d,0,.05,-.08],[fnB(1.3,.05,.3),w,0,.7,.2],[fnB(1.2,.022,.13),0xf4efe0,0,.735,.27],[fnB(1.3,.035,.03),w,0,.72,.35],[fnB(1.06,.34,.012),fnDark(w,1.35),0,1.02,.085],[fnB(1.12,.4,.008),d,0,1.02,.083],[fnB(1.06,.42,.012),fnDark(w,1.3),0,.36,.085]];
+ for(let i=0;i<51;i++)if(![2,6].includes(i%7))L.push([fnB(.011,.014,.08),0x17120e,-.588+i*.0231,.752,.25]);[-1,1].forEach(s=>L.push([fnB(.07,.78,.5),w,s*.69,.4,.1],[fnC(.035,.05,.62,12),w,s*.6,.36,.3],[fnC(.02,.026,.02,10),0xc9a24a,s*.42,1.2,.1,PI/2],[fnC(.008,.008,.12,6),0xc9a24a,s*.42,1.2,.15,PI/2],[fnC(.014,.012,.09,8),0xf4efe0,s*.42,1.26,.2]));
+ L.push([fnB(.5,.24,.01),0xf4efe0,0,1.03,.115,-.16],[fnB(.62,.025,.05),w,0,.9,.115]);const o=fnPut(g,fnMerge(L),x,z,ry);o.position.y=y;
+ const s=fnPut(g,fnGet('stq',()=>[[fnPad(.5,.08,.32,.03),0x2f4a78,0,.5,0],[fnB(.5,.06,.32),w,0,.44,0],...[[-1,-1],[1,-1],[-1,1],[1,1]].map(p=>[fnC(.022,.014,.42,8),w,p[0]*.2,.21,p[1]*.12])]),x+Math.sin(ry)*.75,z+Math.cos(ry)*.75,ry);s.position.y=y;}
+enrich('escadaria',(g,s)=>{const BLU=0x2b4470,H2=3.2,bl=s.surf.blk=s.surf.blk||[],O=[],GL_=[],P=[];
+ /* piso do nível dos Botes: os mesmos ladrilhos de linóleo claro com losangos pretos */
+ const tm=mT(tileW,1,1);tm.color=new T.Color(0x8f8574);tm.roughness=.85;const R4=[[-8,-5.5,-9,9],[4.5,8,-9,9],[-5.5,4.5,4.6,9],[-5.5,4.5,-9,-4.6],[1,4.5,2.6,4.6],[1,4.5,-4.6,-2.6]];
+ R4.forEach(r=>{const q=new T.Shape();q.moveTo(r[0],-r[3]);q.lineTo(r[1],-r[3]);q.lineTo(r[1],-r[2]);q.lineTo(r[0],-r[2]);const m=new T.Mesh(new T.ShapeGeometry(q),tm);m.rotation.x=-PI/2;m.position.y=H2+.006;g.add(m);
+  /* forro de gesso sob o convés dos Botes, com nervuras em quadros e moldura */
+  P.push([mqB(r[1]-r[0]-.04,.03,r[3]-r[2]-.04),(r[0]+r[1])/2,2.94,(r[2]+r[3])/2]);const nx=Math.max(1,Math.round((r[1]-r[0])/1.7)),nz=Math.max(1,Math.round((r[3]-r[2])/1.7));
+  for(let i=0;i<=nx;i++){const x=Math.min(r[1]-.05,Math.max(r[0]+.05,r[0]+(r[1]-r[0])*i/nx));P.push([mqB(.1,.05,r[3]-r[2]),x,2.915,(r[2]+r[3])/2]);}for(let i=0;i<=nz;i++){const z=Math.min(r[3]-.05,Math.max(r[2]+.05,r[2]+(r[3]-r[2])*i/nz));P.push([mqB(r[1]-r[0],.05,.1),(r[0]+r[1])/2,2.915,z]);}});
+ /* forro alto: nervuras retas e cornija circular da cúpula */
+ for(let x=-7;x<=7.1;x+=2)[-1,1].forEach(k=>{const dx=x+1,z0=Math.abs(dx)<4.3?Math.sqrt(4.3*4.3-dx*dx):0;P.push([mqB(.12,.06,9-z0),x,6.27,k*(9+z0)/2]);});for(let z=-7.5;z<=7.6;z+=1.5){const h=Math.abs(z)<4.3?Math.sqrt(4.3*4.3-z*z):0;if(!h){P.push([mqB(16,.06,.12),0,6.27,z]);continue;}P.push([mqB(-1-h+8,.06,.12),(-8-1-h)/2,6.27,z],[mqB(8+1-h,.06,.12),(8-1+h)/2,6.27,z]);}
+ [[4.12,.12,6.24],[4.02,.07,6.36],[4.3,.06,6.24]].forEach(q=>P.push([new T.TorusGeometry(q[0],q[1],8,56),-1,q[2],0,PI/2]));for(let i=0;i<48;i++){const a=i/48*2*PI;P.push([mqB(.1,.12,.1),-1+Math.cos(a)*4.2,6.2,Math.sin(a)*4.2,0,-a]);}
+ acM(g,P,stPlas());g.children.forEach(o=>{if(o.isMesh&&o.geometry.type==='ShapeGeometry'&&Math.abs(o.position.y-6.3)<.01){o.material=stPlas().clone();o.material.side=T.BackSide;}});
+ /* carvalho em volume nas paredes: rodapé, barra, cornija e pilastras caneladas com capitel dourado, nos dois níveis; vãos das portas livres */
+ const gapL={'1':[-6.5,5.5],'-1':[-6.5,5.5]},gapU={'1':[],'-1':[6.3]};
+ [-1,1].forEach(k=>[[0,2.9,gapL[k]],[H2,6.24,gapU[k]]].forEach(([y0,y1,gp])=>{const seg=(y,h,d)=>{let c=-8;gp.concat([99]).forEach(d0=>{const e=Math.min(8,d0-.6);if(e>c)O.push([mqB(e-c,h,d),(c+e)/2,y,k*(8.99-d/2)]);c=d0+.6;});};
+   seg(y0+.09,.18,.05);seg(y0+.98,.07,.06);O.push([mqB(16,.16,.12),0,y1-.08,k*8.93],[mqB(16,.07,.2),0,y1-.03,k*8.9]);for(let x=-7.8;x<7.9;x+=.2)O.push([mqB(.08,.05,.05),x,y1-.19,k*8.94]);
+   [-7.75,-5.35,-3.95,-1.55,.85,3.25,4.55,7.75].forEach(x=>{if(gp.some(q=>Math.abs(q-x)<.75))return;O.push([mqB(.34,y1-y0-.2,.08),x,(y0+y1)/2-.05,k*8.94],[mqB(.42,.3,.12),x,y0+.15,k*8.93],[mqB(.42,.1,.13),x,y1-.34,k*8.93]);[-.09,0,.09].forEach(o=>O.push([mqB(.035,y1-y0-1.0,.03),x+o,(y0+y1)/2+.02,k*8.895]));GL_.push([mqB(.3,.13,.02),x,y1-.47,k*8.892],[mqB(.36,.02,.14),x,y1-.41,k*8.93]);});}));
+ /* parede dos elevadores e parede de ré, no nível dos Botes */
+ [[7.99,-1,[-3.6,3.6]],[-7.99,1,[]]].forEach(([x,n,gp])=>[[0,2.9],[H2,6.24]].forEach(([y0,y1])=>{const sg=gp.length?[[-9,-3.6],[3.6,9]]:[[-9,9]];sg.forEach(q=>{const L=q[1]-q[0],c=(q[0]+q[1])/2;if(n>0&&y0>0){O.push([mqB(.05,.18,14.9),x+n*.025,y0+.09,-1.55],[mqB(.05,.18,1.9),x+n*.025,y0+.09,8.05],[mqB(.06,.07,14.9),x+n*.03,y0+.98,-1.55],[mqB(.06,.07,1.9),x+n*.03,y0+.98,8.05]);}else O.push([mqB(.05,.18,L),x+n*.025,y0+.09,c],[mqB(.06,.07,L),x+n*.03,y0+.98,c]);O.push([mqB(.12,.16,L),x+n*.06,y1-.08,c]);
+   for(let z=q[0]+.6;z<q[1]-.3;z+=2.5)if(!(n>0&&y0>0&&Math.abs(z-6.5)<.8)){O.push([mqB(.08,y1-y0-.2,.34),x+n*.04,(y0+y1)/2-.05,z]);GL_.push([mqB(.02,.13,.3),x+n*.09,y1-.47,z]);}});}));
+ acM(g,O,stOak());acM(g,GL_,stGilt());
+ /* janelas em arco do nível dos Botes */
+ [-1,1].forEach(k=>[-2.75,-.35,2.05].forEach(x=>stWin(g,x,4.98,k*8.965,k>0?PI:0,1.05,1.85)));
+ /* luminárias de cristal: sob o convés dos Botes e no forro alto; lustre no centro da cúpula */
+ const F=[];[-6.75,-3.85,-.4,2.9,6.25].forEach(x=>[-1,1].forEach(k=>F.push([x,2.9,k*6.8])));[[-6.75,-2.3],[-6.75,2.3],[6.25,-3.4],[6.25,0],[6.25,3.4],[2.75,-3.6],[2.75,3.6]].forEach(q=>F.push([q[0],2.9,q[1]]));[-6,-3,0,3,6].forEach(x=>[-1,1].forEach(k=>F.push([x,6.24,k*6.75])));[[6,-3],[6,0],[6,3],[-7,-2.25],[-7,2.25]].forEach(q=>F.push([q[0],6.24,q[1]]));
+ stFix(g,F);stLustre(g,-1,7.35,0,8.48);
+ [[5,2.35,5.6,.62,13],[5,2.35,-5.6,.62,13],[-3.4,2.35,6.6,.6,11],[-3.4,2.35,-6.6,.6,11]].forEach(q=>{const l=new T.PointLight(0xffdfb0,q[3],q[4],1.4);l.position.set(q[0],q[1],q[2]);g.add(l);});
+ /* sofás e poltronas azuis, mesinhas e palmeiras, junto às paredes, fora do caminho das portas, da escada e dos elevadores */
+ const pf=(ge,x,y,z,ry,rx,rz)=>{const o=fnPut(g,ge,x,z,ry);o.position.y=y;if(rx)bl.push([x-rx,x+rx,z-rz,z+rz,y-.6,y+1.2]);},pm=(x,y,z)=>{palm(g,x,z).position.y=y;bl.push([x-.32,x+.32,z-.32,z+.32,y-.6,y+1.2]);};
+ [-1,1].forEach(k=>{const r=k>0?PI:0,z=k*8.42;[-4.1,.9].forEach(x=>pf(fnSofaGeo(BLU,1.8),x,0,z,r,1.0,.45));pf(fnRoundGeo(.33,MAHc),-1.6,0,k*8.1,0,.36,.36);[-2.35,-.85].forEach((x,i)=>pf(fnArmGeo(BLU),x,0,k*8.25,r+(i?-1:1)*k*-.45,.4,.42));pm(3.2,0,k*8.35);pm(7.45,0,k*4.4);
+  pf(fnRoundGeo(.33,MAHc),2.9,0,k*6.1,0,.36,.36);[2.05,3.75].forEach((x,i)=>pf(fnArmGeo(BLU),x,0,k*6.1,i?-PI/2:PI/2,.42,.42));
+  pf(fnSofaGeo(BLU,1.8),-4.6,H2,z,r,1.0,.45);[-2.0,-1.0].forEach((x,i)=>{if(k<0)pf(fnArmGeo(BLU),x-.35+i*.7,H2,k*8.25,r+(i?-1:1)*k*-.4,.4,.42);});if(k<0)pf(fnRoundGeo(.33,MAHc),-1.5,H2,k*8.1,0,.3,.36);pf(fnSofaGeo(BLU,1.8),1.6,H2,z,r,1.0,.45);pm(3.3,H2,k*8.35);pm(-7.45,H2,-k*(k<0?8.4:8.4));pm(7.45,H2,k*4.4);});
+ stPiano(g,-1.5,H2,8.6,PI);bl.push([-2.35,-.65,7.5,9,H2-.6,H2+1.2]);});
+
+/* ---------- 3ª classe ---------- */
+/* paredes: tábuas de pinho (juntas em relevo raso), chapa esmaltada com emendas rebitadas ou carvalho liso; rodapé, guarnição e, no teto, vaus e canos.
+   gaps: vãos das portas por parede, {N,S,E,W}: posições ao longo da parede */
+function ac3(g,o){const {w,h,d}=o,ox=o.ox||0,oz=o.oz||0,L=[],J=o.joint,T1=o.trim,gp=o.gaps||{},wallL=(k)=>{const ew=k==='E'||k==='W',len=ew?d:w,sg=(k==='E'||k==='S')?-1:1,off=ew?w/2:d/2,free=(u,y)=>!(y<2.26&&(gp[k]||[]).some(q=>Math.abs(q-u)<.6));
+  const put=(ge,u,y,dp)=>ew?L.push([ge,ge.c,ox-sg*(off-dp),y,oz+u,0,PI/2]):L.push([ge,ge.c,ox+u,y,oz-sg*(off-dp)]),b=(a,b_,c,col)=>{const q=new T.BoxGeometry(a,b_,c);q.c=col;return q;};
+  const n=Math.round(len/o.step);if(o.kind!=='steel')for(let i=1;i<n;i++){const u=-len/2+len*i/n;if(free(u,1))put(b(.009,h-.16,.006),u,h/2+.03,.004);else put(b(.009,h-2.26,.006),u,(h+2.26)/2,.004);L[L.length-1][1]=J;}
+  else for(let i=0;i<=n;i++){const u=-len/2+len*i/n,fr=free(u,1),y0=fr?.1:2.26;put(b(.07,h-y0,.012),u,(h+y0)/2,.007);L[L.length-1][1]=T1;for(let y=y0+.1;y<h;y+=.16){const r=mqC(.011,.013,.008,6);r.rotateX(PI/2);r.c=J;put(r,u,y,.017);}}
+  const rail=(y,hh,dp,col)=>{let c=-len/2;(y<2.26?(gp[k]||[]).slice().sort((a,b)=>a-b):[]).concat([99]).forEach(q=>{const e=Math.min(len/2,q-.6);if(e>c+.02){put(b(e-c,hh,dp),(c+e)/2,y,dp/2);L[L.length-1][1]=col;}c=q+.6;});};
+  rail(.07,.14,.022,o.base);if(o.dado)rail(o.dado,.05,.02,T1);rail(h-.03,.06,.04,T1);};['N','S','E','W'].forEach(wallL);
+ /* forro claro com vaus de aço e canos com braçadeiras */
+ L.push([fnB(w-.02,.02,d-.02),o.ceil,ox,h-.01,oz]);const n=Math.round(w/o.beam);for(let i=1;i<n;i++){const x=ox-w/2+w*i/n;L.push([fnB(.014,.15,d-.05),T1,x,h-.09,oz],[fnB(.09,.014,d-.05),T1,x+.04,h-.165,oz]);}
+ (o.pipes||[]).forEach(p=>{const y=h-.165-p[1]-.012;L.push([fnC(p[1],p[1],w-.06,10),p[2],ox,y,oz+p[0],0,0,PI/2]);for(let i=1;i<n;i++)L.push([fnB(.03,p[1]*2+.024,p[1]*2+.024),J,ox-w/2+w*i/n,y,oz+p[0]]);});
+ const m=new T.Mesh(fnMerge(L),ac3.m||(ac3.m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0x1c1a16})));g.add(m);return m;}
+/* tons já compensados para o realce de cor das malhas de vértice */
+const AC3W={trim:0xf0ede4,joint:0xcfcabc,base:0xc4beae,ceil:0xf4f1ea};
+/* beliche de ferro de dois leitos: tubos esmaltados, grade da cabeceira e dos pés, estrado de arame, colchão de palha, travesseiro e cobertor de lã */
+const ac3Bunk=()=>fnGet('bk3',()=>{const I=0xe2ded4,Lh=.95,W=.36,L=[];[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>L.push([fnC(.019,.021,1.74,10),I,p[0]*Lh,.87,p[1]*W],[new T.SphereGeometry(.03,10,8),I,p[0]*Lh,1.76,p[1]*W],[fnC(.03,.034,.03,10),I,p[0]*Lh,.015,p[1]*W]));
+ [.32,1.2].forEach((y,j)=>{[-W,W].forEach(z=>L.push([fnB(2*Lh,.045,.008),I,0,y,z],[fnB(2*Lh,.008,.035),I,0,y-.02,z-Math.sign(z)*.014]));[-Lh,Lh].forEach(x=>{L.push([fnB(.008,.045,2*W),I,x,y,0],[fnC(.013,.013,2*W,8),I,x,y+.4,0,PI/2]);for(let i=-2;i<=2;i++)L.push([fnC(.0075,.0075,.4,6),I,x,y+.2,i*.12]);});
+  /* estrado: arames cruzados */for(let i=-4;i<=4;i++)L.push([fnB(2*Lh-.02,.005,.007),0x9a9c9e,0,y-.005,i*.078]);for(let i=-8;i<=8;i++)L.push([fnB(.007,.005,2*W-.02),0x9a9c9e,i*.11,y,0]);
+  /* colchão estofado, com costura em volta */L.push([fnPad(1.84,.13,.67,.045),0xd8cfb6,0,y+.07,0],[fnB(1.845,.01,.675),0xb3a888,0,y+.075,0]);for(let i=-3;i<=3;i++)L.push([fnB(1.8,.004,.012),0x8794a8,0,y+.128,i*.09]);
+  L.push([fnPad(.36,.13,.54,.055),0xf1ede2,-Lh+.25,y+.2,0,0,0,.07]);
+  /* cobertor estendido com a dobra do lado da cabeceira, caindo um pouco nas laterais */L.push([fnPad(1.22,.05,.7,.02),0x74634f,.3,y+.15,0],[fnPad(.16,.062,.705,.022),0x8b7a64,-.27,y+.153,0]);[-1,1].forEach(k=>L.push([fnB(1.2,.12,.012),fnDark(0x74634f,.93),.3,y+.095,k*.349]));[.72,.8].forEach(x=>L.push([fnB(.03,.004,.7),0xa8977c,x,y+.174,0]));
+  /* tábua de proteção do leito, do lado aberto */L.push([fnB(.95,.17,.018),0xb48a58,.05,y+.17,W+.012],[fnC(.006,.006,.03,6),0x6a6a68,-.4,y+.17,W+.02,PI/2],[fnC(.006,.006,.03,6),0x6a6a68,.5,y+.17,W+.02,PI/2]);});return L;});
+const ac3Post=()=>ac3Post.m||(ac3Post.m=new T.MeshStandardMaterial({roughness:.8,map:ctex(128,88,(c,w,h)=>{c.fillStyle='#d9cfb0';c.fillRect(0,0,w,h);c.fillStyle='#8fa9b8';c.fillRect(8,8,w-16,h-30);c.fillStyle='#3f6478';c.fillRect(8,48,w-16,h-70);c.fillStyle='#23201c';c.beginPath();c.moveTo(24,44);c.lineTo(106,44);c.lineTo(98,53);c.lineTo(32,53);c.fill();c.fillStyle='#f0ead8';c.fillRect(38,39,54,5);c.fillStyle='#b8823a';[46,58,70,82].forEach(x=>c.fillRect(x,27,5,12));c.fillStyle='#8a2a22';c.font='bold 11px Georgia';c.textAlign='center';c.fillText('WHITE STAR LINE',w/2,h-8);})}));
+function ac3Poster(g,x,y,z,ry){const o=G();o.position.set(x,y,z);o.rotation.y=ry;const p=new T.Mesh(new T.PlaneGeometry(.74,.5),ac3Post());p.position.z=.018;o.add(p);o.add(new T.Mesh(fnGet('qdr',()=>[[fnB(.82,.045,.03),0x6a4a2c,0,.27,.012],[fnB(.82,.045,.03),0x6a4a2c,0,-.27,.012],[fnB(.045,.58,.03),0x6a4a2c,-.39,0,.012],[fnB(.045,.58,.03),0x6a4a2c,.39,0,.012]]),fnMat()));g.add(o);}
+enrich('cabines',g=>{ac3(g,Object.assign({w:2.8,h:2.3,d:2.2,oz:12.5,step:.115,beam:.93,kind:'pine',gaps:{S:[.35],E:[.5]},pipes:[[-.82,.035,0xe8e4da],[-.68,.022,0xb98a52]]},AC3W));
+ const c=G();[[.43,11.81,0],[-1.0,12.6,PI/2]].forEach(q=>fnPut(c,ac3Bunk(),q[0],q[1],q[2]));
+ /* lavatório de parede com reservatório de cobre esmaltado enchido à mão, espelho, régua de ganchos com casaco e boné, malas sob os leitos */
+ const lt=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n||20);
+ fnPut(c,fnGet('c3x',()=>[[fnB(.36,.5,.1),0xe9e5da,-.4,1.08,13.545],[fnB(.38,.03,.12),0xcfcabc,-.4,1.345,13.54],[lt([[0,.0],[.05,.0],[.13,.07],[.155,.1],[.165,.1],[.165,.085],[.06,-.02],[0,-.02]],22),0xf4f2ea,-.4,.72,13.4],[fnB(.05,.05,.26),0xd8d4c8,-.4,.66,13.47],[fnC(.012,.012,.09,8),0xb8863a,-.4,.9,13.46,PI/2],[fnC(.01,.01,.04,8),0xb8863a,-.4,.885,13.42],[fnC(.016,.016,.5,8),0xe9e5da,-.4,.42,13.5],[lt([[0,0],[.1,0],[.12,.22],[.125,.22],[.115,.21],[.09,.01],[0,.01]],18),0xb9bdb8,-.4,.0,13.42],
+  [fnB(.32,.42,.02),0x7a5230,-.4,1.64,13.585],[fnB(.26,.36,.006),0xc7d6da,-.4,1.64,13.572],
+  /* régua de ganchos na parede de leste */[fnB(.02,.09,.62),0xb48a58,1.385,1.72,11.98],...[-.24,-.08,.08,.24].flatMap(o=>[[fnC(.007,.007,.06,6),0x8a8c8c,1.355,1.72,11.98+o,0,0,PI/2],[new T.SphereGeometry(.012,8,6),0x8a8c8c,1.325,1.72,11.98+o]])]),0,0,0);
+ /* malas de viagem no piso, sob os leitos */
+ fnPut(c,fnGet('mala',()=>[[fnPad(.56,.18,.34,.02),0x6b4526,0,.1,0],[fnB(.565,.012,.345),0x3c2614,0,.12,0],[fnB(.03,.185,.345),0x3c2614,-.16,.1,0],[fnB(.03,.185,.345),0x3c2614,.16,.1,0],[fnB(.05,.03,.012),0xb8923e,-.16,.12,.176],[fnB(.05,.03,.012),0xb8923e,.16,.12,.176],[new T.TorusGeometry(.05,.009,6,12,PI),0x3c2614,0,.13,.175]]),.35,11.85,.06);fnPut(c,FNG.mala,-1.0,12.75,PI/2+.08);
+ g.add(c);});
+{const s=SETS.cabines.surf;(s.blk=s.blk||[]).push([-.6,-.2,13.15,13.6]);}
+enrich('jantar',g=>{ac3(g,Object.assign({w:12,h:2.5,d:8,oz:24,step:1.2,beam:1.2,kind:'steel',gaps:{E:[0],W:[0]},pipes:[[-3.6,.055,0xe8e4da],[-3.42,.03,0xb98a52],[3.6,.045,0xe8e4da]]},AC3W));
+ [-3.6,-1.2,1.2,3.6].forEach(x=>{ac3Poster(g,x+.0,1.62,20.03,0);ac3Poster(g,x,1.62,27.97,PI);});
+ const L=[];[[-3,1.25],[3,1.25],[-3,-1.25],[3,-1.25]].forEach(p=>L.push([fnC(.055,.055,2.5,14),0xe9e5da,p[0],1.25,24+p[1]],[fnC(.09,.1,.05,14),0xcfcabc,p[0],.025,24+p[1]],[fnC(.1,.06,.08,14),0xcfcabc,p[0],2.3,24+p[1]]));g.add(new T.Mesh(fnMerge(L),fnMat()));});
+enrich('geral3',g=>{ac3(g,Object.assign({w:11,h:2.6,d:9,step:.14,beam:1.1,dado:1.05,kind:'pine',gaps:{E:[-2,2],W:[0]},pipes:[[-4.1,.05,0xe8e4da],[-3.94,.03,0xb98a52]]},AC3W));[-3.6,-1.2,1.2,3.6].forEach(x=>ac3Poster(g,x,1.68,-4.47,0));});
+enrich('fumar3',g=>ac3(g,{w:9,h:2.6,d:8,step:.16,beam:1.12,dado:1.05,kind:'oak',gaps:{E:[0]},trim:0x74502c,joint:0x4a3018,base:0x573a1e,ceil:0xf4f1ea,pipes:[[-3.6,.045,0xe8e4da]]}));
 /* ===== MÓDULO 4 - conteúdo: fichas, ambientes por convés, categorias, rota ===== */
 // tag: D = informação histórica documentada · R = reconstrução visual plausível · S = simplificação da simulação
 // [grupo, nome, inglês, tag, âncora, distância, texto]
@@ -3874,7 +4055,7 @@ carvao:['m','Carvoeiras','Coal bunkers','D',[12,8.6,0],70,'Depósitos transversa
 dutos:['m','Condutos de fumaça','Uptakes','D',[30,16,0],80,'Levam os gases das caldeiras até as três primeiras chaminés, atravessando os conveses de passageiros dentro de invólucros.'],
 salaCald:['m','Salas de caldeiras','Boiler rooms','D',[20.8,2.4,6],70,'Seis salas numeradas de ré para vante (1 a 6). Cerca de 175 foguistas e 70 carvoeiros trabalhavam em turnos de 4 horas. A ventilação era forçada por ventiladores elétricos.'],
 maquina:['m','Máquinas alternativas','Triple-expansion engines','D',[-43.5,12.6,6.4],60,'Duas máquinas de quatro cilindros e tripla expansão: um de alta pressão (54 pol. · 1,37 m), um de média (84 pol. · 2,13 m) e dois de baixa (97 pol. · 2,46 m), curso de 75 pol. (1,91 m) Cerca de 15.000 cv (≈ 11 MW) cada, a 75 rpm, movendo os hélices laterais. Tinham quase 10 m de altura. Podiam inverter a rotação para dar ré.'],
-bielas:['m','Bielas e manivelas','Connecting rods and cranks','S',[-41.5,6,6.4],34,'Haste, cruzeta e biela transformam o vaivém do êmbolo em rotação. No modelo as manivelas estão a 90°; o navio real usava o balanceamento Yarrow-Schlick-Tweedy, com ângulos diferentes. O mecanismo das válvulas não é mostrado.'],
+bielas:['m','Bielas e manivelas','Connecting rods and cranks','S',[-41.5,6,6.4],34,'Haste, cruzeta e biela transformam o vaivém do êmbolo em rotação. As quatro manivelas seguem os ângulos do balanceamento Yarrow-Schlick-Tweedy usado no navio (106°, 100°, 54° e 100°). Ao lado de cada cilindro, dois excêntricos, um setor e uma haste movem as válvulas (comando Stephenson, em forma simplificada).'],
 turbina:['m','Turbina de baixa pressão','Parsons low-pressure turbine','D',[-62.5,7,0],50,'Turbina Parsons de exaustão: aproveitava o vapor que saía das máquinas alternativas, já a cerca de 9 psi (0,6 bar) absolutos, e o expandia até quase o vácuo. Cerca de 16.000 cv (≈ 11,8 MW) a 165 rpm no hélice central. Não invertia: nas manobras e em marcha a ré o vapor era desviado direto aos condensadores e o hélice central ficava parado.'],
 rotor:['m','Rotor da turbina','Turbine rotor','D',[-62.5,4,2.8],34,'Tambor de aço com cerca de 3,7 m de diâmetro e fileiras de palhetas. O vapor passa entre palhetas fixas e móveis e faz o rotor girar continuamente - sem êmbolos nem bielas, ao contrário das máquinas alternativas.'],
 condensador:['m','Condensadores','Condensers','D',[-62.5,6.6,9.6],46,'Dois condensadores de superfície ao lado da turbina. Água do mar fria circula por milhares de tubos; o vapor condensa, cria vácuo e volta como água doce para as caldeiras.'],
@@ -4292,7 +4473,7 @@ function gavea(){setMode('navio',true);S.gavea=true;S.fp=true;F.p.set(NEST.x,NES
 function exitAll(){const was=S.visit||S.walk||S.gavea;if(S.tab==='gavea')closeSheet();leave();if(was){S.mode='navio';setMode('navio');}}
 const Z0=V(0,0,0);
 /* caminhada: escolhe, entre as superfícies sob o ponto, a mais próxima da altura atual */
-function surfY(list,O,x,z,y){/* áreas bloqueadas por móveis (ex.: conjunto de cordas) */if(list.blk)for(const b of list.blk)if(x>O.x+b[0]&&x<O.x+b[1]&&z>O.z+b[2]&&z<O.z+b[3]&&(b.length<6||(y>O.y+b[4]&&y<O.y+b[5])))return null;if(list.solid){let b=null,blk=false;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(isNaN(sy))continue;const d=sy-y;if(d>.4&&d<2)blk=true;else if(d<=.4&&d>=-.75&&(b===null||sy>b))b=sy;}return blk?null:b;}let best=null;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(Math.abs(sy-y)<=.75&&(best===null||Math.abs(sy-y)<Math.abs(best-y)))best=sy;}return best;}
+function surfY(list,O,x,z,y){/* áreas bloqueadas por móveis (ex.: conjunto de cordas) */if(list.blk)for(const b of list.blk)if(x>O.x+b[0]&&x<O.x+b[1]&&z>O.z+b[2]&&z<O.z+b[3]&&(b.length<6||(y>O.y+b[4]&&y<O.y+b[5])))return null;if(list.solid){let b=null,blk=false;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(isNaN(sy))continue;const d=sy-y;if(d>.4&&d<2)blk=true;else if(d<=.4&&d>=-.75&&(b===null||sy>b))b=sy;}return blk?null:b;}let best=null;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);/* escada inclinada sobre um piso: o degrau vale mais que o piso embaixo dele */if(s.up&&Math.abs(sy-y)<=.75)return sy;if(Math.abs(sy-y)<=.75&&(best===null||Math.abs(sy-y)<Math.abs(best-y)))best=sy;}return best;}
 const keys={};
 function fpMove(dt){if(KELVIN.dialog?.open||S.gavea||S.lad||S.pianoLock||S.strLock)return;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(!f&&!r){if(S.visit)portals();return;}let sp=(S.walk==='ponte'&&kelvinClimbing(F.p.x,F.p.y,F.p.z)?1.35:S.walk?5:2.6)*dt,sx=-Math.sin(F.yaw),sz=-Math.cos(F.yaw),dx=(sx*f-sz*r)*sp,dz=(sz*f+sx*r)*sp;
  const list=S.visit?SETS[S.visit].surf:WALK[S.walk].surf,O=S.visit?SETS[S.visit].O:Z0;
@@ -4518,10 +4699,20 @@ function ambStart(){const a=ac();if(!a||amb.sea)return;try{const n=a.createBuffe
   amb.eng=a.createGain();amb.eng.gain.value=0;amb.eo=[[41,'sine',1],[61.5,'triangle',.5]].map(q=>{const o=a.createOscillator(),g=a.createGain();o.type=q[1];o.frequency.value=q[0];g.gain.value=q[2];o.connect(g);g.connect(amb.eng);o.start();return o;});
   {const cb=a.createBiquadFilter();cb.type='bandpass';cb.frequency.value=240;cb.Q.value=1.4;const cg=a.createGain();cg.gain.value=.5;amb.lfo=a.createOscillator();amb.lfo.frequency.value=5;const lg=a.createGain();lg.gain.value=.5;amb.lfo.connect(lg);lg.connect(cg.gain);amb.lfo.start();const cv2=a.createGain();cv2.gain.value=2.2;n.connect(cb);cb.connect(cg);cg.connect(cv2);cv2.connect(amb.eng);
    const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=3200;amb.hiss=a.createGain();amb.hiss.gain.value=0;n.connect(hp);hp.connect(amb.hiss);amb.hiss.connect(aout());}
-  amb.eng.connect(aout());n.start();}catch(e){}}
+  /* som da máquina: tudo passa por um passa-baixas, e as batidas surdas de cada manivela vêm de um laço de duas voltas a 75 rpm, no ritmo desigual dos
+     ângulos reais das manivelas (0°, 106°, 206° e 260°). Sintetizado; não há gravação das máquinas do Titanic */
+  amb.elp=a.createBiquadFilter();amb.elp.type='lowpass';amb.elp.frequency.value=420;amb.elp.Q.value=.4;amb.eng.connect(amb.elp);amb.elp.connect(aout());
+  {const o=a.createBufferSource(),b=engLoop(a),l1=a.createBiquadFilter(),l2=a.createBiquadFilter();[l1,l2].forEach(f=>{f.type='lowpass';f.frequency.value=230;f.Q.value=.5;});amb.thud=a.createGain();amb.thud.gain.value=0;o.buffer=b;o.loop=true;o.connect(l1);l1.connect(l2);l2.connect(amb.thud);amb.thud.connect(aout());o.start();amb.tsrc=o;}
+  n.start();}catch(e){}}
+function engLoop(a){const sr=a.sampleRate,R=60/75,N=Math.round(sr*R*2),b=a.createBuffer(1,N,sr),d=b.getChannelData(0);let l=0,m=0;
+ for(let q=0;q<2;q++)[[0,.8,58],[106,.9,50],[206,1,43],[260,.95,46]].forEach(([g,v,f],i)=>{const t0=(q+g/360)*R,k0=Math.round(t0*sr),L=Math.round(.62*sr);
+  for(let k=0;k<L;k++){const t=k/sr,at=Math.min(1,t/.03),e=at*Math.exp(-t*7.5);l+=.02*(Math.random()*2-1-l);/* harmônicos graves: sem eles a batida some em alto-falante pequeno */const u=2*PI*(f*t+3.2*(1-Math.exp(-t*9))/9*4);d[(k0+k)%N]+=v*e*(Math.sin(u)*.5+Math.sin(2*u)*.42+Math.sin(3*u)*.4*Math.exp(-t*4)+Math.sin(4*u)*.3*Math.exp(-t*8)+l*2.6);}});
+ /* chiado grave do vapor e ronco contínuo, sem emenda no laço */
+ for(let k=0;k<N;k++){const t=k/N;m+=.012*(Math.random()*2-1-m);d[k]+=.16*Math.sin(2*PI*t*Math.round(37*R*2))+.1*Math.sin(2*PI*t*Math.round(74*R*2)+1)+m*1.4*(.6+.4*Math.sin(2*PI*t*4));}
+ let p=0;for(let k=0;k<N;k++)p=Math.max(p,Math.abs(d[k]));for(let k=0;k<N;k++)d[k]*=.9/p;return b;}
 let camUW=false;function ambStep(){if(AC&&BUS){const y=cam.position.y,sink=S.tab==='sink'&&sk.t>=161.5,un=sink||((sea.visible||S.fp)&&!S.visit&&(camUW?y<WL+.35:y<WL-.6));if(un!==camUW){camUW=un;BUS.frequency.setTargetAtTime(un?380:20000,AC.currentTime,un?.25:.45);}}
  if(!amb.sea||!AC)return;const t=AC.currentTime,inS=!!S.visit||S.walk==='maquinas'||S.walk==='caldeiras'||(S.walk==='ponte'&&F.p.x>68.7&&F.p.x<77.3&&F.p.y>29.3&&Math.abs(F.p.z)<2.9),uw=camUW,v=Math.min(1,Math.abs(sim.kn)/22),r=Math.min(1,Math.abs(sim.rpm)/75);
- amb.sea.gain.setTargetAtTime(inS?.012:uw?.03:.2,t,.45);amb.wash.gain.setTargetAtTime(inS?.003*v:uw?0:.03+.2*v,t,.45);amb.eng.gain.setTargetAtTime((S.tab==='sink'&&sk.t>=161.5)?0:r*((S.walk==='caldeiras'?cmdInMaq():S.ghost)?.16:inS?.05:uw?.06:.04),t,.6);if(amb.lfo){const ar=Math.abs(sim.rpm);amb.lfo.frequency.setTargetAtTime(Math.max(.3,ar/60*4),t,.4);amb.eo[0].frequency.setTargetAtTime(30+ar*.15,t,.5);amb.eo[1].frequency.setTargetAtTime(45+ar*.22,t,.5);amb.hiss.gain.setTargetAtTime(inS||uw?0:.008+.012*sim.burn,t,.8);}}
+ amb.sea.gain.setTargetAtTime(inS?.012:uw?.03:.2,t,.45);amb.wash.gain.setTargetAtTime(inS?.003*v:uw?0:.03+.2*v,t,.45);const mq=S.walk==='caldeiras'&&cmdInMaq(),dead=S.tab==='sink'&&sk.t>=161.5;amb.eng.gain.setTargetAtTime(dead?0:r*(mq?.07:S.ghost?.12:inS?.04:uw?.05:.035),t,.6);if(amb.thud){/* mais forte ao lado das máquinas; nas salas de caldeiras chega de longe */const dm=mq?Math.max(0,-54-F.p.x):0,far=S.walk==='caldeiras'&&!mq?Math.max(0,1-(F.p.x+33)/60):0;amb.thud.gain.setTargetAtTime(dead?0:Math.min(1,r*1.6)*(mq?.42/(1+dm*.12):far*.14),t,.5);amb.elp.frequency.setTargetAtTime(mq?200:420,t,.4);amb.tsrc.playbackRate.setTargetAtTime(Math.max(.25,Math.min(1.15,Math.abs(sim.rpm)/75)),t,.5);}if(amb.lfo){const ar=Math.abs(sim.rpm);amb.lfo.frequency.setTargetAtTime(Math.max(.3,ar/60*4),t,.4);amb.eo[0].frequency.setTargetAtTime(30+ar*.15,t,.5);amb.eo[1].frequency.setTargetAtTime(45+ar*.22,t,.5);amb.hiss.gain.setTargetAtTime(inS||uw?0:.008+.012*sim.burn,t,.8);}}
 function ambApply(){const v=S.ambMute?0:S.ambV,w=$('#ambW');w.classList.toggle('mut',v<=0);w.style.setProperty('--v',S.ambV/100);$('#bAmb').classList.toggle('on',v>0);$('#ambM').classList.toggle('on',S.ambMute);$('#ambM').title=S.ambMute?'Reativar o som ambiente':'Silenciar o som ambiente';$('#bAmb').title='Som ambiente (mar, água no casco, máquinas) - '+(v>0?'volume '+S.ambV+'%':'silenciado');if(v>0){ac();ambStart();}if(AG&&AC&&!S.tk)AG.gain.setTargetAtTime(ambG(v),AC.currentTime,.12);}
 function ambVol(v){v=Math.max(0,Math.min(100,Math.round(v)));S.ambV=v;if(v>0){S.ambMute=false;S.ambPrev=v;}ambApply();}
 $('#bAmb').addEventListener('click',e=>{e.stopPropagation();$('#fxW').classList.remove('open');$('#ambW').classList.toggle('open');volIdle();if(!S.ambMute&&S.ambV>0){ac();ambStart();}});
@@ -4595,7 +4786,7 @@ $('#bExit').addEventListener('click',exitAll);
 function walkMotion(b){if(!b)return;b.classList.remove('walkMotion');void b.offsetWidth;b.classList.add('walkMotion');}
 function walkRoomTarget(set,id){return SETS[set]&&SETS[set].ship?set:classRoom(set,id,S.visit||S.walk);}
 function walkRoomActive(set,id){return !!(S.fp&&(S.visit===walkRoomTarget(set,id)||(SETS[set]&&SETS[set].ship&&S.walk===set)));}
-function cmdInMaq(){return S.walk==='caldeiras'&&F.p.x<-33.2&&F.p.y<10;}
+function cmdInMaq(){return S.walk==='caldeiras'&&F.p.x<-33.2&&F.p.y<14;}
 function syncWalkButtons(){const side=$('#bWalk');if(side){side.setAttribute('aria-pressed',String(!!(S.visit&&S.fp)));const label=S.visit&&S.fp?'Sair da caminhada':'Caminhar em primeira pessoa';side.title=label;side.setAttribute('aria-label',label);}
  $$('[data-walk-room]').forEach(b=>{const [set,id]=b.dataset.walkRoom.split(':');const active=walkRoomActive(set,id);b.setAttribute('aria-pressed',String(active));const t=b.querySelector('.walkText');if(t)t.textContent=active&&!(SETS[set]&&SETS[set].ship)?'Sair da caminhada':active?'Explorando a pé':'Explorar a pé';});}
 function toggleRoomWalk(){if(!S.visit)return;if(S.fp){S.fp=false;applyLook();}else startFP();syncWalkButtons();walkMotion($('#bWalk'));$$('[data-walk-room][aria-pressed="true"]').forEach(walkMotion);}
@@ -5155,7 +5346,7 @@ function musBind(){const w=$('#musW'),tr=$('#musS');let did=null;
  w.addEventListener('pointerdown',e=>e.stopPropagation());musUI();}
 window.addEventListener('pointerdown',()=>{const w=$('#musW');if(w)w.classList.remove('open');});
 /* ================= SIMULAÇÃO E ANIMAÇÃO ================= */
-function lightApply(nf){const inS=!!S.visit,bp=S.bp;hemi.intensity=inS?.5:.95+(.3-.95)*nf;sun.intensity=inS?.24:1+(.14-1)*nf;fillL.intensity=inS?.2:.35+(.16-.35)*nf;if(!nuwOn&&S.tab!=='sink')hemi.color.copy(inS?cHemI:cHem);seaMat.uniforms.uN.value=sky.material.uniforms.uN.value=nf;
+function lightApply(nf){const inS=!!S.visit,bp=S.bp;hemi.intensity=inS?(S.visit==='escadaria'?.6:/^(cabines_3|jantar_3|geral3|fumar3)$/.test(S.visit)?.66:.5):.95+(.3-.95)*nf;sun.intensity=inS?.24:1+(.14-1)*nf;fillL.intensity=inS?.2:.35+(.16-.35)*nf;if(!nuwOn&&S.tab!=='sink')hemi.color.copy(inS?cHemI:cHem);seaMat.uniforms.uN.value=sky.material.uniforms.uN.value=nf;
  stars.material.uniforms.uO.value=nf;stars.visible=nf>.03&&!bp&&!inS&&sea.visible;const k=S.dark?0:nf;emMats.forEach(mm=>{mm.emissiveIntensity=k;});glowM.forEach(m=>{m.userData.real.emissiveIntensity=k*.8;});
  if(GLX.deckL)GLX.deckL.forEach(l=>l.intensity=k*.9);if(GLX.nav)GLX.nav.forEach(m=>m.emissiveIntensity=.06+1.5*k);if(GLX.navS){GLX.navS.forEach(sp=>{sp.material.opacity=.3*k;sp.visible=k>.02&&!S.bp;});GLX.navL.forEach(l=>l.intensity=.25*k);}}
 const sunW=V(160,220,180).normalize(),tq=new T.Vector3();
@@ -5175,7 +5366,7 @@ function animate(dt,time){const run=S.run;bergFadeStep(dt);
  if(run){teleStep(dt);const tg=ORD_RPM[tel.ack];sim.rpm+=(tg-sim.rpm)*Math.min(1,dt*(tg*sim.rpm<0?.15:.25));const tt=tel.ack>=7?165*Math.max(0,sim.rpm)/75:0;sim.trpm+=(tt-sim.trpm)*Math.min(1,dt*.25);
   const kt=sim.rpm>=0?sim.rpm/75*(18.5+3.5*Math.min(1,sim.trpm/165)):sim.rpm/60*6,ra=(kt*sim.kn<0&&Math.abs(sim.kn)>.2)?.022:Math.abs(kt)<Math.abs(sim.kn)?.03:kt<0?.016:.026;sim.kn+=(kt-sim.kn)*Math.min(1,dt*ra);if(ANC.u>.3)sim.kn*=Math.exp(-dt*.55*Math.min(1,(ANC.u-.3)*2.5));sim.burn+=((.18+.82*Math.abs(tg)/75)-sim.burn)*Math.min(1,dt*.3);
   sim.ang+=sim.rpm/60*2*PI*dt;sim.tang+=sim.trpm/60*2*PI*dt;sim.sph+=dt*(.12+.2*sim.burn);}
- engines.forEach(e=>{e.c.forEach(c=>{const th=e.s*sim.ang+c.ph,y=CR*Math.cos(th)+Math.sqrt(CL*CL-CR*CR*Math.sin(th)*Math.sin(th));c.cr.rotation.x=th;c.pg.position.y=y;c.rg.position.y=y;c.rg.rotation.x=-Math.asin(CR*Math.sin(th)/CL);});});
+ engines.forEach(e=>e.pose(e.s*sim.ang));
  spin[0].o.rotation.x=-sim.ang;spin[1].o.rotation.x=sim.ang;spin[2].o.rotation.x=sim.tang;props.forEach(p=>{p.o.rotation.x=p.k>1.5?sim.tang:p.s*sim.ang;});rotor.rotation.x=sim.tang;
  if(run)dynos.forEach((d,i)=>d.rotation.x+=dt*(26+i));
  tmpC.copy(colA).lerp(colB,Math.min(1,sim.burn));fireMesh.forEach(m=>{const r=m.userData.real;r.emissive.copy(tmpC);r.emissiveIntensity=(.3+1.6*sim.burn)*(.86+.14*Math.sin(time*9));});
@@ -5580,7 +5771,7 @@ function cmdReset(){if(CMD.ringN)CMD.ringN.stop();CMD.call=false;CMD.ring=0;CMD.
  bx3(-.06,.06,0,2.2,-.73,.73,M(0x5d6166,{metalness:.5,roughness:.5}),door);for(let i=0;i<5;i++)bx3(-.08,.08,.2+i*.45,.26+i*.45,-.7,.7,iron,door);
  CMD.fog={g:fg,door,a:1,blk:[0,0,0,0],lights:[],on:{value:0},inv:{value:new T.Matrix4()}};
  /* vestíbulo ao pé das escadas e paredes entre as torres */
- const VX0=X1,VX1=CX-RW+.05;bx3(VX0,CX,FY-.06,FY,-2.4,2.4,plate);bx3(VX0,CX-.3,FY+TH,FY+TH+.05,-2.4,2.4,paint);
+ const VX0=X1,VX1=CX-RW+.05;bx3(VX0,CX,FY-.06,FY,-2.4,2.4,plate);bx3(VX0,CX-.3,FY+TH,FY+TH+.05,-2.4,2.4,paint);/* piso inteiro no pé das duas torres (a metade de vante ficava aberta) */TW.forEach(tw=>{const p=new T.Mesh(new T.CylinderGeometry(RW,RW,.06,32),plate);p.position.set(CX,FY-.034,tw.cz);fg.add(p);});
  [-1,1].forEach(s=>{bx3(VX0-.05,VX0,FY,FY+TH,s*TUN,s*2.4,paint);bx3(VX0,CX+2.7,FY,TOP+2.45,s*2.4,s*2.45,paint);});
  bx3(CX-RW,CX+1.05,FY,TOP+2.45,-.16,.16,paint);cage(VX0+.6,FY+TH-.14,0);
  /* torres: casco cilíndrico com vão embaixo (lado do túnel) e em cima (lado dos alojamentos), escada de ferro fundido */
@@ -5742,42 +5933,79 @@ const MAQV=new Set(['maquina','turbina','condensador','valvulas','salaMaq','tele
  const hw=(x,y)=>hb(x,Math.max(FL,y))-.02,ss=(x,a,b)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u);};
  const P=[],C=[],I=[],grid=(nu,nv,f)=>{const b=P.length/3;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const q=f(i/nu,j/nv);P.push(q[0],q[1],q[2]);C.push(q[3],q[4],q[5]);}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=b+j*(nu+1)+i,c=a+nu+1;I.push(a,a+1,c,a+1,c+1,c);}};
  /* pintura clara envelhecida; o pé das paredes, manchado de óleo, é mais escuro */
- const col=(k,y)=>{const m=ss(y,FL+.9,FL+1.5);return [k*(.17+.27*m),k*(.17+.25*m),k*(.155+.205*m)];};
+ const col=(k,y)=>{const m=ss(y,FL+1.1,FL+1.35);return [k*(.2+.42*m),k*(.215+.395*m),k*(.2+.33*m)];};
  [-1,1].forEach(s=>grid(36,12,(u,v)=>{const x=XA+(XF-XA)*u,y=FL-.03+(CE-FL+.03)*v,e=Math.min(Math.abs(x-XA),Math.abs(x-XF),Math.abs(x-XM));return [x,y,s*hw(x,y),...col((.62+.38*ss(e,0,1.6))*(.72+.28*ss(CE-y,0,1.6)),y)];}));
- grid(36,10,(u,v)=>{const x=XA+(XF-XA)*u,h=hw(x,CE);return [x,CE,-h+2*h*v,.21,.2,.175];});
+ grid(36,10,(u,v)=>{const x=XA+(XF-XA)*u,h=hw(x,CE);return [x,CE,-h+2*h*v,.4,.385,.34];});
  [XA,XM+.03,XM-.03,XF].forEach(x=>{const dr=x!==XF;[-1,1].forEach(s=>grid(12,12,(u,v)=>{const y=FL-.03+(CE-FL+.03)*v,h=hw(x,y),z0=dr?DW:0;return [x,y,s*(z0+(h-z0)*u),...col((.62+.38*ss(h*(1-u),0,1.4))*.96,y)];}));if(dr)grid(2,6,(u,v)=>{const y=FL+DH+(CE-FL-DH)*v;return [x,y,-DW+2*DW*u,...col(.92,y)];});});
  {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();qg.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:.08,side:DS})));}
  /* estrutura e galerias em caixas instanciadas */
- const B=[],bx1=(x,y,z,a,b,c,k,r)=>B.push([x,y,z,a,b,c,k,r]),FR=[.36,.345,.29],DK=[.13,.135,.14],GRT=[.2,.21,.215],BR=[.62,.47,.2];
+ const B=[],bx1=(x,y,z,a,b,c,k,r)=>B.push([x,y,z,a,b,c,k,r]),FR=[.5,.485,.42],DK=[.13,.135,.14],GRT=[.2,.21,.215],BR=[.62,.47,.2];
  for(let x=XA-.5;x>XF;x-=.91){if(Math.abs(x-XM)<.3)continue;[-1,1].forEach(s=>{for(let y=FL;y<CE-.1;y+=1.65){const y2=Math.min(CE,y+1.65),z1=hw(x,y)-.1,z2=hw(x,y2)-.1;bx1(x,(y+y2)/2,s*(z1+z2)/2,.07,Math.hypot(y2-y,z2-z1)+.03,.2,FR,[s*Math.atan2(z2-z1,y2-y),0,0]);}});}
  for(let x=XA-.5;x>XF;x-=1.82)bx1(x,CE-.16,0,.14,.32,2*hw(x,CE)-.05,FR);
  [-1,1].forEach(s=>[4.7,11.4].forEach(y=>[[XA,XM],[XM,XF]].forEach(q=>{const n=4;for(let i=0;i<n;i++){const xa=q[0]+(q[1]-q[0])*i/n,xb=q[0]+(q[1]-q[0])*(i+1)/n,za=hw(xa,y)-.16,zb=hw(xb,y)-.16;bx1((xa+xb)/2,y,s*(za+zb)/2,Math.hypot(xb-xa,zb-za)+.02,.08,.32,FR,[0,-Math.atan2(s*(zb-za),xb-xa),0]);}})));
  [[XA,-1],[XM+.03,1],[XM-.03,-1],[XF,1]].forEach(([x,n])=>{for(let z=-12;z<=12;z+=.8){if(Math.abs(z)>hw(x,FL+1)-.1)continue;const y0=x!==XF&&Math.abs(z)<DW+.1?FL+DH+.2:FL;bx1(x+n*.06,(y0+CE)/2,z,.12,CE-y0,.06,FR);}[5.2,9.6].forEach(y=>bx1(x+n*.05,y,0,.1,.09,2*hw(x,y)-.2,FR));});
  /* moldura das portas estanques e chapa erguida nas guias (antepara das máquinas para a turbina) */
  [[XA,-1],[XM+.03,1],[XM-.03,-1]].forEach(([x,n])=>{[-1,1].forEach(s=>bx1(x+n*.08,FL+1.95,s*(DW+.05),.14,3.9,.1,DK));bx1(x+n*.08,FL+DH+.05,0,.14,.12,2*DW+.2,DK);});bx1(XM+.13,FL+DH+1.05,0,.06,DH+.05,2*DW+.02,[.3,.31,.32]);
- /* galerias de grade junto ao costado, com guarda-corpo, e escada de cada bordo */
- const GY=7.55;[-1,1].forEach(s=>{for(let x=XA-.3;x>XM+.4;x-=1.0){const zo=hw(x,GY)-.22;bx1(x-.5,GY,s*(9.75+zo)/2,1.0,.04,zo-9.75,GRT);}
-  for(let x=XA-.4;x>XM+.4;x-=1.95){bx1(x,GY+.5,s*9.8,.03,1.0,.03,DK);bx1(x,GY-.18,s*(9.75+hw(x,GY)-.2)/2,.06,.3,hw(x,GY)-9.95,DK);}[.52,1.0].forEach(h=>bx1((XA+XM)/2,GY+h,s*9.8,XA-XM-.8,.03,.03,h>.9?BR:DK));
-  /* escada inclinada do piso à galeria, encostada na antepara de vante */
-  const x0=XA-6.2,x1=XA-1.6,n=22,run=(x1-x0)/n,ris=(GY-FL)/n,sl=Math.atan2(GY-FL,x1-x0),L=Math.hypot(GY-FL,x1-x0);for(let i=0;i<n;i++)bx1(x0+run*(i+.5),FL+ris*(i+1)-.02,s*9.35,.2,.03,.6,GRT);
-  [-.33,.33].forEach(o=>{bx1((x0+x1)/2,(FL+GY)/2-.04,s*9.35+o,L,.16,.03,DK,[0,0,sl]);bx1((x0+x1)/2,(FL+GY)/2+.88,s*9.35+o,L,.03,.03,BR,[0,0,sl]);for(let i=1;i<n;i+=4)bx1(x0+run*i,FL+ris*i+.44,s*9.35+o,.025,.88,.025,DK);});});
+ /* galerias, plataformas e escadas, todas caminháveis. As fontes descrevem o posto de manobra no nível mais baixo, entre as duas máquinas, e
+    plataformas de grade acima dele, mas não dão as alturas; os três níveis daqui (manivelas e cruzetas, pé dos cilindros, tampas dos cilindros),
+    as escadas e os guarda-corpos são reconstrução */
+ const GY=7.55,Y1=4.7,Y3=11.4,GP=[],GU=[],GI=[],bk6=(x0,x1,z0,z1,ya,yb)=>W.surf.blk.push([x0,x1,z0,z1,ya,yb]);
+ const gq=(a,b,c,d)=>{const k=GP.length/3;[a,b,c,d].forEach(p=>{GP.push(...p);GU.push(p[0]*4,p[2]*4);});GI.push(k,k+1,k+2,k,k+2,k+3);};
+ const plat=(x0,x1,z0,z1,y)=>{gq([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]);[z0,z1].forEach(z=>bx1((x0+x1)/2,y-.07,z,x1-x0,.15,.05,DK));[x0,x1].forEach(x=>bx1(x,y-.07,(z0+z1)/2,.05,.15,z1-z0,DK));
+  for(let x=x0+1.6;x<x1-.5;x+=1.6)bx1(x,y-.08,(z0+z1)/2,.05,.11,z1-z0,DK);W.surf.push([x0,x1,z0,z1,y]);};
+ const gr2=(xa,za,xb,zb,y)=>{const ax=Math.abs(xb-xa)>Math.abs(zb-za),L=ax?Math.abs(xb-xa):Math.abs(zb-za),n=Math.max(1,Math.round(L/1.5));for(let i=0;i<=n;i++){const t=i/n;bx1(xa+(xb-xa)*t,y+.5,za+(zb-za)*t,.034,1.0,.034,DK);bx1(xa+(xb-xa)*t,y+1.03,za+(zb-za)*t,.06,.06,.06,BR);}
+  [[.52,.026,DK],[1.0,.042,BR],[.06,.09,DK]].forEach(q=>bx1((xa+xb)/2,y+q[0],(za+zb)/2,ax?L:q[1]*.7,q[1],ax?q[1]*.7:L,q[2]));};
+ /* escada inclinada de (xa,ya) no pé a (xb,yb) no alto, centrada em z, largura w */
+ const lad=(xa,ya,xb,yb,z,w)=>{const n=Math.round((yb-ya)/.23),rn=(xb-xa)/n,rs=(yb-ya)/n,d=Math.sign(xb-xa),sl=Math.atan2(yb-ya,xb-xa),L=Math.hypot(yb-ya,xb-xa);
+  for(let i=0;i<n;i++){bx1(xa+rn*(i+.5),ya+rs*(i+1)-.02,z,.24,.03,w-.06,GRT);bx1(xa+rn*(i+.5)-d*.115,ya+rs*(i+1)-.012,z,.02,.045,w-.06,BR);}
+  [-1,1].forEach(o=>{const zo=z+o*w/2;bx1((xa+xb)/2,(ya+yb)/2-.04,zo,L,.2,.035,DK,[0,0,sl]);bx1((xa+xb)/2,(ya+yb)/2+.92,zo,L,.042,.042,BR,[0,0,sl]);bx1((xa+xb)/2,(ya+yb)/2+.48,zo,L,.024,.024,DK,[0,0,sl]);
+   for(let i=0;i<=n;i+=4)bx1(xa+rn*i,ya+rs*i+.46,zo,.034,.92,.034,DK);});
+  const x0=Math.min(xa,xb),x1=Math.max(xa,xb);const sf=[x0-.01,x1+.01,z-w/2+.03,z+w/2-.03,({x})=>ya+(yb-ya)*Math.max(0,Math.min(1,(x-xa)/(xb-xa)))];sf.up=1;W.surf.push(sf);
+  /* embaixo do trecho baixo da escada não se passa */const xp=h=>xa+(xb-xa)*h/(yb-ya),p=xp(.8),q=xp(1.85);bk6(Math.min(p,q),Math.max(p,q),z-w/2,z+w/2,ya-.5,ya+.5);};
+ [-1,1].forEach(s=>{const zz=(a,b)=>s>0?[a,b]:[-b,-a],pl=(x0,x1,a,b,y)=>{const q=zz(a,b);plat(x0,x1,q[0],q[1],y);};
+  /* costado: galeria e escada de cada bordo */
+  for(let x=XA-.3;x>XM+.4;x-=1.0){const za=hw(x,GY)-.22,zb=hw(x-1,GY)-.22;gq([x,GY,s*9.75],[x-1,GY,s*9.75],[x-1,GY,s*zb],[x,GY,s*za]);}
+  for(let x=XA-.4;x>XM+.4;x-=1.95)bx1(x,GY-.18,s*(9.75+hw(x,GY)-.2)/2,.06,.3,hw(x,GY)-9.95,DK);bx1((XA+XM)/2,GY-.07,s*9.77,XA-XM-.8,.15,.05,DK);gr2(-34.75,s*9.8,XM+.5,s*9.8,GY);
+  W.surf.push([XM+.5,XA-.35,...zz(9.8,13),({x,z})=>Math.abs(z)<hw(x,GY)-.4?GY:NaN]);
+  lad(XA-6.2,FL,-34.72,GY,s*9.3,.8);
+  /* nível 1: ao lado das máquinas, na altura das cruzetas, com vista de perto das manivelas */
+  pl(-52.4,-34.9,2.75,3.95,Y1);pl(-45.2,-44.2,1.6,2.75,Y1);pl(-40.2,-39.2,1.6,2.75,Y1);gr2(-52.4,s*3.95,-33.9,s*3.95,Y1);
+  [[-52.4,-45.2],[-44.2,-40.2],[-39.2,-34.9]].forEach(q=>gr2(q[0],s*2.75,q[1],s*2.75,Y1));gr2(-52.4,s*2.75,-52.4,s*3.95,Y1);
+  [[-45.2,-44.2],[-40.2,-39.2]].forEach(q=>gr2(q[0],s*1.6,q[1],s*1.6,Y1));gr2(-44.2,s*1.6,-44.2,s*2.75,Y1);gr2(-39.2,s*1.6,-39.2,s*2.75,Y1);
+  [-52.2,-47.4,-40.2,-35.4].forEach(x=>bx1(x,(FL+Y1)/2-.05,s*3.9,.13,Y1-FL-.1,.13,DK));
+  lad(-47.5,FL,-45.2,Y1,s*2.05,.8);
+  /* nível 2: passarela central e ligação com as galerias do costado */
+  lad(-40.2,Y1,-42.5,GY,s*2.05,.8);pl(-43.5,-42.5,1.3,2.5,GY);pl(-47,-46,1.3,2.5,GY);[-43.5,-46].forEach(x=>gr2(x,s*1.3,x,s*2.5,GY));[[-43.5,-42.5],[-47,-46]].forEach(q=>gr2(q[0],s*2.5,q[1],s*2.5,GY));
+  [[-53.4,-47],[-46,-43.5],[-42.5,-34.72]].forEach(q=>gr2(q[0],s*1.3,q[1],s*1.3,GY));gr2(-34.72,s*1.3,-34.72,s*8.85,GY);
+  /* nível 3: ao lado das tampas dos cilindros */
+  lad(-47,GY,-50,Y3,s*2.05,.8);pl(-51,-50,1.6,2.65,Y3);pl(-52.9,-34.9,2.65,4.6,Y3);gr2(-52.9,s*4.6,-34.9,s*4.6,Y3);gr2(-34.9,s*2.65,-34.9,s*4.6,Y3);gr2(-50,s*2.65,-34.9,s*2.65,Y3);gr2(-51,s*1.6,-50,s*1.6,Y3);gr2(-51,s*1.6,-51,s*2.65,Y3);gr2(-51.8,s*2.65,-51,s*2.65,Y3);
+  /* tirantes que penduram o nível 3 nos vaus do teto e a passarela central no nível 3 */
+  [-36.4,-41.86,-45.5,-50.96].forEach(x=>{bx1(x,(Y3+CE)/2,s*2.62,.05,CE-Y3,.05,DK);bx1(x,(GY+CE)/2,s*1.34,.045,CE-GY,.045,DK);});});
+ plat(-34.9,-33.9,-3.95,3.95,Y1);gr2(-34.9,-2.75,-34.9,2.75,Y1);gr2(-33.9,-3.95,-33.9,3.95,Y1);
+ plat(-53.4,-34.72,-1.3,1.3,GY);gr2(-53.4,-1.3,-53.4,1.3,GY);plat(-34.72,-33.5,-9.8,9.8,GY);gr2(-33.5,-9.8,-33.5,9.8,GY);
+ plat(-52.9,-51.8,-2.65,2.65,Y3);gr2(-52.9,-4.6,-52.9,4.6,Y3);gr2(-51.8,-2.65,-51.8,2.65,Y3);
+ {const t=ctex(64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#8a8f92';for(let x=0;x<w;x+=16)c.fillRect(x,0,6,h);c.fillStyle='#6f7477';c.fillRect(0,0,w,7);c.fillRect(0,32,w,7);});t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(GP,3));g.setAttribute('normal',new T.Float32BufferAttribute(GP.map((_,i)=>i%3===1?1:0),3));g.setAttribute('uv',new T.Float32BufferAttribute(GU,2));g.setIndex(GI);
+  const o=new T.Mesh(g,new T.MeshStandardMaterial({map:t,alphaTest:.3,side:DS,roughness:.6,metalness:.3,color:0x8f9497}));o.userData.grade=1;qg.add(o);}
  /* postos de manobra: pedestal com volante da válvula principal e duas alavancas (mudança de marcha e estrangulamento) */
  const br=mBrass;[-1,1].forEach(s=>{const o=G();o.position.set(-43.5,FL,s*3.55);qg.add(o);box(1.1,.75,.34,mIronG,0,.375,0,o);box(1.18,.05,.42,mIron,0,.77,0,o);
   const w=new T.Mesh(new T.TorusGeometry(.26,.022,8,28),br);w.position.set(-.32,1.12,-s*.05);o.add(w);for(let i=0;i<3;i++){const sp=cyl(.01,.01,.5,br,-.32,1.12,-s*.05,o,null,6);sp.rotation.z=i*PI/3;}cyl(.03,.03,.36,mIron,-.32,.95,0,o);
   [.12,.38].forEach((x,i)=>{const l=cyl(.016,.02,.8,mBright,x,1.1,-s*.04,o,null,8);l.rotation.z=i?-.22:.14;const k=sph(.035,mIron,x-(i?-.09:.056),1.5,-s*.04,o);k.scale.y=1.4;box(.03,.09,.3,br,x,.84,0,o);});});
  {const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.7,metalness:.25}),B.length),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),c=new T.Color();B.forEach((b,i)=>{m.compose(V(b[0],b[1],b[2]),q.setFromEuler(e.set(...(b[7]||[0,0,0]))),V(b[3],b[4],b[5]));im.setMatrixAt(i,m);im.setColorAt(i,c.setRGB(...b[6]));});im.frustumCulled=false;qg.add(im);}
  /* lâmpadas nas anteparas, sob as galerias e no teto */
- const LP=[],L=[];[-1,1].forEach(s=>{[-37,-41.5,-46,-50.5].forEach(x=>LP.push([x,GY-.42,s*10.2]));[-57,-62.5,-68].forEach(x=>LP.push([x,5.4,s*(hw(x,5.4)-.3)]));LP.push([XA-.25,4.9,s*2.4],[XM+.3,4.9,s*2.4],[XM-.3,4.9,s*2.4]);});[-38,-44,-50,-60,-66].forEach(x=>LP.push([x,CE-.5,0]));
+ const LP=[],L=[];[-1,1].forEach(s=>{[-37,-41.5,-46,-50.5].forEach(x=>LP.push([x,GY-.42,s*10.2]));[-57,-62.5,-68].forEach(x=>LP.push([x,5.4,s*(hw(x,5.4)-.3)]));LP.push([XA-.25,4.9,s*2.4],[XM+.3,4.9,s*2.4],[XM-.3,4.9,s*2.4]);});[-38,-44,-50,-60,-66].forEach(x=>LP.push([x,CE-.5,0]));[-37.4,-41,-44.6,-48.2,-51.8].forEach(x=>[-1,1].forEach(s=>LP.push([x,Y1-.28,s*3.35],[x,Y3-.3,s*3.4])));
  {const bm=new T.InstancedMesh(new T.SphereGeometry(.075,10,8),new T.MeshStandardMaterial({color:0xfff0d0,emissive:0xffcf88,emissiveIntensity:1.15,roughness:.3}),LP.length),wm=new T.InstancedMesh(new T.TorusGeometry(.097,.007,4,12),M(0x2a2c2e,{metalness:.5,roughness:.5}),LP.length*3),m=new T.Matrix4(),q=new T.Quaternion(),one=V(1,1,1),up=V(0,1,0);
   LP.forEach((p,i)=>{m.makeTranslation(...p);bm.setMatrixAt(i,m);for(let k=0;k<3;k++){m.compose(V(...p),q.setFromAxisAngle(up,k*PI/3),one);wm.setMatrixAt(i*3+k,m);}});[bm,wm].forEach(o=>{o.frustumCulled=false;qg.add(o);});}
- [[-36.5,5.6,0,.8,13],[-43.5,6.2,0,1.0,15],[-50.5,5.6,0,.8,13],[-43.5,5.6,-10,.55,11],[-43.5,5.6,10,.55,11],[-58,6.8,-4.5,.8,12],[-58,6.8,4.5,.8,12],[-66,6.8,0,.9,13]].forEach(q=>{const l=new T.PointLight(0xffd9a4,q[3],q[4],1.5);l.position.set(q[0],q[1],q[2]);l.visible=false;qg.add(l);L.push(l);});
+ [[-37,4.2,0,1.0,13],[-43.5,4.2,0,1.1,14],[-50.5,4.2,0,1.0,13],[-43.5,6.6,-3.4,1.0,13],[-43.5,6.6,3.4,1.0,13],[-43.5,5.6,-10.4,.7,11],[-43.5,5.6,10.4,.7,11],[-38.5,13.6,0,1.1,15],[-48.5,13.6,0,1.1,15],[-58,6.8,-4.5,.95,12],[-58,6.8,4.5,.95,12],[-66,6.8,0,1.05,13]].forEach(q=>{const l=new T.PointLight(0xffd9a4,q[3],q[4],1.5);l.position.set(q[0],q[1],q[2]);l.visible=false;qg.add(l);L.push(l);});
  /* os canos de vapor da vista técnica são translúcidos; na visita a pé, viram canos revestidos, opacos */
- let pm=null,pOn=null;const pipe=on=>{if(!pm){pm=new Set();items.filter(i=>i.id==='tubos').forEach(i=>i.o.traverse(o=>{if(o.isMesh)pm.add(o.userData.real||o.material);}));}if(on===pOn)return;pOn=on;pm.forEach(m=>{if(m.userData.q0===undefined)m.userData.q0=[m.opacity,m.color.getHex()];m.transparent=!on;m.opacity=on?1:m.userData.q0[0];m.depthWrite=on;m.color.setHex(on?0xa39a84:m.userData.q0[1]);m.userData.o0=undefined;m.needsUpdate=true;});};
+ let pm=null,pOn=null;const pipe=on=>{if(!pm){pm=new Set();items.filter(i=>i.id==='tubos').forEach(i=>i.o.traverse(o=>{if(o.isMesh)pm.add(o.userData.real||o.material);}));}if(on===pOn)return;pOn=on;pm.forEach(m=>{if(m.userData.q0===undefined)m.userData.q0=[m.opacity,m.color.getHex()];m.transparent=!on;m.opacity=on?1:m.userData.q0[0];m.depthWrite=on;m.color.setHex(on?0xb9b19c:m.userData.q0[1]);m.userData.o0=undefined;m.needsUpdate=true;});MQW.cov.forEach(o=>o.visible=on);MQW.plat.forEach(o=>o.visible=!on);};
  CMD.maq={g:qg,L,pipe};
  /* caminhada: passagem da antepara das caldeiras, piso dos dois compartimentos e obstáculos */
  W.surf.push([-34.6,-32.4,-.42,.42,FL],[XF+.4,XA-.3,-12.6,12.6,({x,z})=>Math.abs(z)<hw(x,FL)-.45?FL:NaN]);const b2=(x0,x1,z0,z1)=>[-1,1].forEach(s=>W.surf.blk.push([x0,x1,s>0?z0:-z1,s>0?z1:-z0]));
- b2(XM-.3,XM+.3,.45,13);b2(-52.8,-34.3,4.0,8.8);b2(-36.4,-35.6,.8,1.6);b2(-44.2,-42.8,3.2,4.0);b2(-56,-52.8,5.1,7.7);b2(XF,-56,5.7,7.1);b2(-68,-57,7.6,12);b2(-39.5,-34.6,8.8,9.85);W.surf.blk.push([-68.4,-56.8,-3.2,3.2],[XF,-68.4,-1.3,1.3]);
- W.spots=W.spots||{};W.spots.maq=[[-37.2,FL,0],PI/2];})();
+ b2(XM-.3,XM+.3,.45,13);b2(-57.6,-54.3,5.3,7.5);b2(XF,-57.6,5.7,7.1);b2(-68,-56.8,7.6,12);W.surf.blk.push([-69.4,-55.7,-3.2,3.2],[XF,-69.4,-1.3,1.3]);
+ /* obstáculos do nível do piso e do primeiro nível valem só na altura deles */
+ const b3=(x0,x1,z0,z1,yb)=>[-1,1].forEach(s=>bk6(x0,x1,s>0?z0:-z1,s>0?z1:-z0,FL-.5,yb));b3(-53.2,-34.6,4.0,8.75,GY-.8);b3(-36.4,-35.6,.8,1.6,FL+1);b3(-44.2,-42.8,3.2,4.0,FL+1);[-52.2,-47.4,-40.2,-35.4].forEach(x=>b3(x-.15,x+.15,3.7,4,FL+1));
+ W.spots=W.spots||{};W.spots.maq=[[-37.2,FL,0],PI/2];W.spots.maqTopo=[[-36.2,Y3,3.2],PI/2+.25];W.spots.maqManivelas=[[-38.6,Y1,3.4],PI/2+.55];})();
 /* escadas em espiral: o passo segue a volta da escada (tangente) e mantém o visitante no meio dos degraus; a câmera gira junto */
 function fogAssist(dx,dz,dt,f){const G_=CMD.fog;if(!G_||S.walk!=='caldeiras')return null;const {CX,RW,FY,TOP}=G_.geo,L=Math.hypot(dx,dz);if(!L)return null;
  for(const tw of G_.tw){const rx=F.p.x-CX,rz=F.p.z-tw.cz,r=Math.hypot(rx,rz)||1e-3;if(r>RW)continue;
@@ -6089,11 +6317,12 @@ let _hornT=0;function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const
  const lf=new T.Mesh(new T.BoxGeometry(.045,2.02,.9),new T.MeshStandardMaterial({map:doorT,roughness:.6}));lf.position.set(0,1.02,.45);hp.add(lf);
  knob(hp,0,1.02,.45,-1,0,.37,.0225);knob(hp,0,1.02,.45,1,0,-.37,.0225);
  [.22,1.0,1.8].forEach(y=>{const c=new T.Mesh(new T.CylinderGeometry(.011,.011,.1,8),rimM);c.position.set(-.024,y,.005);hp.add(c);});
- CMD.aloj={g:ag,h:hp,a:0,L,blk:[CX+2.55,CX+2.8,-.5,.5],c:V(CX+2.67,TOP,0)};
+ CMD.aloj={g:ag,h:hp,a:0,L,blk:[CX+2.55,CX+2.8,-.5,.5,TOP-1.2,TOP+1.9],c:V(CX+2.67,TOP,0)};
  /* caminhada: vão da porta e piso do alojamento; tronco, beliches e armários bloqueiam */
  const sy=TOP+.05;W.surf.push([CX+2.4,CX+3.0,-.42,.42,sy],[XA+.05,XF-.35,-11,11,({x,z})=>Math.abs(z)<hw(x)-.35?sy:NaN]);
- const B=W.surf.blk;B.push(CMD.aloj.blk,[HX0-.15,HX1+.15,-HZ-.15,HZ+.15],[HX0-2.6,HX0,-1.55,-.95],[HX0-2.6,HX0,.95,1.55],[HX1,HX1+2.6,-1.55,-.95],[HX1,HX1+2.6,.95,1.55]);
- bunks.forEach(([x,z])=>B.push([x-.45,x+.45,z-1.02,z+1.02]));
+ /* só na altura do alojamento: sem o limite, a porta e os beliches barravam também a cozinha, no convés de cima */
+ const B=W.surf.blk,aY=b=>B.push(b.concat([sy-1.2,sy+1.9]));B.push(CMD.aloj.blk);[[HX0-.15,HX1+.15,-HZ-.15,HZ+.15],[HX0-2.6,HX0,-1.55,-.95],[HX0-2.6,HX0,.95,1.55],[HX1,HX1+2.6,-1.55,-.95],[HX1,HX1+2.6,.95,1.55]].forEach(aY);
+ bunks.forEach(([x,z])=>aY([x-.45,x+.45,z-1.02,z+1.02]));
  W.spots.alojFog=[[CX+3.4,sy,0],-PI/2];})();
 /* ===== convés C sob o castelo de proa: cozinha da tripulação e refeitórios dos marinheiros e dos foguistas =====
    Relatório britânico de 1912: sob o castelo de proa, no convés C, ficavam a cozinha da tripulação e os refeitórios dos marinheiros e dos
@@ -6136,30 +6365,61 @@ let _hornT=0;function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const
    [zc-.2,zc+.2].forEach(z=>{bx3(R1,R1+.02,CY+.2,CY+.62,z-.17,z+.17,dk);const h=new T.Mesh(new T.CylinderGeometry(.015,.015,.22,6),rimM);h.rotation.x=PI/2;h.position.set(R1+.05,CY+.56,z);mg.add(h);});
    const rl=new T.Mesh(new T.CylinderGeometry(.015,.015,.9,8),rimM);rl.rotation.x=PI/2;rl.position.set(R1+.08,CY+.8,zc);mg.add(rl);
    const hood=new T.Mesh(new T.CylinderGeometry(.22,.68,.7,4,1,true),hmM);hood.rotation.y=PI/4;hood.position.set(GX0+.55,CY+2.05,zc);mg.add(hood);bx3(GX0+.4,GX0+.7,CY+2.4,YT,zc-.15,zc+.15,flM);
-   [0,1].forEach(i=>{const p=new T.Mesh(new T.CylinderGeometry(.15+i*.03,.13+i*.03,.22+i*.05,14),tin);p.position.set(GX0+.42+i*.22,CY+1.02+i*.02,zc+s*(i?-.18:.2));mg.add(p);});});}
- /* caldeirões a vapor, mesa de trabalho, pia e prateleiras */
- [-1,1].forEach(s=>{const k=new T.Mesh(new T.CylinderGeometry(.38,.32,.75,18),tin);k.position.set(102.6,CY+.6,s*1.15);mg.add(k);const l=new T.Mesh(new T.CylinderGeometry(.4,.4,.05,18),tin);l.position.set(102.6,CY+1.0,s*1.15);mg.add(l);
-  [[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]].forEach(q=>bx3(102.6+q[0]-.025,102.6+q[0]+.025,CY,CY+.25,s*1.15+q[1]-.025,s*1.15+q[1]+.025,iron));});
- bx3(101.6,103.6,CY+.85,CY+.92,-.45,.45,wood);[[101.7,-.38],[103.5,-.38],[101.7,.38],[103.5,.38]].forEach(q=>bx3(q[0]-.04,q[0]+.04,CY,CY+.85,q[1]-.04,q[1]+.04,woodD));
- [-.3,.2].forEach(z=>{const p=new T.Mesh(new T.CylinderGeometry(.13,.11,.1,12),tin);p.position.set(102.3+z,CY+.97,z*.5);mg.add(p);});
+   /* chapas redondas do fogão */[[.28,.2],[.62,-.18],[.28,-.2],[.62,.2]].forEach(q=>{const c=new T.Mesh(new T.CylinderGeometry(.13,.13,.008,20),dk);c.position.set(GX0+q[0],CY+.903,zc+q[1]);mg.add(c);});});}
+ /* cozinha: passagem livre na linha de centro, do mastro ao vão de vante. A boreste, dois caldeirões a vapor; a bombordo, mesa de trabalho e pia.
+    Peças modeladas com cor por vértice (sem textura); a disposição é reconstrução */
+ {const TN=0xc9cdd0,TD=0x9aa0a4,CU=0xb8733a,IRN=0x3a3c3e,WD=0xb99462,WK=0x7a5a38,WH=0xf1eee4,BL=0x2f4a78,BRD=0xb9803f,put=(k,f)=>{const o=new T.Mesh(fnMerge(f()),fnMat());mg.add(o);return o;},
+   lt=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n||24),tor=(r,t,a)=>new T.TorusGeometry(r,t,6,18,a||PI*2),HZ_=.03;
+  const kett=(x,z)=>[[lt([[0,.3],[.16,.31],[.29,.38],[.37,.52],[.39,.66],[.39,.98],[.42,.98],[.42,1.02],[.36,1.02],[.35,.6],[0,.45]],28),TD,x,CY,z],[lt([[.41,1.03],[.38,1.09],[.22,1.17],[.05,1.2],[0,1.2]],28),TN,x,CY,z],[fnC(.03,.03,.06,10),IRN,x,CY+1.23,z],[tor(.42,.014),TD,x,CY+.78,z,PI/2],
+   ...[0,1,2].map(i=>[fnC(.028,.036,.42,8),IRN,x+.27*Math.cos(i*2.1+.5),CY+.21,z+.27*Math.sin(i*2.1+.5)]),[fnC(.022,.022,.2,8),CU,x,CY+.42,z-.42,PI/2],[fnC(.02,.02,.1,8),CU,x,CY+.38,z-.51],[fnB(.09,.014,.02),CU,x,CY+.47,z-.44],[fnB(.08,.05,.05),IRN,x,CY+1.03,z+.43],
+   [fnC(.022,.022,1.5,8),CU,x+.3,CY+1.05,z+.42],[fnC(.022,.022,.2,8),CU,x+.3,CY+.32,z+.33,PI/2]];
+  put('kt',()=>[...kett(101.35,1.2),...kett(102.45,1.2),[fnC(.026,.026,2.6,8),CU,101.9,CY+1.8-.02,1.63,0,0,PI/2]]);
+  /* panelas do fogão: caçarola, caldeirão de duas alças e chaleira, com tampas */
+  const pot=(x,z,r,h,c)=>[[lt([[0,0],[r*.94,0],[r,.02],[r,h],[r+.012,h+.006],[r-.008,h],[r-.012,.03],[0,.02]],22),c,x,CY+.905,z],[lt([[r+.008,0],[r*.9,.022],[r*.3,.045],[0,.05]],22),fnDark(c,1.08),x,CY+.905+h,z],[fnC(.018,.012,.03,8),IRN,x,CY+.97+h,z],...[-1,1].map(k=>[tor(.045,.009),IRN,x,CY+.905+h*.78,z+k*(r+.03),PI/2])];
+  put('pt',()=>[...pot(99.5,1.3,.15,.24,TN),...pot(99.86,.9,.17,.2,CU),...pot(99.48,-1.26,.17,.28,TN),...pot(99.88,-1.3,.12,.15,CU),
+   /* chaleira de ferro */[lt([[0,0],[.13,0],[.16,.05],[.15,.12],[.09,.18],[.03,.2],[0,.23]],20),IRN,99.86,CY+.905,-.9],[fnC(.012,.024,.17,8),IRN,99.86+.18,CY+1.02,-.9,0,0,-.85],[tor(.1,.009,PI),IRN,99.86,CY+1.09,-.9]]);
+  /* mesa de trabalho a bombordo, com gavetas, tábua, pão, faca, rolo e tigelas */
+  put('ms',()=>{const x=101.7,z=-1.3,L=[[fnB(1.7,.06,.7),WD,x,CY+.87,z],[fnB(1.6,.12,.6),WK,x,CY+.77,z],[fnB(1.55,.035,.55),WK,x,CY+.22,z]];[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>L.push([fnB(.075,.84,.075),WK,x+p[0]*.77,CY+.42,z+p[1]*.28]));
+   [-.4,.4].forEach(o=>L.push([fnB(.62,.09,.012),fnDark(WK,1.15),x+o,CY+.77,z+.306],[fnC(.014,.014,.03,8),IRN,x+o,CY+.77,z+.325,PI/2]));
+   L.push([fnB(.46,.022,.3),0x9a7444,x-.4,CY+.911,z+.08],[fnPad(.3,.12,.13,.05),BRD,x-.44,CY+.98,z+.05],[fnPad(.09,.115,.13,.05),fnDark(BRD,1.25),x-.24,CY+.978,z+.05],[fnB(.2,.003,.03),TN,x-.33,CY+.925,z+.19,0,.2],[fnB(.1,.016,.022),IRN,x-.18,CY+.93,z+.16,0,.2],
+    [fnC(.028,.028,.3,12),WD,x+.18,CY+.93,z+.12,PI/2,0,.5],[lt([[0,0],[.07,0],[.15,.1],[.16,.105],[.145,.1],[.06,.015],[0,.015]],22),WH,x+.55,CY+.9,z-.05],[lt([[0,0],[.06,0],[.12,.08],[.13,.085],[.115,.08],[.05,.015],[0,.015]],20),WH,x+.3,CY+.9,z-.18],[tor(.158,.005),BL,x+.55,CY+1.004,z-.05,PI/2]);
+   /* embaixo: saca de farinha e panelões emborcados */L.push([fnPad(.42,.3,.3,.09),0xd9cdae,x-.45,CY+.39,z],[lt([[0,.26],[.17,.26],[.19,.24],[.2,0],[.215,0]],20),TN,x+.1,CY+.24,z],[lt([[0,.2],[.13,.2],[.15,.18],[.16,0]],20),CU,x+.52,CY+.24,z]);return L;});
+  /* pia de ferro esmaltado com escorredor, duas torneiras e louça lavada */
+  put('pi',()=>{const x=103.35,z=-1.32,L=[[fnB(.62,.05,.62),WH,x-.02,CY+.84,z-.0]];L.length=0;[[0,-.27,.62,.05],[0,.27,.62,.05]].forEach(q=>L.push([fnB(q[2],.26,q[3]),WH,x+q[0],CY+.75,z+q[1]]));[-.285,.285].forEach(o=>L.push([fnB(.05,.26,.54),WH,x+o,CY+.75,z]));L.push([fnB(.6,.03,.56),0xdcd8cc,x,CY+.635,z]);
+   [[-.25,-.22],[.25,-.22],[-.25,.22],[.25,.22]].forEach(p=>L.push([fnC(.025,.025,.62,8),IRN,x+p[0],CY+.31,z+p[1]]));L.push([fnB(.5,.03,.55),WD,x+.57,CY+.86,z,0,0,.06]);for(let i=0;i<5;i++)L.push([fnB(.5,.012,.02),WK,x+.57,CY+.882,z-.2+i*.1,0,0,.06]);
+   [-.1,.1].forEach(o=>L.push([fnC(.014,.014,.2,8),CU,x+o,CY+.98,z-.27],[fnC(.012,.012,.14,8),CU,x+o,CY+1.06,z-.21,PI/2],[fnB(.07,.012,.014),CU,x+o,CY+1.09,z-.27]));L.push([fnC(.018,.018,.55,8),IRN,x,CY+.34,z]);
+   for(let i=0;i<4;i++)L.push([lt([[0,0],[.075,0],[.115,.02],[.12,.022],[.11,.02],[0,.006]],18),WH,x+.45+i*.07,CY+.99,z-.05,0,0,1.3]);return L;});
+  /* prateleiras na parede de vante, dos dois lados do vão, com pratos empilhados, canecas penduradas e vasilhas; conchas penduradas na barra */
+  put('pr',()=>{const L=[];[-1,1].forEach(s=>{[1.35,1.72].forEach(y=>{L.push([fnB(.26,.028,1.0),WK,GX1-.14,CY+y,s*1.12]);[-.42,.42].forEach(o=>L.push([fnB(.2,.16,.02),WK,GX1-.1,CY+y-.09,s*1.12+o]));});
+    [-.32,-.02].forEach(o=>{for(let i=0;i<8;i++)L.push([lt([[0,0],[.07,0],[.112,.016],[.116,.018],[.108,.016],[0,.005]],16),WH,GX1-.14,CY+1.366+i*.013,s*1.12+o]);});[.28,.4].forEach((o,i)=>L.push([lt([[0,0],[.05,0],[.055,.1],[.03,.13],[.034,.15],[0,.15]],14),i?0x8a6a3a:WH,GX1-.14,CY+1.366,s*1.12+o]));
+    for(let i=0;i<5;i++){const z=s*1.12-.36+i*.18;L.push([lt([[0,0],[.038,0],[.04,.085],[.043,.087],[.036,.085],[.034,.006],[0,.006]],14),WH,GX1-.14,CY+1.736,z],[tor(.026,.005),WH,GX1-.14+.05,CY+1.78,z,0,0,0]);}
+    /* barra de utensílios sobre o fogão */L.push([fnC(.01,.01,.86,8),IRN,GX0+.1,CY+1.62,s*1.08,PI/2]);[-.3,-.12,.08,.27].forEach((o,i)=>{L.push([fnB(.008,.34,.014),TN,GX0+.12,CY+1.45,s*1.08+o]);L.push(i%2?[new T.SphereGeometry(.045,12,6,0,PI*2,PI/2,PI/2),TN,GX0+.16,CY+1.3,s*1.08+o]:[fnB(.01,.12,.07),TN,GX0+.12,CY+1.24,s*1.08+o]);});});
+   /* balde de carvão com pá, ao lado do fogão */L.push([lt([[0,0],[.12,0],[.16,.28],[.165,.28],[.15,.27],[.11,.02],[0,.02]],18),IRN,100.42,CY,-1.35],[new T.SphereGeometry(.14,10,5,0,PI*2,0,PI/2),0x17171a,100.42,CY+.2,-1.35],[fnC(.014,.014,.6,8),WK,100.5,CY+.45,-1.42,.2,0,-.25]);return L;});}
  /* refeitórios: foguistas a bombordo, marinheiros a boreste; mesas longas com bancos, pratos e canecas de folha */
  const ins=(geo,m,list)=>{const im=new T.InstancedMesh(geo,m,list.length),o=new T.Object3D();list.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.rotation.set(0,0,0);o.scale.set(q[3],q[4],q[5]);o.updateMatrix();im.setMatrixAt(i,o.matrix);});mg.add(im);return im;};
- const unit=new T.BoxGeometry(1,1,1),tops=[],legs=[],benches=[],plates=[],mugs=[],blk=[];
+ /* louça de folha esmaltada (branca de borda azul), talheres, cestos de pão e saleiros: uma chamada de desenho por tipo */
+ const lt2=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n||20),ES=0xf1eee4,EB=0x2f4a78,
+  gPl=fnMerge([[lt2([[0,.002],[.072,.002],[.086,.008],[.112,.02],[.116,.02],[.112,.014],[.08,0],[0,0]],22),ES],[new T.TorusGeometry(.115,.0032,4,24),EB,0,.02,0,PI/2],
+   /* garfo, faca e colher ao lado do prato */[fnB(.012,.004,.17),0xb9bec2,-.155,.003,0],[fnB(.02,.004,.05),0xb9bec2,-.155,.004,-.085],[fnB(.015,.004,.2),0xb9bec2,.152,.003,0],[fnB(.01,.004,.12),0xb9bec2,.182,.003,.02],[new T.SphereGeometry(.018,8,5),0xb9bec2,.182,.004,-.05]]),
+  gMg=fnMerge([[lt2([[0,.004],[.036,.004],[.036,.085],[.039,.088],[.042,.085],[.042,0],[0,0]],18),ES],[new T.TorusGeometry(.0405,.003,4,20),EB,0,.087,0,PI/2],[new T.TorusGeometry(.026,.0055,6,14,PI*1.15),ES,.041,.045,0,0,0,-PI*.57]]),
+  gBk=fnMerge([[lt2([[0,0],[.11,0],[.15,.07],[.155,.075],[.14,.07],[.1,.01],[0,.01]],16),0xa9793f],[fnPad(.13,.07,.09,.03),0xb9803f,-.04,.06,.02,0,.4],[fnPad(.13,.07,.09,.03),0xc08a48,.045,.065,-.02,0,-.6],[fnC(.022,.028,.07,12),ES,.24,.035,0],[fnC(.012,.022,.015,10),0xb9bec2,.24,.077,0]]);
+ const inv=(geo,list,ry)=>{const im=new T.InstancedMesh(geo,fnMat(),list.length),m=new T.Matrix4(),q=new T.Quaternion(),u=V(0,1,0),o1=V(1,1,1);list.forEach((p,i)=>im.setMatrixAt(i,m.compose(V(p[0],p[1],p[2]),q.setFromAxisAngle(u,p[3]||0),o1)));im.frustumCulled=false;mg.add(im);};
+ const unit=new T.BoxGeometry(1,1,1),tops=[],legs=[],benches=[],plates=[],mugs=[],bask=[],rails=[],blk=[];
  [-1,1].forEach(s=>{for(const zc of [2.75,4.35,5.95]){const ax0=XA+.6,ax1=HX0-2.3;if(hw(ax1)-.9<zc+.55)continue;const z=s*zc;tops.push([(ax0+ax1)/2,CY+.74,z,ax1-ax0,.05,.78]);
    for(let x=ax0+.3;x<ax1;x+=1.8)[-.3,.3].forEach(o=>legs.push([x,CY+.36,z+o,.06,.72,.06]));
    [-.62,.62].forEach(o=>benches.push([(ax0+ax1)/2,CY+.44,z+o,ax1-ax0-.2,.05,.3]));
-   for(let x=ax0+.35;x<ax1-.2;x+=.62)[-.22,.22].forEach(o=>{if((x*7+zc)%3<1.2){plates.push([x,CY+.775,z+o,.22,.012,.22]);mugs.push([x+.14,CY+.82,z+o*.6,.07,.09,.07]);}});
+   for(let x=ax0+.35;x<ax1-.2;x+=.62)[-.22,.22].forEach(o=>{plates.push([x,CY+.766,z+o,o>0?0:PI]);mugs.push([x+(o>0?.2:-.2),CY+.766,z+o*.62,(x*7+zc)%3]);});
+   for(let x=ax0+.97;x<ax1-.3;x+=1.86)bask.push([x,CY+.766,z,(x+zc)%1.2]);
+   /* rebordo do tampo, travessa dos pés e pés dos bancos */[-.385,.385].forEach(o=>rails.push([(ax0+ax1)/2,CY+.775,z+o,ax1-ax0,.03,.02]));rails.push([(ax0+ax1)/2,CY+.16,z,ax1-ax0-.5,.06,.05]);for(let x=ax0+.35;x<ax1;x+=1.7)[-.62,.62].forEach(o=>{legs.push([x,CY+.21,z+o,.05,.42,.24]);});
    blk.push([ax0-.05,ax1+.05,z-.85,z+.85]);}});
- ins(unit,wood,tops);ins(unit,woodD,legs);ins(unit,woodD,benches);ins(new T.CylinderGeometry(.5,.45,1,14),tin,plates);ins(new T.CylinderGeometry(.5,.5,1,10),tin,mugs);
- /* prateleiras de utensílios nas paredes da cozinha (lado do refeitório) */
- [-1,1].forEach(s=>{bx3(GX0+.2,GX0+.55,CY+1.2,CY+1.24,s*(GZ+.08),s*(GZ+.4),woodD);});
+ ins(unit,wood,tops);ins(unit,woodD,legs);ins(unit,woodD,benches);ins(unit,woodD,rails);inv(gPl,plates);inv(gMg,mugs);inv(gBk,bask);
  [[101.5,-3.6],[101.5,3.6],[106.5,-3.8],[106.5,3.8],[106.5,0],[102.2,0]].forEach(q=>cage(q[0],YT-.3,q[1]));
- const ML=[];[[102,0,.45],[106.5,0,.5]].forEach(q=>{const l=new T.PointLight(0xffe2b0,q[2],12,1.6);l.position.set(q[0],YT-.6,q[1]);mg.add(l);ML.push(l);});
+ const ML=[];[[102,0,.6],[106.5,-2.6,.55],[106.5,2.6,.55]].forEach(q=>{const l=new T.PointLight(0xffe2b0,q[2],12,1.6);l.position.set(q[0],YT-.6,q[1]);mg.add(l);ML.push(l);});
  CMD.mess={g:mg,L:ML};
  /* caminhada */
  const sy=CY+.05;W.surf.push([XA+.3,XF-.35,-11,11,({x,z})=>Math.abs(z)<hw(x)-.35?sy:NaN]);
  /* os bloqueios do refeitório valem só na altura do refeitório: antes, o fogão e as mesas também barravam as escadas em espiral logo abaixo */
- const B=W.surf.blk;B.push(...[...blk,[HX0-.15,HX1+.15,-HZ-.15,HZ+.15],[GX0,GX0+1.1,-1.6,-.5],[GX0,GX0+1.1,.5,1.6],[GX0-.5,100.6,-.6,.6],[102.15,103.05,-1.6,-.7],[102.15,103.05,.7,1.6],[101.5,103.7,-.55,.55]].map(b=>b.concat([sy-1.2,sy+3])));
+ const B=W.surf.blk;B.push(...[...blk,[HX0-.15,HX1+.15,-HZ-.15,HZ+.15],[GX0,GX0+1.1,-1.6,-.5],[GX0,GX0+1.1,.5,1.6],[GX0-.5,100.6,-.6,.6],[100.9,102.95,.72,1.7],[100.8,104.3,-1.7,-.9],[100.2,100.7,-1.6,-1.1]].map(b=>b.concat([sy-1.2,sy+3])));
  [-1,1].forEach(s=>{B.push([GX0,GX1+.1,s>0?GZ-.12:-GZ-.2,s>0?GZ+.2:-GZ+.12],[GX1-.06,GX1+.16,s>0?.5:-GZ-.1,s>0?GZ+.1:-.5]);});
  W.spots.refeitorio=[[107.3,sy,0],PI/2];W.spots.mastro=[[100.95,sy,0],-PI/2];})();
 /* ===== escada vertical de ferro dentro do mastro de proa =====
@@ -6461,11 +6721,11 @@ function hudBase(){if(S.visit&&SETS[S.visit])return SETS[S.visit].n+'<small>Reco
 function calZone(){if(S.lad)return 'Escada do mastro de proa';const lp=root.worldToLocal(_lv.copy(F.p)),x=lp.x,y=lp.y,z=lp.z;
  if(x<-118.8&&y>20)return 'Popa · máquina do leme';if(x<-103.4&&y>20)return z>0?'Popa · sala geral da 3ª classe':'Popa · sala de fumar da 3ª classe';if(x<-96&&y>20)return 'Popa · entrada da 3ª classe';
  if(x>112.4&&y>20.5)return 'Proa · máquinas do molinete';if(x>98&&y>20.5)return 'Proa · cozinha e refeitórios';if(x>102.8&&y>17)return 'Proa · alojamento dos foguistas';
- if(x<-33.3&&x>-72&&y<12)return (CMD.cald&&CMD.cald.tip)||(x<-54?'Sala da turbina':'Casa de máquinas');if(x>98&&y>2.6)return 'Proa · escadas em espiral';if(x>64&&Math.abs(z)<1)return 'Túnel dos foguistas';if(x>82&&x<98)return 'Porão de carga de vante';const r=CALNAV.room(x,y);if(!r)return 'Salas de caldeiras';return (CMD.cald&&CMD.cald.tip)||'Sala de caldeiras nº '+r.no;}
+ if(x<-33.3&&x>-72&&y<14)return (CMD.cald&&CMD.cald.tip)||(x<-54?'Sala da turbina':'Casa de máquinas');if(x>97.6&&y<20)return 'Proa · escadas em espiral';if(x>64&&Math.abs(z)<1)return 'Túnel dos foguistas';if(x>82&&x<98)return 'Porão de carga de vante';const r=CALNAV.room(x,y);if(!r)return 'Salas de caldeiras';return (CMD.cald&&CMD.cald.tip)||'Sala de caldeiras nº '+r.no;}
 /* nome do destino como ele é de fato: salão de jantar e camarotes dizem a classe para onde a porta leva */
 function doorName(t){const k=classRoom(t,null,S.visit);return k!==t&&SETS[k]?SETS[k].n:DLBL[t];}
 /* zona da caminhada (para mostrar só o que pode ser visto dali) */
-function calKey(x,y,z){if(S.lad)return 'mess';if(x<-96&&y>20)return 'popa';if(x>112.4&&y>20.5)return 'wind';if(x>98&&y>20.5)return 'mess';if(x>102.8&&y>17)return 'aloj';if(x>97.5)return 'esc';if(x>64&&Math.abs(z)<1.05)return 'tun';if(x>66)return 'hold';if(x<-33.3&&x>-72&&y<12)return 'maq';return x>-34&&y<10?'br':'out';}
+function calKey(x,y,z){if(S.lad)return 'mess';if(x<-96&&y>20)return 'popa';if(x>112.4&&y>20.5)return 'wind';if(x>98&&y>20.5)return 'mess';if(x>102.8&&y>17)return 'aloj';if(x>97.5)return 'esc';if(x>64&&Math.abs(z)<1.05)return 'tun';if(x>66)return 'hold';if(x<-33.3&&x>-72&&y<14)return 'maq';return x>-34&&y<10?'br':'out';}
 function calVis(k,n,x){if(k==='br')return n==='cg'||(n==='fog'&&x>44)||(n==='maq'&&x<-15);if(k==='maq')return n==='maq'||(n==='cg'&&x>-55);if(k==='popa')return n==='popa';if(n==='maq'||n==='popa')return false;
  if(k==='tun')return n==='fog'||n==='cg'||(n==='hold'&&Math.abs(x-88.1)<9);/* a sala de caldeiras já está à vista desde a outra ponta do túnel: nada surge de repente */if(k==='esc')return n==='cg'?F.p.y<4.5:true;return n!=='cg';}
 /* desempenho: no passeio pelas caldeiras, as peças fixas de cada ambiente interno (túnel, porões, alojamento, refeitório, castelo, popa) são fundidas por material,

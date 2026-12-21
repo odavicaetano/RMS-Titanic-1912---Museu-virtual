@@ -136,34 +136,110 @@ const _fw=[];function fireWalk(){const w=S.walk==='caldeiras'&&!S.visit&&typeof 
   for(const g of CALD.rigs)if(g.open&&Math.abs(g.face-f[0])<.01&&Math.abs(g.z-f[1])<2)bo=Math.max(bo,g.open);l.intensity*=.55+1.6*bo;}}
 const fireL=[38,3,-14].map(x=>{const l=new T.PointLight(0xff7a2a,1,30,1.6);l.position.set(x,3.6,0);root.add(l);return l;});
 
-/* máquinas alternativas: 4 cilindros, tripla expansão (BP · AP · MP · BP) */
+/* máquinas alternativas: 4 cilindros, tripla expansão; de vante para ré BP · AP · MP · BP (ordem, diâmetros e curso documentados).
+   Manivelas na sequência do balanceamento Yarrow-Schlick-Tweedy: AP, MP 106° depois, BP de vante mais 100°, BP de ré mais 54°.
+   Colunas bifurcadas na base, êmbolo-haste-cruzeta-biela e comando de válvulas Stephenson (dois excêntricos por cilindro, setor e haste).
+   Perfis, espessuras e o desenho das peças menores são reconstrução. Cada conjunto móvel é uma malha por material. */
 const engines=[],CR=.95,CL=4,EX=-43.5,EZ=6.4,SY=3.2;
-const CX=[5.85,1.95,-1.95,-5.85],CD=[2.46,1.37,2.13,2.46],CN=['BP','AP','MP','BP'];
-[-1,1].forEach(s=>{const g=G();g.position.set(EX,SY,s*EZ);const cyls=[];
- box(17.5,1.2,4.4,mIron,0,-1.7,0,g);cyl(.36,.36,17.5,mBright,0,0,0,g,'x');
- [7.8,3.9,0,-3.9,-7.8].forEach(x=>{const c=box(.6,7,.9,mIronG,x,2.4,-1.6,g);c.rotation.x=-.1;cyl(.16,.16,7,mBright,x,2.4,1.7,g);box(.9,.8,3,mIron,x,-.8,0,g);});
+const CX=[5.85,1.95,-1.95,-5.85],CD=[2.46,1.37,2.13,2.46],CN=['BP','AP','MP','BP'],CPH=[206,0,106,260];
+const MQW={cov:[],plat:[]};/* tampas dos cortes (só na visita a pé) e plataforma da vista técnica (some na visita a pé) */
+/* junta geometrias num grupo só: [geometria, x,y,z, rx,ry,rz] */
+function mqMerge(L){let nv=0,ni=0;L=L.map(q=>{const g=q[0].index?q[0]:q[0];nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count;return q;});
+ const P=new Float32Array(nv*3),N=new Float32Array(nv*3),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),m=new T.Matrix4(),q4=new T.Quaternion(),e=new T.Euler(),one=V(1,1,1);let vo=0,io=0;
+ L.forEach(q=>{const g=q[0].clone();m.compose(V(q[1]||0,q[2]||0,q[3]||0),q4.setFromEuler(e.set(q[4]||0,q[5]||0,q[6]||0)),one);g.applyMatrix4(m);const k=g.attributes.position.count;P.set(g.attributes.position.array.subarray(0,k*3),vo*3);N.set(g.attributes.normal.array.subarray(0,k*3),vo*3);
+  const ix=g.index?g.index.array:null,n=ix?ix.length:k;for(let i=0;i<n;i++)I[io++]=vo+(ix?ix[i]:i);vo+=k;g.dispose();});
+ const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(P,3));o.setAttribute('normal',new T.BufferAttribute(N,3));o.setIndex(new T.BufferAttribute(I,1));return o;}
+const mqB=(a,b,c)=>new T.BoxGeometry(a,b,c),mqC=(a,b,l,s)=>new T.CylinderGeometry(a,b,l,s||18);
+/* cilindro ao longo de x */
+const mqX=(r,l,x,y,z,s)=>[mqC(r,r,l,s||22),x,y,z,0,0,PI/2];
+/* barra entre dois pontos */
+function mqR(a,b,r,s){const d=b.clone().sub(a),g=mqC(r,r,d.length(),s||8);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize())));return [g,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2];}
+/* viga de seção retangular entre dois pontos, com largura em x (w) e profundidade em z (d), afinando de (w0,d0) a (w1,d1) */
+function mqBeam(a,b,w0,d0,w1,d1){const g=mqB(1,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=p.getY(i)+.5,w=w0+(w1-w0)*t,d=d0+(d1-d0)*t;p.setXYZ(i,a.x+(b.x-a.x)*t+p.getX(i)*w,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t+p.getZ(i)*d);}g.computeVertexNormals();return [g];}
+/* braço de manivela: contorno que envolve o eixo (raio a) e o pino (raio b), espessura t em x, centrado em x=0; pino para cima */
+function mqWeb(a,b,c,t){const k=Math.asin((a-b)/c),s=new T.Shape(),n=10;for(let i=0;i<=n;i++){const u=-k+PI+(PI+2*k)*i/n;s[i?'lineTo':'moveTo'](a*Math.cos(u),a*Math.sin(u));}for(let i=0;i<=n;i++){const u=k+(PI-2*k)*i/n;s.lineTo(b*Math.cos(u),c+b*Math.sin(u));}
+ const g=new T.ExtrudeGeometry(s,{depth:t-.05,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:1,curveSegments:6});g.translate(0,0,-(t-.05)/2);g.rotateY(PI/2);return g;}
+const mqBolts=(n,R,y,r,h,x,z)=>Array.from({length:n},(_,i)=>[mqC(r,r,h,6),(x||0)+R*Math.cos(i/n*2*PI),y,(z||0)+R*Math.sin(i/n*2*PI)]);
+[-1,1].forEach(s=>{const g=G();g.position.set(EX,SY,s*EZ);const cyls=[],GR=[],DK=[],BT=[],BS=[];
+ /* base: longarinas com poço aberto sob cada manivela, travessas e mancais principais (dois por manivela), com capa e parafusos */
+ [-1,1].forEach(k=>{GR.push([mqB(17.5,.62,.5),0,-1.09,k*1.78],[mqB(17.6,.08,.7),0,-.76,k*1.78],[mqB(17.6,.08,.8),0,-1.37,k*1.8]);for(let x=-8.4;x<=8.5;x+=1.05)GR.push([mqB(.06,.56,.2),x,-1.09,k*2.08]);});
+ DK.push([mqB(17.4,.04,3.2),0,-1.385,0]);
+ CX.forEach(cx=>[-1,1].forEach(k=>{const x=cx+k*1.0;GR.push([mqB(.56,.75,3.1),x,-1.0,0],[mqB(.56,.62,1.1),x,-.35,0],[mqC(.52,.52,.5,20),x,.04,0,0,0,PI/2],[mqB(.5,.12,1.3),x,.02,0]);[-1,1].forEach(z=>{BT.push([mqC(.045,.045,.5,8),x-.14,.16,z*.56],[mqC(.045,.045,.5,8),x+.14,.16,z*.56]);BS.push([mqC(.05,.03,.12,8),x,.6,z*.12]);});}));
+ /* colunas de ferro fundido: uma de cada lado de cada cilindro, inteiras em cima e bifurcadas embaixo, com a guia da cruzeta na face interna */
+ CX.forEach(cx=>[-1,1].forEach(k=>{GR.push(mqBeam(V(cx,2.75,k*1.02),V(cx,5.62,k*1.12),1.0,.62,1.3,.8));[-1,1].forEach(q=>{GR.push(mqBeam(V(cx+q*1.02,-.74,k*1.82),V(cx+q*.27,2.85,k*1.03),.52,.6,.48,.6),[mqB(.72,.12,.86),cx+q*1.02,-.68,k*1.82]);[-.24,.24].forEach(u=>BT.push([mqC(.035,.035,.14,6),cx+q*1.02+u,-.58,k*2.18]));});
+  GR.push([mqB(.16,.5,.62),cx,2.62,k*1.05]);BT.push([mqB(.62,2.75,.05),cx,4.08,k*.675]);GR.push([mqB(.72,2.85,.08),cx,4.08,k*.73]);[2.95,5.25].forEach(y=>[-.27,.27].forEach(u=>BT.push([mqC(.03,.03,.05,6),cx+u,y,k*.64,PI/2])));
+  GR.push([mqB(1.5,.12,1.0),cx,5.62,k*1.14]);}));
+ [-1,1].forEach(k=>{GR.push([mqB(13.1,.3,.2),0,5.4,k*1.44]);/* corrimão polido preso às pernas das colunas por suportes */BT.push(mqR(V(-6.6,1.55,k*1.98),V(6.6,1.55,k*1.98),.035,8));CX.forEach(cx=>[-.54,.54].forEach(o=>{BT.push([mqC(.024,.03,.42,8),cx+o,1.55,k*1.79,PI/2],[new T.SphereGeometry(.052,10,8),cx+o,1.55,k*1.98]);}));});
+ /* cilindros: camisa com corte aberto na vista técnica, cintas de latão no revestimento, tampas com nervuras e parafusos */
+ const CV=[],CBS=[];
+ CX.forEach((cx,i)=>{const r=CD[i]/2+.16;GR.push([new T.CylinderGeometry(r,r,2.9,36,1,true,.9,PI*2-1.8),cx,7.3,0]);CV.push([new T.CylinderGeometry(r,r,2.9,16,1,true,-.9,1.8),cx,7.3,0]);
+  [6.2,7.3,8.4].forEach(y=>{BS.push([new T.CylinderGeometry(r+.012,r+.012,.05,36,1,true,.9,PI*2-1.8),cx,y,0]);CBS.push([new T.CylinderGeometry(r+.012,r+.012,.05,16,1,true,-.9,1.8),cx,y,0]);});
+  GR.push([mqC(r+.12,r+.12,.16,36),cx,8.83,0],[mqC(r-.1,r-.02,.12,36),cx,8.97,0],[mqC(r+.12,r+.12,.16,36),cx,5.79,0],[mqC(.3,.36,.16,18),cx,9.07,0]);for(let q=0;q<6;q++)GR.push([mqB(r*.62,.07,.06),cx+Math.cos(q*PI/3)*r*.55,9.05,Math.sin(q*PI/3)*r*.55,0,-q*PI/3]);
+  BT.push(...mqBolts(CD[i]>2?24:16,r+.045,8.94,.035,.1,cx,0));DK.push([mqC(.24,.28,.26,18),cx,5.6,0]);BT.push(...mqBolts(6,.22,5.46,.025,.08,cx,0));
+  /* válvulas de segurança do cilindro e torneira de purga */
+  BS.push([mqC(.05,.06,.22,10),cx+.45,9.12,.35],[mqC(.03,.03,.16,8),cx,5.66,s*-(r-.05)]);});
+ /* caixas de válvulas: gavetas nos BP (caixa retangular), um distribuidor cilíndrico no AP e dois no MP */
+ const VX=[7.85,3.7,-3.8,-7.85];
+ VX.forEach((x,i)=>{const cx=CX[i],d=Math.sign(x-cx),r=CD[i]/2+.1;
+  if(i===0||i===3){GR.push([mqB(.85,2.75,2.3),x,7.3,0],[mqB(.95,.14,2.42),x,8.72,0],[mqB(.95,.14,2.42),x,5.88,0]);for(let y=6.25;y<8.5;y+=.55)GR.push([mqB(.93,.06,2.36),x,y,0]);for(let z=-1.05;z<=1.06;z+=.35)BT.push([mqC(.03,.03,.08,6),x+.4*d,8.82,z]);}
+  else(i===1?[0]:[-.52,.52]).forEach(z=>{const q=i===1?.44:.42;GR.push([mqC(q,q,2.8,22),x,7.3,z],[mqC(q+.08,q+.08,.12,22),x,8.74,z],[mqC(q+.08,q+.08,.12,22),x,5.88,z]);BT.push(...mqBolts(8,q+.03,8.83,.028,.08,x,z));BS.push([mqC(q+.01,q+.01,.05,22),x,7.3,z]);});
+  /* passagem entre a caixa e o cilindro */
+  const a=cx+d*r*.8,l=Math.abs(x-a);[6.3,8.3].forEach(y=>GR.push([mqB(l,.42,i===1?.6:1.1),(a+x)/2,y,0]));});
+ /* eixo de mudança de marcha, com alavancas, ao longo da máquina; servomotor (Brown) na ponta, junto ao posto de manobra */
+ const wz=-s*1.2;BT.push(mqR(V(-7.9,3.05,wz),V(7.9,3.05,wz),.07,10));VX.forEach(x=>{BT.push(mqR(V(x,3.05,wz),V(x,2.72,wz+s*.52),.045,8));GR.push([mqB(.16,.2,.22),x+.5*Math.sign(x),3.05,wz]);});
+ [GR,DK,BT,BS].forEach((L,i)=>g.add(new T.Mesh(mqMerge(L),[mIronG,mIron,mBright,mBrass][i])));
+ const cv=G();cv.add(new T.Mesh(mqMerge(CV),mIronG),new T.Mesh(mqMerge(CBS),mBrass));cv.visible=false;g.add(cv);MQW.cov.push(cv);
+ /* ---- peças móveis ---- */
  const mv=part(G(),'bielas');g.add(mv);
- CX.forEach((cx,i)=>{const r=CD[i]/2+.16;const c=new T.Mesh(new T.CylinderGeometry(r,r,2.9,26,1,true,.9,PI*2-1.8),mIronG);c.position.set(cx,7.3,0);g.add(c);cyl(r+.1,r+.1,.22,mIronG,cx,8.86,0,g,null,26);cyl(r+.1,r+.1,.18,mIronG,cx,5.78,0,g,null,26);
-  cyl(.42,.42,2.4,mIronG,cx,7.3,-(r+.46),g);
-  const pg=G();pg.position.x=cx;cyl(CD[i]/2,CD[i]/2,.32,mBright,0,3.3,0,pg,null,22);cyl(.1,.1,3.3,mBright,0,1.65,0,pg);box(.56,.4,.66,mIron,0,0,0,pg);mv.add(pg);
-  box(.16,2.6,.66,mIron,cx,4,-.66,g);
-  const rg=G();rg.position.x=cx;box(.26,CL,.3,mBright,0,-CL/2,0,rg);mv.add(rg);
-  const cr=G();cr.position.x=cx;[-.42,.42].forEach(o=>box(.22,1.45,.7,mIron,o,.42,0,cr));cyl(.2,.2,.84,mBright,0,CR,0,cr,'x');mv.add(cr);
-  cyls.push({pg:pg,rg:rg,cr:cr,ph:i*PI/2});});
- engines.push({g:g,s:s,c:cyls});add('maquina',g,{ex:V(0,-28,0),layer:'maq',clip:false});});
+ /* virabrequim inteiro: trechos de eixo entre os braços, braços, pinos, flanges de união e excêntricos */
+ const sh=G(),SB=[],SD=[],SR=[];mv.add(sh);let xp=8.75;CX.concat([null]).forEach(cx=>{const a=cx===null?-8.75:cx+.3;SB.push(mqX(.34,xp-a,(xp+a)/2,0,0,28));xp=cx-.3;});
+ const EC=.15;
+ CX.forEach((cx,i)=>{const ph=-s*CPH[i]*PI/180;[-1,1].forEach(k=>{const w=mqWeb(.56,.42,CR,.3);SD.push([w,cx+k*.42,0,0,ph]);SB.push([mqC(.09,.09,.32,12),cx+k*.42,Math.cos(ph)*CR,Math.sin(ph)*CR,0,0,PI/2]);});SB.push([mqC(.25,.25,.6,22),cx,Math.cos(ph)*CR,Math.sin(ph)*CR,0,0,PI/2]);
+  /* excêntricos de marcha avante e a ré, adiantados em relação à manivela */
+  [1,-1].forEach(k=>{const an=ph+k*s*(PI/2+.5);SD.push([mqC(.5,.5,.13,26),VX[i]+k*.11,Math.cos(an)*EC,Math.sin(an)*EC,0,0,PI/2]);});});
+ [.08,-.08,3.05,2.89,-3.05,-2.89].forEach(x=>{if(Math.abs(x)<1)SD.push(mqX(.54,.14,x,0,0,28));});for(let q=0;q<8;q++){const u=q*PI/4;SB.push([mqC(.045,.045,.42,8),0,Math.cos(u)*.44,Math.sin(u)*.44,0,0,PI/2]);}
+ SD.push(mqX(.54,.14,-8.68,0,0,28),mqX(.5,.12,8.7,0,0,28));
+ sh.add(new T.Mesh(mqMerge(SB),mBright),new T.Mesh(mqMerge(SD),mIron));
+ CX.forEach((cx,i)=>{const pr=CD[i]/2;
+  /* êmbolo com anéis, haste, cruzeta com pino e sapatas que correm nas guias */
+  const pg=G();pg.position.x=cx;mv.add(pg);const A=[[mqC(pr,pr,.1,36),0,3.42,0],[mqC(pr,pr,.1,36),0,3.24,0],[mqC(.1,.1,3.1,16),0,1.75,0],mqX(.13,.74,0,0,0,18)],D=[[mqC(pr-.03,pr-.03,.3,36),0,3.33,0],[mqC(.17,.2,.14,16),0,3.54,0],[mqB(.34,.5,.4),0,.08,0],[mqC(.16,.2,.22,16),0,.42,0]];[-1,1].forEach(k=>{D.push([mqB(.3,.34,.24),0,0,k*.3],[mqB(.56,.8,.12),0,0,k*.5]);A.push([mqB(.54,.76,.03),0,0,k*.575]);});
+  pg.add(new T.Mesh(mqMerge(A),mBright),new T.Mesh(mqMerge(D),mIron));
+  /* biela: garfo em cima (abraça o pino da cruzeta), corpo cônico e cabeça bipartida embaixo, com bronzes e dois parafusos */
+  const rg=G();rg.position.x=cx;mv.add(rg);const B=[[mqC(.11,.155,CL-1.15,18),0,-CL/2-.02,0],[mqB(.62,.16,.26),0,-.46,0]],E=[];[-1,1].forEach(k=>B.push([mqB(.11,.5,.26),k*.27,-.24,0],[mqC(.2,.2,.12,20),k*.27,0,0,0,0,PI/2]));
+  B.push([mqB(.44,.3,.74),0,-CL+.35,0],[mqB(.44,.24,.74),0,-CL-.32,0],[mqC(.17,.24,.2,18),0,-CL+.58,0]);[-1,1].forEach(k=>B.push([mqC(.05,.05,.98,10),0,-CL+.02,k*.31],[mqC(.08,.08,.09,6),0,-CL+.54,k*.31],[mqC(.08,.08,.09,6),0,-CL-.48,k*.31]));
+  E.push([mqB(.42,.46,.56),0,-CL+.01,0]);rg.add(new T.Mesh(mqMerge(B),mBright),new T.Mesh(mqMerge(E),mBrass));
+  /* comando Stephenson: hastes dos excêntricos, setor e haste da válvula */
+  const ex=[1,-1].map(k=>{const o=G();o.position.x=VX[i]+k*.11;const L=2.32;o.add(new T.Mesh(mqMerge([[mqC(.055,.075,L-.5,10),0,L/2+.25,0],[mqB(.1,.16,.3),0,.6,0],[mqC(.09,.09,.12,12),0,L,0,0,0,PI/2]]),mBright),new T.Mesh(mqMerge([[new T.TorusGeometry(.535,.05,8,28),0,0,0,0,PI/2]]),mBrass));mv.add(o);return {o,an:-s*CPH[i]*PI/180+k*s*(PI/2+.5),L};});
+  const lk=G();lk.position.x=VX[i];lk.add(new T.Mesh(mqMerge([[mqB(.05,.12,.86),-.045,0,0],[mqB(.05,.12,.86),.045,0,0],[mqB(.16,.16,.06),0,0,.42],[mqB(.16,.16,.06),0,0,-.42]]),mIron));mv.add(lk);
+  const vz=i===2?[-.52,.52]:[0],sp=G();sp.position.x=VX[i];const VS=[[mqB(.12,.2,.16),0,0,0]];if(vz.length>1)VS.push([mqB(.12,.12,1.2),0,1.55,0],[mqC(.045,.045,1.5,10),0,.75,0]);vz.forEach(z=>VS.push(vz.length>1?[mqC(.045,.045,2,10),0,2.5,z]:[mqC(.045,.045,3.5,10),0,1.75,0]));sp.add(new T.Mesh(mqMerge(VS),mBright));mv.add(sp);
+  cyls.push({pg,rg,ph:-s*CPH[i]*PI/180,ex,lk,sp});});
+ engines.push({g:g,s:s,c:cyls,sh:sh,
+  /* posição de todas as peças para o ângulo th do virabrequim */
+  pose(th0){this.sh.rotation.x=th0;for(const c of this.c){const th=th0+c.ph,sn=Math.sin(th),y=CR*Math.cos(th)+Math.sqrt(CL*CL-CR*CR*sn*sn);c.pg.position.y=y;c.rg.position.y=y;c.rg.rotation.x=-Math.asin(CR*sn/CL);
+   const h=[0,0];for(let k=0;k<2;k++){const e=c.ex[k],a=th0+e.an,ey=Math.cos(a)*EC,ez=Math.sin(a)*EC,tz=(k?-1:1)*.3,q=Math.asin((tz-ez)/e.L);e.o.position.y=ey;e.o.position.z=ez;e.o.rotation.x=q;h[k]=ey+e.L*Math.cos(q);}
+   c.lk.position.y=(h[0]+h[1])/2;c.lk.rotation.x=-Math.atan2(h[0]-h[1],.6);c.sp.position.y=c.lk.position.y+(h[0]-h[1])*.3;}}});
+ engines[engines.length-1].pose(0);add('maquina',g,{ex:V(0,-28,0),layer:'maq',clip:false});});
 /* turbina Parsons de baixa pressão, condensadores, válvulas de mudança */
 let rotor;const dynos=[];
 {const g=G(),tx=-62.5;const cs=new T.Mesh(new T.CylinderGeometry(2.7,2.7,9.5,30,1,true,.9,PI*2-1.8),mIronG);cs.rotation.z=PI/2;cs.rotation.y=0;cs.position.set(tx,SY+.6,0);
- const cw=G();cw.position.set(tx,SY+.6,0);const c2=new T.Mesh(new T.CylinderGeometry(2.7,2.7,9.5,30,1,true,-.2,PI*1.25),mIronG);c2.rotation.z=PI/2;cw.add(c2);cw.rotation.x=-.5;g.add(cw);
+ const cw=G();cw.position.set(tx,SY+.6,0);const c2=new T.Mesh(new T.CylinderGeometry(2.7,2.7,9.5,30,1,true,-.2,PI*1.25),mIronG);c2.rotation.z=PI/2;cw.add(c2);{const c3=new T.Mesh(new T.CylinderGeometry(2.7,2.7,9.5,30,1,true,PI*1.25-.2,PI*.75),mIronG);c3.rotation.z=PI/2;c3.visible=false;cw.add(c3);MQW.cov.push(c3);}cw.rotation.x=-.5;g.add(cw);
+ /* flange horizontal da carcaça, com parafusos, reforços em arco, mancais das pontas e tubo de admissão */
+ {const L=[],K=[];[-1,1].forEach(k=>{L.push([mqB(9.7,.26,.3),tx,SY+.6,k*2.78]);for(let x=-4.5;x<=4.6;x+=.6)K.push([mqC(.05,.05,.38,6),tx+x,SY+.6,k*2.82]);});[-3.1,-1,1.1,3.2].forEach(x=>L.push([new T.TorusGeometry(2.72,.07,6,36),tx+x,SY+.6,0,0,PI/2]));
+  [-5.6,5.6].forEach(x=>{L.push([mqB(1.1,1.5,1.5),tx+x,SY-.35,0],mqX(.72,.9,tx+x,SY+.6,0,24));K.push([mqC(.06,.06,.3,8),tx+x,SY+1.4,.2],[mqC(.06,.06,.3,8),tx+x,SY+1.4,-.2]);});K.push(mqX(.42,1.6,tx-5.7,SY+.6,0,24));g.add(new T.Mesh(mqMerge(L),mIronG),new T.Mesh(mqMerge(K),mBright));}
  [-4.85,4.85].forEach(o=>cyl(2.8,2.8,.3,mIronG,tx+o,SY+.6,0,g,'x',30));box(11,1.4,6,mIron,tx,1.9,0,g);
  rotor=part(G(),'rotor');rotor.position.set(tx,SY+.6,0);cyl(1.7,1.7,8.6,mBright,0,0,0,rotor,'x',24);for(let i=0;i<9;i++)cyl(2.1+i*.05,2.1+i*.05,.18,M(0xd9b36a,{metalness:.8,roughness:.3}),-3.8+i*.95,0,0,rotor,'x',30);box(.3,.5,.5,mBrass,4.5,1.2,0,rotor);g.add(rotor);
  add('turbina',g,{ex:V(0,-28,0),layer:'maq',clip:false});
- const c=G();[-1,1].forEach(s=>{box(10,4.4,3.4,mIronG,tx,4,s*9.6,c);cyl(1.2,1.2,.3,mIron,tx-5.2,4,s*9.6,c,'x');});add('condensador',c,{ex:V(0,-28,0),layer:'maq',clip:false});
- const v=G();[-1,1].forEach(s=>{cyl(.9,.9,1.6,mIron,-54.6,11.6,s*EZ,v);const hw=new T.Mesh(new T.TorusGeometry(.6,.07,6,16),mBrass);hw.position.set(-54.6,12.7,s*EZ);hw.rotation.x=PI/2;v.add(hw);sph(.5,mIron,-33.6,11,s*EZ,v);const h2=new T.Mesh(new T.TorusGeometry(.5,.06,6,16),mBrass);h2.position.set(-33.6,11.8,s*EZ);h2.rotation.x=PI/2;v.add(h2);});
+ const c=G();[-1,1].forEach(s=>{const sh=new T.Shape();[[0,2.5],[.75,2.35],[1.1,1.7],[1.3,.6],[1.65,-.5],[1.7,-1.2],[1.35,-1.9],[.7,-2.2],[0,-2.25],[-.7,-2.2],[-1.35,-1.9],[-1.7,-1.2],[-1.65,-.5],[-1.3,.6],[-1.1,1.7],[-.75,2.35]].forEach((p,i)=>sh[i?'lineTo':'moveTo'](p[0],p[1]));
+  const pe=(l,k)=>{const q=new T.ExtrudeGeometry(sh,{depth:l,bevelEnabled:false});q.translate(0,0,-l/2);q.scale(k,k,1);q.rotateY(PI/2);return q;};const L=[[pe(9.4,1),tx,4.12,s*9.6]],K=[];[-4.7,-1.6,1.6,4.7].forEach(x=>L.push([pe(.16,1.06),tx+x,4.12,s*9.6]));[-3.4,3.4].forEach(x=>L.push([mqB(1.1,.5,2.6),tx+x,2.0,s*9.6]));
+  [-1,1].forEach(e=>{K.push(mqX(.55,.7,tx+e*4.95,3.3,s*9.6,22),mqX(.7,.12,tx+e*5.25,3.3,s*9.6,22));});c.add(new T.Mesh(mqMerge(L),mIronG),new T.Mesh(mqMerge(K),mIron));});add('condensador',c,{ex:V(0,-28,0),layer:'maq',clip:false});
+ const v=G();[-1,1].forEach(s=>{const z=s*EZ,D=[],K=[],Y=[],whl=(x,y,r)=>{Y.push([new T.TorusGeometry(r,r*.1,8,28),x,y,z,PI/2],[mqC(.09,.09,.1,12),x,y,z]);for(let i=0;i<3;i++)Y.push([mqC(r*.055,r*.055,r*1.95,6),x,y,z,PI/2,0,i*PI/3]);};
+  D.push([mqC(.78,.78,1.3,24),-54.6,11.6,z],[mqC(.92,.92,.14,24),-54.6,12.28,z],[mqC(.92,.92,.14,24),-54.6,10.92,z],[mqC(.2,.3,.3,14),-54.6,12.5,z]);K.push(...mqBolts(10,.85,12.38,.04,.1,-54.6,z),[mqC(.05,.05,.7,10),-54.6,12.85,z]);whl(-54.6,13.15,.5);
+  D.push([new T.SphereGeometry(.44,18,12),-33.75,11,z],mqX(.42,.12,-33.42,11,z,22),mqX(.32,.5,-33.4,11,z,20),[mqC(.17,.24,.3,14),-33.75,11.5,z],[mqC(.4,.4,.1,20),-33.75,11.42,z]);K.push([mqC(.04,.04,.6,10),-33.75,11.85,z]);whl(-33.75,12.12,.36);
+  v.add(new T.Mesh(mqMerge(D),mIron),new T.Mesh(mqMerge(K),mBright),new T.Mesh(mqMerge(Y),mBrass));});
  add('valvulas',v,{ex:V(0,-28,0),layer:'maq',clip:false});
  /* piso, plataforma, repetidor do telégrafo, quadro de manômetros */
- const r=G();const fl=new T.Mesh(new T.BoxGeometry(55,.1,25),M(0xffffff,{map:plateT}));fl.position.set(-60.5,1.75,0);fl.userData.clipMe=true;r.add(fl);box(20,.08,3,M(0x30353a,{transparent:true,opacity:.6}),EX,7.6,0,r);
- const ra=[];rail(-53,-34,-1.5,7.64,ra);rail(-53,-34,1.5,7.64,ra);lines(ra,0xaab2b8,r);add('salaMaq',r,{ex:V(0,-33,0),layer:'maq',clip:false});
+ const r=G();const fl=new T.Mesh(new T.BoxGeometry(55,.1,25),M(0xffffff,{map:plateT}));fl.position.set(-60.5,1.75,0);fl.userData.clipMe=true;r.add(fl);{const pl=G();r.add(pl);MQW.plat.push(pl);box(20,.08,3,M(0x30353a,{transparent:true,opacity:.6}),EX,7.6,0,pl);
+ const ra=[];rail(-53,-34,-1.5,7.64,ra);rail(-53,-34,1.5,7.64,ra);lines(ra,0xaab2b8,pl);}add('salaMaq',r,{ex:V(0,-33,0),layer:'maq',clip:false});
  /* telégrafos da casa de máquinas: mesma geometria e materiais do telégrafo da ponte, adaptados a receptor -
     um ponteiro repete a ordem vinda da ponte (e a campainha toca); a alavanca é a resposta do maquinista */
  const telSrc=(()=>{if(!GL||!GLX.telH||!GLX.telH[0])return null;const sup=items.find(i=>i.id==='superestrutura');if(!sup)return null;root.updateMatrixWorld(true);
@@ -184,11 +260,15 @@ let rotor;const dynos=[];
    const gg=sph(.065,mBrass,-.16,.7,0,u);gg.scale.set(.45,1,1);cyl(.012,.012,.1,mBrass,-.11,.7,0,u,'x',8);}
   else{lathe([[.3,0],[.14,.15],[.1,1.1],[.2,1.2],[0,1.2]],mBrass,0,0,0,u,12);const dm=M(0xffffff,{map:dialTex()}),d=new T.Mesh(new T.CylinderGeometry(.42,.42,.2,24),[mBrass,dm,dm]);d.rotation.z=PI/2;d.position.y=1.45;u.add(d);const hd=G();hd.position.set(0,1.45,0);box(.05,.6,.05,mDark,-.15,.3,0,hd);u.add(hd);tHs.push(hd);}});
  t.userData.hs=tHs;t.userData.ns=tNs;t.userData.k=telSrc?.36:.5;
- /* manômetros junto ao posto de manobra de cada máquina: vapor, receptor e vácuo, num quadro pequeno preso às colunas */[-1,1].forEach(s=>{box(1.5,.56,.05,mIron,EX,3.55,s*4.38,t);box(1.56,.04,.07,mBrass,EX,3.85,s*4.38,t);box(1.56,.04,.07,mBrass,EX,3.25,s*4.38,t);});/* manômetros com escala em libras por polegada quadrada e ponteiro (valores de leitura ilustrativos) */
+ /* quadro de manômetros do posto de manobra de cada máquina, sobre dois montantes, voltado para o maquinista (o desenho do quadro é reconstrução) */
+ [-1,1].forEach(s=>{const z=s*4.06,L=[[mqB(2.75,.98,.05),EX,3.84,z]],K=[];[-1.2,1.2].forEach(o=>{L.push([mqC(.045,.045,2.5,10),EX+o,3.05,z+s*.06],[mqC(.12,.14,.06,12),EX+o,1.84,z+s*.06]);});[-.5,.5].forEach(o=>K.push([mqB(2.83,.045,.075),EX,3.84+o,z]));[-1.4,1.4].forEach(o=>K.push([mqB(.045,1.04,.075),EX+o,3.84,z]));
+  /* tubos de cobre dos manômetros */[-2,-1,0,1,2].forEach(k=>K.push([mqC(.014,.014,1.5,6),EX+k*.5,2.65,z+s*.05]));K.push([mqC(.02,.02,2.2,6),EX,1.95,z+s*.05,0,0,PI/2]);t.add(new T.Mesh(mqMerge(L),mIronG),new T.Mesh(mqMerge(K),mBrass));});
+ /* mostradores com escala e ponteiro (leituras ilustrativas) */
  const gT=(v,lab)=>ctex(128,128,(c,w,h)=>{c.fillStyle='#f3efe2';c.fillRect(0,0,w,h);c.strokeStyle='#222';c.fillStyle='#222';c.lineWidth=2;c.textAlign='center';c.font='9px Georgia';
   for(let k=0;k<=10;k++){const an=PI*.75+k/10*PI*1.5;c.beginPath();c.moveTo(64+Math.cos(an)*44,64+Math.sin(an)*44);c.lineTo(64+Math.cos(an)*(k%5?50:54),64+Math.sin(an)*(k%5?50:54));c.stroke();if(k%2===0)c.fillText(String(k*25),64+Math.cos(an)*34,67+Math.sin(an)*34);}
-  c.font='bold 9px Georgia';c.fillText(lab,64,108);c.font='8px Georgia';c.fillText('LBS',64,118);const an=PI*.75+v*PI*1.5;c.strokeStyle='#8a1a12';c.lineWidth=3;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(an)*42,64+Math.sin(an)*42);c.stroke();c.beginPath();c.arc(64,64,4,0,PI*2);c.fill();});
- [['STEAM',.85],['STEAM',.83],['RECEIVER',.3],['RECEIVER',.12],['VACUUM',.55],['VACUUM',.56]].forEach((q,i)=>{const gm=new T.MeshStandardMaterial({map:gT(q[1],q[0]),roughness:.3});const s=i<3?-1:1,k=i%3,ord=[0,2,4,1,3,5][i];const q2=[['STEAM',.85],['RECEIVER',.3],['VACUUM',.55]][k],fm=new T.MeshStandardMaterial({map:gT(q2[1],q2[0]),roughness:.35}),o=G();o.position.set(EX+(k-1)*.47,3.55,s*4.35);o.rotation.y=s>0?PI:0;const rm=new T.Mesh(new T.TorusGeometry(.19,.022,8,24),mBrass);rm.position.z=.02;o.add(rm);const fc=new T.Mesh(new T.CircleGeometry(.185,24),fm);fc.position.z=.018;o.add(fc);t.add(o);});
+  c.font='bold 9px Georgia';c.fillText(lab,64,108);c.font='8px Georgia';c.fillText(lab==='REVS.'?'P. MIN.':lab==='VACUUM'?'INS.':'LBS',64,118);const an=PI*.75+v*PI*1.5;c.strokeStyle='#8a1a12';c.lineWidth=3;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(an)*42,64+Math.sin(an)*42);c.stroke();c.beginPath();c.arc(64,64,4,0,PI*2);c.fill();});
+ const gFm=[['STEAM',.85],['H.P. REC.',.42],['L.P. REC.',.2],['VACUUM',.72],['REVS.',.68]].map(q=>new T.MeshStandardMaterial({map:gT(q[1],q[0]),roughness:.35,emissive:0x2a2820}));
+ [-1,1].forEach(s=>gFm.forEach((fm,k)=>{const o=G(),r=k===0||k===4?.22:.2;o.position.set(EX+(k-2)*.51*-s,3.9,s*4.03);o.rotation.y=s>0?PI:0;const rm=new T.Mesh(new T.TorusGeometry(r,.026,8,28),mBrass);rm.position.z=.03;o.add(rm);const fc=new T.Mesh(new T.CircleGeometry(r-.004,28),fm);fc.position.z=.028;o.add(fc);const pl=new T.Mesh(mqB(.3,.06,.012),mBrass);pl.position.set(0,-.32,.03);o.add(pl);t.add(o);}));
  add('telegrafoM',t,{ex:V(0,-28,0),layer:'maq',clip:false});
  /* sala dos dínamos: 4 grupos de 400 kW */
  const d=G();[[-76,-4.5],[-76,4.5],[-83,-4.5],[-83,4.5]].forEach(p=>{box(2.4,2.6,1.6,mIronG,p[0]+1.6,3.2,p[1],d);cyl(1.25,1.25,1.8,M(0x2c4a3a),p[0]-.9,3.2,p[1],d,'x',20);const fw=G();fw.position.set(p[0]+.25,3.2,p[1]);cyl(1.1,1.1,.22,mIron,0,0,0,fw,'x',20);box(.24,.3,.3,mBrass,0,.9,0,fw);d.add(fw);dynos.push(fw);cyl(.25,.25,.5,mBrass,p[0]-2,3.2,p[1],d,'x');});
@@ -197,18 +277,26 @@ let rotor;const dynos=[];
  add('dinamo',d,{ex:V(0,-28,0),layer:'maq',clip:false});}
 /* linhas de eixo */
 const spin=[];
-{const g=G();[[-1,-52.5,-100],[1,-52.5,-100]].forEach(q=>{const s=q[0],z=s*EZ;rod(V(-52.5,SY+.15,z),V(-109.3,3.16,s*6.45),.34,.34,mBright,g,16);const sp=G();sp.position.set(0,SY+.15,z);for(let x=-58;x>=-96;x-=9){cyl(.6,.6,.36,mIron,x,0,0,sp,'x');box(.4,.2,.2,mBrass,x,.62,0,sp);}g.add(sp);spin.push({o:sp,s:s,k:1});box(2.4,2.2,2.2,mIronG,-54.5,2.9,z,g);});
- rod(V(-67.5,SY,0),V(-117.3,3.63,0),.3,.3,mBright,g,16);const sc=G();sc.position.set(0,SY,0);for(let x=-72;x>=-110;x-=10){cyl(.52,.52,.3,mIron,x,0,0,sc,'x');box(.34,.18,.18,mBrass,x,.54,0,sc);}g.add(sc);spin.push({o:sc,s:1,k:2.2});box(2,1.9,1.9,mIronG,-69.5,2.8,0,g);
+/* cada linha é uma peça só, alinhada do flange da máquina (ou da turbina) ao hélice: eixo, flanges de união aos pares com parafusos, colares do
+   mancal de escora (14, documentados) e mancais de apoio fixos no piso */
+{const g=G(),line=(a,b,r,x0,dx,s,k,thr)=>{const d=b.clone().sub(a),L=d.length(),o=G(),sp=G(),B=[],D=[];o.position.copy(a);o.quaternion.setFromUnitVectors(V(-1,0,0),d.clone().normalize());g.add(o);o.add(sp);
+  B.push(mqX(r,L,-L/2,0,0,24));D.push(mqX(r*1.6,.14,-.07,0,0,26));
+  const F=[],T2=[];for(let x=x0;x<L-6;x+=dx){D.push(mqX(r*1.62,.13,-x-.07,0,0,26),mqX(r*1.62,.13,-x+.07,0,0,26));for(let q=0;q<8;q++){const u=q*PI/4;B.push([mqC(.04,.04,.36,6),-x,Math.cos(u)*r*1.36,Math.sin(u)*r*1.36,0,0,PI/2]);}
+   /* mancal de apoio no meio de cada trecho */const xb=x+dx/2;if(xb<L-8){const h=a.y+d.y*xb/L-1.8;F.push([mqB(.5,h,1.1),-xb,-h/2,0],[mqC(r+.16,r+.16,.5,20),-xb,0,0,0,0,PI/2],[mqB(.62,.1,1.4),-xb,-h+.05,0]);T2.push([mqC(.05,.03,.12,8),-xb,r+.22,0]);}}
+  if(thr){for(let i=0;i<14;i++)B.push(mqX(r+.17,.06,-thr-(i-6.5)*.15,0,0,26));const h=a.y-1.8;F.push([mqB(2.7,h-.12,1.7),-thr,-(h+.12)/2,0],[mqB(2.9,.14,2.1),-thr,-h+.07,0]);[-1,1].forEach(z=>F.push([mqB(2.6,.34,.34),-thr,.02,z*.72]));for(let i=0;i<7;i++)F.push([mqB(.1,.3,1.5),-thr-(i-3)*.33,.0,0]);for(const u of [-1.38,1.38])F.push([mqC(r+.2,r+.2,.3,20),-thr-u,0,0,0,0,PI/2]);[-1,1].forEach(z=>[-1.1,0,1.1].forEach(u=>T2.push([mqC(.05,.05,.3,8),-thr-u,.28,z*.72])));}
+  sp.add(new T.Mesh(mqMerge(B),mBright),new T.Mesh(mqMerge(D),mIron));if(F.length)o.add(new T.Mesh(mqMerge(F),mIronG));if(T2.length)o.add(new T.Mesh(mqMerge(T2),mBrass));spin.push({o:sp,s:s,k:k});};
+ [-1,1].forEach(s=>line(V(EX-8.75,SY,s*EZ),V(-109.3,3.16,s*6.45),.32,6,8.5,s,1,3.35));
+ line(V(-68.9,SY+.6,0),V(-117.3,3.63,0),.28,5,9,1,2.2);
  add('eixo',g,{ex:V(0,-28,0),layer:'maq',clip:false});}
 /* tubulação de vapor e percursos das partículas */
 {const g=G(),mT=M(0xd8d2c0,{roughness:.9,transparent:true,opacity:.32,depthWrite:false});
  const Pp=(pts,r,k)=>{pipe(pts,r,mT,g);flows[k].push(pts);};
  [-3.2,3.2].forEach(z=>{Pp([V(60,9.2,z),V(-32,9.2,z)],.3,'live');});
  BRX.forEach(b=>[-1,1].forEach(s=>Pp([V(b[0],7.1,s*7.5),V(b[0],9.2,s*7.5),V(b[0],9.2,s*3.2)],.2,'live')));
- [-1,1].forEach(s=>{const z=s*EZ,x=i=>EX+CX[i];Pp([V(-32,9.2,s*3.2),V(-33.6,11,z),V(x(1)+1.2,12.4,z),V(x(1),12.2,z)],.28,'live');
+ [-1,1].forEach(s=>{const z=s*EZ,x=i=>EX+CX[i];Pp([V(-32,9.2,s*3.2),V(-33.75,11,z),V(-34.5,13.05,z),V(EX+3.7,13.05,z),V(EX+3.7,11.95,z)],.24,'live');
   Pp([V(x(1),12.2,z),V(x(1)-.8,13,z),V(x(2)+.8,13,z),V(x(2),12.2,z)],.34,'exp');
   Pp([V(x(2),12.2,z),V(x(2)-.6,13.4,z),V(x(3)+.8,13.4,z),V(x(3),12.2,z)],.42,'exp');Pp([V(x(2),12.2,z),V(x(2),13.9,z),V(x(0)-.6,13.9,z),V(x(0),12.2,z)],.42,'exp');
-  Pp([V(x(3),12.2,z),V(-54.6,11.6,z),V(-58,9.5,s*2),V(-60,6.9,s*.8)],.7,'lp');Pp([V(-62.5,6.4,s*1.5),V(-62.5,6.4,s*6),V(-62.5,5.6,s*8.4)],.8,'lp');});
+  Pp([V(x(3),12.2,z),V(-54.6,11.6,z),V(-58,9.5,s*2),V(-60,6.9,s*.8)],.7,'lp');Pp([V(-62.5,6.4,s*1.5),V(-62.5,6.4,s*6),V(-62.5,5.4,s*9.3)],.8,'lp');});
  add('tubos',g,{ex:V(0,-18,0),layer:'maq',clip:false});}
 function Flow(paths,color,size,dens){this.t=[];const self=this;paths.forEach(p=>{let Ls=0;const seg=[];for(let i=0;i<p.length-1;i++){const d=p[i].distanceTo(p[i+1]);seg.push(d);Ls+=d;}const n=Math.max(2,Math.round(Ls*dens));for(let i=0;i<n;i++)self.t.push({p:p,seg:seg,L:Ls,o:i/n+Math.random()*.03});});
  const g=new T.BufferGeometry();this.a=new Float32Array(this.t.length*3);g.setAttribute('position',new T.BufferAttribute(this.a,3));this.o=new T.Points(g,new T.PointsMaterial({size:size,map:dotT,color:color,transparent:true,opacity:.95,depthWrite:false}));this.o.frustumCulled=false;this.s=0;root.add(this.o);}
