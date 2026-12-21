@@ -7,6 +7,17 @@ const moorT=ctex(64,64,(c,w,h)=>{c.fillStyle='#1f6f78';c.fillRect(0,0,w,h);c.fil
 const wtileT=ctex(32,32,(c,w,h)=>{c.fillStyle='#eef1f0';c.fillRect(0,0,w,h);c.strokeStyle='#b9c4c6';c.strokeRect(0,0,w,h);});
 const rbtileT=ctex(64,64,(c,w,h)=>{c.fillStyle='#8a2f2a';c.fillRect(0,0,w,h);c.fillStyle='#2c4f7a';c.fillRect(0,0,32,32);c.fillRect(32,32,32,32);c.fillStyle='#d9c9a0';c.fillRect(28,28,8,8);});
 const bookT=ctex(128,32,(c,w,h)=>{for(let x=0;x<w;){const bw=4+Math.random()*6;c.fillStyle=['#6a2a22','#2a4a3a','#3a3a5a','#7a5a2a','#4a2a3a'][Math.random()*5|0];c.fillRect(x,2,bw-1,h-2);x+=bw;}},3,1);
+/* evocação de uma marinha de porto, no lugar de "Plymouth Harbour" de Norman Wilkinson (1878-1971), que ficava sobre a lareira do
+   salão de fumar; a obra original se perdeu com o navio e a reprodução está protegida por direito autoral: isto não é uma cópia */
+let _harbT=null;function harbourT(){if(_harbT)return _harbT;return _harbT=ctex(512,288,(c,w,h)=>{const sk=c.createLinearGradient(0,0,0,h*.55);sk.addColorStop(0,'#8ea6b4');sk.addColorStop(1,'#d8cfb4');c.fillStyle=sk;c.fillRect(0,0,w,h);
+ for(let i=0;i<40;i++){c.fillStyle='rgba(250,240,220,'+(Math.random()*.25)+')';c.beginPath();c.ellipse(Math.random()*w,Math.random()*h*.4,30+Math.random()*60,6+Math.random()*10,0,0,7);c.fill();}
+ c.fillStyle='#6f7a62';c.beginPath();c.moveTo(0,h*.52);c.quadraticCurveTo(w*.25,h*.4,w*.48,h*.5);c.quadraticCurveTo(w*.7,h*.44,w,h*.53);c.lineTo(w,h*.58);c.lineTo(0,h*.58);c.fill();
+ const sea=c.createLinearGradient(0,h*.55,0,h);sea.addColorStop(0,'#5d7d86');sea.addColorStop(1,'#2e4a52');c.fillStyle=sea;c.fillRect(0,h*.56,w,h*.44);
+ for(let i=0;i<220;i++){const y=h*.58+Math.random()*h*.42;c.strokeStyle='rgba(230,235,225,'+(Math.random()*.22)+')';c.lineWidth=1+Math.random()*1.5;c.beginPath();const x=Math.random()*w;c.moveTo(x,y);c.lineTo(x+8+Math.random()*24,y);c.stroke();}
+ c.fillStyle='#4a4038';c.fillRect(w*.6,h*.54,w*.4,h*.05);for(let i=0;i<6;i++)c.fillRect(w*.62+i*28,h*.47,14,h*.08);
+ [[w*.22,h*.66,1],[w*.42,h*.6,.6]].forEach(q=>{const[x,y,k]=q;c.fillStyle='#2a2420';c.beginPath();c.moveTo(x-60*k,y);c.lineTo(x+60*k,y);c.lineTo(x+48*k,y+14*k);c.lineTo(x-52*k,y+14*k);c.fill();c.fillRect(x-6*k,y-60*k,4*k,60*k);c.fillRect(x+20*k,y-50*k,4*k,50*k);
+  c.fillStyle='rgba(240,232,210,.85)';c.beginPath();c.moveTo(x-4*k,y-58*k);c.lineTo(x-4*k,y-12*k);c.lineTo(x+16*k,y-16*k);c.fill();});
+ c.fillStyle='rgba(40,30,20,.25)';c.fillRect(0,0,w,h);const v=c.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,w*.6);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(30,20,10,.45)');c.fillStyle=v;c.fillRect(0,0,w,h);});}
 const paintT=ctex(128,64,(c,w,h)=>{c.fillStyle='#6f8fa8';c.fillRect(0,0,w,h);c.fillStyle='#3a5a6a';c.fillRect(0,40,w,24);c.fillStyle='#d9c9a0';c.fillRect(20,30,30,12);c.fillRect(70,26,14,16);c.strokeStyle='#caa25a';c.lineWidth=5;c.strokeRect(2,2,w-4,h-4);});
 const doorT=ctex(64,128,(c,w,h)=>{c.fillStyle='#e9e4d6';c.fillRect(0,0,w,h);c.strokeStyle='#a9a28f';c.lineWidth=2;c.strokeRect(8,8,48,50);c.strokeRect(8,66,48,54);c.strokeStyle='#6a5a3a';c.lineWidth=3;c.strokeRect(1,1,w-2,h-2);});
 const gT=ctex(64,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#caa25a';c.lineWidth=1.5;for(let x=4;x<w;x+=7){c.beginPath();c.moveTo(x,4);c.lineTo(x,h-4);c.stroke();}for(let y=10;y<h;y+=30){c.beginPath();c.moveTo(2,y);c.lineTo(w-2,y);c.stroke();}c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);});
@@ -35,7 +46,7 @@ function fireMat(seed){if(!_fireU)_fireU={t:{value:0}};const m=new T.ShaderMater
   'float i=clamp(1.-d-(q-.45)*1.1*y-y*.55,0.,1.);i*=smoothstep(0.,.08,y);i=pow(i,1.4);'+
   'vec3 c=mix(vec3(.75,.12,.02),vec3(1.,.55,.12),smoothstep(.05,.45,i));c=mix(c,vec3(1.,.92,.6),smoothstep(.55,.95,i));'+
   'gl_FragColor=vec4(c*i*1.6,i*heat);}'});_fireMats.push(m);return m;}
-function firep(g,x,z,ry,kind){kind=kind||'eletrica';const a=G();a.position.set(x,0,z);a.rotation.y=ry;const mm=km(0xe9e6de);pc(a,bx(1.9,1.25,.3),mm,0,.62,0);pc(a,bx(2.1,.1,.42),mm,0,1.3,0);
+function firep(g,x,z,ry,kind,over){kind=kind||'eletrica';const a=G();a.position.set(x,0,z);a.rotation.y=ry;const mm=km(0xe9e6de);pc(a,bx(1.9,1.25,.3),mm,0,.62,0);pc(a,bx(2.1,.1,.42),mm,0,1.3,0);
  /* boca da lareira: fundo de ferro escuro, laterais e lareira (soleira) de mármore escuro */
  pc(a,bx(1,.8,.1),km(0x1a1512),0,.42,.12);pc(a,bx(.08,.8,.22),km(0x2a2420),-.52,.42,.22);pc(a,bx(.08,.8,.22),km(0x2a2420),.52,.42,.22);pc(a,bx(1.3,.04,.5),km(0x3a3430),0,.02,.36);
  const iron=M(0x1c1a18,{metalness:.6,roughness:.5});
@@ -66,7 +77,12 @@ function firep(g,x,z,ry,kind){kind=kind||'eletrica';const a=G();a.position.set(x
  setHeat(false);
  const hook=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hook.position.set(0,.5,.3);hook.frustumCulled=false;a.add(hook);
  hook.onBeforeRender=()=>{if(lit||heat>0)updateHeat(performance.now()/1000);};
- const p=new T.Mesh(new T.PlaneGeometry(1.5,.8),new T.MeshStandardMaterial({map:paintT}));p.position.set(0,2.05,.03);a.add(p);g.add(a);}
+ /* acima do consolo, conforme cada salão: 'quadro' (salão de fumar), 'espelho' (lounge, atrás da estatueta) ou nada (painéis lisos) */
+ const gilt=M(0xb8924a,{metalness:.7,roughness:.38}),frame=(w,h,y,t)=>{[[0,h/2+t/2,w+2*t,t],[0,-h/2-t/2,w+2*t,t],[-w/2-t/2,0,t,h],[w/2+t/2,0,t,h]].forEach(q=>pc(a,bx(q[2],q[3],.07),gilt,q[0],y+q[1],-.16));
+  const sh=new T.Mesh(new T.PlaneGeometry(w+2*t+.08,h+2*t+.08),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));sh.position.set(.02,y-.03,-.197);a.add(sh);};
+ if(over==='quadro'){const W=1.5,H=W*288/512,y=1.36+.18+H/2+.08;const p=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshStandardMaterial({map:harbourT(),roughness:.7}));p.position.set(0,y,-.13);a.add(p);frame(W,H,y,.09);}
+ else if(over==='espelho'){const W=1.3,H=1.4,y=1.36+H/2+.1;const mr=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshStandardMaterial({color:0xaab4b8,metalness:.7,roughness:.26,emissive:0x303436}));mr.position.set(0,y,-.13);a.add(mr);frame(W,H,y,.08);}
+ g.add(a);}
 /* estante: caixa de mogno com prateleiras e livros em volume (alturas, larguras e cores variadas, tiras douradas na lombada) */
 const spineT=ctex(32,128,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.25,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,226,140,.9)';[12,18,h-20,h-14].forEach(y=>c.fillRect(2,y,w-4,2));c.fillRect(5,34,w-10,10);});
 const _bkG=new T.BoxGeometry(1,1,1),_bkM=new T.MeshStandardMaterial({map:spineT,roughness:.75});
@@ -153,12 +169,12 @@ function addDoor(g,s,x,y,z,nx,nz,target){const ry=Math.atan2(nx,nz),sid=Object.k
  if(target)(s.doors=s.doors||[]).push(rec);}
 function mkRoom(id,name,w,h,d,wt,ft,fn,doors,ph){SETS[id]={n:name,ph:ph,c:[0,h*.35,0],r:Math.max(w,d)*1.5,spawn:[w/2-1.3,0,0,PI/2],surf:[[-w/2+.35,w/2-.35,-d/2+.35,d/2-.35,0]],build(g){room(w,h,d,wt,ft,g,0,0,true);fn(g,w,d,h);const s=SETS[id];doors.forEach(q=>{const o=q[1];if(q[0]==='E')addDoor(g,s,w/2,0,o,-1,0,q[2]);else if(q[0]==='W')addDoor(g,s,-w/2,0,o,1,0,q[2]);else if(q[0]==='N')addDoor(g,s,o,0,-d/2,0,1,q[2]);else addDoor(g,s,o,0,d/2,0,-1,q[2]);});}};}
 const GRN=0x2f5a3a,RED=0x7a2a2a,WICK=0xc9b182,MAHc=0x6e2f1c;
-mkRoom('lounge','Lounge da 1ª classe (convés A)',18,3.7,14,oakT,carpetG,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2);[[-4,-3.5],[-4,3.5],[1,-4],[1,4],[1,0],[5.5,-3.5],[5.5,3.5],[-4.5,0]].forEach((p,i)=>grp(g,p[0],p[1],i%2?3:4,i%3?GRN:0x8a5a3a,MAHc));/* Estante no canto da parede leste: mantém livre a porta da sala de leitura (z=3). */shelf(g,w/2-.2,d/2-1.45,-PI/2,2.4);
+mkRoom('lounge','Lounge da 1ª classe (convés A)',18,3.7,14,oakT,carpetG,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2,'eletrica','espelho');[[-4,-3.5],[-4,3.5],[1,-4],[1,4],[1,0],[5.5,-3.5],[5.5,3.5],[-4.5,0]].forEach((p,i)=>grp(g,p[0],p[1],i%2?3:4,i%3?GRN:0x8a5a3a,MAHc));/* Estante no canto da parede leste: mantém livre a porta da sala de leitura (z=3). */shelf(g,w/2-.2,d/2-1.45,-PI/2,2.4);
  [-5,-1,3,7].forEach(x=>{win(g,x,2,-d/2+.03,0,1.6,2.2);win(g,x,2,d/2-.03,PI,1.6,2.2);});const tr=new T.Mesh(new T.TorusGeometry(.8,.05,8,24),mBrass);tr.rotation.x=PI/2;tr.position.set(0,h-.5,0);g.add(tr);for(let i=0;i<10;i++)sph(.07,glow(0xffe9b0),.8*Math.cos(i*.628),h-.58,.8*Math.sin(i*.628),g);
  [[-7,-5],[-7,5],[7,-5],[7,5]].forEach(p=>colm(g,p[0],p[1],h,0x8a5a2e));lamp(0,h-.7,0,g,1.1,26);lamp(-6,2.6,0,g,.5,12);lamp(6,2.6,0,g,.5,12);},[['E',-3,'escadaria'],['E',3,'leitura'],['W',4.5,'fumar']],'Titanic first class lounge');
 mkRoom('leitura','Sala de leitura e escrita (convés A)',12,3.4,9,whiteT,carpetP,(g,w,d,h)=>{firep(g,0,-d/2+.2,0);[-4,-1.5,1.5,4].forEach(x=>{stab(g,x,d/2-.8,1,.6,MAHc);chair(g,x,d/2-1.5,0,0xa8566a);win(g,x,2,d/2-.03,PI,1.2,2);});
  sofa(g,-3,-1,0,0xa8566a,2);sofa(g,3,-1,0,0xa8566a,2);grp(g,0,1,4,0xc9a0a0,MAHc);win(g,-w/2+.03,2,0,PI/2,3.2,2.4);palm(g,-5,3.6);palm(g,5,-3.6);lamp(0,h-.5,0,g,1.1,20);},[['E',-2,'escadaria'],['E',2.5,'lounge']],'Titanic reading and writing room');
-mkRoom('fumar','Salão de fumar da 1ª classe (convés A)',14,3.5,12,mahT,rbtileT,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2,'carvao');for(let x=-4;x<=4;x+=4)for(let z=-3.6;z<=3.6;z+=3.6){stab(g,x,z,.8,.8,MAHc);[[.85,0,-PI/2],[-.85,0,PI/2],[0,.85,PI],[0,-.85,0]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],GRN));}
+mkRoom('fumar','Salão de fumar da 1ª classe (convés A)',14,3.5,12,mahT,rbtileT,(g,w,d,h)=>{firep(g,-w/2+.2,0,PI/2,'carvao','quadro');for(let x=-4;x<=4;x+=4)for(let z=-3.6;z<=3.6;z+=3.6){stab(g,x,z,.8,.8,MAHc);[[.85,0,-PI/2],[-.85,0,PI/2],[0,.85,PI],[0,-.85,0]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],GRN));}
  [-4.5,-1.5,1.5,4.5].forEach(x=>{win(g,x,2,-d/2+.03,0,1.2,1.9);win(g,x,2,d/2-.03,PI,1.2,1.9);});lamp(0,h-.5,0,g,1,22);lamp(-5,2.5,0,g,.4,10);},[['E',0,'lounge']],'Titanic first class smoking room');
 mkRoom('cafe','Café Parisien (convés B, boreste)',13,2.9,5,trellisT,linoT,(g,w,d,h)=>{for(let x=-5;x<=5;x+=2.5)[-.9,1.2].forEach(z=>{rtab(g,x,z,.4,0xe9e4d6);[[.75,0,-PI/2],[-.75,0,PI/2]].forEach(p=>armch(g,x+p[0],z+p[1],p[2],WICK));});
  for(let x=-5.2;x<=5.2;x+=2.6)win(g,x,1.6,d/2-.03,PI,1.9,1.8);palm(g,-6,-2);palm(g,6,-2);lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['N',-3,'restaurante']],'Titanic Cafe Parisien');

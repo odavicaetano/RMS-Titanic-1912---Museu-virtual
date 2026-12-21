@@ -106,10 +106,8 @@ function rcParallaxBuild(g,x,y){
   rod(V(lead+n*run,top+.92,z),V(D-.12,top+.92,z),.048,.048,wood,st,8);
   for(let i=0;i<n;i++){const xx=lead+(i+.5)*run,yy=(i+1)*rise;cyl(.021,.025,.79,iron,xx,yy+.395,z,st,null,8);sph(.037,gold,xx,yy+.40,z,st);}
  });
- pc(st,bx(.06,1.45,2.25),dark,D-.06,top+.73,0);
- pc(st,bx(.07,1.30,2.10),wood,D-.095,top+.73,0);
- const clock=new T.Mesh(new T.CircleGeometry(.22,32),new T.MeshStandardMaterial({map:clockFace(),roughness:.55}));
- cyl(.26,.26,.055,gold,D-.15,top+1.02,0,st,'x',24);clock.position.set(D-.183,top+1.02,0);clock.rotation.y=-PI/2;st.add(clock);
+ /* o mesmo painel do relógio do patamar (desenho, relevo e hora), em escala, encostado à parede do fundo */
+ {const k=.44,r=clkRelief(true);r.scale.setScalar(k);r.rotation.y=-PI/2;r.position.set(D-.02,top+.04-1.65*k,0);st.add(r);}
  st.add(new T.HemisphereLight(0xfff1d4,0x483320,1.0));
  const key=new T.PointLight(0xffdfad,1.5,7,2);key.position.set(.55,2.8,0);st.add(key);
  const fill=new T.PointLight(0xffdfab,.5,5,2);fill.position.set(2.45,2.8,0);st.add(fill);
