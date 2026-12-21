@@ -302,4 +302,4 @@ jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0
 };
 Object.keys(SETS).forEach((k,i)=>{SETS[k].O=V(i*140-280,-600,0);});
 /* superfícies de caminhada dentro do navio (casa de máquinas e caldeiras) */
-const WALK={maquinas:{spawn:[-36.5,1.8,0,PI/2],surf:[[-70,-34,-11.5,11.5,1.8]]},caldeiras:{spawn:[9.7,1.8,0,PI/2],surf:[[-21,64,-11.5,11.5,1.8]]}};
+const WALK={maquinas:{spawn:[-36.5,1.8,0,PI/2],surf:[[-70,-34,-11.5,11.5,1.8]]},caldeiras:(()=>{const q=CALNAV.surfaces(hb);q.S.blk=q.blk;return{spawn:[9.6,1.8,-2.2,.65],surf:q.S};})()};

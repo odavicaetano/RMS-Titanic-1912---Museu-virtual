@@ -2715,10 +2715,10 @@ const catalog={
   "159 hogares corrugados. Los fogoneros extendían carbón en capa fina, rompían escoria y retiraban cenizas para expulsarlas al mar. Consumo superior a 600 toneladas diarias.",
   "159 foirnéis rocacha. Scaip na stócalaithe gual i gciseal tanaí, bhris siad slaig agus bhain luaithreach lena chaitheamh thar bord. Bhí tomhaltas os cionn 600 tona sa lá."
  ],
- "Depósitos transversais junto a cada antepara das salas de caldeiras, com portas diante das fornalhas. Capacidade: cerca de 6.600 t. Carvoeiros (trimmers) levavam o carvão em carrinhos até a praça de fornalhas.": [
-  "Transverse bunkers beside each boiler-room bulkhead, with doors opposite the furnaces. Capacity about 6,600 t. Coal trimmers carried coal in carts to the firing floors.",
-  "Carboneras transversales junto a mamparos, con puertas ante los hogares. Capacidad de unas 6.600 t. Los carboneros llevaban carbón en carretillas.",
-  "Stórais thrasnacha in aice le gach bulc-cheann coirí, le doirse os comhair na bhfoirnéisí. Toilleadh thart ar 6,600 t. D'iompair lucht guail gual i gcairteacha chuig na foirnéisí."
+ "Depósitos transversais junto às anteparas das salas de caldeiras, um de cada bordo, com a passagem da porta estanque entre eles, e portas diante das fornalhas. Capacidade: cerca de 6.600 t. Carvoeiros (trimmers) levavam o carvão em carrinhos até a praça de fornalhas.": [
+  "Transverse bunkers beside the boiler-room bulkheads, one on each side, with the watertight-door passage between them and doors opposite the furnaces. Capacity about 6,600 t. Coal trimmers carried coal in carts to the firing floors.",
+  "Carboneras transversales junto a los mamparos de las salas de calderas, una a cada banda, con el paso de la puerta estanca entre ellas y puertas ante los hogares. Capacidad de unas 6.600 t. Los carboneros llevaban carbón en carretillas.",
+  "Stórais thrasnacha in aice le bulc-chinn na seomraí coirí, ceann ar gach taobh, leis an bpasáiste don doras uiscedhíonach eatarthu agus doirse os comhair na bhfoirnéisí. Toilleadh thart ar 6,600 t. D'iompair lucht guail gual i gcairteacha chuig na foirnéisí."
  ],
  "Levam os gases das caldeiras até as três primeiras chaminés, atravessando os conveses de passageiros dentro de invólucros.": [
   "Carry boiler gases to the first three funnels, passing through passenger decks inside casings.",
@@ -5574,6 +5574,7 @@ const catalog={
  "Proa · alojamento dos foguistas": ["Bow · firemen’s quarters","Proa · alojamiento de los fogoneros","Tosach · lóistín na stócálaithe"],
  "Proa · escadas em espiral": ["Bow · spiral stairs","Proa · escaleras de caracol","Tosach · staighrí bíseacha"],
  "Túnel dos foguistas": ["Firemen’s passage","Túnel de los fogoneros","Tollán na stócálaithe"],
+ "Casa de máquinas · visita pelo menu": ["Engine room · visit it from the menu","Sala de máquinas · visita desde el menú","Seomra an innill · tabhair cuairt air ón roghchlár"],
  "Porão de carga de vante": ["Forward cargo hold","Bodega de carga de proa","Coimeádán lastais tosaigh"],
  "Escadas em espiral e túnel dos foguistas": ["Firemen’s spiral stairs and passage","Escaleras de caracol y túnel de los fogoneros","Staighrí bíseacha agus tollán na stócálaithe"],
  "Descer as escadas": ["Go down the stairs","Bajar las escaleras","Téigh síos an staighre"],
@@ -5643,6 +5644,8 @@ function tr(v){if(typeof v!=='string'||ix<0||!v.trim())return v;const k=v.trim()
  if(!t&&/^\+\d+ resultados — refine a busca$/.test(k))t=k.replace('resultados — refine a busca',({en:'results — refine your search',es:'resultados — afina la búsqueda',ga:'toradh — cúngaigh an cuardach'})[lang]);
  if(!t&&/ · (pausado|carregando)$/.test(k)){const m=k.match(/^(.*) · (pausado|carregando)$/);t=tr(m[1])+' · '+tr(m[2]);}
  if(!t&&k.startsWith('Porta: '))t=({en:'Door: ',es:'Puerta: ',ga:'Doras: '})[lang]+tr(k.slice(7));
+ if(!t){const m=k.match(/^Sala de caldeiras nº (\d)$/);if(m)t=({en:'Boiler room No. ',es:'Sala de calderas n.º ',ga:'Seomra coirí uimh. '})[lang]+m[1];}
+ if(!t){const m=k.match(/^(Porta estanque fechada · )?→ (.+)$/);if(m){const d=tr(m[2]);if(d!==m[2]||m[1])t=(m[1]?({en:'Watertight door closed · ',es:'Puerta estanca cerrada · ',ga:'Doras uiscedhíonach dúnta · '})[lang]:'')+'→ '+d;}}
  return t?v.replace(k,t):v;
 }
 function select(c){if(!supported.includes(c)||c===lang)return;try{localStorage.setItem('titanic.locale',c);sessionStorage.setItem('titanic.locale.reopen','1');}catch(_){}const overlay=document.getElementById('load'),label=document.getElementById('loadT');if(overlay&&label){const msg='CARREGANDO O NAVIO…';label.textContent=c==='pt'?msg:catalog[msg][codes.indexOf(c)];doneText.set(label.firstChild,label.textContent);overlay.style.display='flex';overlay.style.position='fixed';overlay.style.zIndex='2147483647';document.documentElement.lang=c==='pt'?'pt-BR':c;requestAnimationFrame(()=>requestAnimationFrame(()=>location.reload()));}else location.reload();}
