@@ -286,12 +286,12 @@ table.cmp td:first-child{font:600 10px "Barlow Condensed",sans-serif;letter-spac
 figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,.25)}figure.hist img{display:block;width:100%;max-height:230px;object-fit:cover;cursor:zoom-in;filter:sepia(.15)}figure.hist figcaption{padding:7px 9px;font:400 11px/1.45 "Barlow",sans-serif;color:var(--dim)}figure.hist figcaption b{color:var(--brass);font-weight:600}figure.hist a{color:var(--line)}figure.hist.off{border-style:dashed}
 #lb{position:fixed;inset:0;z-index:40;background:rgba(3,7,13,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}#lb.on{display:flex}#lb img{max-width:100%;max-height:78vh;border:1px solid var(--line2)}#lb p{color:var(--ink);font:400 12px/1.5 "Barlow",sans-serif;max-width:720px;text-align:center;margin:10px 0 0}#lb button{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
 #fade{position:absolute;inset:0;background:#05080d;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}#fade.on{opacity:1}
-/* espera de transição: véu azul-marinho sobre a última cena, timão pequeno girando; só aparece depois de 200 ms */
-#wait{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(7,15,28,.5);opacity:0;pointer-events:none}
+/* espera de transição: a tela escurece por inteiro e clareia quando o cenário fica pronto, sem indicador de carregamento */
+#wait{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:#05080d;opacity:0;pointer-events:none}
 #wait.arm,#wait.out,#wait.err{display:flex}
-#wait.arm{animation:waitIn .24s ease-out .2s both}
-#wait.out{animation:waitOut .22s ease-in both}
-#wait .helm{width:46px;height:46px;color:#e6c77e;will-change:transform}
+#wait.arm{animation:waitIn .16s ease-out both}
+#wait.out{animation:waitOut .35s ease-in both}
+#wait .helm{display:none}
 #wait.arm .helm,#wait.out .helm{animation:helm 2.2s linear infinite}
 #wait .wErr{display:none;gap:14px;justify-items:center;max-width:min(320px,86vw);padding:20px 22px;border-radius:18px;background:#0d1828;border:1px solid rgba(241,238,230,.14);color:#f1eee6;font:500 15px/1.35 Barlow,system-ui,sans-serif;text-align:center}
 #wait .wErr p{margin:0}
@@ -421,6 +421,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 @media (prefers-reduced-motion:reduce){.ic .eyO,.ic .eyP,.ic .eyC{transition:none}}
 .moreInfo{border-top:1px solid var(--line2);margin-top:12px}.moreInfo summary{cursor:pointer;padding:12px 0;color:var(--line);font:600 14px/1.4 Barlow,system-ui,sans-serif}
 .moreInfo[open] summary{padding-bottom:0}
+#kelvin .kvSensor{margin:.4em 0 .2em;padding:.55em .9em;border-radius:999px;border:1px solid #c9a65d;background:transparent;color:inherit;font:inherit;cursor:pointer}#kelvin .kvSensor.on{background:#c9a65d;color:#1b1408}
 /* Bússola padrão */
 #lookKelvin{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:7px;min-height:42px;cursor:pointer}
 #kelvin{position:fixed;top:0;left:0;right:0;bottom:0;margin:auto;border:1px solid #475462;border-radius:24px;color:#f4eee1;width:min(440px,95vw);max-width:96vw;max-height:96vh;padding:14px 18px 20px;background:#101e2cf7;box-shadow:0 22px 70px #03091077;text-align:center;overscroll-behavior:contain}

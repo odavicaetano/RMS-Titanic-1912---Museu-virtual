@@ -198,9 +198,13 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-4.9,-3.55],[-4.9,3.55],[2.6,-2.3],[2.6,2.3]].forEach(p=>colm(g,p[0],p[1],h,0xeeeae0));
  /* candelabro de 21 lâmpadas no pé da escadaria */
  rcCandelabra(g,R.foot+.15,-R.cw-.35);
- /* tapeçaria na parede em frente à escada (antepara de ré, entre as portas do salão de jantar) */
- {const t=new T.Mesh(new T.PlaneGeometry(2.6,1.85),new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}));t.position.set(w/2-.03,1.75,0);t.rotation.y=-PI/2;g.add(t);
-  pc(g,bx(.05,.06,2.8),km(0xc9a24a),w/2-.05,2.72,0);}
+ /* tapeçaria em frente à escada: painel de Aubusson adaptado da série "Chasses de Guise" (as Caçadas de Maximiliano, cartões de Bernard van Orley, c. 1530).
+    Qual mês da série foi adaptado não está documentado; mostramos a foto do painel de setembro (Louvre, OA 7320, domínio público) como representativo.
+    Enquanto a foto carrega (ou se falhar) fica a tapeçaria desenhada. */
+ {const tm=new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}),t=new T.Mesh(new T.PlaneGeometry(2.3,1.875),tm);t.position.set(w/2-.095,1.75,-1.9);t.rotation.y=-PI/2;g.add(t);
+  new T.TextureLoader().load('assets/images/art/chasses-maximilien-setembro.jpg',tx=>{tx.encoding=T.sRGBEncoding;tx.anisotropy=4;tm.map=tx;tm.needsUpdate=true;});
+  pc(g,bx(.05,1.98,2.42),km(0x5a3a1c),w/2-.06,1.75,-1.9);
+  pc(g,bx(.05,.06,2.5),km(0xc9a24a),w/2-.05,2.72,-1.9);}
  /* sem placas explicativas no cenário (curadoria v73): a transição e o que não foi reconstruído ficam na ficha e nos créditos */
  /* Janela de parallax: geometria em uma cena isolada, nunca no volume da recepção. */
  rcParallaxBuild(g,R.foot+.97,R.yC+.05);
@@ -220,7 +224,8 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
   [-5.2,-4.35,-3.15,-1.98,RC.yC],[-5.2,-4.35,1.98,3.15,RC.yC]]};
 /* portas: salão de jantar à ré (duas, ladeando a tapeçaria), elevadores à vante (três) e, no topo dos lances laterais, a transição
    para a cena da Grande Escadaria - sem porta na parede: a passagem fica no próprio convés C */
-enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,-2.2,-1,0,'jantar');addDoor(g,s,9,0,2.2,-1,0,'jantar');[3.75,4.65,5.55].forEach(z=>rcLiftGate(g,s,-9,z));
+/* uma só porta para o salão de jantar, ao lado da tapeçaria (antes havia duas portas lado a lado na mesma parede); o arranjo exato da divisória não está documentado */
+enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,2.2,-1,0,'jantar');[3.75,4.65,5.55].forEach(z=>rcLiftGate(g,s,-9,z));
  [-1,1].forEach(sd=>s.doors.push({p:[-4.4,2.9,sd*2.55],n:[-1,0],t:'escadaria'}));});
 {const i=Object.keys(SETS).indexOf('recepcao');SETS.recepcao.O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);}
 DLBL.recepcao='Sala de recepção';

@@ -114,6 +114,13 @@ function seaViewMat(){if(_seaV)return _seaV;const u={t:{value:0},nt:{value:0}};
 /* vidro com vista para o mar: atualiza o tempo e a noite só quando está sendo desenhado */
 function seaGlass(geo){const m=new T.Mesh(geo,seaViewMat());m.onBeforeRender=()=>_seaV.userData.tick();return m;}
 /* janela retangular com vista para o mar: vidro, caixilho e travessas em volume */
+/* janela de topo em arco (as do ginásio no convés dos Botes), mesma divisão de caixilhos vista por fora no modelo */
+function winArch(g,x,y,z,ry,w,h){const a=G();a.position.set(x,y,z);a.rotation.y=ry;const R=w/2,yb=-h/2,ya=h/2-R,sh=new T.Shape();sh.moveTo(-R,yb);sh.lineTo(R,yb);sh.lineTo(R,ya);sh.absarc(0,ya,R,0,PI,false);sh.lineTo(-R,yb);
+ a.add(seaGlass(new T.ShapeGeometry(sh,16)));const fm=km(0xf1ece0);
+ [[-R,(yb+ya)/2,.06,ya-yb],[R,(yb+ya)/2,.06,ya-yb],[0,yb,w+.12,.08],[-R/3,(yb+ya)/2,.025,ya-yb],[R/3,(yb+ya)/2,.025,ya-yb],[0,yb+(ya-yb)/3,w,.025],[0,yb+2*(ya-yb)/3,w,.025],[0,ya,w,.03]].forEach(q=>pc(a,bx(q[2],q[3],.05),fm,q[0],q[1],.02));
+ [[R,.03],[R*.55,.018]].forEach(q=>{const t=new T.Mesh(new T.TorusGeometry(q[0],q[1],6,20,PI),fm);t.position.set(0,ya,.02);a.add(t);});
+ [PI/4,PI*3/4].forEach(t=>rod(V(R*.55*Math.cos(t),ya+R*.55*Math.sin(t),.02),V(R*Math.cos(t),ya+R*Math.sin(t),.02),.012,.012,fm,a,4));pc(a,bx(.025,R*.55,.04),fm,0,ya+R*.55+R*.45/2,.02);
+ pc(a,bx(w+.2,.04,.14),fm,0,yb-.06,.05);g.add(a);}
 function winSea(g,x,y,z,ry,w,h){const a=G();a.position.set(x,y,z);a.rotation.y=ry;a.add(seaGlass(new T.PlaneGeometry(w,h)));const fm=km(0xf1ece0);
  [[0,h/2,w+.1,.06],[0,-h/2,w+.1,.08],[-w/2,0,.06,h],[w/2,0,.06,h],[0,h*.18,w,.03],[0,0,.03,h]].forEach(q=>pc(a,bx(q[2],q[3],.06),fm,q[0],q[1],.02));g.add(a);}
 function win(g,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:leadT,emissive:0xfff0c0,emissiveMap:leadT,emissiveIntensity:.65}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);}
@@ -185,10 +192,12 @@ function addDoor(g,s,x,y,z,nx,nz,target){const ry=Math.atan2(nx,nz),sid=Object.k
  let rec={p:[x,y,z],n:[nx,nz],t:target};
  if(open){/* batentes na espessura da parede e trecho curto de corredor, pouco iluminado */
   [[-.49,1.065,.02,2.13],[.49,1.065,.02,2.13]].forEach(q=>{const b=new T.Mesh(bx(q[2],q[3],.16),fr);b.position.set(q[0],q[1],-.08);dg.add(b);});{const b=new T.Mesh(bx(1,.02,.16),fr);b.position.set(0,2.14,-.08);dg.add(b);}
-  const pm=new T.MeshStandardMaterial({color:st.m?0x9a978a:0xb9b19c,roughness:.9}),D=1.7;
+  const pm=new T.MeshBasicMaterial({color:0x17140f}),D=1.7;/* trecho atrás do vão em penumbra, sem teto cinza à mostra */
   [[-1,-.6],[1,.6]].forEach(q=>{const w=new T.Mesh(new T.PlaneGeometry(D,2.4),pm);w.position.set(q[1],1.2,-.16-D/2);w.rotation.y=q[0]*-PI/2;dg.add(w);});
-  {const w=new T.Mesh(new T.PlaneGeometry(1.2,2.4),new T.MeshStandardMaterial({color:0x4a463e,roughness:.95}));w.position.set(0,1.2,-.16-D);dg.add(w);}
-  {const f=new T.Mesh(new T.PlaneGeometry(1.2,D+.16),new T.MeshStandardMaterial({color:st.m?0x5a5650:0x5a3f2a,roughness:.8}));f.rotation.x=-PI/2;f.position.set(0,.002,-(D+.16)/2);dg.add(f);}
+  {const w=new T.Mesh(new T.PlaneGeometry(1.2,2.4),new T.MeshBasicMaterial({color:0x020203}));w.position.set(0,1.2,-.16-D);dg.add(w);}
+  /* o corredor some no escuro em degradê (como o fundo da Grande Escadaria), em vez de terminar num quadrado claro */
+  [.25,.55,.85].forEach((k,i)=>{const v=new T.Mesh(new T.PlaneGeometry(1.22,2.42),new T.MeshBasicMaterial({color:0x020203,transparent:true,opacity:.3+i*.22,depthWrite:false}));v.position.set(0,1.2,-.16-D*k);dg.add(v);});
+  {const f=new T.Mesh(new T.PlaneGeometry(1.2,D+.16),new T.MeshBasicMaterial({color:0x120f0b}));f.rotation.x=-PI/2;f.position.set(0,.002,-(D+.16)/2);dg.add(f);}
   {const c=new T.Mesh(new T.PlaneGeometry(1.2,D+.16),pm);c.rotation.x=PI/2;c.position.set(0,2.4,-(D+.16)/2);dg.add(c);}
   rec.leaf=hp;rec.a=0;}
  if(target)(s.doors=s.doors||[]).push(rec);}
@@ -206,12 +215,32 @@ mkRoom('cafe','Café Parisien (convés B, boreste)',13,2.9,5,trellisT,linoT,(g,w
 mkRoom('restaurante','Restaurante à la carte (convés B)',14,3.2,12,walnutT,carpetP,(g,w,d,h)=>{for(let x=-5;x<=5;x+=2.5)for(let z=-4.4;z<=4.4;z+=2.2)dine(g,x,z,0xa8566a,0xfaf8f2);[[-3.7,-2.2],[-3.7,2.2],[3.7,-2.2],[3.7,2.2]].forEach(p=>colm(g,p[0],p[1],h,0xb98a55));
  [-4,0,4].forEach(x=>win(g,x,1.9,-d/2+.03,0,1.5,2));lamp(0,h-.4,0,g,1,22);},[['S',-3,'cafe'],['E',0,'corredor']],'Titanic a la carte restaurant');
 mkRoom('ginasio','Ginásio (convés dos Botes, boreste)',13,2.9,5.5,pineT,linoT,(g,w,d,h)=>{const ir=km(0x2a2d33);
- [-4,-2.4].forEach(x=>{const b=G();b.position.set(x,0,-1.2);const wh=new T.Mesh(new T.TorusGeometry(.32,.03,6,18),ir);wh.position.set(0,.36,.5);wh.rotation.y=PI/2;b.add(wh);pc(b,bx(.06,.7,.06),ir,0,.6,-.1);pc(b,bx(.06,.06,.9),ir,0,.5,.15);pc(b,bx(.22,.06,.3),km(0x5a3a1e),0,.97,-.12);pc(b,bx(.4,.05,.05),ir,0,1,.5);g.add(b);});
- const dl=cyl(.55,.55,.06,km(0xf3efe2),-3.2,1.9,-d/2+.06,g,'z',20);cyl(.6,.6,.04,mBrass,-3.2,1.9,-d/2+.03,g,'z',20);
- const rw=G();rw.position.set(.5,0,-1);pc(rw,bx(2.2,.12,.5),km(0x5a3a1e),0,.2,0);pc(rw,bx(.4,.08,.4),km(0x8a5a3a),-.3,.34,0);rod(V(.6,.3,-.5),V(1.4,.6,-.9),.02,.02,km(0x9a6a3a),rw,6);rod(V(.6,.3,.5),V(1.4,.6,.9),.02,.02,km(0x9a6a3a),rw,6);g.add(rw);
- [3,4.6].forEach((x,i)=>{pc(g,bx(.5,.8,.9),ir,x,.4,-1);const sd=sph(.3,km(0x6a3a1e),x,1,-1,g);sd.scale.set(.7,.5,1.4+i*.4);});
+ /* aparelhos (formas simplificadas a partir da foto de 1912 do folheto da White Star): bicicletas ergométricas ligadas ao mostrador de corrida da parede,
+    máquina de remo, cavalo e camelo elétricos de sela sobre coluna */
+ const lea=km(0x5a3420),nick=new T.MeshStandardMaterial({color:0xb9bdc2,metalness:.85,roughness:.3});
+ [-4,-2.4].forEach(x=>{const b=G();b.position.set(x,0,-1.3);b.rotation.y=PI;
+  const wh=new T.Mesh(new T.TorusGeometry(.3,.028,8,28),ir);wh.position.set(0,.36,.45);wh.rotation.y=PI/2;b.add(wh);cyl(.045,.045,.09,nick,0,.36,.45,b,'x',12);
+  for(let i=0;i<8;i++){const t=i*PI/4;rod(V(0,.36,.45),V(0,.36+.28*Math.sin(t),.45+.28*Math.cos(t)),.005,.005,nick,b,4);}
+  rod(V(0,.36,.45),V(0,1.0,.36),.02,.02,ir,b,8);rod(V(0,.36,.45),V(0,.42,-.12),.022,.022,ir,b,8);rod(V(0,.42,-.12),V(0,.86,-.22),.022,.022,ir,b,8);rod(V(0,.84,-.2),V(0,.96,.34),.018,.018,ir,b,8);
+  rod(V(0,.03,-.5),V(0,.03,.62),.03,.03,ir,b,6);rod(V(-.24,.03,-.48),V(.24,.03,-.48),.03,.03,ir,b,6);rod(V(-.24,.03,.6),V(.24,.03,.6),.03,.03,ir,b,6);rod(V(0,.03,-.48),V(0,.42,-.12),.02,.02,ir,b,6);rod(V(0,.03,.6),V(0,.36,.45),.02,.02,ir,b,6);
+  cyl(.08,.08,.03,ir,0,.42,-.12,b,'x',14);[1,-1].forEach(sd=>{rod(V(sd*.05,.42,-.12),V(sd*.07,.42-sd*.14,-.12+sd*.05),.011,.011,nick,b,6);pc(b,bx(.09,.02,.05),ir,sd*.11,.42-sd*.14,-.12+sd*.05);});
+  rod(V(-.25,1.02,.4),V(.25,1.02,.4),.013,.013,nick,b,8);[1,-1].forEach(sd=>{rod(V(sd*.25,1.02,.4),V(sd*.27,1.0,.28),.013,.013,nick,b,8);cyl(.018,.018,.1,lea,sd*.27,1.0,.25,b,'z',8);});
+  const sa=sph(.12,lea,0,.92,-.24,b);sa.scale.set(1,.32,1.45);[1,-1].forEach(sd=>cyl(.012,.012,.06,nick,sd*.05,.88,-.3,b,null,6));g.add(b);});
+ {const dl=cyl(.55,.55,.04,km(0xf3efe2),-3.2,1.9,-d/2+.06,g,'z',32);cyl(.6,.6,.04,mBrass,-3.2,1.9,-d/2+.03,g,'z',32);
+  for(let i=0;i<12;i++){const t=i*PI/6;pc(g,bx(.02,.07,.01),km(0x222222),-3.2+.47*Math.sin(t),1.9+.47*Math.cos(t),-d/2+.085).rotation.z=-t;}
+  [[0xa02a22,.7],[0x2a4a8a,2.3]].forEach(([c,t])=>{const hd=pc(g,bx(.025,.42,.012),km(c),-3.2+.19*Math.sin(t),1.9+.19*Math.cos(t),-d/2+.095);hd.rotation.z=-t;});cyl(.035,.035,.03,mBrass,-3.2,1.9,-d/2+.1,g,'z',12);}
+ const rw=G();rw.position.set(.5,0,-1);pc(rw,bx(2.2,.1,.36),km(0x5a3a1e),0,.16,0);[-1.05,1.05].forEach(x=>pc(rw,bx(.08,.16,.5),ir,x,.08,0));pc(rw,bx(.42,.07,.36),lea,-.35,.26,0);
+  {const fb=pc(rw,bx(.06,.32,.4),km(0x7a5230),.78,.36,0);fb.rotation.z=.5;}[-1,1].forEach(sd=>{const pv=V(.45,.42,sd*.34);cyl(.03,.03,.12,ir,pv.x,.34,pv.z,rw,null,8);rod(pv,V(-.25,.62,sd*.75),.016,.016,km(0x9a6a3a),rw,6);rod(pv,V(1.0,.32,sd*.22),.012,.012,km(0x9a6a3a),rw,6);cyl(.02,.02,.14,lea,1.02,.32,sd*.2,rw,'z',6);});g.add(rw);
+ [[3,'cavalo'],[4.7,'camelo']].forEach(([x,k])=>{const a=G();a.position.set(x,0,-1.15);cyl(.24,.3,.06,ir,0,.03,0,a,null,18);cyl(.12,.16,.58,ir,0,.32,0,a,null,14);cyl(.17,.13,.08,nick,0,.64,0,a,null,14);
+  const L=k==='camelo'?1.05:.9,bd=cyl(.19,.19,L,lea,0,.86,0,a,'z',16);[-1,1].forEach(sd=>sph(.19,lea,0,.86,sd*L/2,a));
+  const pz=k==='camelo'?.08:0;if(k==='camelo'){const hu=sph(.22,lea,0,1.02,pz,a);hu.scale.set(.9,.75,1.1);}
+  const sd_=sph(.17,km(0x3a2416),0,k==='camelo'?1.18:1.05,pz,a);sd_.scale.set(1.05,.3,1.25);cyl(.03,.04,.1,km(0x3a2416),0,k==='camelo'?1.24:1.1,pz+.2,a,null,8);
+  rod(V(0,.9,L/2+.05),V(0,k==='camelo'?1.35:1.28,L/2+.3),.08,.06,lea,a,10);const hd=sph(.1,lea,0,k==='camelo'?1.36:1.3,L/2+.38,a);hd.scale.set(.8,.8,1.5);
+  [-1,1].forEach(sd=>{rod(V(sd*.17,1.02,pz),V(sd*.2,.62,pz),.006,.006,km(0x3a2416),a,4);const st=new T.Mesh(new T.TorusGeometry(.05,.008,6,12),nick);st.position.set(sd*.2,.57,pz);st.rotation.y=PI/2;a.add(st);});g.add(a);});
  const bag=sph(.2,km(0x6a3a1e),5.5,1.7,1.4,g);bag.scale.y=1.4;pc(g,bx(.6,.05,.6),km(0x5a3a1e),5.5,2.1,1.4);for(let i=0;i<4;i++)cyl(.03,.03,2,km(0x9a6a3a),-5.9,1,1+i*.3,g,null,6);
- [-4,-1,2,5].forEach(x=>win(g,x,1.7,d/2-.03,PI,1.3,1.6));lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['W',0,'escadaria'],['S',-5.7,'ponte']],'Titanic gymnasium');
+ /* seis janelas de topo em arco na antepara externa (boreste), nas mesmas posições das janelas do modelo do navio, com o mar ao fundo */[6.0,4.0,2.05,.1,-1.9,-3.85].forEach(x=>winArch(g,x,1.455,d/2-.04,PI,.72,1.73));lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['S',-5.7,'ponte']],'Titanic gymnasium');
+/* um ginásio só: a visita leva ao ginásio dentro do navio, no convés dos Botes; a porta interna para a Grande Escadaria não tem comprovação e foi retirada */
+SETS.ginasio.ship=true;
 mkRoom('piscina','Piscina (convés F, boreste)',14,3,7.5,wtileT,wtileT,(g,w,d,h)=>{const wm=new T.MeshStandardMaterial({color:0x3fa6b8,transparent:true,opacity:.75,roughness:.1,metalness:.2}),wp=new T.Mesh(new T.PlaneGeometry(9.1,4.2),wm);wp.rotation.x=-PI/2;wp.position.set(-1.5,.06,-.6);g.add(wp);g.userData.water=wp;
  [[-1.5,-2.75,9.4,.12],[-1.5,1.55,9.4,.12]].forEach(q=>pc(g,bx(q[2],.3,q[3]),km(0xdde3e3),q[0],.15,q[1]));[[-6.15],[3.15]].forEach(q=>pc(g,bx(.12,.3,4.4),km(0xdde3e3),q[0],.15,-.6));
  for(let x=-6;x<=5;x+=1.2)pc(g,bx(1.1,2,.9),km(0xe6e2d6),x,1,d/2-.5);rod(V(3.1,0,-2),V(3.1,1,-2),.025,.025,mBrass,g,6);rod(V(3.1,0,-1.5),V(3.1,1,-1.5),.025,.025,mBrass,g,6);
@@ -265,7 +294,7 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
  surf:[[-11.6,11.6,-1.0,1.0,0],[-6.45,-5.55,.9,1.7,0],[5.55,6.45,.9,1.7,0],[-8.6,-3.4,1.6,6.0,0],[3.4,8.6,1.6,6.0,0]]};
 /* portas nos cenários já existentes + banco de elevadores em movimento na Grande Escadaria */
 {const wrap=(id,fn)=>{const b=SETS[id].build;SETS[id].build=g=>{b(g);fn(g,SETS[id]);};};
- wrap('escadaria',(g,s)=>{addDoor(g,s,-6.5,0,9,0,-1,'lounge');addDoor(g,s,-6.5,0,-9,0,1,'leitura');addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'ginasio');addDoor(g,s,-8,3.2,6.5,1,0,null);
+ wrap('escadaria',(g,s)=>{addDoor(g,s,-6.5,0,9,0,-1,'lounge');addDoor(g,s,-6.5,0,-9,0,1,'leitura');addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,null);addDoor(g,s,-8,3.2,6.5,1,0,null);
   const gm=new T.MeshStandardMaterial({map:gT,transparent:true,alphaTest:.3,side:DS}),cars=[];[-2.4,0,2.4].forEach((z,i)=>{[0,3.2].forEach(y=>{const f=new T.Mesh(new T.PlaneGeometry(1.6,2.4),gm);f.position.set(6.55,y+1.25,z);f.rotation.y=-PI/2;f.userData.door='lift';g.add(f);});
    [-.85,.85].forEach(o=>pc(g,bx(.12,6.2,.12),km(0x6a4420),6.55,3.1,z+o));const c=G();c.position.set(7.3,0,z);pc(c,bx(1.3,.08,1.5),km(0x6e2f1c),0,.04,0);pc(c,bx(1.3,.08,1.5),km(0x6e2f1c),0,2.3,0);pc(c,bx(.06,2.3,1.5),mT(mahT,1,1),.62,1.17,0);sph(.08,glow(0xffe2a0),0,2.15,0,c);g.add(c);cars.push({o:c,ph:i*2.1});});
   pc(g,bx(1.4,6.17,7.4),km(0x1a1512),7.32,3.105,0).material.side=T.BackSide;g.userData.cars=cars;(s.doors=s.doors||[]).push({p:[6.2,0,0],n:[-1,0],t:'lift'});(s.doors).push({p:[6.2,3.2,0],n:[-1,0],t:'lift'});});

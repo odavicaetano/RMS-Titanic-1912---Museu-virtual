@@ -222,7 +222,7 @@ function kelvinDialog(){
   '</g></svg></div></div></div>'+
   '<section><div class="kvValues">'+
    '<div><span>Magnético</span><b id="kvMag"></b></div><div><span>Verdadeiro</span><b id="kvTrue"></b></div><div><span>Azimute</span><b id="kvAz"></b></div>'+
-  '</div><p id="kvRel"></p><p class="kvHint">Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).</p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
+  '</div><p id="kvRel"></p><p class="kvHint">Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).</p><button type="button" class="kvSensor" hidden>Mirar girando o telefone</button><small>Declinação estimada em 24° W · abril de 1912</small></section>';
  document.body.appendChild(box);
  box.querySelector('button').onclick=()=>box.close();
  const card=KELVIN.card=box.querySelector('canvas'),aim=KELVIN.aim=box.querySelector('.kvAim');
@@ -244,7 +244,18 @@ function kelvinDialog(){
   kelvinRead();
  };
  aim.parentNode.addEventListener('wheel',e=>{e.preventDefault();KELVIN.sight=bearing(Math.round(KELVIN.sight)+Math.sign(e.deltaY||e.deltaX)*(e.shiftKey?10:1));kelvinRead();},{passive:false});
- box.addEventListener('close',()=>{drag=null;});
+ /* no telefone: a mira acompanha o giro do aparelho (bússola/giroscópio), a partir do azimute em que estava ao ligar; no iOS a permissão exige um toque */
+ const sb=box.querySelector('.kvSensor');
+ if('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches){sb.hidden=false;
+  const hd=e=>typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.alpha==null?null:bearing(360-e.alpha));
+  const on=e=>{const h=hd(e);if(h==null)return;const k=KELVIN;if(k.s0===undefined){k.s0=k.sight;k.h0=h;}k.sight=bearing(k.s0+h-k.h0);kelvinRead();};
+  const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
+  const stop=()=>{if(!KELVIN.sens)return;window.removeEventListener(ev,on);KELVIN.sens=false;KELVIN.s0=undefined;sb.textContent='Mirar girando o telefone';sb.classList.remove('on');};
+  sb.onclick=async()=>{if(KELVIN.sens){stop();return;}
+   try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted'){sb.textContent='Sensor de movimento não autorizado';return;}}catch(err){sb.textContent='Sensor de movimento indisponível';return;}
+   KELVIN.s0=undefined;window.addEventListener(ev,on);KELVIN.sens=true;sb.textContent='Parar de mirar com o telefone';sb.classList.add('on');};
+  KELVIN.sensStop=stop;}
+ box.addEventListener('close',()=>{drag=null;KELVIN.sensStop?.();});
  return box;
 }
 function kelvinOpen(){

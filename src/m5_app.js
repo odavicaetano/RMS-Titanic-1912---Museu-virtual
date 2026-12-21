@@ -187,7 +187,7 @@ Object.keys(CLASS_ROOM).forEach((id,bi)=>{const base=SETS[id],cfg=CLASS_ROOM[id]
  this.doors=doors.filter(d=>cfg.z.reduce((best,q,j)=>Math.abs(q-d.p[2])<Math.abs(cfg.z[best]-d.p[2])?j:best,0)===k);
  }};}});
 function buildSet(id){const s=SETS[id];if(s.g)return s;const g=G();g.position.copy(s.O);s.build(g);s.merged=mergeStatic(g);setsG.add(g);s.g=g;s.meshes=[];g.traverse(o=>{if(o.isMesh)s.meshes.push(o);});return s;}
-function visit(id,focus){const id0=id,explicit=/_compare$/.test(id);id=explicit?classBase(id):classRoom(id,focus,S.visit||S.walk);if(SETS[id].ship){walk('ponte');return;}waitArm(()=>visit(id0,focus),exitAll);let s;try{s=buildSet(id);}catch(e){console.error(e);waitFail(()=>visit(id0,focus),exitAll);return;}leave();if(S.tab==='deck'||S.tab==='flood'||S.tab==='sink'||(window.innerWidth<900&&S.tab&&S.tab!=='ficha'&&!focus))closeSheet();S.visit=id;S.bp=false;S.cut=false;S.exT=0;S.ex=0;Object.keys(SETS).forEach(k=>{if(SETS[k].g)SETS[k].g.visible=k===id;});applyLook();
+function visit(id,focus){const id0=id,explicit=/_compare$/.test(id);id=explicit?classBase(id):classRoom(id,focus,S.visit||S.walk);if(SETS[id].ship){walk(WALK.ponte&&WALK.ponte.spots&&WALK.ponte.spots[id]?'ponte:'+id:'ponte');return;}waitArm(()=>visit(id0,focus),exitAll);let s;try{s=buildSet(id);}catch(e){console.error(e);waitFail(()=>visit(id0,focus),exitAll);return;}leave();if(S.tab==='deck'||S.tab==='flood'||S.tab==='sink'||(window.innerWidth<900&&S.tab&&S.tab!=='ficha'&&!focus))closeSheet();S.visit=id;S.bp=false;S.cut=false;S.exT=0;S.ex=0;Object.keys(SETS).forEach(k=>{if(SETS[k].g)SETS[k].g.visible=k===id;});applyLook();
  /* uma zona da planta (aberta pela busca) tem coordenadas do navio, não da sala: nesse caso enquadra a sala inteira */
  const fk=focus&&P[focus]&&P[focus].g!=='z'?focus:null;const c=fk?V(P[fk].a[0],P[fk].a[1],P[fk].a[2]):V(s.c[0],s.c[1],s.c[2]);zoomCancel();C.t.copy(s.O).add(c);C.r=fk?Math.max(6,rFor(5)):Math.max(s.r,rFor(s.r)*.8);C.th=focus==='cab2'||focus==='cab3'||focus==='cab1'?1.57:.9;C.ph=1.0;tween=null;if(!explicit)startFP();}
 /* campo de visão em primeira pessoa pela proporção da tela: busca um ângulo horizontal confortável (interiores ~92°, conveses ~84°)
@@ -201,13 +201,13 @@ function startFP(from){F.fovT=fpFov('in');if(window.innerWidth<900&&S.tab&&S.tab
    antes da etapa pesada; ele sai quando o primeiro quadro do destino já foi desenhado. Uma transição nova substitui a anterior. */
 const WAIT={tok:0,hold:0,need:0,frame:0,t:0,retry:null,back:null};
 function waitArm(retry,back){const w=$('#wait');if(!w)return;const tok=++WAIT.tok;clearTimeout(WAIT.t);w.classList.remove('out','err');void w.offsetWidth;w.classList.add('arm');
- WAIT.hold=2;WAIT.need=WAIT.frame+2;WAIT.retry=retry||null;WAIT.back=back||null;WAIT.late=0;
+ WAIT.hold=2;WAIT.holdT=performance.now()+170;WAIT.need=WAIT.frame+2;WAIT.retry=retry||null;WAIT.back=back||null;WAIT.late=0;
  /* prazo de segurança de 20 s, contado só com a página visível: em segundo plano o navegador não desenha quadros */
  let left=20;const tick=()=>{if(tok!==WAIT.tok||!w.classList.contains('arm'))return;if(!document.hidden)left--;if(left>0){WAIT.t=setTimeout(tick,1000);return;}waitFail(WAIT.retry,WAIT.back,null,true);};WAIT.t=setTimeout(tick,1000);}
 function waitDone(){const w=$('#wait');if(!w||!w.classList.contains('arm'))return;clearTimeout(WAIT.t);const o=+getComputedStyle(w).opacity||0;w.classList.remove('arm');
  if(o>.02&&!musicReduced()){w.style.setProperty('--o',o.toFixed(3));w.classList.add('out');WAIT.t=setTimeout(()=>w.classList.remove('out'),260);}}
 /* falha: o véu fica, com “Tentar de novo” e “Voltar” */
-function waitFail(retry,back,msg,late){const w=$('#wait');if(!w)return;++WAIT.tok;clearTimeout(WAIT.t);WAIT.hold=0;WAIT.late=late?1:0;if(!late)WAIT.need=0;WAIT.retry=retry||null;WAIT.back=back||null;const t=msg||'Este ambiente não abriu.';
+function waitFail(retry,back,msg,late){const w=$('#wait');if(!w)return;++WAIT.tok;clearTimeout(WAIT.t);WAIT.hold=0;WAIT.holdT=0;WAIT.late=late?1:0;if(!late)WAIT.need=0;WAIT.retry=retry||null;WAIT.back=back||null;const t=msg||'Este ambiente não abriu.';
  w.querySelector('.wErr p').textContent=window.TitanicI18n?.tr(t)||t;w.querySelector('[data-w="retry"]').hidden=!retry;w.classList.remove('arm','out');w.classList.add('err');w.setAttribute('aria-hidden','false');
  setTimeout(()=>w.querySelector(retry?'[data-w="retry"]':'[data-w="back"]')?.focus({preventScroll:true}),30);}
 function waitFrame(){WAIT.frame++;if(WAIT.need&&WAIT.frame>=WAIT.need){WAIT.need=0;const w=$('#wait');
@@ -221,7 +221,7 @@ function walk(id){const id0=id,q=(id||'').split(':');id=q[0];
  if(!WALK[id]){if(S.tab)closeSheet();waitFail(()=>location.reload(),exitAll,'O modelo 3D do navio não carregou. Recarregue a página para caminhar no convés.');return;}
  waitArm(()=>walk(id0),exitAll);
  F.fovT=fpFov('deck');if(window.innerWidth<900&&S.tab)closeSheet();setMode(id==='ponte'?'navio':'maq',true);S.walk=id;const sp=WALK[id].spawn;F.p.set(sp[0],sp[1],sp[2]);F.yaw=sp[3];F.pitch=0;F.ys=undefined;S.fp=true;
- if(id!=='ponte'&&q[1]&&WALK[id].spots&&WALK[id].spots[q[1]]){const p2=WALK[id].spots[q[1]];F.p.fromArray(p2[0]);F.yaw=p2[1];}
+ if(q[1]&&WALK[id].spots&&WALK[id].spots[q[1]]){const p2=WALK[id].spots[q[1]];F.p.fromArray(p2[0]);F.yaw=p2[1];}
  if(id==='ponte'){
   const request=walkRequest,spot=NAV_SPOTS[q[1]];
   if(spot){F.p.fromArray(spot[0]);F.yaw=spot[1];if(q[1]==='bussolaPadrao')F.pitch=.38;}
@@ -235,7 +235,7 @@ function gavea(){setMode('navio',true);S.gavea=true;S.fp=true;F.p.set(NEST.x,NES
 function exitAll(){const was=S.visit||S.walk||S.gavea;if(S.tab==='gavea')closeSheet();leave();if(was){S.mode='navio';setMode('navio');}}
 const Z0=V(0,0,0);
 /* caminhada: escolhe, entre as superfícies sob o ponto, a mais próxima da altura atual */
-function surfY(list,O,x,z,y){/* áreas bloqueadas por móveis (ex.: conjunto de cordas) */if(list.blk)for(const b of list.blk)if(x>O.x+b[0]&&x<O.x+b[1]&&z>O.z+b[2]&&z<O.z+b[3])return null;if(list.solid){let b=null,blk=false;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(isNaN(sy))continue;const d=sy-y;if(d>.4&&d<2)blk=true;else if(d<=.4&&d>=-.75&&(b===null||sy>b))b=sy;}return blk?null:b;}let best=null;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(Math.abs(sy-y)<=.75&&(best===null||Math.abs(sy-y)<Math.abs(best-y)))best=sy;}return best;}
+function surfY(list,O,x,z,y){/* áreas bloqueadas por móveis (ex.: conjunto de cordas) */if(list.blk)for(const b of list.blk)if(x>O.x+b[0]&&x<O.x+b[1]&&z>O.z+b[2]&&z<O.z+b[3]&&(b.length<6||(y>O.y+b[4]&&y<O.y+b[5])))return null;if(list.solid){let b=null,blk=false;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(isNaN(sy))continue;const d=sy-y;if(d>.4&&d<2)blk=true;else if(d<=.4&&d>=-.75&&(b===null||sy>b))b=sy;}return blk?null:b;}let best=null;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(Math.abs(sy-y)<=.75&&(best===null||Math.abs(sy-y)<Math.abs(best-y)))best=sy;}return best;}
 const keys={};
 function fpMove(dt){if(KELVIN.dialog?.open||S.gavea||S.lad||S.pianoLock||S.strLock)return;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(!f&&!r){if(S.visit)portals();return;}let sp=(S.walk==='ponte'&&kelvinClimbing(F.p.x,F.p.y,F.p.z)?1.35:S.walk?5:2.6)*dt,sx=-Math.sin(F.yaw),sz=-Math.cos(F.yaw),dx=(sx*f-sz*r)*sp,dz=(sz*f+sx*r)*sp;
  const list=S.visit?SETS[S.visit].surf:WALK[S.walk].surf,O=S.visit?SETS[S.visit].O:Z0;
@@ -318,7 +318,7 @@ setTimeout(zoomWarm,3500);
 cv.addEventListener('wheel',e=>{e.preventDefault();if(S.pianoLock||(S.strLock&&(STR.bow||!STR.view)))return;window.__usr=performance.now();let dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);dy=Math.max(-240,Math.min(240,dy));if(S.fp){fpZoom(Math.exp(dy*.0012));if(S.strLock&&typeof strClamp==='function')strClamp();}else zoomAt(Math.exp(dy*.0013),e.clientX,e.clientY);},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ray=new T.Raycaster(),ndc=new T.Vector2();
-function pick(x,y,allowHeat=true){if(S.zen)return;if(S.lad){S.lad.fast=true;return;}histNav();const r=cv.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+function pick(x,y,allowHeat=true){if(S.zen)return;if(S.lad)return;histNav();const r=cv.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
  if(S.visit){const hs=ray.intersectObjects(SETS[S.visit].meshes,false);for(let i=0;i<hs.length;i++){const hit=hs[i].object;let shown=true;for(let o=hit;o;o=o.parent){if(!o.visible){shown=false;break;}}if(!shown)continue;if(hit.userData.heatToggle){if(allowHeat)hit.userData.heatToggle();return;}if(hs[i].object.userData.pkey&&pianoHit(hs[i].object,hs[i].instanceId))return;{let q=hs[i].object;while(q&&!q.userData.cordas)q=q.parent;if(q&&S.visit==='recepcao'){strEnter(q.userData.cordas);return;}}if(hs[i].object.userData.door){travel(hs[i].object.userData.door,S.visit);return;}let p=hs[i].object,id=null;while(p){if(p.userData.part){id=p.userData.part;break;}p=p.parent;}if(id&&P[id]){S.sel=[id];openTab('ficha');return;}if(hs[i].object.material.opacity>.5)break;}return;}
  const hs=ray.intersectObjects(meshes,false),conv=S.mode==='conveses';
  for(let i=0;i<hs.length;i++){const h=hs[i],m=h.object,it=m.userData.it;if(m.userData.noPick||!m.visible||(!it.o.visible&&!it.hg))continue;if((S.ghost||conv)&&it.shell&&!S.bp&&!(conv&&it.deck===S.deck))continue;if(conv&&it.layer!=='zone'&&it.layer!=='maq')continue;
@@ -1184,7 +1184,7 @@ if(SHD.want){R.shadowMap.enabled=true;R.shadowMap.type=SHD.mob?T.PCFShadowMap:T.
  meshes.forEach(m=>{if(m.userData.keep||m.userData.fire||m.userData.glow)return;m.castShadow=true;m.receiveShadow=true;});}
 function shdSet(){const on=SHD.want&&!SHD.off&&GL&&!S.bp&&!S.ghost&&!S.cut&&S.mode!=='conveses'&&S.tab!=='sink'&&!S.visit&&!S.walk;if(sun.castShadow!==on)sun.castShadow=on;}
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.min(.3,(now-last)/1000),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);camUpdate(rdt);rcParallaxView();root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(WAIT.hold>0){WAIT.hold--;return;}if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else R.render(scene,cam);waitFrame();}
+function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.min(.3,(now-last)/1000),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);camUpdate(rdt);rcParallaxView();root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(WAIT.hold>0||performance.now()<(WAIT.holdT||0)){if(WAIT.hold>0)WAIT.hold--;return;}if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else R.render(scene,cam);waitFrame();}
 resize();C.r=Math.max(185,rFor(105));applyLook();camUpdate(0);
 /* pré-aquecimento do fundo do mar: compila os shaders e envia à GPU leito, destroços, partículas e sedimentos ainda na tela de carga */
 function uwWarm(){const L=[bedG,snow].concat(sedi),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
