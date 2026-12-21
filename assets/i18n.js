@@ -5621,6 +5621,7 @@ const catalog={
  "Ponte e asa de bombordo": ["Bridge and port wing","Puente y alerón de babor","An droichead agus an sciathán ar chlé"],
  "Ponte e asa de boreste": ["Bridge and starboard wing","Puente y alerón de estribor","An droichead agus an sciathán ar dheis"],
  "Estação Marconi": ["Marconi station","Estación Marconi","Stáisiún Marconi"],
+ "Use as setas para andar": ["Use the arrow keys to walk","Use las flechas para caminar","Úsáid na saigheada chun siúl"],
  "Corredor dos oficiais": ["Officers’ corridor","Pasillo de los oficiales","Pasáiste na n-oifigeach"]
 };
 const codes=['en','es','ga'], supported=['pt',...codes];
