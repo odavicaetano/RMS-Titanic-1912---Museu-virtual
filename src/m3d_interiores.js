@@ -260,7 +260,7 @@ enrich('escadaria',(g,s)=>{[-2.4,2.4].forEach(z=>[0,3.2].forEach(y=>s.doors.push
    for(let k=0;k<3;k++){const v=new T.Mesh(new T.PlaneGeometry(hw*2,3.6),new T.MeshBasicMaterial({map:vt,transparent:true,depthWrite:false,side:DS,opacity:.55+k*.2}));v.rotation.y=PI/2;v.rotation.x=0;v.position.set(x1-N*RU*(.62+k*.17),-1.6,zc);v.rotation.z=0;g.add(v);}}
   pc(g,bx(x1-XE,.04,hw*2),M(0x050403),(x1+XE)/2,YB-.06,zc);
   /* balaustrada em três lados; a ré fica aberta, por onde se desce */
-  balustrade([[x0,0,zc-hw,x1,0,zc-hw],[x0,0,zc+hw,x1,0,zc+hw],[x0,0,zc-hw,x0,0,zc+hw]],g,km(0x8a5a2c));
+  balustrade([[x0,0,zc-hw,x1,0,zc-hw],[x0,0,zc+hw,x1,0,zc+hw],[x0,0,zc-hw,x0,0,zc+hw]],g,km(0x4e2f16));
   s.doors.push({p:[.55,0,zc],n:[1,0],t:'recepcao'});});});
 /* ---- viagem de elevador em primeira pessoa: a tela escurece como o interior da cabine (grade de latão correndo no sentido
    do movimento), o indicador de andar passa pelos conveses até o destino, um zumbido acompanha a subida ou descida e uma

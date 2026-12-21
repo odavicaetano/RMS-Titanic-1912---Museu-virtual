@@ -24,8 +24,8 @@ const LAMPS=[];let _lampG=null,_lampS=null;
 function lamp(x,y,z,g,i,d){if(!_lampG){_lampG=new T.LatheGeometry([[.025,.06],[.07,.04],[.13,-.03],[.15,-.08],[.12,-.1],[0,-.105]].map(q=>new T.Vector2(q[0],q[1])),20);_lampS=new T.MeshStandardMaterial({color:0xfff5e2,emissive:0xffe2b0,emissiveIntensity:.8,roughness:.45});}
  const f=G();f.position.set(x,y,z);g.add(f);cyl(.007,.007,.52,mBrass,0,.32,0,f,null,6);cyl(.055,.055,.014,mBrass,0,.58,0,f,null,14);cyl(.03,.035,.035,mBrass,0,.07,0,f,null,12);f.add(new T.Mesh(_lampG,_lampS));
  const l=new T.PointLight(0xffdca0,i||.7,d||14,1.5);l.position.set(x,y-.12,z);g.add(l);LAMPS.push(f);}
-function balustrade(segs,g,mRail){segs.forEach(s=>{const a=V(s[0],s[1],s[2]),b=V(s[3],s[4],s[5]);
-  const r=rod(a.clone().setY(a.y+.95),b.clone().setY(b.y+.95),.07,.07,mRail,g,8);part(r,'balaustrada');[a,b].forEach(p=>lathe([[.11,0],[.09,.1],[.07,1],[.12,1.06],[.1,1.16],[0,1.2]],mRail,p.x,p.y,p.z,g,10));});
+function balustrade(segs,g,mRail,skip){segs.forEach(s=>{const a=V(s[0],s[1],s[2]),b=V(s[3],s[4],s[5]);
+  const r=rod(a.clone().setY(a.y+.95),b.clone().setY(b.y+.95),.07,.07,mRail,g,8);part(r,'balaustrada');[a,b].forEach(p=>{if(skip&&skip.some(k=>Math.abs(k[0]-p.x)<.01&&Math.abs(k[1]-p.y)<.01&&Math.abs(k[2]-p.z)<.01))return;lathe([[.11,0],[.09,.1],[.07,1],[.12,1.06],[.1,1.16],[0,1.2]],mRail,p.x,p.y,p.z,g,10);});});
  /* painéis de ferro forjado (volutas em C, estilo Luís XIV, com rosetas douradas) entre o corrimão de carvalho e o piso, como na Grande Escadaria;
     desenho aproximado a partir de fotografias do Olympic */
  const pos=[],uv=[],ix=[];segs.forEach(q=>{const a=V(q[0],q[1],q[2]),b=V(q[3],q[4],q[5]),u=a.distanceTo(b)/.55,k=pos.length/3;
@@ -126,11 +126,11 @@ function clkRelief(){const cg=G();
  if(!_clkNM){/* a cor do carvalho recebe o sombreado tirado do próprio mapa normal (luz de cima à esquerda e cavidades escuras),
    para o entalhe aparecer mesmo sob a luz difusa da escadaria; o mapa normal continua reagindo às luzes da cena */
   const cv=document.createElement('canvas');cv.width=750;cv.height=1000;const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;
-  {const c=cv.getContext('2d');c.fillStyle='#6a4524';c.fillRect(0,0,750,1000);}
+  {const c=cv.getContext('2d');c.fillStyle='#5a3a1e';c.fillRect(0,0,750,1000);}
   const n=new T.TextureLoader().load('assets/images/art/relogio-escadaria-normal.jpg',tx=>{const c=cv.getContext('2d');c.drawImage(tx.image,0,0,750,1000);const im=c.getImageData(0,0,750,1000),d=im.data;
    const Lx=-.45,Ly=.55,Lz=.70;for(let i=0;i<d.length;i+=4){const nx=d[i]/127.5-1,ny=d[i+1]/127.5-1,nz=d[i+2]/127.5-1,p=(i/4)%750,q=(i/4/750)|0;
     const g=.94+.06*Math.sin(p*.09+Math.sin(q*.013)*3)+.03*Math.sin(q*.37+p*.01),sh=Math.max(.22,Math.min(1.25,.42+.85*(nx*Lx+ny*Ly+nz*Lz)))*(.55+.45*Math.max(0,nz))*g;
-    d[i]=Math.min(255,128*sh);d[i+1]=Math.min(255,84*sh);d[i+2]=Math.min(255,44*sh);}c.putImageData(im,0,0);t.needsUpdate=true;});
+    d[i]=Math.min(255,112*sh);d[i+1]=Math.min(255,72*sh);d[i+2]=Math.min(255,36*sh);}c.putImageData(im,0,0);t.needsUpdate=true;});
   _clkNM={n,t};}
  const W=3.15,H=4.2,pn=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshStandardMaterial({map:_clkNM.t,normalMap:_clkNM.n,normalScale:new T.Vector2(1,1),roughness:.5,metalness:.04}));pn.position.set(0,3.75,.005);cg.add(pn);
  const cf=new T.Mesh(new T.CircleGeometry(.27,40),new T.MeshStandardMaterial({map:clockFace(),roughness:.35,emissive:0x2a2418,emissiveMap:CLK.tex,emissiveIntensity:.5}));cf.position.set(0,3.75+H/2-.44*H,.02);cg.add(cf);
@@ -148,7 +148,7 @@ function clockDraw(){const c=CLK.ctx,w=256,d=new Date(),sec=d.getSeconds()+d.get
  hand(hr*PI/6,56,7,'#1a1409');hand(mi*PI/30,82,5,'#1a1409');c.fillStyle='#1a1409';c.beginPath();c.arc(128,128,6,0,7);c.fill();CLK.tex.needsUpdate=true;}
 
 
-const oakH=panelTex('#8c6236','#553717','#a97f4c'),tileW=ctex(64,64,(c,w,h)=>{c.fillStyle='#f0ece2';c.fillRect(0,0,w,h);c.fillStyle='#161412';c.beginPath();c.moveTo(32,18);c.lineTo(46,32);c.lineTo(32,46);c.lineTo(18,32);c.fill();c.strokeStyle='rgba(60,50,40,.22)';c.strokeRect(0,0,w,h);});
+const oakH=panelTex('#5e381a','#2e1a0a','#7a4f28'),tileW=ctex(64,64,(c,w,h)=>{c.fillStyle='#f0ece2';c.fillRect(0,0,w,h);c.fillStyle='#161412';c.beginPath();c.moveTo(32,18);c.lineTo(46,32);c.lineTo(32,46);c.lineTo(18,32);c.fill();c.strokeStyle='rgba(60,50,40,.22)';c.strokeRect(0,0,w,h);});
 /* roupa de cama: o leito vai de x0 a x1 (cabeceira em x0), largura W centrada em z, topo do estrado em y; cores da coberta e do lençol */
 function cabBedding(p,x0,x1,y,z,W,cov,np){const L=x1-x0,cx=(x0+x1)/2,sheet=M(0xf6f3ea,{roughness:.95}),cm=M(cov,{roughness:.92});
  box(L-.02,.17,W-.02,M(0xefebe0,{roughness:.95}),cx,y+.085,z,p);
@@ -158,18 +158,18 @@ function cabBedding(p,x0,x1,y,z,W,cov,np){const L=x1-x0,cx=(x0+x1)/2,sheet=M(0xf
  const sh=new T.Mesh(new T.PlaneGeometry(L+.25,W+.25),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));sh.rotation.x=-PI/2;sh.position.set(cx,.004,z);p.add(sh);}
 const SETS={
 escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,PI/2+.1],build(g){
- const oak=mT(oakT,1,1),oakS=triMat(woodGrainT('#a4743f',1,1),.55,{roughness:.42,metalness:.04}),tread=triMat(woodGrainT('#b89670',1,1),.7,{roughness:.4,metalness:.04}),marble=M(0xb9ad96,{roughness:.36}),brs=new T.MeshStandardMaterial({color:0xc9a447,metalness:.85,roughness:.3});/* tons mais escuros do carvalho envernizado (o material triplanar ignora a codificação da textura, então o escurecimento vai pela cor) */oakS.color=new T.Color(0x9a7650);tread.color=new T.Color(0xb4a28a);
+ const oak=mT(oakT,1,1),oakS=triMat(woodGrainT('#a4743f',1,1),.55,{roughness:.42,metalness:.04}),tread=triMat(woodGrainT('#b89670',1,1),.7,{roughness:.4,metalness:.04}),marble=M(0xcfc4ae,{roughness:.5}),brs=new T.MeshStandardMaterial({color:0xc9a447,metalness:.85,roughness:.3});/* tons mais escuros do carvalho envernizado (o material triplanar ignora a codificação da textura, então o escurecimento vai pela cor) */oakS.color=new T.Color(0x4c2e16);tread.color=new T.Color(0x5a381c);
  /* piso com as duas aberturas da escada que desce aos conveses inferiores (ao lado do pé dos lances) */
  const fs_=new T.Shape();fs_.moveTo(-8,-9);fs_.lineTo(8,-9);fs_.lineTo(8,9);fs_.lineTo(-8,9);fs_.lineTo(-8,-9);[-1,1].forEach(sd=>{const h=new T.Path(),z0=sd*3.62-.66,z1=sd*3.62+.66;h.moveTo(-.6,z0);h.lineTo(-.6,z1);h.lineTo(.9,z1);h.lineTo(.9,z0);h.lineTo(-.6,z0);fs_.holes.push(h);});
- const f=new T.Mesh(new T.ShapeGeometry(fs_),mT(tileW,1,1));f.material.color=new T.Color(0xd8d0c0);f.rotation.x=-PI/2;g.add(f);
+ const f=new T.Mesh(new T.ShapeGeometry(fs_),mT(tileW,1,1));f.material.color=new T.Color(0xb8ae9c);f.rotation.x=-PI/2;g.add(f);
  wall(18,6.3,mT(oakH,12,3),8,3.15,0,-PI/2,g);wall(18,6.3,mT(oakH,12,3),-8,3.15,0,PI/2,g);wall(16,6.3,mT(oakH,10,3),0,3.15,9,PI,g);wall(16,6.3,mT(oakH,10,3),0,3.15,-9,0,g);
- const cs=new T.Shape();cs.moveTo(-8,-9);cs.lineTo(8,-9);cs.lineTo(8,9);cs.lineTo(-8,9);cs.lineTo(-8,-9);const hp=new T.Path();hp.absarc(-1,0,4,0,PI*2,true);cs.holes.push(hp);const ce=new T.Mesh(new T.ShapeGeometry(cs,32),M(0xd9cfb8,{side:T.BackSide}));ce.rotation.x=-PI/2;ce.position.y=6.3;g.add(ce);
- const dm=part(new T.Mesh(new T.SphereGeometry(4,32,12,0,PI*2,0,PI/2),new T.MeshStandardMaterial({map:tx(domeT,2,1),side:DS,emissive:0xfff0c8,emissiveMap:tx(domeT,2,1),emissiveIntensity:.6})),'cupula');dm.scale.y=.55;dm.position.set(-1,6.3,0);g.add(dm);
+ const cs=new T.Shape();cs.moveTo(-8,-9);cs.lineTo(8,-9);cs.lineTo(8,9);cs.lineTo(-8,9);cs.lineTo(-8,-9);const hp=new T.Path();hp.absarc(-1,0,4,0,PI*2,true);cs.holes.push(hp);const ce=new T.Mesh(new T.ShapeGeometry(cs,32),M(0xbfae8c,{side:T.BackSide}));ce.rotation.x=-PI/2;ce.position.y=6.3;g.add(ce);
+ const dm=part(new T.Mesh(new T.SphereGeometry(4,32,12,0,PI*2,0,PI/2),new T.MeshStandardMaterial({map:tx(domeT,2,1),side:DS,emissive:0xfff0c8,emissiveMap:tx(domeT,2,1),emissiveIntensity:.45})),'cupula');dm.scale.y=.55;dm.position.set(-1,6.3,0);g.add(dm);
 
  for(let i=0;i<9;i++){const h=(i+1)*.178;
   if(i<4){/* degrau curvo: perfil em planta extrudado para cima, com bisel arredondando o focinho */const hw=ST_HW[i],x0=1-i*.5,xb=x0-.5-.02,sh=new T.Shape(),N=28;sh.moveTo(xb,-hw);for(let k=0;k<=N;k++){const th=-PI/2+PI*k/N;sh.lineTo(x0-ST_C+(ST_BOW[i]+ST_C)*Math.cos(th),hw*Math.sin(th));}sh.lineTo(xb,hw);sh.lineTo(xb,-hw);
-   const eg=new T.ExtrudeGeometry(sh,{depth:h-.03,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:4,curveSegments:8});eg.rotateX(PI/2);const st=new T.Mesh(eg,tread);st.position.y=h-.03;g.add(st);
-   const fr=[];for(let k=0;k<=N;k++){const th=-PI/2+PI*k/N;fr.push(V(x0-ST_C+(ST_BOW[i]+ST_C)*Math.cos(th)-.035,h+.006,hw*Math.sin(th)));}const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(fr),40,.011,6,false),brs);g.add(tb);}
+   const eg=new T.ExtrudeGeometry(sh,{depth:h-.03,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:4,curveSegments:8});eg.rotateX(PI/2);const st=new T.Mesh(eg,tread);st.position.y=h-.03;g.add(st);{const cg2=new T.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:false,curveSegments:8});cg2.rotateX(PI/2);const cp=new T.Mesh(cg2,marble);cp.position.y=h+.012;cp.scale.set(.995,1,.995);g.add(cp);}
+   const fr=[];for(let k=0;k<=N;k++){const th=-PI/2+PI*k/N;fr.push(V(x0-ST_C+(ST_BOW[i]+ST_C)*Math.cos(th)-.035,h+.006,hw*Math.sin(th)));}const tb=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(fr),40,.016,6,false),brs);g.add(tb);}
   else{box(.5,h,5,tread,1-(i+.5)*.5,h*.5,0,g);box(.5,.014,5.02,marble,1-(i+.5)*.5,h+.007,0,g);box(.05,.022,5.04,brs,1-i*.5-.03,h+.012,0,g);}[-3.6,3.6].forEach(z=>{const y=1.6+h;box(.5,.22,1.8,tread,-3.5+(i+.5)*.5,y-.11,z,g);box(.5,.014,1.82,marble,-3.5+(i+.5)*.5,y+.007,z,g);box(.05,.022,1.84,brs,-3.5+i*.5+.03,y+.012,z,g);});}
  box(2,1.6,9,tread,-4.5,.8,0,g);[-1,1].forEach(s=>{const st=box(4.9,.5,.1,oakS,-1.25,2.2,s*2.72,g);st.rotation.z=.34;const s2=box(4.9,.5,.1,oakS,-1.25,2.2,s*4.5,g);s2.rotation.z=.34;});
  [[-6.75,0,2.5,18],[6.25,0,3.5,18],[-.5,6.8,10,4.4],[-.5,-6.8,10,4.4],[2.75,3.6,3.5,2],[2.75,-3.6,3.5,2]].forEach(r=>box(r[2],.25,r[3],oakS,r[0],3.075,r[1],g));
@@ -180,16 +180,25 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
  {const cg=clkRelief();cg.position.set(-5.475,0,0);cg.rotation.y=PI/2;
   cg.traverse(o=>{if(o.isMesh)part(o,'relogio');});g.add(cg);}
 
- balustrade([[1,0,2.5,-3.5,1.6,2.5],[1,0,-2.5,-3.5,1.6,-2.5],[-3.5,1.6,2.72,1,3.2,2.72],[-3.5,1.6,-2.72,1,3.2,-2.72],[-5.5,3.2,4.6,1,3.2,4.6],[-5.5,3.2,-4.6,1,3.2,-4.6],[4.5,3.2,-2.6,4.5,3.2,2.6],[1,3.2,2.6,4.5,3.2,2.6],[1,3.2,-2.6,4.5,3.2,-2.6]],g,oakS);
+ const NW=[[1,0,2.5],[1,0,-2.5]];
+ balustrade([[1,0,2.5,-3.5,1.6,2.5],[1,0,-2.5,-3.5,1.6,-2.5],[-3.5,1.6,2.72,1,3.2,2.72],[-3.5,1.6,-2.72,1,3.2,-2.72],[-5.5,3.2,4.6,1,3.2,4.6],[-5.5,3.2,-4.6,1,3.2,-4.6],[4.5,3.2,-2.6,4.5,3.2,2.6],[1,3.2,2.6,4.5,3.2,2.6],[1,3.2,-2.6,4.5,3.2,-2.6]],g,oakS,NW);
+ /* pilar quadrado de carvalho com almofadas entalhadas (escuras) e friso dourado, como na foto do Olympic: base, fuste, capitel e tampo */
+ const oakD=M(0x3a2414,{roughness:.6}),gild=new T.MeshStandardMaterial({color:0xb8913c,metalness:.8,roughness:.35});
+ NW.forEach(p=>{const n=G();n.position.set(p[0],p[1],p[2]);g.add(n);box(.46,.16,.46,oakS,0,.08,0,n);box(.38,.92,.38,oakS,0,.62,0,n);[[0,.2],[PI/2,.2],[PI,.2],[-PI/2,.2]].forEach(([a])=>{const pn=box(.26,.66,.012,oakD,0,.62,0,n);pn.rotation.y=a;pn.translateZ(.192);const fr=box(.3,.7,.006,gild,0,.62,0,n);fr.rotation.y=a;fr.translateZ(.1915);});
+  box(.44,.06,.44,gild,0,1.11,0,n);box(.5,.08,.5,oakS,0,1.18,0,n);if(p[2]<0){lathe([[.1,0],[.07,.05],[.13,.2],[.15,.3],[.07,.38],[.09,.44],[0,.47]],oakS,0,1.22,0,n,12);}});
  const q=part(G(),'querubim');g.add(q);
- querubimLoad(o=>{if(!o){const bd=sph(.085,M(0x8a6a3a,{metalness:.6,roughness:.4}),1,1.3,2.5,q);bd.scale.set(1,1.7,1);return;}const c=o.clone(true);c.traverse(m=>{if(m.isMesh){const mm=m.material;/* bronze com as texturas do autor: cor, normal e metálico-rugosidade; leve reforço para o salão de luz quente e pouco reflexo */if(mm.map){mm.map.encoding=T.sRGBEncoding;mm.map.anisotropy=4;}mm.color=new T.Color(0xffffff);mm.metalness=.85;mm.roughness=1;if(mm.normalMap)mm.normalScale=new T.Vector2(1.2,-1.2);mm.emissive=new T.Color(0x1a1006);mm.envMapIntensity=1;mm.needsUpdate=true;m.frustumCulled=false;}});const k=new T.Group();k.add(c);k.rotation.y=PI/2;const bb=new T.Box3().setFromObject(c),sc=1.05/(bb.max.y-bb.min.y);c.scale.setScalar(sc);bb.setFromObject(c);c.position.set(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);k.position.set(1,1.2,2.5);q.add(k);
+ querubimLoad(o=>{if(!o){const bd=sph(.085,M(0x8a6a3a,{metalness:.6,roughness:.4}),1,1.3,2.5,q);bd.scale.set(1,1.7,1);return;}const c=o.clone(true);c.traverse(m=>{if(m.isMesh){const mm=m.material;/* bronze com as texturas do autor: cor, normal e metálico-rugosidade; leve reforço para o salão de luz quente e pouco reflexo */if(mm.map){mm.map.encoding=T.sRGBEncoding;mm.map.anisotropy=4;}mm.color=new T.Color(0xffffff);mm.metalness=.85;mm.roughness=1;if(mm.normalMap)mm.normalScale=new T.Vector2(1.2,-1.2);mm.emissive=new T.Color(0x1a1006);mm.envMapIntensity=1;mm.needsUpdate=true;m.frustumCulled=false;}});const k=new T.Group();k.add(c);k.rotation.y=PI/2;const bb=new T.Box3().setFromObject(c),sc=1.05/(bb.max.y-bb.min.y);c.scale.setScalar(sc);bb.setFromObject(c);
+ /* centro da base: vértices dos 6% mais baixos da escultura (sem o braço e a tocha, que puxariam o centro para o lado) */
+ {c.updateMatrixWorld(true);const lim=bb.min.y+.06*(bb.max.y-bb.min.y),v=new T.Vector3(),bs=new T.Box3();c.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position,a=P.array,dv=!P.normalized?1:a instanceof Int16Array?32767:a instanceof Int8Array?127:a instanceof Uint16Array?65535:a instanceof Uint8Array?255:1;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).multiplyScalar(1/dv).applyMatrix4(m.matrixWorld);if(v.y<=lim)bs.expandByPoint(v);}});
+  if(!bs.isEmpty()){const w=Math.max(bs.max.x-bs.min.x,bs.max.z-bs.min.z);if(w>.44){c.scale.multiplyScalar(.44/w);bb.setFromObject(c);bs.min.multiplyScalar(.44/w);bs.max.multiplyScalar(.44/w);}c.position.set(-(bs.min.x+bs.max.x)/2,-bb.min.y,-(bs.min.z+bs.max.z)/2);}else c.position.set(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);}
+ k.position.set(1,1.22,2.5);q.add(k);
  /* tocha acesa: chama branco-amarelada no ponto mais alto da escultura + luz quente */
  q.updateMatrixWorld(true);const iq=new T.Matrix4().copy(q.matrixWorld).invert(),vv=new T.Vector3();let tip=null;c.updateMatrixWorld(true);c.traverse(m=>{if(m.isMesh&&m.geometry.attributes.position){const P=m.geometry.attributes.position,W=new T.Matrix4().multiplyMatrices(iq,m.matrixWorld);for(let i=0;i<P.count;i++){vv.fromBufferAttribute(P,i);if(P.normalized){const a=P.array,dv=a instanceof Int16Array?32767:a instanceof Int8Array?127:a instanceof Uint16Array?65535:a instanceof Uint8Array?255:1;vv.multiplyScalar(1/dv);}vv.applyMatrix4(W);if(!tip||vv.y>tip.y)tip=vv.clone();}}});
  if(tip){const fl=new T.Mesh(new T.SphereGeometry(.04,12,10),new T.MeshBasicMaterial({color:0xfff1c4}));fl.scale.set(1,1.5,1);fl.position.set(tip.x,tip.y-.1,tip.z);q.add(fl);const cv=document.createElement('canvas');cv.width=cv.height=64;{const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,200,.95)');gr.addColorStop(.3,'rgba(255,215,140,.4)');gr.addColorStop(1,'rgba(255,200,110,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);}const hl=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));hl.scale.set(.42,.42,1);hl.position.copy(fl.position);q.add(hl);const pl=new T.PointLight(0xffe2a8,1.3,15,1.5);pl.position.set(tip.x,tip.y+.2,tip.z);q.add(pl);}});
  [[4.5,2.6],[4.5,-2.6],[-5.5,4.6],[-5.5,-4.6],[1,4.6],[1,-4.6]].forEach(p=>{lathe([[.2,0],[.2,.25],[.14,.35],[.13,2.85],[.2,2.98],[.2,3.08]],oakS,p[0],0,p[1],g,14);});
  [-2.4,0,2.4].forEach(z=>{const d=part(new T.Mesh(new T.PlaneGeometry(1.6,2.3),new T.MeshStandardMaterial({map:grilleT})),'elevador');d.position.set(7.96,1.2,z);d.rotation.y=-PI/2;g.add(d);});
  [-6,6].forEach(z=>{const w=new T.Mesh(new T.PlaneGeometry(1.4,2.2),new T.MeshStandardMaterial({map:leadT,emissive:0xfff0c0,emissiveMap:leadT,emissiveIntensity:.6}));w.position.set(z>0?0:0,4.6,z>0?8.96:-8.96);w.rotation.y=z>0?PI:0;g.add(w);});
- {const l=new T.PointLight(0xffdca0,1.0,34,1.5);l.position.set(-1,5.6,0);g.add(l);}lamp(5,2.6,6,g,.5,16);lamp(5,2.6,-6,g,.5,16);lamp(-6.8,5.4,0,g,.5,16);},
+ {const l=new T.PointLight(0xffd59a,.8,34,1.5);l.position.set(-1,5.6,0);g.add(l);}lamp(5,2.6,6,g,.5,16);lamp(5,2.6,-6,g,.5,16);lamp(-6.8,5.4,0,g,.5,16);},
  surf:[[-8,8,-9,9,0],[-3.5,1.45,-2.92,2.92,stCen],[-5.5,-3.5,-4.5,4.5,1.6],[-3.5,1,2.7,4.5,stSide],[-3.5,1,-4.5,-2.7,stSide],[-8,-5.5,-9,9,3.2],[4.5,8,-9,9,3.2],[-5.5,4.5,4.6,9,3.2],[-5.5,4.5,-9,-4.6,3.2],[1,4.5,2.6,4.6,3.2],[1,4.5,-4.6,-2.6,3.2]]},
 
 ponte:{n:'Ponte de comando',c:[0,1.2,0],r:24,spawn:[-.4,0,5.5,-PI/2],build(g){
