@@ -200,15 +200,18 @@ function startFP(from){F.fovT=fpFov('in');if(window.innerWidth<900&&S.tab&&S.tab
    antes da etapa pesada; ele sai quando o primeiro quadro do destino já foi desenhado. Uma transição nova substitui a anterior. */
 const WAIT={tok:0,hold:0,need:0,frame:0,t:0,retry:null,back:null};
 function waitArm(retry,back){const w=$('#wait');if(!w)return;const tok=++WAIT.tok;clearTimeout(WAIT.t);w.classList.remove('out','err');void w.offsetWidth;w.classList.add('arm');
- WAIT.hold=2;WAIT.need=WAIT.frame+2;WAIT.retry=retry||null;WAIT.back=back||null;
- WAIT.t=setTimeout(()=>{if(tok===WAIT.tok&&w.classList.contains('arm'))waitFail(WAIT.retry,WAIT.back);},20000);}
+ WAIT.hold=2;WAIT.need=WAIT.frame+2;WAIT.retry=retry||null;WAIT.back=back||null;WAIT.late=0;
+ /* prazo de segurança de 20 s, contado só com a página visível: em segundo plano o navegador não desenha quadros */
+ let left=20;const tick=()=>{if(tok!==WAIT.tok||!w.classList.contains('arm'))return;if(!document.hidden)left--;if(left>0){WAIT.t=setTimeout(tick,1000);return;}waitFail(WAIT.retry,WAIT.back,null,true);};WAIT.t=setTimeout(tick,1000);}
 function waitDone(){const w=$('#wait');if(!w||!w.classList.contains('arm'))return;clearTimeout(WAIT.t);const o=+getComputedStyle(w).opacity||0;w.classList.remove('arm');
  if(o>.02&&!musicReduced()){w.style.setProperty('--o',o.toFixed(3));w.classList.add('out');WAIT.t=setTimeout(()=>w.classList.remove('out'),260);}}
 /* falha: o véu fica, com “Tentar de novo” e “Voltar” */
-function waitFail(retry,back,msg){const w=$('#wait');if(!w)return;++WAIT.tok;clearTimeout(WAIT.t);WAIT.hold=0;WAIT.need=0;WAIT.retry=retry||null;WAIT.back=back||null;const t=msg||'Este ambiente não abriu.';
+function waitFail(retry,back,msg,late){const w=$('#wait');if(!w)return;++WAIT.tok;clearTimeout(WAIT.t);WAIT.hold=0;WAIT.late=late?1:0;if(!late)WAIT.need=0;WAIT.retry=retry||null;WAIT.back=back||null;const t=msg||'Este ambiente não abriu.';
  w.querySelector('.wErr p').textContent=window.TitanicI18n?.tr(t)||t;w.querySelector('[data-w="retry"]').hidden=!retry;w.classList.remove('arm','out');w.classList.add('err');w.setAttribute('aria-hidden','false');
  setTimeout(()=>w.querySelector(retry?'[data-w="retry"]':'[data-w="back"]')?.focus({preventScroll:true}),30);}
-function waitFrame(){WAIT.frame++;if(WAIT.need&&WAIT.frame>=WAIT.need){WAIT.need=0;waitDone();}}
+function waitFrame(){WAIT.frame++;if(WAIT.need&&WAIT.frame>=WAIT.need){WAIT.need=0;const w=$('#wait');
+ /* o prazo venceu, mas o ambiente acabou abrindo: o aviso sai sozinho */
+ if(WAIT.late&&w&&w.classList.contains('err')){WAIT.late=0;w.classList.remove('err');w.setAttribute('aria-hidden','true');WAIT.retry=WAIT.back=null;return;}waitDone();}}
 $('#wait')?.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=$('#wait'),f=b.dataset.w==='retry'?WAIT.retry:WAIT.back;w.classList.remove('err');w.setAttribute('aria-hidden','true');WAIT.retry=WAIT.back=null;if(f)f();else exitAll();});
 function fadeDo(fn){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),160);},260);}
 function travel(t,from){from=from||S.walk;if(t==='lift'){pLock=true;S.liftFrom=from;openTab('lift');return;}const fp=S.fp,lm=t==='leme';if(lm)t='ponte';t=classRoom(t,null,from);fadeDo(()=>{visit(t);if(fp)startFP(from);if(SETS[t]&&SETS[t].ship&&S.walk&&WALK[S.walk].doors){const d=WALK[S.walk].doors.find(q=>q.t===from&&(!!q.k===lm));if(d){F.p.set(d.p[0]+d.n[0]*1.3,d.p[1],d.p[2]+d.n[1]*1.3);F.yaw=Math.atan2(-d.n[0],-d.n[1]);pLock=true;F.ys=undefined;applyLook();}}if(S.tab==='lift')closeSheet();});}
