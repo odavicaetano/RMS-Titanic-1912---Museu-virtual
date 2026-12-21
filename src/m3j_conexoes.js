@@ -13,8 +13,6 @@ SETS.escada2={n:'Escadaria da 2ª classe (convés E ao convés dos Botes)',ph:'T
   const f=new T.Mesh(new T.PlaneGeometry(hx*2,zf),mT(linoT,4,2));f.rotation.x=-PI/2;f.position.set(0,y,zf/2);g.add(f);
   const c=new T.Mesh(new T.PlaneGeometry(hx*2,zf),new T.MeshStandardMaterial({color:0xf2eee2,roughness:.85,emissive:0xfff0d8,emissiveIntensity:.14}));c.rotation.x=PI/2;c.position.set(0,y+H-.12,zf/2);g.add(c);
   pc(g,bx(w*2,.12,.06),oakD,0,y+H-.06,.02);pc(g,bx(hx*2,.12,.02),oakD,0,y+.06,zf-.01);[-1,1].forEach(s=>{pc(g,bx(.02,.12,zf),oakD,s*(hx-.01),y+.06,zf/2);pc(g,bx(.12,H,.12),oak,s*(w+.02),cy,.02);});
-  /* letreiro do convés, como as placas de orientação do navio */
-  {const m=new T.Mesh(new T.PlaneGeometry(.62,.2),new T.MeshStandardMaterial({map:rcSign([k===N-1?'BOAT DECK':E2.D[k]+' DECK'],320,104),metalness:.4,roughness:.45}));m.position.set(0,y+2.3,zf-.012);m.rotation.y=PI;g.add(m);}
   stTulip(g,[[0,y+H-.13,1.35]]);
   if(k===N-1)continue;
   /* dois lances de dez degraus e o patamar do meio */
@@ -37,10 +35,9 @@ SETS.escada2={n:'Escadaria da 2ª classe (convés E ao convés dos Botes)',ph:'T
 {const {H,N,hx,zf,zm,zb,w}=E2,Q=SETS.escada2.surf,up=q=>{q.up=1;Q.push(q);};for(let k=0;k<N;k++){const y=k*H;Q.push([-hx+.3,hx-.3,-.02,zf-.3,y]);if(k===N-1)continue;
   up([-w+.16,-.16,zm,0,({z})=>y+H/2*(z/zm)]);Q.push([-w+.16,w-.16,zb+.25,zm+.02,y+H/2]);up([.16,w-.16,zm,0,({z})=>y+H-H/2*(z/zm)]);}}
 {const i=Object.keys(SETS).indexOf('escada2');SETS.escada2.O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);}
-Object.assign(DLBL,{escada2:'Escadaria da 2ª classe','w:ponte:esc2':'Convés dos Botes','w:ponte:esc_b':'Convés dos Botes (bombordo)','w:ponte:esc_e':'Convés dos Botes (boreste)','w:caldeiras:maqE':'Casa de máquinas (escadas de serviço)','w:caldeiras:popaE':'Escada da 3ª classe (popa)','w:recepcao':'1ª classe (porta de emergência)'});
+Object.assign(DLBL,{escada2:'Escadaria da 2ª classe','w:ponte:esc2':'Convés dos Botes','w:ponte:esc_b':'Convés dos Botes (boreste)','w:ponte:esc_e':'Convés dos Botes (bombordo)','w:caldeiras:maqE':'Casa de máquinas (escadas de serviço)','w:caldeiras:popaE':'Escada da 3ª classe (popa)','w:recepcao':'1ª classe (porta de emergência)'});
 DSTY.escada2={t:doorT,f:0x6a4220,m:0};
 enrich('biblioteca',(g,s)=>addDoor(g,s,-6,0,-3,1,0,'escada2'));
 /* Scotland Road (corredor de serviço do convés E): ligações citadas pelo relatório de 1912. A ordem segue o navio, da popa (esquerda) para a proa */
 enrich('tripulacao',(g,s)=>{addDoor(g,s,-11.96,0,0,1,0,'w:caldeiras:popaE',true);addDoor(g,s,-7.4,0,-1.26,0,1,'escada2',true);addDoor(g,s,-2.3,0,-1.26,0,1,'w:caldeiras:maqE',true);addDoor(g,s,6.5,0,-1.26,0,1,'recepcao',true);
- const pl=(a,b,x,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(.92,.2),new T.MeshStandardMaterial({map:rcSign([a,b],460,100),metalness:.4,roughness:.45}));m.position.set(x,1.62,z);m.rotation.y=ry;g.add(m);};
- pl('EMERGENCY DOOR','2ª classe',-6.35,-1.265,0);pl('ENGINE CASING','casa de máquinas',-3.4,-1.265,0);pl('EMERGENCY DOOR','1ª classe',5.4,-1.265,0);pl('THIRD CLASS','escada da popa',-10.9,-1.265,0);});
+});

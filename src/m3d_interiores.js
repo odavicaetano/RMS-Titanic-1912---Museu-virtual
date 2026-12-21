@@ -45,9 +45,6 @@ enrich('jantar',g=>{
    Sistema de eixos desta cena: x = −9 antepara de vante, x = +9 antepara de ré (salão de jantar); z = ±6 costados.
    Poço da escada: x −9…−5,2, z ±3,3, aberto até o forro do convés C (y 6,2). ---- */
 const RC={rise:.172,run:.29,n:9,foot:-5.2,land:-7.8,yL:1.548,yC:3.1,cw:1.45,sz0:1.95,sz1:3.25,well:3.3,top:6.2};
-function rcSign(lines,w,h){return ctex(w||512,h||128,(c,W,H)=>{const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#e3c983');gr.addColorStop(.5,'#c4a45c');gr.addColorStop(1,'#9c7c3c');
- c.fillStyle=gr;c.fillRect(0,0,W,H);c.strokeStyle='#6b5326';c.lineWidth=5;c.strokeRect(6,6,W-12,H-12);c.fillStyle='#2a1d0c';c.textAlign='center';c.textBaseline='middle';
- lines.forEach((l,i)=>{let fz=Math.round(H/(lines.length+1)*(i?.62:.78));do{c.font=(i?'500 ':'700 ')+fz+'px Georgia,serif';}while(c.measureText(l).width>W-44&&--fz>8);c.fillText(l,W/2,H*(i+1)/(lines.length+1));});});}
 /* pintura em perspectiva (trompe-l'oeil) da Grande Escadaria continuando para cima, na parede do topo dos lances:
    só indica a subida; ilustração do museu, não fotografia nem reconstrução exata */
 function rcStairArt(){return ctex(768,512,(c,W,H)=>{const vx=W/2,vy=H*.30;
@@ -74,7 +71,6 @@ function rcStairArt(){return ctex(768,512,(c,W,H)=>{const vx=W/2,vy=H*.30;
   c.fillStyle='#6a3e18';c.fillRect(xb-sd*12-10,yb-150,20,150);c.fillStyle='#c9a24a';c.beginPath();c.arc(xb-sd*12,yb-158,10,0,PI*2);c.fill();});
  /* vinheta para fundir com a parede */
  const vg=c.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,2,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);});}
-function rcPlaque(g,lines,x,y,z,ry,w,h){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:rcSign(lines,512,Math.round(512*h/w)),metalness:.5,roughness:.4}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m;}
 /* Portal com perspectiva fora do eixo: o retângulo é uma janela para uma pequena cena independente.
    Nenhuma laje, degrau ou parede dessa cena existe fora do vão no cenário principal. */
 function rcParallaxBuild(g,x,y){

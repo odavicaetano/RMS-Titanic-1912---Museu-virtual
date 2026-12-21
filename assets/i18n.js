@@ -1232,26 +1232,6 @@ const catalog={
   "Scotland Road",
   "Scotland Road"
  ],
- "WORKING PASSAGE": [
-  "WORKING PASSAGE",
-  "PASILLO DE SERVICIO",
-  "DORCHLA SEIRBHÍSE"
- ],
- "FIREMEN’S MESS": [
-  "FIREMEN’S MESS",
-  "COMEDOR DE FOGONEROS",
-  "SEOMRA BIA NA STÓCÁLAITHE"
- ],
- "FIREMEN": [
-  "FIREMEN",
-  "FOGONEROS",
-  "STÓCÁLAITHE"
- ],
- "corredor de serviço · convés E": [
-  "service passage · E Deck",
-  "pasillo de servicio · cubierta E",
-  "dorchla seirbhíse · deic E"
- ],
  "refeitório dos foguistas": [
   "firemen’s mess",
   "comedor de fogoneros",
@@ -1271,11 +1251,6 @@ const catalog={
   "firemen’s access to tunnel (not accessible)",
   "acceso de fogoneros al túnel (no visitable)",
   "bealach na stócalaithe chuig an tollán (dúnta)"
- ],
- "RELÓGIO-MESTRE": [
-  "MASTER CLOCK",
-  "RELOJ MAESTRO",
-  "PRÍOMHCHLOG"
  ],
  "INDICADOR DAS PORTAS ESTANQUES": [
   "WATERTIGHT DOOR INDICATOR",
