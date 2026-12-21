@@ -153,8 +153,9 @@ function rcCandelabra(g,x,z){const a=G();a.position.set(x,0,z);g.add(a);const go
  ring(12,.36,1.55);ring(8,.22,1.78);sph(.035,bulb,0,2.16,0,a);
  const L=new T.PointLight(0xffd9a0,.6,7,2);L.position.set(0,1.9,0);a.add(L);return a;}
 /* portões dos elevadores (grade de bronze); a posição exata em relação à sala é aproximada */
-let _rcGr=null;function rcLiftGate(g,s,x,z){if(!_rcGr)_rcGr=new T.MeshStandardMaterial({map:ctex(64,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#caa25a';c.lineWidth=2;for(let i=4;i<w;i+=8){c.beginPath();c.moveTo(i,4);c.lineTo(i,h-4);c.stroke();}
-  c.lineWidth=3;c.strokeRect(2,2,w-4,h-4);for(let y=20;y<h;y+=36){c.beginPath();c.moveTo(2,y);c.lineTo(w-2,y);c.stroke();}}),transparent:true,alphaTest:.3,side:DS,metalness:.6,roughness:.35});
+let _rcGr=null;function rcGateMat(){if(!_rcGr)_rcGr=new T.MeshStandardMaterial({map:ctex(64,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#caa25a';c.lineWidth=2;for(let i=4;i<w;i+=8){c.beginPath();c.moveTo(i,4);c.lineTo(i,h-4);c.stroke();}
+  c.lineWidth=3;c.strokeRect(2,2,w-4,h-4);for(let y=20;y<h;y+=36){c.beginPath();c.moveTo(2,y);c.lineTo(w-2,y);c.stroke();}}),transparent:true,alphaTest:.3,side:DS,metalness:.6,roughness:.35});return _rcGr;}
+function rcLiftGate(g,s,x,z){rcGateMat();
  const fr=km(0xe9e4d6);pc(g,bx(.08,2.3,.08),fr,x+.05,1.15,z-.47);pc(g,bx(.08,2.3,.08),fr,x+.05,1.15,z+.47);pc(g,bx(.08,.1,1.02),fr,x+.05,2.32,z);
  pc(g,bx(.02,2.2,.86),km(0x2b241c),x+.01,1.1,z);const p=new T.Mesh(new T.PlaneGeometry(.86,2.2),_rcGr);p.position.set(x+.04,1.1,z);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);
  (s.doors=s.doors||[]).push({p:[x,0,z],n:[1,0],t:'lift'});}
@@ -279,19 +280,19 @@ enrich('escadaria',(g,s)=>{[-2.4,2.4].forEach(z=>[0,3.2].forEach(y=>s.doors.push
  #liftRide .t1{position:relative;font:600 13px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#d9b36a}
  #liftRide .t2{position:relative;font:600 20px Barlow,system-ui,sans-serif;text-align:center;max-width:86vw}
  #liftRide .t3{position:relative;font-size:13px;color:#9fb0c3;text-align:center;max-width:86vw}`;document.head.appendChild(st);}
-function liftRide(t,done){const L=LIFT,to=L.findIndex(l=>l[2]===t);let cur=L.findIndex(l=>l[2]===classBase(S.visit||''));
+function liftRide(t,done,o){const L=o?o.L:LIFT,to=o?o.to:L.findIndex(l=>l[2]===t);let cur=o?o.cur:L.findIndex(l=>l[2]===classBase(S.visit||''));
  if(to<0){fadeDo(done);return;}if(cur<0)cur=to;
  let ov=document.getElementById('liftRide');if(!ov){ov=document.createElement('div');ov.id='liftRide';document.body.appendChild(ov);}
  const n=L.length,R=118,cx=150,cy=140,ang=i=>Math.PI*(1-(n<2?.5:i/(n-1)))*.8+Math.PI*.1;
  let marks='';L.forEach((l,i)=>{const a=ang(i),x=cx+Math.cos(a)*R,y=cy-Math.sin(a)*R;marks+='<circle cx="'+(cx+Math.cos(a)*(R-22)).toFixed(1)+'" cy="'+(cy-Math.sin(a)*(R-22)).toFixed(1)+'" r="3" fill="#6d5424"/><text data-i="'+i+'" x="'+x.toFixed(1)+'" y="'+(y+7).toFixed(1)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#3a2a10">'+l[0]+'</text>';});
  ov.className=to>cur?'down':to<cur?'up':'';
- ov.innerHTML='<div class="gr"></div><div class="t1">Elevador da 1ª classe</div><svg viewBox="0 0 300 170" aria-hidden="true"><defs><radialGradient id="lrB" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".55" stop-color="#c99a45"/><stop offset="1" stop-color="#7e5a22"/></radialGradient></defs>'+
+ ov.innerHTML='<div class="gr"></div><div class="t1">'+(o?o.t:'Elevador da 1ª classe')+'</div><svg viewBox="0 0 300 170" aria-hidden="true"><defs><radialGradient id="lrB" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".55" stop-color="#c99a45"/><stop offset="1" stop-color="#7e5a22"/></radialGradient></defs>'+
   '<path d="M10 150 A140 140 0 0 1 290 150 Z" fill="url(#lrB)" stroke="#5a4218" stroke-width="3"/><path d="M28 150 A122 122 0 0 1 272 150" fill="none" stroke="#7d6430" stroke-width="1.5"/>'+marks+
   '<g id="lrN"><path d="M'+cx+' '+cy+' L'+(cx-5)+' '+(cy-8)+' L'+cx+' '+(cy-92)+' L'+(cx+5)+' '+(cy-8)+' Z" fill="#1d150a"/></g><circle cx="'+cx+'" cy="'+cy+'" r="11" fill="#2a1d0a" stroke="#c9a24a" stroke-width="2"/></svg>'+
   '<div class="t2"></div><div class="t3">'+(to===cur?'Mesmo convés':(to>cur?'Descendo':'Subindo')+' · transição do museu')+'</div>';
  const N=ov.querySelector('#lrN'),T2=ov.querySelector('.t2'),labs=ov.querySelectorAll('text[data-i]');
  const set=p=>{const a=ang(p),deg=90-a*180/Math.PI;N.setAttribute('transform','rotate('+deg.toFixed(2)+' '+cx+' '+cy+')');const k=Math.round(p);
-  labs.forEach(e=>e.setAttribute('fill',+e.dataset.i===k?'#fff6dc':'#3a2a10'));T2.textContent='Convés '+L[k][0]+(k===to?' - '+L[to][1].replace(/^Convés [A-Z] - /,''):'');};
+  labs.forEach(e=>e.setAttribute('fill',+e.dataset.i===k?'#fff6dc':'#3a2a10'));T2.textContent=(L[k][0]==='BT'?'Convés dos Botes':'Convés '+L[k][0])+(k===to&&L[to][1]?' - '+L[to][1].replace(/^Convés [A-Z] - /,''):'');};
  set(cur);void ov.offsetWidth;ov.classList.add('on');
  const steps=Math.abs(to-cur),dur=Math.max(1200,900+steps*750),t0=performance.now()+350;
  try{ac();tone(70,dur/1000+.3,'sawtooth',.025);tone(105,dur/1000+.3,'triangle',.02);}catch(_){}
