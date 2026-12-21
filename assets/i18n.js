@@ -2802,10 +2802,10 @@ const catalog={
   "Panel de roble tallado en el rellano, con dos figuras aladas a los lados del reloj: a la izquierda, una alza la corona de laurel sobre la esfera; a la derecha, la otra sostiene una palma. Reconstrucción simplificada a partir de una foto de 1911 del panel igual del Olympic.",
   "Painéal darach snoite ar an léibheann, le dhá fhíor sciathánacha ar dhá thaobh an chloig: ar chlé, ardaíonn ceann acu an fleasc labhrais os cionn an dhiail; ar dheis, coinníonn an ceann eile pailm. Atógáil shimplithe bunaithe ar ghrianghraf ó 1911 den phainéal céanna ar an Olympic."
  ],
- "Estatueta de bronze segurando uma luminária, sobre o pilar de baixo do corrimão, ao pé da escada no convés A.": [
-  "Bronze statuette holding a lamp, on the lower newel post of the handrail at the foot of the staircase on A Deck.",
-  "Estatuilla de bronce con luminaria, sobre el pilar inferior del pasamanos, al pie de la escalera en cubierta A.",
-  "Dealbh bheag chré-umha le lampa, ar an bpostán íochtair den ráille ag bun an staighre ar dheic A."
+ "Estatueta de bronze segurando uma luminária, sobre o pilar do corrimão central que divide a escada em dois lados, ao pé da escada no convés A.": [
+  "Bronze statuette holding a lamp, on the newel post of the central handrail that divides the staircase in two, at the foot of the stairs on A Deck.",
+  "Estatuilla de bronce con luminaria, sobre el pilar del pasamanos central que divide la escalera en dos, al pie de la escalera en cubierta A.",
+  "Dealbh bheag chré-umha le lampa, ar phostán an ráille láir a roinneann an staighre ina dhá leath, ag bun an staighre ar dheic A."
  ],
  "Corrimãos de carvalho sobre grades de ferro forjado com detalhes dourados, no estilo inglês do fim do século XVII. Os balaústres aqui são torneados simples (reconstrução).": [
   "Oak handrails above wrought-iron grilles with gilded details, in late seventeenth-century English style. Balusters are simplified turned forms in this reconstruction.",
