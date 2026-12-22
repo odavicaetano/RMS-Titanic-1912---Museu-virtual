@@ -194,11 +194,11 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
    tocar/pausar, parar, voltar ao instrumento e volume da música. Some quando a música para. ---- */
 {const st=document.createElement('style');st.textContent=`
  #musMini{position:relative;width:40px;height:0;margin-top:-7px;opacity:0;transform:scale(.3);pointer-events:none;flex:none;
-  transition:height .38s cubic-bezier(.3,.7,.3,1),margin-top .38s cubic-bezier(.3,.7,.3,1),opacity .28s ease .08s,transform .42s cubic-bezier(.2,.9,.25,1.35) .06s}
+  transition:height .38s cubic-bezier(.3,.7,.3,1),margin-top .38s cubic-bezier(.3,.7,.3,1),opacity .28s ease .08s,transform .42s cubic-bezier(.25,.8,.3,1) .06s}
  #musMini.show{height:40px;margin-top:0;opacity:1;transform:none;pointer-events:auto}
  #musMini .mb{position:relative;width:40px;height:40px;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
   background:#e6c77e;color:#2a1806;border:1px solid #f0d08a;
-  box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.9,.25,1.3)}
+  box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.25,.8,.3,1)}
  #musMini .mb:hover{transform:scale(1.07)}#musMini .mb:active{transform:scale(.94)}
  #musMini .mb>svg:not(.ring){width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  #musMini .mb .ring{position:absolute;inset:-4px;width:48px;height:48px;transform:rotate(-90deg);pointer-events:none}
@@ -208,7 +208,7 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  #musMini.paused .mb{filter:saturate(.6) brightness(.9)}
  #musPanel{position:fixed;z-index:60;left:50%;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:min(94vw,420px);padding:10px 14px 11px;border-radius:28px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'hd' 'bar' 'row';
   background:rgba(10,17,32,.95);border:1px solid rgba(201,162,74,.55);box-shadow:0 6px 24px rgba(0,0,0,.45);color:#efe6cc;font-family:Barlow,Arial,sans-serif;
-  opacity:0;transform:translate(-50%,14px) scale(.97);transform-origin:center bottom;pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.9,.25,1.2)}
+  opacity:0;transform:translate(-50%,14px) scale(.97);transform-origin:center bottom;pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.25,.8,.3,1)}
  #musPanel.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
  #musPanel .hd{grid-area:hd}#musPanel .row{grid-area:row}
  #musPanel .hd{display:flex;align-items:baseline;gap:8px;min-width:0;padding:0 4px}
@@ -449,7 +449,7 @@ function musicPanel(kind,sel){
  if(!from){
   u.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
  }else if(fresh||from.height!==to.height||from.width!==to.width){
-  const ease={duration:410,easing:'cubic-bezier(.23,.95,.32,1.13)'};
+  const ease={duration:410,easing:'cubic-bezier(.25,.8,.3,1)'};
   const bg=u.firstElementChild;
   bg.resizeMotion?.cancel();
   /* a moldura parte do tamanho visível (também no meio de outra animação), passa um pouco do novo tamanho, comprime de leve e

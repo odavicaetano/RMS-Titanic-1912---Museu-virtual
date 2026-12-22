@@ -113,7 +113,8 @@ enrich('escadaria',(g,s)=>{const BLU=0x2b4470,H2=3.2,bl=s.surf.blk=s.surf.blk||[
 /* ---------- 3ª classe ---------- */
 /* paredes: tábuas de pinho (juntas em relevo raso), chapa esmaltada com emendas rebitadas ou carvalho liso; rodapé, guarnição e, no teto, vaus e canos.
    gaps: vãos das portas por parede, {N,S,E,W}: posições ao longo da parede */
-function ac3(g,o){const {w,h,d}=o,ox=o.ox||0,oz=o.oz||0,L=[],J=o.joint,T1=o.trim,gp=o.gaps||{},wallL=(k)=>{const ew=k==='E'||k==='W',len=ew?d:w,sg=(k==='E'||k==='S')?-1:1,off=ew?w/2:d/2,free=(u,y)=>!(y<2.26&&(gp[k]||[]).some(q=>Math.abs(q-u)<.6));
+let AC3GAP=null;/* vãos da sala quando ela é encaixada no navio (as portas mudam de lugar) */
+function ac3(g,o){const {w,h,d}=o,ox=o.ox||0,oz=o.oz||0,L=[],J=o.joint,T1=o.trim,gp=AC3GAP||o.gaps||{},wallL=(k)=>{const ew=k==='E'||k==='W',len=ew?d:w,sg=(k==='E'||k==='S')?-1:1,off=ew?w/2:d/2,free=(u,y)=>!(y<2.26&&(gp[k]||[]).some(q=>Math.abs(q-u)<.6));
   const put=(ge,u,y,dp)=>ew?L.push([ge,ge.c,ox-sg*(off-dp),y,oz+u,0,PI/2]):L.push([ge,ge.c,ox+u,y,oz-sg*(off-dp)]),b=(a,b_,c,col)=>{const q=new T.BoxGeometry(a,b_,c);q.c=col;return q;};
   const n=Math.round(len/o.step);if(o.kind!=='steel')for(let i=1;i<n;i++){const u=-len/2+len*i/n;if(free(u,1))put(b(.009,h-.16,.006),u,h/2+.03,.004);else put(b(.009,h-2.26,.006),u,(h+2.26)/2,.004);L[L.length-1][1]=J;}
   else for(let i=0;i<=n;i++){const u=-len/2+len*i/n,fr=free(u,1),y0=fr?.1:2.26;put(b(.07,h-y0,.012),u,(h+y0)/2,.007);L[L.length-1][1]=T1;for(let y=y0+.1;y<h;y+=.16){const r=mqC(.011,.013,.008,6);r.rotateX(PI/2);r.c=J;put(r,u,y,.017);}}

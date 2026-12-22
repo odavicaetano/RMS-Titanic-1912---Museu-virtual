@@ -246,8 +246,8 @@ radio:{n:'Estação Marconi - sala de operação, sala silenciosa e camarote',c:
     transmissor (leste, x>1.8), forrada para abafar o estalo da centelha. Medidas e disposição plausíveis, não tiradas de planta. */
  const H=2.4,D=3,wd=M(0x6e2f1c,{roughness:.6}),wdD=M(0x4a2c12,{roughness:.6}),cond=M(0x8e8e86,{metalness:.5,roughness:.45}),ebo=M(0x1b1712,{roughness:.35}),marb=M(0xd9d4c4,{roughness:.3});
  const pw=mT(whiteT,1.2,1.4);
- const quilt=new T.MeshStandardMaterial({map:ctex(128,128,(c,w,h)=>{c.fillStyle='#6f6a5c';c.fillRect(0,0,w,h);c.strokeStyle='#57524a';c.lineWidth=3;for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*w/4,0);c.lineTo(i*w/4,h);c.stroke();c.beginPath();c.moveTo(0,i*h/4);c.lineTo(w,i*h/4);c.stroke();}c.fillStyle='#3e3a33';for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.beginPath();c.arc((i+.5)*w/4,(j+.5)*h/4,3,0,7);c.fill();}}),roughness:.95});
- const qm=(w,h)=>{const m=quilt.clone();m.map=quilt.map.clone();m.map.wrapS=m.map.wrapT=T.RepeatWrapping;m.map.repeat.set(w/.6,h/.6);m.map.needsUpdate=true;return m;};
+ /* forro da sala silenciosa: tábuas pintadas. As fontes dizem que as paredes eram grossas e abafadas, sem descrever o acabamento */
+ const qm=(w,h)=>mT(pineT,w/.62,h/1.2);
  const fl=(w,ox)=>{const f=new T.Mesh(new T.PlaneGeometry(w,D),mT(linoT,w,D));f.rotation.x=-PI/2;f.position.set(ox,0,0);g.add(f);const c=new T.Mesh(new T.PlaneGeometry(w,D),M(0xf2eee2));c.rotation.x=PI/2;c.position.set(ox,H,0);g.add(c);};
  fl(2.4,-3);fl(3.6,0);fl(2.6,3.1);
  /* paredes externas (planos voltados para dentro) */
@@ -256,50 +256,116 @@ radio:{n:'Estação Marconi - sala de operação, sala silenciosa e camarote',c:
  wall(2.6,H,qm(2.6,H),3.1,H/2,-D/2,0,g);wall(2.6,H,qm(2.6,H),3.1,H/2,D/2,PI,g);wall(D,H,qm(D,H),4.4,H/2,0,-PI/2,g);
  /* divisórias com vão de porta (z de .55 a 1.25), batentes e porta aberta encostada */
  [-1.8,1.8].forEach(x=>{const seg=(z0,z1,y0,y1)=>box(.08,y1-y0,z1-z0,pw,x,(y0+y1)/2,(z0+z1)/2,g);seg(-D/2,.55,0,H);seg(1.25,D/2,0,H);seg(.55,1.25,2.02,H);
-  [.55,1.25].forEach(z=>box(.12,2.05,.05,wd,x,1.02,z,g));box(.12,.06,.76,wd,x,2.05,.9,g);box(.68,2,.04,wdD,x+(x<0?-.36:.36),1,.53,g);});
+  [.55,1.25].forEach(z=>box(.12,2.05,.05,wd,x,1.02,z,g));box(.12,.06,.76,wd,x,2.05,.9,g);box(.04,2,.68,wdD,x+(x<0?-.075:.075),1,.2,g);});
  /* lado silencioso da divisória leste: forro acolchoado */
  [[-D/2,.55],[1.25,D/2]].forEach(([z0,z1])=>wall(z1-z0,H,qm(z1-z0,H),1.845,H/2,(z0+z1)/2,PI/2,g));
  /* rodapés e eletrodutos na sala de operação */
  box(3.6,.12,.02,wd,0,.06,-D/2+.01,g);box(3.6,.12,.02,wd,0,.06,D/2-.01,g);
  [2.15,2.25].forEach(y=>box(3.5,.025,.025,cond,0,y,-D/2+.03,g));box(.025,1.3,.025,cond,1.6,1.55,-D/2+.03,g);box(.025,1.3,.025,cond,1.68,1.55,-D/2+.03,g);
- /* ---- sala de operação: mesa de mogno ao longo da antepara ---- */
- box(2.5,.05,.75,wd,-.25,.8,-1.12,g);box(2.4,.75,.68,wdD,-.25,.39,-1.14,g);
- const k=part(G(),'chaveMorse');box(.24,.03,.12,M(0x2a1c10),-.5,.85,-.95,k);box(.2,.015,.03,mBrass,-.5,.9,-.95,k);cyl(.03,.03,.04,ebo,-.58,.93,-.95,k);g.add(k);g.userData.key=k.children[1];
- const rc=part(G(),'receptor');box(.6,.26,.3,M(0x6e2f1c),.3,.96,-1.3,rc);[-.14,.14].forEach(o=>cyl(.1,.1,.04,mBrass,.3+o,1.1,-1.3,rc));box(.55,.4,.3,M(0x4a2c12),.85,1.03,-1.3,rc);for(let i=0;i<3;i++)cyl(.04,.04,.05,mBrass,.68+i*.17,1.05,-1.13,rc,'z');
- /* fiação até a parede e comutador de antena (transmitir / receber) em placa de mármore */
- box(.02,.02,.32,cond,.85,1.24,-1.42,rc);const sw=G();sw.position.set(.3,1.55,-D/2+.05);box(.42,.5,.03,marb,0,0,0,sw);[-.12,.12].forEach(x=>{box(.03,.2,.03,mBrass,x,.05,.04,sw);cyl(.025,.025,.06,ebo,x,.17,.06,sw,'z');});box(.3,.03,.03,mBrass,0,-.12,.06,sw);rc.add(sw);g.add(rc);
- const hp=part(G(),'fones');const hb2=new T.Mesh(new T.TorusGeometry(.1,.012,6,14,PI),mDark);hb2.position.set(-1.05,.91,-1.0);hp.add(hb2);[-.1,.1].forEach(o=>cyl(.05,.05,.03,mDark,-1.05+o,.86,-1.0,hp,'x'));g.add(hp);
+ /* ---- sala de operação: mesa de mogno ao longo da antepara, com dois gaveteiros e vão para as pernas ---- */
+ (SETS.radio.all=SETS.radio.all||[]).push(g);const mah=M(0x5e2c1a,{roughness:.42}),mahD=M(0x43200f,{roughness:.5}),cop=M(0xb8703f,{metalness:.85,roughness:.3}),galv=M(0x98a1a3,{metalness:.5,roughness:.42}),grn=M(0x2f4538,{metalness:.35,roughness:.45}),porc=M(0xeee9dc,{roughness:.22}),stl=M(0xb9bec1,{metalness:.85,roughness:.26});
+ const tor=(r,t,m,x,y,z,p,ax,arc)=>{const o=new T.Mesh(new T.TorusGeometry(r,t,8,arc?18:32,arc||PI*2),m);o.position.set(x,y,z);if(ax==='y')o.rotation.x=PI/2;if(ax==='x')o.rotation.y=PI/2;p.add(o);return o;};
+ const tube=(pts,r,m,p)=>{const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q=>V(q[0],q[1],q[2]))),pts.length*8,r,7,false),m);p.add(o);return o;};
+ const term=(x,y,z,p)=>{cyl(.009,.011,.02,mBrass,x,y+.01,z,p,null,12);sph(.0085,mBrass,x,y+.026,z,p);};
+ /* mostrador: escala desenhada, aro de latão e ponteiro que se move */
+ const dialM=new T.MeshStandardMaterial({roughness:.5,map:ctex(128,128,(c,w,h)=>{c.fillStyle='#f3eedd';c.fillRect(0,0,w,h);c.strokeStyle='#2a2620';for(let i=0;i<=30;i++){const a=PI*.8+i/30*PI*1.4,b=i%5?50:45;c.lineWidth=i%5?1.2:2.4;c.beginPath();c.moveTo(64+Math.cos(a)*56,64+Math.sin(a)*56);c.lineTo(64+Math.cos(a)*b,64+Math.sin(a)*b);c.stroke();}c.lineWidth=1;c.beginPath();c.arc(64,64,56,PI*.8,PI*2.2);c.stroke();})});
+ const nd=g.userData.needles=[],dial=(r,x,y,z,p,live)=>{cyl(r*1.12,r*1.12,.03,mBrass,x,y,z,p,'z',28);const f=new T.Mesh(new T.CircleGeometry(r,28),dialM);f.position.set(x,y,z+.016);p.add(f);tor(r*1.04,r*.07,mBrass,x,y,z+.016,p);const n=G();n.position.set(x,y,z+.02);n.userData.rot=1;box(r*.03+.0015,r*.8,.002,mDark,0,r*.3,0,n);n.rotation.z=PI*.62;p.add(n);cyl(r*.09,r*.09,.008,mDark,x,y,z+.021,p,'z',10);if(live)nd.push({o:n,v:live});};
+ box(2.5,.035,.76,mah,-.25,.8075,-1.115,g);box(2.46,.05,.72,mahD,-.25,.765,-1.12,g);cyl(.0175,.0175,2.5,mah,-.25,.8075,-.735,g,'x',12);
+ [-1.22,.72].forEach(x=>{box(.5,.68,.64,mahD,x,.4,-1.13,g);box(.53,.06,.67,mah,x,.03,-1.13,g);[.19,.4,.61].forEach(y=>{box(.44,.175,.015,mah,x,y,-.805,g);[-.1,.1].forEach(o=>sph(.013,mBrass,x+o,y,-.79,g));});});box(1.44,.6,.02,mahD,-.25,.46,-1.42,g);
+ /* manipulador: alavanca de latão em mancais, contatos e mola; gira no eixo quando transmite */
+ {const k=part(G(),'chaveMorse'),x=-.45,z=-1.0,y=.825;box(.13,.022,.27,mah,x,y+.011,z,k);box(.115,.01,.25,ebo,x,y+.027,z,k);[-.032,.032].forEach(o=>{box(.012,.05,.03,mBrass,x+o,y+.055,z,k);sph(.007,mBrass,x+o*1.35,y+.066,z,k);});
+  const L=G();L.position.set(x,y+.066,z);L.userData.rot=1;k.add(L);cyl(.006,.006,.075,stl,0,0,0,L,'x',10);box(.018,.012,.235,mBrass,0,0,.0,L);cyl(.006,.006,.028,mBrass,0,.0,-.095,L,null,10);cyl(.012,.012,.006,mBrass,0,.014,-.095,L,null,14);cyl(.007,.007,.022,mBrass,0,-.012,.05,L,null,10);
+  cyl(.005,.005,.02,mBrass,0,.012,.1,L,null,8);cyl(.026,.022,.008,ebo,0,.022,.1,L,null,22);sph(.017,ebo,0,.036,.1,L).scale.y=.8;
+  cyl(.009,.011,.018,mBrass,x,y+.041,z+.05,k,null,12);{const P=[];for(let i=0;i<=40;i++){const a=i/40*PI*10;P.push([x+Math.cos(a)*.007,y+.034+i/40*.026,z+.028+Math.sin(a)*.007]);}tube(P,.0012,stl,k);}
+  [-.042,.042].forEach(o=>term(x+o,y+.032,z-.11,k));g.add(k);g.userData.key=L;}
+ /* sintonizador múltiplo (caixa de mogno, tampo de ebonite, dois mostradores na face e três manípulos em cima) e detector magnético (fita de fio de ferro que corre
+    sem parar em duas polias, movida a corda, diante dos ímãs) */
+ {const rc=part(G(),'receptor'),x=.2,z=-1.2,y=.825;box(.5,.2,.3,mah,x,y+.11,z,rc);box(.53,.02,.33,mahD,x,y+.01,z,rc);box(.52,.014,.32,ebo,x,y+.217,z,rc);box(.44,.15,.006,ebo,x,y+.115,z+.152,rc);[-.115,.115].forEach(o=>dial(.055,x+o,y+.12,z+.16,rc));
+  [-.165,0,.165].forEach((o,i)=>{const cx=x+o,cy=y+.224;for(let j=0;j<11;j++){const a=-PI*.75+j/10*PI*1.5;cyl(.005,.005,.006,mBrass,cx+Math.sin(a)*.05,cy+.003,z+.02-Math.cos(a)*.05,rc,null,8);}cyl(.012,.014,.014,mBrass,cx,cy+.007,z+.02,rc,null,14);const h=G();h.position.set(cx,cy+.017,z+.02);h.rotation.y=[.7,-.4,1.3][i];rc.add(h);box(.011,.005,.062,mBrass,0,0,-.022,h);cyl(.017,.02,.022,ebo,0,.012,0,h,null,18);});
+  [-.2,-.12,.12,.2].forEach(o=>term(x+o,y+.224,z-.12,rc));
+  const X=.725,W=.52;box(W,.13,.28,mah,X,y+.075,z,rc);box(W+.03,.02,.31,mahD,X,y+.01,z,rc);box(W+.02,.012,.3,mahD,X,y+.146,z,rc);const top=y+.152,mg=g.userData.mag=[];
+  [-.17,.17].forEach(o=>{const d=G();d.position.set(X+o,top+.024,z);d.userData.rot=1;rc.add(d);const w=M(0x7a4a28,{roughness:.5});cyl(.084,.084,.012,w,0,.007,0,d,null,36);cyl(.084,.084,.008,w,0,-.012,0,d,null,36);cyl(.077,.077,.026,w,0,0,0,d,null,30);cyl(.014,.014,.012,mBrass,0,.018,0,d,null,14);for(let i=0;i<3;i++){const a=i*PI*2/3;cyl(.0055,.0055,.004,mBrass,Math.cos(a)*.052,.014,Math.sin(a)*.052,d,null,8);}mg.push(d);cyl(.01,.01,.02,mIron,X+o,top+.004,z,rc,null,8);});
+  const band=M(0x3f4d3c,{roughness:.8});[-.081,.081].forEach(o=>cyl(.0032,.0032,.34,band,X,top+.022,z+o,rc,'x',8));[[-1,PI/2],[1,-PI/2]].forEach(q=>{const t=new T.Mesh(new T.TorusGeometry(.081,.0032,6,20,PI),band);t.rotation.set(PI/2,0,q[1]);t.position.set(X+q[0]*.17,top+.022,z);rc.add(t);});
+  cyl(.017,.017,.05,M(0x2f5a3a,{roughness:.7}),X,top+.022,z+.081,rc,'x',18);[-.027,.027].forEach(o=>cyl(.023,.023,.005,ebo,X+o,top+.022,z+.081,rc,'x',18));
+  [-.04,.04].forEach(o=>{const a=tor(.028,.0085,M(0x23262a,{metalness:.6,roughness:.4}),X+o,top+.012,z-.015,rc,'y',PI);a.rotation.set(PI/2,0,PI);[-.028,.028].forEach(k=>cyl(.0085,.0085,.07,k*o>0?stl:M(0x23262a,{metalness:.6,roughness:.4}),X+o+k,top+.012,z+.02,rc,'z',10));});
+  cyl(.02,.02,.012,mBrass,X+.16,y+.075,z+.146,rc,'z',18);const wk=G();wk.position.set(X+.16,y+.075,z+.166);wk.userData.rot=1;rc.add(wk);cyl(.006,.006,.03,stl,0,0,0,wk,'z',8);[-1,1].forEach(s=>{const o=cyl(.013,.013,.005,mBrass,s*.015,0,.014,wk,null,16);});g.userData.wind=wk;
+  [-.21,-.15].forEach(o=>term(X+o,top,z+.1,rc));tube([[.4,1.06,-1.32],[.47,1.09,-1.33],[.56,1.0,-1.33],[.58,.985,-1.1]],.003,mDark,rc);
+  /* comutador de antena (transmitir / receber): duas facas de latão num painel de ardósia */
+  const sw=G();sw.position.set(.3,1.55,-D/2+.02);rc.add(sw);const sl8=M(0x34373b,{roughness:.55});box(.36,.42,.025,sl8,0,0,0,sw);[[-.15,-.18],[.15,-.18],[-.15,.18],[.15,.18]].forEach(q=>cyl(.009,.009,.012,mBrass,q[0],q[1],.016,sw,'z',10));
+  [-.07,.07].forEach(o=>{[.11,-.11].forEach(q=>{[-.012,.012].forEach(e=>box(.004,.035,.03,mBrass,o+e,q,.028,sw));box(.05,.045,.006,mBrass,o,q,.015,sw);});box(.012,.24,.006,cop,o,0,.036,sw);cyl(.011,.013,.07,ebo,o,.165,.045,sw,null,12);});box(.17,.014,.012,ebo,0,.135,.04,sw);
+  tube([[.3,1.76,-1.47],[.3,1.95,-1.47],[.32,2.12,-1.47]],.007,mDark,rc);tube([[.02,1.05,-1.33],[.0,1.2,-1.45],[.12,1.33,-1.47],[.2,1.36,-1.47]],.005,mDark,rc);g.add(rc);}
+ /* fones: duas hastes de aço no arco, almofada de couro, cápsulas de metal com tampa de ebonite e cordão até o sintonizador */
+ {const hp=part(G(),'fones'),H_=G();H_.position.set(-.98,.852,-.98);H_.rotation.set(-1.12,.25,0,'YXZ');hp.add(H_);[-.008,.008].forEach(o=>{const b=new T.Mesh(new T.TorusGeometry(.088,.0028,6,30,PI),stl);b.scale.y=1.12;b.position.set(0,.028,o);H_.add(b);});{const p=new T.Mesh(new T.TorusGeometry(.088,.008,8,18,PI*.5),M(0x4a2a18,{roughness:.75}));p.scale.set(1,1.12,1.7);p.position.y=.028;p.rotation.z=PI*.25;H_.add(p);}
+  [-1,1].forEach(s=>{const c=G();c.position.set(s*.084,0,0);H_.add(c);box(.008,.05,.02,stl,s*.004,.024,0,c);cyl(.033,.033,.02,stl,0,0,0,c,'x',28);cyl(.036,.034,.012,ebo,-s*.014,0,0,c,'x',28);cyl(.012,.012,.004,mDark,-s*.021,0,0,c,'x',14);cyl(.004,.004,.012,mBrass,s*.012,-.02,0,c,'x',8);});
+  tube([[-1.06,.85,-.96],[-1.0,.829,-.86],[-.82,.829,-.84],[-.72,.829,-1.0],[-.72,.829,-1.25],[-.4,.829,-1.34],[-.1,.835,-1.33],[.0,1.0,-1.37],[.0,1.055,-1.33]],.0035,M(0x5a4a2c,{roughness:.9}),hp);g.add(hp);}
  /* formulários, espeto de mensagens, lápis e livro de registro */
  const form=new T.MeshStandardMaterial({map:ctex(128,96,(c,w,h)=>{c.fillStyle='#f4efdc';c.fillRect(0,0,w,h);c.fillStyle='#8a3a2a';c.font='bold 11px Georgia';c.fillText('MARCONI',8,16);c.fillStyle='#444';for(let y=28;y<h-6;y+=9)c.fillRect(8,y,w-16,1);})});
  [[-.1,-.85],[.05,-.82]].forEach(p=>{const f=new T.Mesh(new T.PlaneGeometry(.21,.16),form);f.rotation.x=-PI/2;f.rotation.z=p[0]*.8;f.position.set(p[0],.828,p[1]);g.add(f);});
  cyl(.004,.004,.14,mBright,-.85,.89,-1.3,g);cyl(.05,.05,.01,mDark,-.85,.83,-1.3,g);for(let i=0;i<5;i++)box(.13,.003,.1,M(0xf1ebd6),-.85,.84+i*.006,-1.3,g);
  cyl(.004,.004,.15,M(0xc9a23a),.15,.83,-.86,g,'x');box(.26,.04,.34,M(0x2f3f2a),-1.2,.845,-1.25,g);
- /* transmissor de emergência (bobina de indução alimentada por baterias), na ponta da mesa, com as baterias embaixo */
- box(.35,.3,.25,wd,1.25,.95,-1.2,g);cyl(.06,.06,.3,M(0x222222),1.25,1.16,-1.2,g,'x');[-.1,.1].forEach(o=>cyl(.015,.015,.06,mBrass,1.25+o,1.14,-1.1,g));
- box(.5,.3,.35,M(0x2b2b2b),1.3,.15,-1.1,g);for(let i=0;i<3;i++)cyl(.03,.03,.04,M(0x444444),1.15+i*.15,.32,-1.1,g);
- /* relógio de parede */
- cyl(.17,.17,.05,wd,-.25,1.9,-D/2+.04,g,'z',20);const cf=new T.Mesh(new T.CircleGeometry(.14,24),new T.MeshStandardMaterial({map:ctex(128,128,(c,w,h)=>{c.fillStyle='#f3efe2';c.fillRect(0,0,w,h);c.strokeStyle='#222';c.lineWidth=3;for(let i=0;i<12;i++){const a=i/12*PI*2;c.beginPath();c.moveTo(64+Math.sin(a)*50,64-Math.cos(a)*50);c.lineTo(64+Math.sin(a)*58,64-Math.cos(a)*58);c.stroke();}c.beginPath();c.moveTo(64,64);c.lineTo(94,52);c.moveTo(64,64);c.lineTo(56,20);c.stroke();})}));cf.position.set(-.25,1.9,-D/2+.07);g.add(cf);
- /* cadeiras giratórias de madeira */
- [[-.5,-.35],[.35,-.3]].forEach(p=>{cyl(.21,.21,.05,wd,p[0],.47,p[1],g,null,16);cyl(.03,.03,.42,mIron,p[0],.23,p[1],g);cyl(.2,.24,.03,mIron,p[0],.02,p[1],g,null,12);box(.38,.3,.04,wd,p[0],.68,p[1]+.2,g);});
+ /* conjunto de emergência: bobina de indução de 10 polegadas, com as duas hastes e esferas do centelhador, numa mesinha própria. Os acumuladores ficam na sala silenciosa */
+ {const e=G(),x=1.34,z=-1.14;g.add(e);box(.56,.035,.5,mah,x,.79,z,e);[[-.24,-.2],[.24,-.2],[-.24,.2],[.24,.2]].forEach(q=>box(.04,.78,.04,mahD,x+q[0],.39,z+q[1],e));box(.48,.02,.42,mahD,x,.22,z,e);
+  box(.5,.09,.24,mah,x,.853,z,e);box(.52,.012,.26,mahD,x,.903,z,e);cyl(.062,.062,.3,ebo,x,.985,z,e,'x',28);[-.155,.155].forEach(o=>{cyl(.082,.082,.014,ebo,x+o,.985,z,e,'x',28);box(.02,.06,.05,mahD,x+o,.93,z,e);});for(let i=0;i<9;i++)tor(.0625,.0012,M(0x3a332a),x-.12+i*.03,.985,z,e,'x');
+  [-.1,.1].forEach(o=>{cyl(.009,.012,.12,mBrass,x+o,1.1,z,e,null,12);sph(.014,mBrass,x+o,1.165,z,e);cyl(.004,.004,.11,mBrass,x+o*.55,1.165,z,e,'x',8);sph(.011,mBrass,x+(o>0?.022:-.022),1.165,z,e);cyl(.01,.01,.05,ebo,x+o*1.55,1.165,z,e,'x',10);});
+  cyl(.013,.013,.05,mBrass,x+.215,.935,z+.05,e,null,12);cyl(.016,.016,.012,mIron,x+.2,.985,z,e,'x',14);[-.18,-.12].forEach(o=>term(x+o,.909,z+.09,e));}
+ /* relógio de parede: aro de latão e ponteiros que marcam a hora de verdade */
+ {const c=G();c.position.set(-.25,1.86,-D/2+.03);g.add(c);cyl(.165,.175,.05,mah,0,0,0,c,'z',36);tor(.142,.012,mBrass,0,0,.026,c);const f=new T.Mesh(new T.CircleGeometry(.14,36),new T.MeshStandardMaterial({roughness:.5,map:ctex(256,256,(q,w,h)=>{q.fillStyle='#f4efe0';q.fillRect(0,0,w,h);q.fillStyle=q.strokeStyle='#1f1c18';q.textAlign='center';q.textBaseline='middle';q.font='600 25px Georgia';['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((s,i)=>{const a=i/12*PI*2;q.save();q.translate(128+Math.sin(a)*88,128-Math.cos(a)*88);q.rotate(a);q.fillText(s,0,0);q.restore();});for(let i=0;i<60;i++){const a=i/60*PI*2;q.lineWidth=i%5?1.5:4;q.beginPath();q.moveTo(128+Math.sin(a)*112,128-Math.cos(a)*112);q.lineTo(128+Math.sin(a)*119,128-Math.cos(a)*119);q.stroke();}})}));f.position.z=.027;c.add(f);
+  const hd=(w,l,z)=>{const o=G();o.position.z=z;o.userData.rot=1;box(w,l,.002,mDark,0,l*.42,0,o);c.add(o);return o;};g.userData.clock=[hd(.011,.075,.031),hd(.007,.112,.034)];cyl(.008,.008,.012,mBrass,0,0,.034,c,'z',12);}
+ /* cadeiras giratórias: assento redondo, encosto curvo com travessas e pé de ferro de quatro braços */
+ [[-.5,-.28,.12],[.42,-.12,-.5]].forEach(p=>{const c=G();c.position.set(p[0],0,p[1]);c.rotation.y=p[2];g.add(c);sitAdd(c,0,0,0,PI,.44,.5);cyl(.205,.195,.035,mah,0,.47,0,c,null,30);cyl(.17,.19,.012,mahD,0,.492,0,c,null,28);cyl(.022,.03,.3,mIron,0,.3,0,c,null,14);cyl(.045,.06,.05,mIron,0,.13,0,c,null,16);for(let i=0;i<4;i++){const a=i*PI/2+PI/4,b=box(.26,.028,.035,mIron,Math.cos(a)*.13,.085,Math.sin(a)*.13,c);b.rotation.set(0,-a,-.28,'YXZ');sph(.022,mIron,Math.cos(a)*.255,.022,Math.sin(a)*.255,c);}
+  const bk=new T.Mesh(new T.TorusGeometry(.19,.017,8,22,PI*1.02),mah);bk.rotation.x=PI/2;bk.position.set(0,.8,0);c.add(bk);for(let i=0;i<7;i++){const a=.14*PI+i/6*PI*.72;const q=cyl(.0085,.0085,.3,mah,Math.cos(a)*.187,.645,Math.sin(a)*.187,c,null,8);}});
  /* quadro de avisos na parede sul */
  box(.6,.45,.02,M(0x3d2a17),1.1,1.5,D/2-.02,g);[[.95,1.55],[1.2,1.45]].forEach(p=>{const f=new T.Mesh(new T.PlaneGeometry(.18,.13),form);f.position.set(p[0],p[1],D/2-.035);f.rotation.y=PI;g.add(f);});
  lamp(-.25,H-.05,-.4,g,.7,8);
- /* ---- sala silenciosa: motor-gerador, transformador, condensadores, centelhador rotativo, bobina de sintonia e quadro ---- */
- const t=part(G(),'transmissor');const disc=G();disc.position.set(3.6,1,-1.0);cyl(.34,.34,.05,mBrass,0,0,0,disc,'z',20);for(let i=0;i<8;i++)box(.05,.05,.1,mBright,.3*Math.cos(i*PI/4),.3*Math.sin(i*PI/4),0,disc);t.add(disc);g.userData.disc=disc;
- box(.9,.7,.6,M(0x2c4a3a),3.6,.36,-1.0,t);const sp=sph(.07,glow(0x9fd8ff,0),3.6,1.38,-1.0,t);g.userData.spark=sp;const sl=new T.PointLight(0x9fd8ff,0,6);sl.position.set(3.6,1.4,-.9);t.add(sl);g.userData.sparkL=sl;
- box(1.1,.12,.45,mIron,2.45,.06,-1.1,t);cyl(.2,.2,.45,M(0x3a4a3e,{metalness:.4,roughness:.5}),2.25,.33,-1.1,t,'x',18);cyl(.18,.18,.4,M(0x3a4a3e,{metalness:.4,roughness:.5}),2.72,.31,-1.1,t,'x',18);cyl(.05,.05,.12,mBright,2.49,.32,-1.1,t,'x');
- box(.5,.6,.4,M(0x2a2a2a,{metalness:.3}),4.05,.3,-1.15,t);[3.95,4.15].forEach(x=>cyl(.04,.04,.12,M(0xe8e0c8),x,.66,-1.15,t));
- box(1.3,.04,.6,wd,2.95,1.0,-1.2,t);const ji=new T.InstancedMesh(new T.CylinderGeometry(.08,.08,.42,10),new T.MeshStandardMaterial({color:0x9fc3d6,transparent:true,opacity:.55}),12),m4=new T.Matrix4();for(let i=0;i<12;i++){m4.makeTranslation(2.45+(i%6)*.2,1.23,-1.3+(i/6|0)*.26);ji.setMatrixAt(i,m4);}t.add(ji);
- for(let i=0;i<10;i++){const r=new T.Mesh(new T.TorusGeometry(.16,.008,4,20),mBrass);r.rotation.x=PI/2;r.position.set(4.05,1.25+i*.05,-1.15);t.add(r);}cyl(.012,.012,H-1.75,cond,4.05,(H+1.75)/2,-1.15,t);cyl(.05,.05,.08,M(0xe8e0c8),4.05,H-.05,-1.15,t);
- box(.08,1.3,1.4,marb,4.36,1.4,.5,t);for(let i=0;i<4;i++)cyl(.1,.1,.05,mBrass,4.3,1.75,.1+i*.27,t,'x',14);for(let i=0;i<3;i++){box(.04,.18,.04,mBrass,4.3,1.25,.2+i*.3,t);cyl(.02,.02,.08,ebo,4.27,1.36,.2+i*.3,t,'x');}g.add(t);
+ /* ---- sala silenciosa ----
+    Ordem do conjunto ao longo da antepara, da esquerda para a direita: motor, alternador, centelhador de disco na caixa de teca com tampa de dobradiça,
+    e o banco de condensadores em cubas de chapa galvanizada. Acima dele a indutância em espiral, o jigger na parede e a grande caixa da indutância de sintonia
+    da antena; sobre o motor e o alternador, os quadros de contínua e de alternada com os reguladores de campo. Ordem descrita por Parks Stephenson a partir do
+    naufrágio e da instalação do Olympic (jproc.ca); não existe foto desta sala. Formas e medidas de cada peça são reconstrução */
+ {const t=part(G(),'transmissor'),Z=-1.18,Y=.44,teak=M(0x8f5f36,{roughness:.5}),teakD=M(0x6a4324,{roughness:.55});g.add(t);
+ box(1.36,.1,.5,mIron,2.5,.05,Z,t);[2.0,3.0].forEach(x=>[-.2,.2].forEach(o=>cyl(.014,.014,.02,stl,x,.11,Z+o,t,null,6)));
+ /* carcaças fixas: motor e alternador, com pés, tampas, olhal e caixa de ligação */
+ [[2.12,.185,.32],[2.72,.2,.3]].forEach((q,k)=>{const [x,r,l]=q;cyl(r,r,l,grn,x,Y,Z,t,'x',36);[-1,1].forEach(s=>{cyl(r*1.05,r*1.05,.025,grn,x+s*l/2,Y,Z,t,'x',36);cyl(r*.94,r*.6,.05,grn,x+s*(l/2+.035),Y,Z,t,'x',30).scale.y=1;cyl(.045,.045,.07,mBrass,x+s*(l/2+.07),Y,Z,t,'x',18);for(let i=0;i<8;i++){const a=(i+.5)*PI/4;cyl(.008,.008,.012,stl,x+s*(l/2+.017),Y+Math.sin(a)*r*.97,Z+Math.cos(a)*r*.97,t,'x',6);}});
+  [-.11,.11].forEach(o=>box(l*.7,.2,.06,grn,x,.19,Z+o*1.2,t));tor(.024,.007,mIron,x,Y+r+.02,Z,t);box(.12,.07,.05,grn,x,Y+.06,Z+r+.01,t);[-.03,.03].forEach(o=>cyl(.006,.006,.03,mBrass,x+o,Y+.08,Z+r+.04,t,'z',8));});
+ /* eixo comum: gira o acoplamento, o volante e o disco de 16 pinos */
+ const piv=G();piv.position.set(0,Y,Z);piv.rotation.y=PI/2;t.add(piv);const disc=G();disc.userData.rot=1;piv.add(disc);g.userData.disc=disc;const ax=(r,l,m,x,n)=>cyl(r,r,l,m,0,0,x,disc,'z',n||20);
+ ax(.018,1.65,stl,2.72);ax(.07,.03,mIron,2.405,28);ax(.07,.03,mIron,2.44,28);for(let i=0;i<6;i++){const a=i*PI/3;cyl(.008,.008,.09,mBrass,Math.cos(a)*.05,Math.sin(a)*.05,2.42,disc,'z',8);}
+ const DX=3.36,DR=.2;ax(DR,.022,mBrass,DX,44);ax(DR*.8,.03,M(0x7d5f2c,{metalness:.8,roughness:.35}),DX,40);ax(.045,.06,stl,DX);for(let i=0;i<16;i++){const a=i*PI/8;const p=cyl(.011,.011,.055,cop,Math.cos(a)*(DR+.018),Math.sin(a)*(DR+.018),DX,disc,null,10);p.rotation.z=a+PI/2;}
+ /* caixa de teca, com a tampa levantada para trás e a frente rebaixada; dentro, os dois eletrodos fixos reguláveis em pilares de porcelana */
+ box(.44,.04,.66,teakD,DX,.12,Z,t);[-.21,.21].forEach(o=>{box(.022,.3,.64,teak,DX+o,.29,Z,t);[-.19,.19].forEach(k=>box(.022,.3,.26,teak,DX+o,.59,Z+k,t));box(.022,.18,.13,teak,DX+o,.65,Z,t);});box(.44,.6,.022,teak,DX,.44,Z-.32,t);box(.44,.2,.022,teak,DX,.24,Z+.32,t);[-.21,.21].forEach(o=>box(.03,.6,.03,teakD,DX+o,.44,Z+.32,t));
+ {const ld=G();ld.position.set(DX,.745,Z-.31);ld.rotation.x=-1.75;t.add(ld);box(.46,.03,.64,teak,0,.015,.32,ld);box(.38,.012,.54,M(0x8d8f8c,{metalness:.35,roughness:.6}),0,-.003,.32,ld);[-.15,.15].forEach(o=>cyl(.009,.009,.06,mBrass,DX+o,.745,Z-.315,t,'x',10));}
+ [-1,1].forEach(s=>{const z=Z+s*.268;cyl(.024,.03,.2,porc,DX,.24,z,t,null,18);[.18,.23,.28].forEach(y=>tor(.028,.007,porc,DX,y,z,t,'y'));cyl(.016,.016,.12,mBrass,DX,.4,z,t,null,14);cyl(.009,.009,.09,cop,DX,Y,z-s*.0,t,'z',12);cyl(.022,.022,.016,ebo,DX,Y,z+s*.04,t,'z',16);});
+ const sp=G();sp.visible=false;t.add(sp);const gm=glow(0xbfe4ff,3);gm.toneMapped=false;[-1,1].forEach(s=>{const o=sph(.012,gm,DX,Y,Z+s*.228,sp);o.scale.set(1,1.3,.8);for(let i=0;i<4;i++){const a=i*PI/2+.4,b=box(.0025,.045,.0025,gm,DX+Math.cos(a)*.012,Y+Math.sin(a)*.016,Z+s*.228,sp);b.rotation.set(a,0,a);}});g.userData.spark=sp;const sl=new T.PointLight(0x9fd8ff,0,5);sl.position.set(DX,.62,Z+.05);t.add(sl);g.userData.sparkL=sl;
+ /* condensadores: duas cubas galvanizadas com nervuras, tampa de ebonite, isoladores e barramento de cobre */
+ const tub=(x,z,w,h,d)=>{box(w,h,d,galv,x,h/2+.03,z,t);box(w+.03,.025,d+.03,galv,x,h+.03,z,t);box(w-.02,.012,d-.02,ebo,x,h+.047,z,t);[-1,1].forEach(s=>{for(let i=0;i<3;i++)box(.014,h-.06,.012,galv,x+(i-1)*w*.32,h/2+.03,z+s*(d/2+.004),t);tor(.028,.006,mIron,x+s*(w/2+.012),h*.78,z,t,'x');});box(w-.06,.03,d-.06,mIron,x,.015,z,t);},ins=(x,y,z)=>{cyl(.02,.027,.09,porc,x,y+.045,z,t,null,16);[.02,.05].forEach(k=>tor(.024,.006,porc,x,y+k,z,t,'y'));cyl(.007,.007,.04,mBrass,x,y+.105,z,t,null,10);sph(.01,mBrass,x,y+.128,z,t);};
+ [3.79,4.18].forEach(x=>{tub(x,Z,.34,.52,.5);[-.13,.13].forEach(o=>ins(x,.575,Z+o));});[-.13,.13].forEach(o=>box(.42,.006,.022,cop,3.985,.7,Z+o,t));
+ /* indutância de alta frequência: fita de cobre em espiral plana numa cruzeta de madeira */
+ {const c=G();c.position.set(3.98,1.02,-D/2+.07);t.add(c);[0,PI/2].forEach(a=>{const b=box(.5,.035,.02,teakD,0,0,-.02,c);b.rotation.z=a+PI/4;});const P=[];for(let i=0;i<=150;i++){const a=i/150*PI*2*6,r=.055+.155*i/150;P.push(V(Math.cos(a)*r,Math.sin(a)*r,.004));}c.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P),320,.0055,6,false),cop));cyl(.02,.02,.03,ebo,0,0,.0,c,'z',14);tube([[.055,0,.01],[.09,-.1,.05],[.0,-.24,.03]],.004,cop,c);}
+ /* jigger: bobinas de fita de cobre num núcleo de madeira, na parede; caixa grande da indutância de sintonia, no canto de cima, com a descida da antena */
+ {const x=3.44,y=1.42,z=-D/2+.17;cyl(.105,.105,.4,teak,x,y,z,t,'x',30);for(let i=0;i<5;i++)tor(.112,.006,cop,x-.15+i*.032,y,z,t,'x');for(let i=0;i<3;i++)cyl(.125,.125,.03,cop,x+.05+i*.045,y,z,t,'x',34);[-.19,.19].forEach(o=>{box(.022,.3,.28,teakD,x+o,y,z-.02,t);});box(.46,.03,.3,teakD,x,y-.165,z-.02,t);
+  box(.62,.5,.4,teak,4.05,1.83,-D/2+.21,t);[-.3,.3].forEach(o=>box(.03,.5,.41,teakD,4.05+o,1.83,-D/2+.21,t));[-.24,.24].forEach(o=>box(.62,.03,.41,teakD,4.05,1.83+o,-D/2+.21,t));box(.5,.4,.006,ebo,4.05,1.83,-D/2+.412,t);for(let i=0;i<12;i++){const a=i/12*PI*2;cyl(.009,.009,.014,mBrass,4.05+Math.cos(a)*.13,1.83+Math.sin(a)*.13,-D/2+.42,t,'z',10);}{const h=box(.02,.15,.008,mBrass,4.05,1.83,-D/2+.43,t);h.position.x+=.04;h.position.y+=.05;h.rotation.z=-.68;}cyl(.022,.026,.03,ebo,4.05,1.83,-D/2+.44,t,'z',18);
+  ins(4.2,2.08,-D/2+.2);tube([[4.2,2.2,-1.3],[4.2,2.28,-1.3],[4.2,H,-1.3]],.006,cop,t);cyl(.05,.035,.06,porc,4.2,H-.03,-1.3,t,null,18);tube([[3.62,1.42,-1.24],[3.7,1.5,-1.24],[3.72,1.75,-1.26]],.005,cop,t);tube([[3.98,.71,-1.05],[3.9,.86,-1.2],[3.98,.8,-1.4]],.005,cop,t);tube([[3.29,1.3,-1.24],[3.2,1.1,-1.3],[3.55,.95,-1.42],[3.77,1.02,-1.42]],.005,cop,t);
+  /* centelhador de terra e lâmpada de sintonia, ao lado do jigger */
+  box(.1,.13,.02,ebo,3.12,1.5,-D/2+.012,t);[-.022,.022].forEach(o=>cyl(.02,.02,.014,mBrass,3.12,1.5+o,-D/2+.03,t,null,18));}
+ /* quadros de contínua e de alternada em barras de aço: mostradores, chave de faca, lâmpada-piloto; reguladores de campo embaixo */
+ const sla=M(0x3a3d41,{roughness:.5});g.userData.pil=[];[2.12,2.68].forEach((x,k)=>{const z=-D/2+.06;[-.16,.16].forEach(o=>box(.03,1.32,.03,stl,x+o,1.36,z-.03,t));box(.46,.62,.025,sla,x,1.66,z,t);[[-.2,-.28],[.2,-.28],[-.2,.28],[.2,.28]].forEach(q=>cyl(.01,.01,.012,mBrass,x+q[0],1.66+q[1],z+.016,t,'z',10));
+  [-.11,.11].forEach((o,j)=>dial(.075,x+o,1.77,z+.03,t,.55+.12*((k+j)%2)));{const m=glow(0xffe3b0,.25);g.userData.pil.push(m);cyl(.02,.024,.02,mBrass,x,1.92,z+.025,t,'z',14);sph(.022,m,x,1.92,z+.05,t);}
+  [-.05,.05].forEach(o=>{[.05,-.05].forEach(q=>{[-.01,.01].forEach(e=>box(.004,.028,.026,mBrass,x+o+e,1.52+q,z+.026,t));});box(.01,.13,.005,cop,x+o,1.52,z+.032,t);});box(.13,.014,.012,ebo,x,1.592,z+.036,t);cyl(.011,.013,.07,ebo,x,1.62,z+.05,t,'z',12);
+  /* regulador de campo: caixa ventilada, anel de contatos e manivela */
+  box(.34,.34,.12,mIron,x,1.13,z+.03,t);for(let i=0;i<5;i++)[-1,1].forEach(s=>box(.004,.03,.09,sla,x+s*.171,1.02+i*.055,z+.03,t));cyl(.13,.13,.012,sla,x,1.13,z+.095,t,'z',34);for(let i=0;i<15;i++){const a=PI*.8+i/14*PI*1.4;cyl(.0085,.0085,.012,mBrass,x+Math.cos(a)*.105,1.13-Math.sin(a)*.105,z+.105,t,'z',10);}
+  const h=G();h.position.set(x,1.13,z+.112);h.userData.rot=1;t.add(h);box(.016,.12,.006,mBrass,0,.045,0,h);cyl(.018,.018,.014,mBrass,0,0,0,h,'z',14);cyl(.01,.012,.04,ebo,0,.095,.024,h,'z',12);h.rotation.z=k?-.5:.9;tube([[x,.96,z+.03],[x+.02,.82,z+.05],[x+.01,.68,Z+.1]],.009,mDark,t);});
+ /* transformador em cuba própria e os oito acumuladores do conjunto de emergência, junto à antepara de vante */
+ tub(4.12,-.52,.42,.56,.44);[-.11,.11].forEach(o=>ins(4.02,.615,-.52+o));[-.08,.08].forEach(o=>cyl(.012,.012,.06,mBrass,4.22,.66,-.52+o,t,null,10));tube([[4.02,.74,-.63],[4.0,.82,-.85],[4.18,.71,-1.02]],.006,mDark,t);
+ box(.42,.05,.94,teakD,4.13,.06,.32,t);box(.02,.1,.94,teak,3.93,.13,.32,t);[-.14,.8].forEach(z=>box(.42,.1,.02,teak,4.13,.13,z,t));for(let i=0;i<8;i++){const x=4.03+(i%2)*.19,z=-.02+(i>>1)*.225;box(.17,.24,.2,M(0x4b5358,{roughness:.35,metalness:.1}),x,.21,z,t);box(.175,.015,.205,ebo,x,.335,z,t);[-.05,.05].forEach(o=>cyl(.012,.012,.03,M(0x8d9294,{metalness:.5,roughness:.5}),x,.355,z+o,t,null,10));if(i<6)box(.02,.006,.13,M(0x8d9294,{metalness:.5,roughness:.5}),x,.372,z+.112,t);}
+ [2.15,2.25].forEach(y=>cyl(.011,.011,2.5,cond,3.08,y,-D/2+.02,t,'x',10));}
  lamp(3.1,H-.05,0,g,.5,7);
  /* ---- camarote dos operadores: beliche, lavatório com espelho, armário, cadeira e uniformes no cabide ---- */
  [.35,1.3].forEach(y=>{box(1.9,.16,.75,M(0xf2efe6),-3.1,y+.12,-1.07,g);box(1.95,.1,.8,wd,-3.1,y,-1.07,g);box(1.95,.18,.03,wd,-3.1,y+.12,-.68,g);});[-4.08,-2.12].forEach(x=>box(.06,1.6,.8,wd,x,.8,-1.07,g));
  [.5,1.45].forEach(y=>box(.45,.1,.3,M(0xffffff),-3.85,y+.25,-1.15,g));box(.5,.85,.45,wd,-3.95,.42,.9,g);box(.52,.03,.47,marb,-3.95,.86,.9,g);cyl(.13,.1,.08,M(0xffffff),-3.95,.92,.9,g);box(.03,.45,.35,M(0xbcd0d8,{metalness:.9,roughness:.1}),-4.17,1.4,.9,g);
- box(.55,1.9,.5,mT(mahT,1,1),-2.4,.95,1.2,g);box(.4,.45,.4,wd,-3.1,.22,.6,g);box(.4,.4,.04,wd,-3.1,.62,.78,g);
+ box(.55,1.9,.5,mT(mahT,1,1),-2.4,.95,1.2,g);box(.4,.45,.4,wd,-3.1,.22,.6,g);sitAdd(g,-3.1,0,.6,PI,.42,.45);box(.4,.4,.04,wd,-3.1,.62,.78,g);
  [-3.5,-3.25].forEach(x=>cyl(.012,.012,.08,mBrass,x,1.8,D/2-.05,g,'z'));box(.38,.6,.08,M(0x1e2433),-3.38,1.45,D/2-.1,g);
  lamp(-3,H-.05,.2,g,.45,6);},
- surf:[[-1.55,1.55,-.62,1.25,0],[2.05,4.1,-.55,1.25,0],[-3.95,-2.05,-.55,.6,0],[-3.4,-2.05,.6,.95,0],[-2.1,-1.5,.55,1.25,0],[1.5,2.1,.55,1.25,0]]},
+ surf:[[-1.55,1.55,-.62,1.25,0],[2.05,3.72,-.58,1.25,0],[-3.95,-2.05,-.55,.6,0],[-3.4,-2.05,.6,.95,0],[-2.1,-1.5,.55,1.25,0],[1.5,2.1,.55,1.25,0]]},
 cabines:{n:'Cabines das três classes',c:[0,1,6],r:24,spawn:[1.6,0,0,PI/2],build(g){
  /* 1ª classe (convés B/C) */
  room(5,2.6,4.2,whiteT,carpetT,g,0,0);part(g.children[g.children.length-1],'cab1');

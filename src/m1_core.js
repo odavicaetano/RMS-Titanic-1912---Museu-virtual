@@ -124,10 +124,10 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
     for(let k=0;k<ns;k++){const i=ix?ix[k*2]:k*2,j=ix?ix[k*2+1]:k*2+1;A.fromBufferAttribute(p,i).applyMatrix4(Mx);if(A.x>126.3&&A.z*s>0&&near(A.x,A.y,A.z)){B.fromBufferAttribute(p,j).applyMatrix4(Mx);if(near(B.x,B.y,B.z)){lp.push(A.x-P0.x,A.y-P0.y,A.z-P0.z,B.x-P0.x,B.y-P0.y,B.z-P0.z);if(!ix){p.setXYZ(j,p.getX(i),p.getY(i),p.getZ(i));p.needsUpdate=true;}continue;}}if(ix)rem.push(i,j);}
     if(lp.length){if(ix)ge.setIndex(new T.BufferAttribute(new ix.constructor(rem),1));const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));const ln=new T.LineSegments(lg,o.material);ln.userData=Object.assign({},o.userData);a.add(ln);}}));
    const ch=new T.InstancedMesh(lk,mA,175);ch.count=0;ch.frustumCulled=false;g.add(ch);
-   const dir=P0.clone().sub(Cr).normalize(),q1=new T.Quaternion().setFromUnitVectors(dir,V(0,1,0));
+   const dir=P0.clone().sub(Cr).normalize();
    /* boca do escovém: ponto em que o eixo da haste cruza o chapeamento */
    const Hh=P0.clone();let tO=0;for(;tO<5;tO+=.05){Hh.copy(P0).addScaledVector(dir,-tO);if(Hh.z*s>hb(Hh.x,Hh.y)+.06)break;}
-   add('ancora',g,{ex:V(0,0,s*46),layer:'ext'});GLX.anc.push({g:g,a:a,ch:ch,s:s,H:Hh.clone(),A0:P0.clone(),Ao:P0.clone().addScaledVector(dir,-(tO+.5)),A1:V(Hh.x,Hh.y-1,s*(Math.abs(Hh.z)+.8)),q0:new T.Quaternion(),q1:q1,len:P0.distanceTo(Cr)});}catch(e){console.warn('ancora',e);}});
+   add('ancora',g,{ex:V(0,0,s*46),layer:'ext'});GLX.anc.push({g:g,a:a,ch:ch,s:s,H:Hh.clone(),A0:P0.clone(),len:P0.distanceTo(Cr)});}catch(e){console.warn('ancora',e);}});
   if(!GLX.anc.length)GLX.anc=null;}
  mkI('superestrutura','super',null,{ex:V(0,34.5,0),shell:true,layer:'super'});
 /* explodido: o modelo foi dividido em peças triângulo a triângulo (pelo centro de cada triângulo: acima de um plano horizontal vai para a

@@ -20,9 +20,6 @@ function strTex(){if(STRT.spruce)return STRT;
  STRT.bridge=M(0xd6b07a,{roughness:.62});STRT.gut=M(0xcfb27a,{roughness:.45});STRT.silver=M(0xc9ccd0,{metalness:.9,roughness:.25});
  STRT.hair=M(0xeee6d2,{roughness:.8});STRT.stick=new T.MeshPhysicalMaterial({map:STRT.pern,color:0xffffff,roughness:.35,clearcoat:.4});STRT.pearl=M(0xf3f0ea,{roughness:.15,metalness:.2});
  STRT.iron=M(0x1c1d1f,{metalness:.55,roughness:.45});STRT.mah=M(0x4a2414,{roughness:.45});STRT.seat=M(0x2f5a3a,{roughness:.7});
- STRT.paper=new T.MeshStandardMaterial({roughness:.9,map:ctex(192,256,(c,w,h)=>{c.fillStyle='#efe5c8';c.fillRect(0,0,w,h);c.strokeStyle='#5a5246';c.lineWidth=1;
-  for(let s=0;s<8;s++){const y0=18+s*29;for(let l=0;l<5;l++){c.beginPath();c.moveTo(10,y0+l*3.2);c.lineTo(w-10,y0+l*3.2);c.stroke();}c.fillStyle='#2a251f';for(let i=0;i<12;i++){const x=22+i*13+(s%2)*4,y=y0+((i*7+s*3)%9)*1.6;c.beginPath();c.ellipse(x,y,2.2,1.6,-.4,0,7);c.fill();c.fillRect(x+1.6,y-9,.9,9);}}})});
-
  [STRT.rib,STRT.back,STRT.top,STRT.purf].forEach(m=>m.side=DS);
  return STRT;}
 /* ---- contorno do corpo (meia-silhueta, unidades do violino: corpo de 356 mm) ---- */
@@ -94,7 +91,7 @@ function strBow(L){strTex();const g=G(),pts=[];for(let i=0;i<=24;i++){const t=i/
 function strStand(h){strTex();const g=G();const hub=.46;[0,1,2].forEach(i=>{const a=i*Math.PI*2/3,d=new T.Vector3(Math.cos(a)*.24,-hub,Math.sin(a)*.24),m=new T.Mesh(new T.CylinderGeometry(.007,.006,d.length(),8),STRT.iron);m.position.set(d.x/2,hub+d.y/2,d.z/2);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());g.add(m);sph(.012,STRT.iron,d.x,.01,d.z,g);});
  cyl(.011,.011,h-hub,STRT.iron,0,hub+(h-hub)/2,0,g,null,10);sph(.017,STRT.iron,0,hub,0,g);
  const desk=G();desk.position.set(0,h,0);desk.rotation.x=-.33;box(.5,.36,.012,STRT.mah,0,.15,0,desk);box(.5,.025,.04,STRT.mah,0,-.03,.02,desk);
- [-.125,.125].forEach((x,i)=>{const p=new T.Mesh(new T.PlaneGeometry(.235,.31),STRT.paper);p.position.set(x,.16,.008);p.rotation.y=i?-.06:.06;desk.add(p);});g.add(desk);return g;}
+ {const p=scorePages(.225,.3);p.position.set(0,.145,.0075);desk.add(p);}g.add(desk);return g;}
 /* cadeira de mogno com assento estofado em couro verde (como as poltronas da sala) */
 function strChair(){strTex();const g=G(),sh=.46;[[-.19,-.18],[.19,-.18],[-.19,.18],[.19,.18]].forEach(p=>lathe([[.018,0],[.014,.08],[.019,.2],[.014,.34],[.02,sh-.04]],STRT.mah,p[0],0,p[1],g,10));
  box(.44,.05,.42,STRT.mah,0,sh-.025,0,g);const st=box(.42,.05,.4,STRT.seat,0,sh+.02,.005,g);st.scale.set(1,1,1);[-.19,.19].forEach(x=>{cyl(.014,.016,.5,STRT.mah,x,sh+.25,-.19,g,null,10);});
@@ -134,7 +131,7 @@ function strBuild(g){const root=G();root.userData.cordas='all';
 /* ---- modo das cordas: aproximação suave, interface igual à do piano, sair parando ou continuando a música ---- */
 function strGlide(to,ms){STR.glideTo=to;const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
  const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);else STR.glideTo=null;};step();}
-function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;if(typeof waitArm==='function')waitArm();if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;
+function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;sitOff(true);if(typeof waitArm==='function')waitArm();if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;
  /* reabrir o reprodutor com o conjunto tocando recupera a mesma sessão */if(MUS.inst==='cordas'&&MUS.state!=='idle'&&MUS.song)STR.songId=MUS.song;
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();
  if(!S.fp){const s=SETS.recepcao;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}

@@ -118,3 +118,29 @@ function tqBlocks(id,s,g){if(!TQ_BLK.test(id))return;g.updateMatrixWorld(true);c
  const put=(ge,mx,f)=>{if(!ge.boundingBox)ge.computeBoundingBox();b.copy(ge.boundingBox).applyMatrix4(mx);b.min.sub(s.O);b.max.sub(s.O);b.getSize(z);const col=!f&&z.y>1.9&&z.x<.85&&z.z<.85&&Math.max(z.x,z.z)>.1,div=!f&&id==='capitao'&&z.y>1.9&&Math.min(z.x,z.z)<.3&&z.x<3&&z.z<3&&Math.abs((b.min.x+b.max.x)/2)<3;if(!f&&!col&&!div)return;
   const k=col||div?.16:/^gr/.test(ge.name)?.14:.05,q=[b.min.x-k,b.max.x+k,b.min.z-k,b.max.z+k,b.min.y-.7,b.max.y];if(keep.some(p=>p[0]>q[0]-.12&&p[0]<q[1]+.12&&p[1]>q[2]-.12&&p[1]<q[3]+.12))return;if(B.length<160)B.push(q);};
  g.traverse(o=>{if(!o.isMesh||o.userData.door||o.userData.gate!==undefined||!o.geometry.attributes.position||o.material.visible===false)return;const f=/^(gr\d|lav|tab|round|sofa|bed|bk|bench)/.test(o.geometry.name);if(o.isInstancedMesh){if(f)for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);put(o.geometry,m.premultiply(o.matrixWorld),f);}return;}put(o.geometry,o.matrixWorld,f);});}
+
+/* ---- sentar: um clique num banco, cadeira, poltrona ou sofá leva o olhar para a altura de quem está sentado ali; andar levanta ----
+   Os assentos são anotados antes de as peças de cada sala serem unidas (depois disso elas deixam de existir em separado).
+   m = posição do assento em relação ao grupo g; w = largura; s = altura do assento; a frente é +z. */
+const SIT={raw:[],ctx:new Map(),tmp:new T.Matrix4()};
+const SITK=[[/^bench([\d.]+)$/,m=>[+m[1],.455]],[/^sofa[^_]*_([\d.]+)$/,m=>[+m[1],.445]],[/^arm/,()=>[.62,.45]],[/^chair/,()=>[.46,.48]],[/^ad/,()=>[.54,.5]],[/^sw/,()=>[.46,.5]],[/^banq$/,()=>[.36,.52,-PI/2]],[/^dkbench$/,()=>[1.9,.455,0,.34]],[/^dkchair$/,()=>[.58,.36,0,.62]]];
+function sitKind(n){if(n)for(const k of SITK){const m=n.match(k[0]);if(m)return k[1](m);}return null;}
+function sitAdd(g,x,y,z,ry,w,s,dz){SIT.raw.push({g,m:new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromAxisAngle(V(0,1,0),ry||0),V(1,1,1)),w,s,dz:dz||0});SIT.ctx.clear();}
+function sitScan(g){g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),q=new T.Matrix4();g.traverse(o=>{if(!o.isMesh||o.userData.sitOk)return;const k=sitKind(o.geometry.name);if(!k)return;o.userData.sitOk||Object.defineProperty(o.userData,'sitOk',{value:1,enumerable:false});
+ const put=m=>{if(k[2])m.multiply(q.makeRotationY(k[2]));SIT.raw.push({g,m,w:k[0],s:k[1],dz:k[3]||0});};const b=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+ if(o.isInstancedMesh)for(let i=0;i<o.count;i++){o.getMatrixAt(i,q);put(new T.Matrix4().multiplyMatrices(b,q));}else put(b);});SIT.ctx.clear();}
+/* assentos do lugar atual, em coordenadas do navio (a pé) ou do mundo (salas) */
+function sitList(){const top=S.visit?SETS[S.visit].g:root;let L=SIT.ctx.get(top);if(L)return L;if(!S.visit)sitScan(root);L=[];top.updateMatrixWorld(true);const inv=S.visit?new T.Matrix4():new T.Matrix4().copy(root.matrixWorld).invert();
+ SIT.raw.forEach(e=>{let p=e.g;while(p&&p!==top)p=p.parent;if(!p)return;const m=new T.Matrix4().multiplyMatrices(inv,e.g.matrixWorld).multiply(e.m);L.push({m,i:new T.Matrix4().copy(m).invert(),w:e.w,s:e.s,dz:e.dz});});SIT.ctx.set(top,L);return L;}
+const _sv=new T.Vector3();
+function sitAt(P,k){for(const e of sitList()){_sv.copy(P).applyMatrix4(e.i);if(Math.abs(_sv.x)<e.w/2+k&&_sv.y>-.02&&_sv.y<1.18&&_sv.z>-.42-k&&_sv.z<e.dz*1.6+.32+k){/* acima do assento e à frente do encosto é tampo de mesa ou louça, não a cadeira (salvo os braços da poltrona) */if(!e.dz&&_sv.y>e.s+.1&&_sv.z>.02&&!(e.w>.5&&_sv.y<.72&&Math.abs(_sv.x)>e.w/2-.17))continue;sitGo(e,_sv.x);return true;}}return false;}
+/* a pé no navio: só procura a peça exata quando há um assento na direção do toque */
+function sitShip(){const L=sitList();if(!L.length||S.gavea||S.lad)return false;const r=ray.ray.clone();if(!SIT.inv)SIT.inv=new T.Matrix4();root.updateMatrixWorld(true);r.applyMatrix4(SIT.inv.copy(root.matrixWorld).invert());const b=new T.Box3(),q=r.clone();
+ if(!L.some(e=>{const c=_sv.setFromMatrixPosition(e.m);if(Math.abs(c.y-F.p.y)>1.6||Math.hypot(c.x-F.p.x,c.z-F.p.z)>6.5)return false;q.copy(r).applyMatrix4(e.i);b.min.set(-e.w/2,0,-.45);b.max.set(e.w/2,1.15,e.dz*1.6+.35);return q.intersectsBox(b);}))return false;
+ for(const h of ray.intersectObject(root,true)){let v=h.object.isMesh&&h.object.material.visible!==false;for(let o=h.object;o&&v;o=o.parent)if(!o.visible)v=false;if(!v)continue;return sitAt(root.worldToLocal(h.point.clone()),.05);}return false;}
+function sitGo(e,lx){const l=Math.max(0,e.w/2-.32),x=Math.max(-l,Math.min(l,lx)),p=V(x,0,e.dz?.0+e.dz*.75:.02).applyMatrix4(e.m),f=V(0,0,1).transformDirection(e.m);let yaw=Math.atan2(-f.x,-f.z);while(yaw-F.yaw>PI)yaw-=2*PI;while(yaw-F.yaw<-PI)yaw+=2*PI;
+ if(S.fp===false&&S.visit){S.fp=true;applyLook();}const back=F.sit?F.sit.back:F.p.clone();keys.w=keys.a=keys.s=keys.d=false;F.sit={back,t:0,a:{p:F.p.clone(),y:F.yaw,h:F.pitch,e:F.eye||1.62},b:{p,y:yaw,h:e.dz>.5?.02:-.06,e:e.s+.76}};tqSnd(TQS.cloth.concat([['n',.18,420,.06,.35]]));}
+function sitOff(now){if(!F.sit)return;if(now){F.p.copy(F.sit.back);F.ys=undefined;F.eye=1.62;F.sit=null;return;}const b=F.sit.back;F.sit={back:b,t:0,up:1,a:{p:F.p.clone(),y:F.yaw,h:F.pitch,e:F.eye},b:{p:b.clone(),y:F.yaw,h:F.pitch,e:1.62}};tqSnd([['n',.2,1700,.04]]);}
+/* sentar e levantar levam pouco mais de meio segundo; sentado, qualquer passo levanta e devolve o visitante ao lugar de onde veio */
+function sitStep(dt){const s=F.sit;if(!s)return false;if(s.t<1){s.t=Math.min(1,s.t+dt/(s.up?.45:.7));const k=tqE(s.t);F.p.lerpVectors(s.a.p,s.b.p,k);F.ys=F.p.y;F.eye=s.a.e+(s.b.e-s.a.e)*k;if(!s.up){F.yaw=s.a.y+(s.b.y-s.a.y)*k;F.pitch=s.a.h+(s.b.h-s.a.h)*k;}if(s.t>=1&&s.up){F.eye=1.62;F.sit=null;return false;}return true;}
+ if(keys.w||keys.a||keys.s||keys.d)sitOff();return true;}

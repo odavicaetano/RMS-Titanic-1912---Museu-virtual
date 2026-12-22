@@ -31,3 +31,6 @@ function fsilSvg(){return mapaSvg(hull=>'<clipPath id="fsC"><path d="'+hull+'"/>
  /* o texto da caixa é reescrito a cada mudança de lugar: o botão volta sozinho */
  const keep=()=>{const need=!!(S.visit||S.walk||S.gavea||S.lad);if(need&&w.textContent&&b.parentNode!==w)w.prepend(b);if(MAPA.open&&!w.classList.contains('show'))MAPA.set(false);};new MutationObserver(keep).observe(w,{childList:true,attributes:true,attributeFilter:['class']});keep();
  addEventListener('keydown',e=>{if(e.key==='Escape'&&MAPA.open)MAPA.set(false);});}
+/* botão de madeira do violino (o mesmo do painel do naufrágio): aparece na coluna lateral só na sala de recepção e abre o conjunto de cordas */
+{const b=document.createElement('button');b.type='button';b.id='rcV';b.title='Tocar com os músicos';b.setAttribute('aria-label','Tocar com os músicos');b.innerHTML=ic('violin');b.addEventListener('click',()=>{if(typeof strEnter==='function')strEnter();});
+ const m=document.getElementById('musMini');if(m)m.before(b);}

@@ -6,6 +6,11 @@
    - convés dos Botes (1ª e 2ª classes): madeira escura almofadada, vigia redonda no alto, maçaneta redonda e fechadura lado a lado, aro branco.
    Lugar: faces cegas do modelo que coincidem com fotos e guias (ver CREDITOS.md). Reconstrução: medidas, número de garras, lado de algumas dobradiças
    e o vestíbulo atrás das portas da proa. */
+/* furo por onde a amarra some: parede interna que escurece até o fundo preto */
+let _hMat=null,_hGr=null;function holeMat(){return _hMat||(_hMat=new T.MeshBasicMaterial({color:0x020202}));}
+function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.BackSide,transparent:true,depthWrite:false,map:ctex(8,64,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(.5,'rgba(0,0,0,.8)');q.addColorStop(1,'rgba(0,0,0,.35)');c.clearRect(0,0,w,h);c.fillStyle=q;c.fillRect(0,0,w,h);})});
+ const c=new T.Mesh(new T.CylinderGeometry(r*.985,r*.985,dep,24,1,true),_hGr);c.position.copy(p).addScaledVector(dir,dep/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);g.add(c);
+ const k=new T.Mesh(new T.CircleGeometry(r*.985,24),holeMat());k.position.copy(p).addScaledVector(dir,dep*.96);k.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),dir.clone().negate());g.add(k);[c,k].forEach(o=>{o.userData.noEdge=true;o.userData.chain=1;});}
 (function(){if(!GL||!WALK.ponte||!WALK.caldeiras)return;
  const A=CMD.acc={},ag=G();root.add(ag);A.g=ag;const Wp=WALK.ponte,Wc=WALK.caldeiras;Wp.spots=Wp.spots||{};
  /* x0,x1,y0,y1,z0,z1 */
@@ -105,16 +110,16 @@
  if(CMD.wind&&GLX.anc){const wg=CMD.wind.g,CY=21.35,YT=24.85,link=new T.TorusGeometry(.11,.036,6,10);link.scale(1,1.6,1);const cm=M(0x4a4038,{metalness:.55,roughness:.55}),iron=M(0x2a2b2d,{metalness:.5,roughness:.5}),pip=M(0x3a3c3e,{metalness:.4,roughness:.5,side:DS});
   const N=26,runs=[];A.runs=runs;const run=(p0,p1,sg)=>{const m=new T.InstancedMesh(link,cm,N);m.frustumCulled=false;m.userData.chain=1;wg.add(m);const d=p1.clone().sub(p0),L=d.length();d.normalize();runs.push({m,p0,d,L,sg,q:new T.Quaternion().setFromUnitVectors(V(0,1,0),d)});};
   GLX.anc.forEach(a=>{const d=a.A0.clone().sub(a.H).normalize(),t1=(YT+.1-a.H.y)/d.y,t0=(CY-.1-a.H.y)/d.y,p0=a.H.clone().addScaledVector(d,t0),p1=a.H.clone().addScaledVector(d,t1);
-   /* tubo do escovém em meia-cana (corte didático), com colares no piso e no teto */
-   {const L=p0.distanceTo(p1),p=new T.Mesh(new T.CylinderGeometry(.5,.5,L,22,1,true,-PI*.02,PI*1.04),pip);p.position.copy(p0).add(p1).multiplyScalar(.5);p.quaternion.setFromUnitVectors(V(0,1,0),d);wg.add(p);
-    [[CY+.04,.62],[YT-.05,.6]].forEach(q=>{const c=new T.Mesh(new T.TorusGeometry(q[1]-.06,.07,8,24),iron),t=(q[0]-a.H.y)/d.y;c.position.copy(a.H).addScaledVector(d,t);c.rotation.x=PI/2;wg.add(c);});}
+   /* tubo do escovém: inteiro do piso até acima do anete (a haste recolhida fica dentro dele); dali para cima a amarra corre à vista e entra no forro */
+   {const yb=23.6,L0=(CY-.1-a.H.y)/d.y,L1=(yb-a.H.y)/d.y,pa=a.H.clone().addScaledVector(d,L0),pb=a.H.clone().addScaledVector(d,L1),p=new T.Mesh(new T.CylinderGeometry(.36,.36,L1-L0,28,1,true),pip);p.position.copy(pa).add(pb).multiplyScalar(.5);p.quaternion.setFromUnitVectors(V(0,1,0),d);wg.add(p);
+    const lip=new T.Mesh(new T.TorusGeometry(.36,.05,10,32),iron);lip.position.copy(pb);lip.quaternion.setFromUnitVectors(V(0,0,1),d);wg.add(lip);chHole(wg,pb,d.clone().negate(),.35,.55);
+    const cf=new T.Mesh(new T.CylinderGeometry(.5,.5,.05,32,1,true),iron),tf=(CY+.03-a.H.y)/d.y;cf.geometry=new T.TorusGeometry(.4,.06,8,32);cf.position.copy(a.H).addScaledVector(d,tf);cf.rotation.x=PI/2;cf.scale.set(1.06,1.06,.6);wg.add(cf);
+    const pt=a.H.clone().addScaledVector(d,(YT-.02-a.H.y)/d.y),ct=new T.Mesh(new T.TorusGeometry(.3,.05,8,32),iron);ct.position.copy(pt);ct.rotation.x=PI/2;wg.add(ct);const k=new T.Mesh(new T.CircleGeometry(.29,28),holeMat());k.position.copy(pt);k.position.y-=.012;k.rotation.x=PI/2;wg.add(k);}
    run(p0,p1,-1);runs[runs.length-1].off=t0;
-   const x=y=>118.6+(y-(CY+YT)/2)*-.12;run(V(x(CY-.1),CY-.1,a.s*2.3),V(x(YT+.1),YT+.1,a.s*2.3),1);});
+   const x=y=>118.6+(y-(CY+YT)/2)*-.12;run(V(x(CY-.1),CY-.1,a.s*2.3),V(x(YT+.1),YT+.1,a.s*2.3),1);{const dv=V(-.12,1,0).normalize();chHole(wg,V(x(CY+.42),CY+.42,a.s*2.3),dv.clone().negate(),.265,.36);chHole(wg,V(x(YT-.5),YT-.5,a.s*2.3),dv,.265,.4);}});
   A.sp={k:0,v:0};
   /* tocar na máquina ou na amarra aciona a âncora */
-  A.hit=box(wg,113.9,118.1,CY,CY+1.5,-2.7,2.7,new T.MeshBasicMaterial({visible:false}));A.hit.userData.chain=1;}
- /* botão da âncora na própria sala */
- {const b=document.createElement('button');b.className='btn hot';b.id='ancIn';b.dataset.act='anc';b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;display:none;width:auto;white-space:nowrap';b.addEventListener('click',e=>{e.stopPropagation();ancToggle();});(document.getElementById('where')||document.body).parentNode.appendChild(b);A.btn=b;}
+  A.hit=box(wg,113.75,118.1,CY,CY+1.75,-2.7,2.7,new T.MeshBasicMaterial({visible:false}));A.hit.userData.chain=1;}
  A.fn=V6;})();
 /* troca entre o passeio do convés e o dos ambientes internos, no mesmo ponto do navio: um piscar curto cobre a mudança de luz */
 function accSwap(to){const A=CMD.acc;if(A.sw)return;A.sw=1;fadeDo(()=>{A.sw=0;if((to==='ponte'?'caldeiras':'ponte')!==S.walk||S.visit)return;const p=F.p.clone(),y=F.yaw,pt=F.pitch;F.fovT=fpFov('deck');
@@ -127,9 +132,11 @@ const PDX=[-100.6,-99];function accStep(dt){const A=CMD.acc;if(!A)return;A.cut.i
  if(w==='ponte'){if(p.y>20.5&&p.y<23){if(p.x>99.9&&p.x<103&&Math.abs(p.z)>3.5)accSwap('caldeiras');else if(p.x<-98.6&&p.x>-103&&Math.abs(p.z)<3.5)accSwap('caldeiras');}}
  else if(w==='caldeiras'&&p.y>20.5){if(p.x>95&&p.x<99.3)accSwap('ponte');else if(p.x>PDX[0]&&p.x<PDX[1]&&Math.abs(p.z)>3.95)accSwap('ponte');}
  /* mecanismo: a amarra sobe do paiol e desce pelo escovém na velocidade da âncora; ao recolher, as máquinas e os eixos giram */
- const on=w==='caldeiras'&&CMD.zk==='wind';if(A.btn){const v=on&&GLX.anc?'block':'none';if(A.btn.style.display!==v){A.btn.style.display=v;if(on){const h=$('#bottom');A.btn.style.bottom=((h?h.offsetHeight:90)+14)+'px';ancUI();}}}
- if(on&&A.runs){const o=ANC.out||0,do_=A.po===undefined?0:o-A.po;A.po=o;A.runs.forEach(r=>{let n=0;const P=.29,s0=r.sg<0?r.off:0;
+ const on=w==='caldeiras'&&CMD.zk==='wind';if(ANC.pan&&((ANC.pan===1&&!on)||(ANC.pan===2&&(w||S.mode!=='navio'||S.tab==='sink'))))ancPanel(false);
+ if(on&&A.runs){const o=ANC.out||0;A.runs.forEach(r=>{let n=0;const P=.29,s0=r.sg<0?r.off:0;
    /* escovém: elos contados a partir do anete da âncora; paiol: mesmos elos, em sentido contrário */
    const a0=r.sg<0?o+s0:-o,k0=Math.ceil(a0/P);for(let k=k0;n<26;k++){const t=k*P-a0;if(t>r.L)break;if(r.sg<0&&k<0)continue;_aq3.setFromAxisAngle(r.d,k&1?PI/2:0).multiply(r.q);_am.compose(_ap3.copy(r.p0).addScaledVector(r.d,t),_aq3,_as);r.m.setMatrixAt(n++,_am);}
    r.m.count=n;r.m.instanceMatrix.needsUpdate=true;});
-  if(ANC.dir<0)A.sp.k+=Math.abs(do_)*1.6;const R=CMD.wind.rot;if(R){R.forEach(q=>{if(q.y)q.o.rotation.y=A.sp.k*q.y;else if(q.z)q.o.rotation.z=A.sp.k*q.z;else q.o.position.x=.12*Math.sin(A.sp.k*2+q.p);});}}}
+  /* as engrenagens giram nos dois sentidos, na velocidade da amarra; a alavanca acompanha o comando */
+  A.sp.k-=(ANC.v||0)*dt*1.6;if(CMD.wind.lev){const g=CMD.wind.lev,q=ANC.dir*.5;g.rotation.z+=(q-g.rotation.z)*Math.min(1,dt*7);CMD.wind.whl.rotation.x+=((ANC.dir!==0?2.4:0)-CMD.wind.whl.rotation.x)*Math.min(1,dt*2.5);}
+const R=CMD.wind.rot;if(R){R.forEach(q=>{if(q.y)q.o.rotation.y=A.sp.k*q.y;else if(q.z)q.o.rotation.z=A.sp.k*q.z;else q.o.position.x=.12*Math.sin(A.sp.k*2+q.p);});}}}

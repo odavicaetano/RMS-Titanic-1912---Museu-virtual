@@ -348,21 +348,41 @@ enrich('geral3',g=>{const w=11,d=9;
 /* ---- piano de armário tocável (sala geral da 3ª classe): 88 teclas (lá 0 a dó 8) em duas instâncias, caixa de nogueira com
    painel vazado, estante com partitura, pedais e rodízios. Toque/clique nas teclas toca a nota; o som sai pelo canal de efeitos. ---- */
 const PNO={keys:[],press:[],raf:0,voices:[],songId:'nearer',songPlaying:false,songT:0,songToken:0,songIndex:0,songPosMs:0,songStartedAt:0};
+/* partitura: duas páginas de papel creme levemente curvas, com sistemas de pauta dupla, chaves de compasso, hastes e barras de ligação */
+function scoreTex(){if(scoreTex.t)return scoreTex.t;return scoreTex.t=[0,1].map(pg=>ctex(384,512,(c,w,h)=>{c.fillStyle='#f3ebd6';c.fillRect(0,0,w,h);const sh=c.createLinearGradient(pg?0:w,0,pg?w*.16:w*.84,0);sh.addColorStop(0,'rgba(92,70,40,.3)');sh.addColorStop(1,'rgba(92,70,40,0)');c.fillStyle=sh;c.fillRect(0,0,w,h);
+  const ink='#2b2620',L=34,R_=w-26,gp=5.2;for(let s=0;s<4;s++){const y0=42+s*116;c.strokeStyle='rgba(60,52,42,.75)';c.lineWidth=1;[0,48].forEach(o=>{for(let l=0;l<5;l++){c.beginPath();c.moveTo(L,y0+o+l*gp);c.lineTo(R_,y0+o+l*gp);c.stroke();}});
+   c.lineWidth=1.2;for(let b=0;b<=4;b++){const x=L+(R_-L)*b/4;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0+48+4*gp);c.stroke();}
+   c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.moveTo(L-4,y0);c.quadraticCurveTo(L-11,y0+17,L-6,y0+28);c.quadraticCurveTo(L-6,y0+33,L-12,y0+34.4);c.quadraticCurveTo(L-6,y0+36,L-6,y0+41);c.quadraticCurveTo(L-11,y0+52,L-4,y0+48+4*gp);c.stroke();
+   /* clave de sol e de fá simplificadas */c.lineWidth=1.5;c.beginPath();c.arc(L+11,y0+gp*3,4.2,0,5.2);c.bezierCurveTo(L+3,y0+gp*2,L+16,y0,L+13,y0-7);c.bezierCurveTo(L+9,y0-6,L+10,y0+9,L+13,y0+26);c.stroke();c.beginPath();c.arc(L+10,y0+48+gp*1.5,5,PI,PI*2.3);c.quadraticCurveTo(L+14,y0+48+gp*3,L+6,y0+48+gp*3.8);c.stroke();
+   c.fillStyle=ink;const head=(x,y)=>{c.beginPath();c.ellipse(x,y,3.4,2.5,-.35,0,7);c.fill();};
+   for(let b=0;b<4;b++)for(let k=0;k<4;k++){const x=L+(R_-L)*b/4+(b?12:26)+k*((R_-L)/4-(b?14:28))/4,i=pg*64+s*16+b*4+k,n=(i*5+((i*i)%7)+s)%8,y=y0+gp*4-n*gp/2;head(x,y);c.lineWidth=1.2;c.beginPath();const up=n<4;c.moveTo(x+(up?3:-3),y);c.lineTo(x+(up?3:-3),y+(up?-17:17));c.stroke();
+    if(k%2===0){const m=(i*3+s)%5,yb=y0+48+gp*4-m*gp/2;head(x,yb);head(x,yb-gp);c.beginPath();c.moveTo(x+3,yb);c.lineTo(x+3,yb-19);c.stroke();}}}}));}
+function scorePages(w,h){const g=G();scoreTex().forEach((t,i)=>{const ge=new T.PlaneGeometry(w,h,8,1),p=ge.attributes.position,s=i?1:-1;for(let k=0;k<p.count;k++){const u=Math.min(1,Math.max(0,(p.getX(k)*s+w/2)/w));p.setX(k,s*u*w*.985);p.setZ(k,.013*Math.sin(Math.pow(u,.6)*PI));}ge.computeVertexNormals();const m=new T.Mesh(ge,scorePages['m'+i]||(scorePages['m'+i]=new T.MeshStandardMaterial({map:t,roughness:.92,side:DS})));g.add(m);});return g;}
 function pianoUp(g,x,z,ry){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;
  /* verniz liso, sem desenho de veio: a forma e os filetes é que dão o detalhe */const wood=new T.MeshStandardMaterial({color:0x4a2b18,roughness:.42,metalness:.03}),dark=M(0x1e130b,{roughness:.4}),brass=M(0xc9a24a,{metalness:.85,roughness:.3});
  const W=1.48,KW=1.22,KY=.735;
- /* caixa, tampo, rodapé e montantes laterais que sustentam o teclado */
- pc(a,bx(W,1.28,.34),wood,0,.66,-.13);pc(a,bx(W+.04,.04,.4),wood,0,1.32,-.12);pc(a,bx(W,.1,.42),dark,0,.05,-.1);
- [-1,1].forEach(s=>{pc(a,bx(.07,.82,.62),wood,s*(KW/2+.06),.41,.04);pc(a,bx(.09,.06,.66),wood,s*(KW/2+.06),.84,.05);pc(a,bx(.1,.12,.12),dark,s*(KW/2+.06),.06,.3);cyl(.025,.025,.03,brass,s*(KW/2+.06),.015,.33,a,'x',10);});
+ /* caixa, tampo com borda boleada e rodapé fino, tudo na mesma madeira */
+ const lite=new T.MeshStandardMaterial({color:0x5a3620,roughness:.38,metalness:.03}),rod=(l,r,m,x,y,z,ax)=>{const c=pc(a,new T.CylinderGeometry(r,r,l,12),m,x,y,z);if(ax==='x')c.rotation.z=PI/2;else if(ax==='z')c.rotation.x=PI/2;return c;};
+ pc(a,bx(W,1.24,.34),wood,0,.68,-.13);pc(a,bx(W+.03,.03,.375),lite,0,1.315,-.12);rod(W+.03,.015,lite,0,1.315,.0675,'x');[-1,1].forEach(s=>rod(.375,.015,lite,s*(W/2+.015),1.315,-.12,'z'));
+ pc(a,bx(W,.06,.36),lite,0,.03,-.13);
+ /* braços do teclado: lateral com a frente arredondada, sobre pernas torneadas que descem até uma sapata baixa ligada à caixa */
+ const lathe2=(P,x,y,z)=>pc(a,new T.LatheGeometry(P.map(p=>new T.Vector2(p[0],p[1])),20),wood,x,y,z);
+ [-1,1].forEach(s=>{const lx=s*(KW/2+.06);pc(a,bx(.07,.16,.32),wood,lx,.78,.17);const f=pc(a,new T.CylinderGeometry(.08,.08,.07,20),wood,lx,.78,.33);f.rotation.z=PI/2;
+  lathe2([[0,0],[.026,0],[.034,.012],[.034,.03],[.021,.045],[.019,.075],[.026,.13],[.036,.24],[.04,.34],[.034,.44],[.022,.52],[.02,.545],[.032,.56],[.032,.58],[.024,.592],[.024,.6],[.036,.612],[.036,.64],[0,.64]],lx,.062,.29);
+  pc(a,bx(.075,.045,.3),lite,lx,.04,.17);const t=pc(a,new T.CylinderGeometry(.0375,.0375,.045,18),lite,lx,.04,.32);[.33].forEach(z=>rod(.02,.017,brass,lx,.017,z,'x'));});
  /* teclado: base, frente do teclado e régua de feltro atrás das teclas */
  pc(a,bx(KW+.02,.05,.3),wood,0,KY-.035,.17);pc(a,bx(KW+.02,.05,.025),wood,0,KY-.02,.315);pc(a,bx(KW,.012,.02),M(0x7a1a1a,{roughness:.9}),0,KY+.022,.02);
- /* painel superior vazado com fundo de seda e estante com partitura */
- const fret=new T.MeshStandardMaterial({map:ctex(256,96,(c,w,h)=>{c.fillStyle='#6a1f1f';c.fillRect(0,0,w,h);c.strokeStyle='#2a170c';c.lineWidth=7;c.strokeRect(4,4,w-8,h-8);c.lineWidth=5;for(let i=0;i<5;i++){const cx=26+i*51;c.beginPath();c.ellipse(cx,h/2,20,30,0,0,PI*2);c.stroke();c.beginPath();c.moveTo(cx-20,h/2);c.quadraticCurveTo(cx,10,cx+20,h/2);c.quadraticCurveTo(cx,h-10,cx-20,h/2);c.stroke();}}),roughness:.6});
- [-1,1].forEach(s=>pc(a,bx(.5,.44,.012),dark,s*.31,.34,.045));[-1,1].forEach(s=>pc(a,bx(.46,.4,.014),wood,s*.31,.34,.05));pc(a,bx(W+.02,.025,.37),dark,0,1.285,-.125);const fp=new T.Mesh(new T.PlaneGeometry(1.05,.36),fret);fp.position.set(0,1.08,.042);a.add(fp);pc(a,bx(1.12,.04,.03),wood,0,.88,.045);
- const desk=pc(a,bx(.7,.02,.16),wood,0,.92,.1);desk.rotation.x=-.25;const sm=new T.Mesh(new T.PlaneGeometry(.42,.28),new T.MeshStandardMaterial({map:ctex(128,96,(c,w,h)=>{c.fillStyle='#efe6cc';c.fillRect(0,0,w,h);c.fillStyle='#333';for(let s=0;s<3;s++)for(let l=0;l<5;l++)c.fillRect(8,14+s*26+l*3,w-16,1);for(let i=0;i<24;i++)c.fillRect(10+i*4.5,12+(i%3)*26+(i*7%9),2.5,2.5);})}));sm.position.set(0,1.05,.07);sm.rotation.x=-.25;a.add(sm);
+ /* painel superior folheado, com um filete claro fino, e moldura boleada da própria madeira; os dois painéis de baixo seguem o mesmo desenho */
+ const vene=(vw,vh)=>new T.MeshStandardMaterial({roughness:.4,metalness:.03,map:ctex(256,Math.max(64,Math.round(256*vh/vw)),(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#57331e');g.addColorStop(.5,'#603a23');g.addColorStop(1,'#54311c');c.fillStyle=g;c.fillRect(0,0,w,h);
+  for(let i=0;i<26;i++){const x=w*(i+.5)/26;c.strokeStyle='rgba(38,20,10,.05)';c.lineWidth=2;c.beginPath();c.moveTo(x,0);c.quadraticCurveTo(x+Math.sin(i*1.7)*9,h/2,x+Math.sin(i)*4,h);c.stroke();}
+  c.strokeStyle='rgba(196,150,96,.5)';c.lineWidth=1.4;const q=15,r=12;c.beginPath();c.moveTo(q+r,q);c.lineTo(w-q-r,q);c.arc(w-q,q,r,PI,PI/2,true);c.lineTo(w-q,h-q-r);c.arc(w-q,h-q,r,-PI/2,PI,true);c.lineTo(q+r,h-q);c.arc(q,h-q,r,0,-PI/2,true);c.lineTo(q,q+r);c.arc(q,q,r,PI/2,0,true);c.stroke();})});
+ const framed=(x,y,vw,vh)=>{const p=new T.Mesh(new T.PlaneGeometry(vw,vh),vene(vw,vh));p.position.set(x,y,.0425);a.add(p);[-1,1].forEach(s=>{rod(vw+.012,.008,lite,x,y+s*vh/2,.041,'x');rod(vh,.008,lite,x+s*vw/2,y,.041);});};
+ framed(0,1.09,1.16,.34);[-1,1].forEach(s=>framed(s*.33,.36,.56,.46));
+ /* estante: régua com friso e a partitura aberta, encostada no painel */
+ pc(a,bx(.62,.016,.075),lite,0,.905,.082);rod(.62,.008,lite,0,.913,.118,'x');const sm=scorePages(.2,.27);sm.position.set(0,1.05,.092);sm.rotation.x=-.17;a.add(sm);
  /* tampa do teclado aberta, encostada, e pedais de latão */
  const fb=pc(a,bx(KW,.015,.12),wood,0,KY+.11,-.02);fb.rotation.x=-1.25;
- [-.09,0,.09].forEach(px=>{pc(a,bx(.035,.015,.12),brass,px,.07,.27);});pc(a,bx(.3,.03,.05),dark,0,.05,.22);
+ [-.09,0,.09].forEach(px=>{pc(a,bx(.03,.012,.13),brass,px,.075,.115);const pt=pc(a,new T.CylinderGeometry(.021,.021,.012,16),brass,px,.075,.18);pt.scale.z=1.25;});pc(a,bx(.34,.075,.02),dark,0,.075,.052);
  /* teclas: 52 brancas e 36 pretas */
  const bl=[1,3,6,8,10],ww=KW/52,wk=[],bk=[];let wi=0;for(let m=21;m<=108;m++){const isB=bl.includes(m%12);if(isB)bk.push([m,-KW/2+wi*ww]);else{wk.push([m,-KW/2+(wi+.5)*ww]);wi++;}}
  const wm=new T.InstancedMesh(new T.BoxGeometry(ww*.93,.022,.15),new T.MeshStandardMaterial({color:0xf4efe2,roughness:.28}),wk.length),bm=new T.InstancedMesh(new T.BoxGeometry(ww*.56,.024,.092),new T.MeshStandardMaterial({color:0x14110e,roughness:.22}),bk.length),m4=new T.Matrix4();
@@ -415,7 +435,7 @@ function pianoCam(){const a=PNO.cur;if(!a)return;a.updateMatrixWorld(true);
  const dz=portrait?Math.max(1.75,pianoKeysWidth/(2*keyboardFill*Math.tan(fov*PI/360)*Math.max(.2,cam.aspect))):mobile?Math.max(1.15,1.7/(2*Math.tan(fov*PI/360)*cam.aspect)):.72;
  const ey=portrait?1.36:1.28,eye=a.localToWorld(new T.Vector3(0,ey,.235+dz)),fr=new T.Vector3(0,0,1).transformDirection(a.matrixWorld);
  F.p.set(eye.x,eye.y-1.62,eye.z);F.ys=F.p.y;F.yaw=Math.atan2(fr.x,fr.z);F.pitch=Math.atan2(.76-ey,dz);F.fovT=fov;}
- function pianoEnter(a){if(!a||S.pianoLock)return;if(typeof waitArm==='function')waitArm();PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
+ function pianoEnter(a){if(!a||S.pianoLock)return;sitOff(true);if(typeof waitArm==='function')waitArm();PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
  if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');trkUI();}
 function pianoExit(quiet,keep){if(!S.pianoLock)return;if(!keep)pianoSongStop();PNO.acts.clear();S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
  if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
