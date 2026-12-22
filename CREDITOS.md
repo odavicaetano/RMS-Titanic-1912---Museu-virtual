@@ -260,3 +260,10 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Portas externas (v117): o piso junto às portas repete a madeira do convés do próprio modelo; o fundo escurece porque a sala é outro cenário.
 - Buzina do Renault (v117): som sintetizado no navegador, não gravação.
 - Clique por fora (v117): o ambiente indicado atrás do casco vem da planta aproximada do museu, não de uma planta original.
+- Aposentos do comandante (v118): a ligação pela sala de navegação e pela casa do leme segue https://www.titanicpages.com/officersquarters e o relatório britânico (https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php), que põem a sala de navegação e os aposentos a boreste. Não foi achada porta direta para o corredor dos oficiais, por isso ela não foi criada.
+- Detalhes dos ambientes novos (v118): louça, bagagem, jogos, roupas, ferramentas, mangueiras de incêndio, porta-guarda-chuvas, baús, vasos e demais objetos são reconstrução no estilo da época; não reproduzem um inventário do navio.
+- Cozinha (v118): não foi achada, nas fontes consultadas, a lista das máquinas da cozinha; a batedeira elétrica e o arranjo das mesas são reconstrução.
+- Câmaras frias (v118): câmaras separadas para carnes, leite e manteiga, queijo, flores, frutas e champanhe constam em The Shipbuilder, 1911 (https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html). No museu elas aparecem reunidas numa só sala, por simplificação.
+- Correio (v118): o molho de chaves lembra as chaves encontradas com o funcionário postal Oscar S. Woody (https://www.si.edu/newsdesk/photos/fire-and-ice-keys-titanic-s-post-room-1912). A marca do carimbo é genérica e não copia um carimbo real.
+- Cabine de oficial (v118): janela para o convés, aquecedor, cama, assento, mesa e armário seguem https://www.titanicpages.com/officersquarters; desenho e posição são reconstrução.
+- Movimentos ao toque (v118): são interpretação do museu. A melodia da rabeca e da sanfona é o começo de uma jiga tradicional, sintetizada no navegador; não há registro de que tenha sido tocada a bordo.

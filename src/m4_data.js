@@ -73,7 +73,7 @@ jan1:['s','Salão de jantar da 1ª classe','First-class dining saloon','R',[0,1.
 const ZD=[
 ['z_ponte','BT',62,68.4,-13,13,'t','Ponte de comando e casa do leme','Navegação e governo. Atrás: sala de navegação, sala de cartas e os aposentos do comandante, a boreste.','D','ponte'],
 ['z_oficiais','BT',46,61,-6.5,6.5,'t','Alojamento dos oficiais','Cabines dos oficiais de convés, junto à ponte.','D','oficial'],
-['z_cap','BT',56,61,2,6.5,'t','Aposentos do comandante','Sala de estar, quarto e banheiro do comandante Edward J. Smith, a boreste, logo atrás da casa do leme.','D','capitao'],
+['z_cap','BT',56,61,2,6.5,'t','Aposentos do comandante','Sala de estar, quarto e banheiro do comandante Edward J. Smith, a boreste, logo atrás da casa do leme. A saída é pela sala de navegação, que dá na casa do leme e, dela, na ponte. O corredor dos oficiais ficava do outro lado, a bombordo.','D','capitao'],
 ['z_radio','BT',40,45,-4.5,.5,'t','Sala de rádio Marconi','Estação radiotelegráfica, com sala de operação, sala silenciosa do transmissor e beliche dos operadores.','D','radio'],
 ['z_esc','BT',29,43,-6,6,1,'Grande Escadaria - entrada','Topo da escadaria de vante da 1ª classe, sob a cúpula de vidro.','D','escadaria'],
 ['z_gin','BT',22,28,2.5,7.5,1,'Ginásio','A boreste. Bicicletas ergométricas, remo, “cavalo” e “camelo” elétricos, com um instrutor.','D','ginasio'],

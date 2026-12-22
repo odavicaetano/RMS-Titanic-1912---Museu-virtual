@@ -11,6 +11,8 @@ R.debug.checkShaderErrors=/debug=1/.test(location.search);
    As demais ficam fora do quadro pela camada, sem mexer no estado delas. */
 const LUZ={all:[],pad:[]};
 {const PL=T.PointLight;T.PointLight=class extends PL{constructor(...a){super(...a);LUZ.all.push(this);}};}
+/* pixel fora do alcance de uma luz pontual: a conta do brilho é pulada (o resultado seria zero; a imagem não muda) */
+{const C=T.ShaderChunk,k='lights_fragment_begin',s=C[k],i=s.indexOf('NUM_POINT_LIGHTS > 0'),j=s.indexOf('RE_Direct( directLight',i);if(i>0&&j>0)C[k]=s.slice(0,j)+'if(directLight.visible) '+s.slice(j);}
 const _lzP=new T.Vector3(),_lzL=[];
 function luzFix(){const L=_lzL,N=7;L.length=0;const c=cam.position;
  for(const l of LUZ.all){if(l.userData.pad)continue;let o=l,on=l.intensity>.002;while(on&&o.parent){on=o.visible;o=o.parent;}if(!on||o!==scene){if(l.layers.mask)l.layers.mask=0;l.userData.on=0;continue;}_lzP.setFromMatrixPosition(l.matrixWorld);l.userData.dz=_lzP.distanceTo(c)-(l.distance||1e4)-(l.userData.on?3:0);L.push(l);}
