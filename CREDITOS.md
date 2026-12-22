@@ -244,3 +244,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Naufrágio (v114): no fundo, o mastro de popa aparece caído para trás e as bandeiras não se movem. A posição exata do mastro é reconstrução.
 - Sentar (v114): a altura do olhar sentado é estimada a partir da altura de cada assento.
 - As plantas originais da Harland & Wolff e o livro Titanic: The Ship Magnificent não foram consultados diretamente para a v114.
+- Portas de embarque (v115), convés E: o relatório britânico de 1912 (https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) descreve duas passagens de bordo a bordo que terminavam em portas no casco. A de ré tinha cerca de 9 pés de largura, com bombordo para a 3ª classe, boreste para a 2ª, uma porta entre as partes e a escadaria da 2ª classe; a de vante tinha 9 pés nas pontas e 15 no centro. A Scotland Road e a escadaria da 2ª classe passaram a sair por elas.
+- Portas de embarque (v115), convés D: vestíbulos da 1ª classe nos dois bordos, com portas duplas e grade de ferro forjado, segundo https://en.wikipedia.org/wiki/First-class_facilities_of_the_Titanic (que cita Lynch e Marschall). As paredes dos vestíbulos não foram montadas.
+- Portas de embarque (v115), reconstrução: desenho das folhas, ferragens e grade, sentido de abertura, cores, altura sobre a água, posição exata ao longo do casco, lambris, corrimãos, lâmpadas e lugar das ligações internas. Não foi confirmado qual porta cada classe usou em cada porto.
+- Portas de embarque (v115), fora do museu: as portas de saída do convés C, na altura da entrada de vante (relatório britânico), e as escadas da passagem de vante do convés E, porque esses trechos não existem no cenário.
+- Mar visto pelas portas (v115): calculado no navegador; não reproduz um dia, hora ou estado de mar documentado.
+- As plantas originais da Harland & Wolff e o livro Titanic: The Ship Magnificent não foram consultados diretamente para a v115.

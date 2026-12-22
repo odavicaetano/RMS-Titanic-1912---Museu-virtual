@@ -5,6 +5,19 @@ const cv=$('#c');let R;
 try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}
 catch(e){{const tr=window.TitanicI18n?.tr||((v)=>v);$('#load').innerHTML=tr('WEBGL INDISPONÍVEL')+'<br><br>'+tr('Este navegador não conseguiu iniciar a renderização 3D.');}return;}
 R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.localClippingEnabled=true;
+R.debug.checkShaderErrors=/debug=1/.test(location.search);
+/* LUZES: o número de luzes pontuais entra no código de cada material. Quando ele mudava de sala para sala (ou de zona em zona, a pé), a placa de vídeo recompilava
+   tudo e a tela congelava. Aqui a cena desenha sempre 7 luzes: entram as acesas mais próximas e, se faltar, luzes apagadas completam.
+   As demais ficam fora do quadro pela camada, sem mexer no estado delas. */
+const LUZ={all:[],pad:[]};
+{const PL=T.PointLight;T.PointLight=class extends PL{constructor(...a){super(...a);LUZ.all.push(this);}};}
+const _lzP=new T.Vector3(),_lzL=[];
+function luzFix(){const L=_lzL,N=7;L.length=0;const c=cam.position;
+ for(const l of LUZ.all){if(l.userData.pad)continue;let o=l,on=l.intensity>.002;while(on&&o.parent){on=o.visible;o=o.parent;}if(!on||o!==scene){if(l.layers.mask)l.layers.mask=0;l.userData.on=0;continue;}_lzP.setFromMatrixPosition(l.matrixWorld);l.userData.dz=_lzP.distanceTo(c)-(l.distance||1e4)-(l.userData.on?3:0);L.push(l);}
+ if(L.length>N)L.sort((a,b)=>a.userData.dz-b.userData.dz);
+ for(let i=0;i<L.length;i++){const u=i<N?1:0,l=L[i];l.userData.on=u;if(l.layers.mask!==u)l.layers.mask=u;}
+ while(LUZ.pad.length<N){const l=new T.PointLight(0,0,1);l.userData.pad=1;l.position.set(0,-9e3,0);scene.add(l);LUZ.pad.push(l);}
+ const k=N-Math.min(N,L.length);LUZ.pad.forEach((l,i)=>{const u=i<k?1:0;if(l.layers.mask!==u)l.layers.mask=u;});}
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.5,120000),root=new T.Group(),setsG=new T.Group();scene.add(root,setsG);
 const hemi=new T.HemisphereLight(0xd6e6ff,0x2a3440,.95);scene.add(hemi);
 const sun=new T.DirectionalLight(0xffecd4,1.0);sun.position.set(160,220,180);scene.add(sun);
