@@ -166,10 +166,10 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   const sup=items.find(i=>i.id==='superestrutura');if(sup){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),bx=new T.Box3(V(29.22,GY+.035,8.15),V(30.12,GY+1.885,8.8)),bx2=new T.Box3(V(18.06,GY+.03,2.9),V(30.94,GY+H-.03,8.3));/* bx2: peças do modelo (claraboia, caixilhos) que atravessavam o interior do ginásio */
    CMD.cut={on:{value:1},inv:{value:new T.Matrix4()},mn:{value:bx.min},mx:{value:bx.max},mn2:{value:bx2.min},mx2:{value:bx2.max}};const U=CMD.cut;
    sup.o.traverse(o=>{if(!o.isMesh||!o.geometry)return;const b=new T.Box3().setFromObject(o).applyMatrix4(inv);if(!b.intersectsBox(bx)&&!b.intersectsBox(bx2))return;
-    const m=o.material.clone(),pv=o.material.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);Object.assign(sh.uniforms,{uCutOn:U.on,uCutInv:U.inv,uCutMn:U.mn,uCutMx:U.mx,uCutMn2:U.mn2,uCutMx2:U.mx2});
+    const m=o.material.clone(),pv=o.material.onBeforeCompile,pk=o.material.customProgramCacheKey();m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);Object.assign(sh.uniforms,{uCutOn:U.on,uCutInv:U.inv,uCutMn:U.mn,uCutMx:U.mx,uCutMn2:U.mn2,uCutMx2:U.mx2});
      sh.vertexShader='varying vec3 vCutW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvCutW=(modelMatrix*vec4(transformed,1.)).xyz;');
      sh.fragmentShader='uniform float uCutOn;uniform mat4 uCutInv;uniform vec3 uCutMn,uCutMx,uCutMn2,uCutMx2;varying vec3 vCutW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uCutOn>.5){vec3 cq=(uCutInv*vec4(vCutW,1.)).xyz;if((all(greaterThan(cq,uCutMn))&&all(lessThan(cq,uCutMx)))||(all(greaterThan(cq,uCutMn2))&&all(lessThan(cq,uCutMx2))))discard;}');};
-    m.customProgramCacheKey=()=>'cutGin2';if(o.userData.real===o.material)o.userData.real=m;o.material=m;});}}
+    m.customProgramCacheKey=()=>pk+'cutGin2';if(o.userData.real===o.material)o.userData.real=m;o.material=m;});}}
  regItem(add('interiorComando',rg,{ex:V(0,34.5,0),shell:true,layer:'super'}));
  CMD.lights.forEach(l=>l.visible=false);
 

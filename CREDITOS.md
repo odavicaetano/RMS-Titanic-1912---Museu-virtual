@@ -250,3 +250,4 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Portas de embarque (v115), fora do museu: as portas de saída do convés C, na altura da entrada de vante (relatório britânico), e as escadas da passagem de vante do convés E, porque esses trechos não existem no cenário.
 - Mar visto pelas portas (v115): calculado no navegador; não reproduz um dia, hora ou estado de mar documentado.
 - As plantas originais da Harland & Wolff e o livro Titanic: The Ship Magnificent não foram consultados diretamente para a v115.
+- Portas externas abertas (v116): vistas de fora, mostram um vão escuro em degradê, que não representa nenhum interior documentado. A pé, o ginásio, os refeitórios da proa e a entrada da 3ª classe na popa mostram o interior reconstruído.
