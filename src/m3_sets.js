@@ -23,9 +23,16 @@ const glow=(c,i)=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensi
 /* luminária pendente presa ao forro (haste de latão e cúpula de vidro fosco), no lugar da esfera de luz flutuante;
    a luz continua no mesmo ponto. As cúpulas somem quando a câmera olha de cima de uma sala sem forro */
 const LAMPS=[];let _lampG=null,_lampS=null;
-function lamp(x,y,z,g,i,d){if(!_lampG){_lampG=new T.LatheGeometry([[.025,.06],[.07,.04],[.13,-.03],[.15,-.08],[.12,-.1],[0,-.105]].map(q=>new T.Vector2(q[0],q[1])),20);_lampS=new T.MeshStandardMaterial({color:0xfff5e2,emissive:0xffe2b0,emissiveIntensity:.8,roughness:.45});}
- const f=G();f.position.set(x,y,z);g.add(f);cyl(.007,.007,.52,mBrass,0,.32,0,f,null,6);cyl(.055,.055,.014,mBrass,0,.58,0,f,null,14);cyl(.03,.035,.035,mBrass,0,.07,0,f,null,12);f.add(new T.Mesh(_lampG,_lampS));
- const l=new T.PointLight(0xffcf8e,(i||.7)*.8,d||14,1.5);l.position.set(x,y-.12,z);g.add(l);LAMPS.push(f);}
+function lamp(x,y,z,g,i,d){if(!_lampG){_lampG=new T.LatheGeometry([[.025,.06],[.07,.04],[.13,-.03],[.15,-.08],[.12,-.1],[0,-.105]].map(q=>new T.Vector2(q[0],q[1])),20);_lampS=new T.MeshStandardMaterial({color:0xe9dcc2,emissive:0xffe2b0,emissiveIntensity:.5,roughness:.45});}
+ const f=G();f.position.set(x,y,z);g.add(f);const st=cyl(.007,.007,.52,mBrass,0,.32,0,f,null,6),ro=cyl(.055,.055,.014,mBrass,0,.58,0,f,null,14);cyl(.03,.035,.035,mBrass,0,.07,0,f,null,12);f.add(new T.Mesh(_lampG,_lampS));
+ const l=new T.PointLight(0xffcf8e,(i||.7)*.8,d||14,1.5);l.position.set(x,y-.2,z);g.add(l);f.userData.pend={st,ro,l};LAMPS.push(f);}
+/* depois de montar a sala: a haste vai até o forro de verdade e a cúpula nunca encosta nele nem nas paredes, vaus ou móveis */
+function lampFit(g){const L=LAMPS.filter(f=>f.userData.pend&&f.parent===g);if(!L.length)return;g.updateMatrixWorld(true);const ms=[],rc=new T.Raycaster(),o=V(),d=V();g.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;let p=m;while(p&&p!==g){if(LAMPS.includes(p))return;p=p.parent;}ms.push(m);});
+ const hit=(x,y,z,dx,dy,dz,far)=>{rc.set(g.localToWorld(o.set(x,y,z)),d.set(dx,dy,dz));rc.far=far;const h=rc.intersectObjects(ms,false)[0];return h?h.distance:0;};
+ L.forEach(f=>{const p=f.position,u=f.userData.pend;for(let n=0;n<3;n++){let mx=0,mz=0;for(let k=0;k<8;k++){const a=k*PI/4,c=Math.cos(a),s=Math.sin(a),h=hit(p.x,p.y-.05,p.z,c,0,s,.3);if(h){mx-=c*(.31-h);mz-=s*(.31-h);}}if(!mx&&!mz)break;p.x+=mx;p.z+=mz;}
+  let H=hit(p.x,p.y-.02,p.z,0,1,0,3)-.02;if(H<=0)H=.587;if(H<.22){p.y-=.22-H;H=.22;}u.st.scale.y=(H-.07)/.52;u.st.position.y=(H+.07)/2;u.ro.position.y=H-.007;u.l.position.set(p.x,p.y-.2,p.z);});}
+/* tira os pendentes de um cenário encaixado no navio, que já tem luminárias de teto próprias */
+function lampStrip(g){for(let i=LAMPS.length-1;i>=0;i--){let p=LAMPS[i];while(p&&p!==g)p=p.parent;if(p){LAMPS[i].parent.remove(LAMPS[i]);LAMPS.splice(i,1);}}}
 /* luminária das áreas de serviço: base de latão no teto, bulbo à vista com o filamento aceso, globo de vidro claro e grade de arame.
    Tipo comum a bordo na época; o modelo exato usado no Titanic não foi encontrado */
 let _lcM=null;function lampCage(x,y,z,g,i,d){if(!_lcM){_lcM={gl:new T.MeshStandardMaterial({color:0xf6e6c4,transparent:true,opacity:.28,roughness:.1,depthWrite:false}),bu:new T.MeshStandardMaterial({color:0xffe9c0,emissive:0xffb860,emissiveIntensity:1.15,roughness:.3}),w:M(0x6b5a34,{metalness:.7,roughness:.4})};}
@@ -291,17 +298,15 @@ cabines:{n:'Cabines das três classes',c:[0,1,6],r:24,spawn:[1.6,0,0,PI/2],build
  const c1=part(G(),'cab1');box(2.1,.22,1.55,M(0x6e2f1c),-1.3,.27,-1.2,c1);cabBedding(c1,-2.33,-.27,.38,-1.2,1.5,0xe9e3d2,2);
  [[-2.36,1.3],[-.26,.95]].forEach(([x,hh])=>{[-1,1].forEach(sd=>{cyl(.025,.025,hh,mBrass,x,hh/2,-1.2+sd*.76,c1,null,10);sph(.04,mBrass,x,hh+.02,-1.2+sd*.76,c1);});
   [hh-.06,hh*.55].forEach(y=>cyl(.016,.016,1.52,mBrass,x,y,-1.2,c1,'z',8));for(let i=-3;i<=3;i++)cyl(.01,.01,hh*.45,mBrass,x,hh*.55+hh*.22,-1.2+i*.19,c1,null,6);});
- box(1.8,.45,.7,M(0x6a2a30),1.2,.3,1.7,c1);box(1.8,.5,.14,M(0x6a2a30),1.2,.7,2,c1);cyl(.45,.45,.04,M(0x6e2f1c),.9,.72,.2,c1);cyl(.05,.2,.7,M(0x6e2f1c),.9,.35,.2,c1);
- box(1.2,2,.55,mT(mahT,1,1),-1.6,1,1.8,c1);box(.5,.85,.9,M(0x6e2f1c),2.22,.42,-1.4,c1);box(.55,.04,.95,M(0xe8e4dc),2.22,.87,-1.4,c1);box(.02,.8,.6,M(0xbcd0d8,{metalness:.9,roughness:.1}),2.48,1.6,-1.4,c1);cyl(.18,.14,.1,M(0xffffff),2.2,.94,-1.4,c1);
- box(.5,.4,.2,mBrass,.4,.25,-2,c1);/* cortinas presas dos dois lados da vigia, com varão de latão */[-1,1].forEach(sd=>box(.26,.9,.04,M(0x7a1f28,{roughness:.9}),1.5+sd*.36,1.55,-2.07,c1));cyl(.012,.012,1.1,mBrass,1.5,2.03,-2.06,c1,'x',8);g.add(c1);lamp(2.44,1.9,.4,g,.5,8);lamp(-2.44,1.9,0,g,.5,8);
+ /* sofá, mesa, guarda-roupa, lavatório, aquecedor e cortinas: módulo 3l */g.add(c1);ceilLamp(.1,2.6,.1,g,.75,9);
  /* 2ª classe */
  room(3,2.4,2.6,pineT,linoT,g,0,7);const c2=part(G(),'cab2');[.45,1.35].forEach(y=>{box(2,.12,.82,M(0x6e2f1c),-.45,y,6.15,c2);cabBedding(c2,-1.4,.5,y+.06,6.15,.76,0x7a2c2c,1);});[-1.42,.52].forEach(x=>box(.06,1.7,.82,M(0x6e2f1c),x,.85,6.15,c2));
- box(1.7,.4,.6,M(0x4a3a5a),-.3,.28,7.9,c2);box(.55,1.15,.4,M(0x6e2f1c),1.15,.58,6.1,c2);box(.5,.5,.04,M(0xbcd0d8,{metalness:.9,roughness:.1}),1.15,1.5,5.74,c2);g.add(c2);lamp(0,2.1,7,g,.5,6);
+ g.add(c2);ceilLamp(.15,2.4,7.2,g,.5,6);
  /* 3ª classe - cabine de quatro leitos (havia cabines de 2, 4 e 6 leitos; esta é uma configuração entre várias).
     Dois beliches de ferro em “L”: um na antepara norte (ao longo do comprimento) e outro na antepara oeste, deixando livres a área
     junto às portas (leste, para a sala geral; sul, para o corredor da tripulação) e o centro da cabine. Disposição aproximada. */
  room(2.8,2.3,2.2,pine3T,salm3T,g,0,12.5);
- /* beliches, lavatório, ganchos e malas: módulo 3i */lampCage(.2,2.12,12.6,g,.55,5);},
+ /* beliches, lavatório, ganchos e malas: módulo 3i */lampCage(0,2.285,12.6,g,.55,5);},
  surf:[[-2.3,2.3,-1.9,1.9,0],[-1.3,1.3,5.9,8.1,0],[-.58,1.33,12.24,13.52,0]]},
 jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0,PI/2],build(g){
  const tabs=(list,w,d,col)=>fnTables(list,g,w,d,col);
@@ -313,7 +318,7 @@ jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0
  room(12,2.8,8,oakT,linoT,g,0,13);const t2=[],c2=[];[-2.4,0,2.4].forEach(z=>{t2.push([0,13+z]);for(let x=-4;x<=4;x+=.8){c2.push([x,13+z-.65,-1],[x,13+z+.65,1]);}});tabs(t2,9,.8,0xfaf8f2);chairs(c2,g,0x8a2a2a);box(1.5,1.2,.6,M(0x4a2c12),-5.2,.6,13,g);lamp(0,2.5,13,g,.9,18);
  /* 3ª: esmalte branco, mesas longas, cadeiras de madeira */
  room(12,2.5,8,pine3T,redFlT,g,0,24);const t3=[],c3=[];[-2.5,0,2.5].forEach(z=>{t3.push([0,24+z]);for(let x=-4.4;x<=4.4;x+=.62){c3.push([x,24+z-.55,-1],[x,24+z+.55,1]);}});tabs(t3,9.6,.7,0xcfae7c);chairs(c3,g,0x9a7447);
- [-4,0,4].forEach(x=>lampCage(x,2.3,24,g,.75,11));},
+ [-3.6,0,3.6].forEach(x=>lampCage(x,2.327,24,g,.75,11));},
  surf:[[-6.6,6.6,-4.6,4.6,0],[-5.6,5.6,9.4,16.6,0],[-5.6,5.6,20.4,27.6,0]]}
 };
 Object.keys(SETS).forEach((k,i)=>{SETS[k].O=V(i*140-280,-600,0);});

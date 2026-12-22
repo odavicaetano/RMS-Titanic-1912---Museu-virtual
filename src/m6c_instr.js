@@ -19,7 +19,18 @@ function insInit(){const sup=items.find(i=>i.id==='superestrutura');if(!GL||!sup
   c.beginPath();c.arc(0,0,7,0,7);c.fillStyle='#b08a3c';c.fill();}),mat=new T.MeshStandardMaterial({map:tx,roughness:.55,metalness:0,color:0xd9cfb8,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.08});
  const n=V(-.5,.866,0).normalize(),up=V(.866,.5,0).normalize(),rt=new T.Vector3().crossVectors(up,n),bas=new T.Matrix4().makeBasis(rt,up,n);
  [[76.313,30.763,.008],[71.509,30.769,.02],[-117.601,27.712,.008]].forEach(q=>{const g=at(q[0]+n.x*.012,q[1]+n.y*.012,q[2]);g.quaternion.setFromRotationMatrix(bas);const c=new T.Mesh(new T.CircleGeometry(.118,40),mat);c.userData.noEdge=true;g.add(c);
-  const l=new T.Mesh(new T.PlaneGeometry(.006,.026),new T.MeshBasicMaterial({color:0xa3231b}));l.position.set(0,.112,.003);l.userData.noEdge=true;g.add(l);INS.card.push(c);});}
+  const l=new T.Mesh(new T.PlaneGeometry(.006,.026),new T.MeshBasicMaterial({color:0xa3231b}));l.position.set(0,.112,.003);l.userData.noEdge=true;g.add(l);INS.card.push(c);insDome(g);});}
+/* domo de latão dourado sobre a rosa, com a janela de leitura voltada para o timoneiro: a rosa continua girando e o toque funciona por cima dele.
+   Referencial local: +z é o eixo do capitel inclinado e -y o lado do timoneiro */
+let _insD=null;function insDome(g){if(!_insD){const w=V(0,-Math.sin(.42),Math.cos(.42)),e1=V(0,-Math.cos(.42),-Math.sin(.42)),e2=V(1,0,0),A=.62,nu=48,nt=12,P=[],I=[],S3=V(.138,.174,.16),rim=[],dir=(t,u)=>w.clone().multiplyScalar(Math.cos(t)).addScaledVector(e1,Math.sin(t)*Math.cos(u)).addScaledVector(e2,Math.sin(t)*Math.sin(u)).multiply(S3);
+  for(let i=0;i<=nu;i++){const u=i/nu*PI*2,te=Math.max(A+.01,Math.atan2(w.z,-e1.z*Math.cos(u)));rim.push(dir(A,u).multiplyScalar(1.004));for(let j=0;j<=nt;j++){const p=dir(A+(te-A)*j/nt,u);P.push(p.x,p.y,Math.max(0,p.z));}}
+  for(let i=0;i<nu;i++)for(let j=0;j<nt;j++){const a=i*(nt+1)+j,b=a+nt+1;I.push(a,a+1,b,b,a+1,b+1);}const d=new T.BufferGeometry();d.setAttribute('position',new T.Float32BufferAttribute(P,3));d.setIndex(I);d.computeVertexNormals();
+  const el=[];for(let i=0;i<48;i++){const a=i/48*PI*2;el.push(V(Math.cos(a)*S3.x,Math.sin(a)*S3.y,-.01));}rim.pop();
+  const br=new T.MeshStandardMaterial({color:0xd29a1e,metalness:.3,roughness:.34,side:DS}),dk=new T.MeshStandardMaterial({color:0x9a7222,metalness:.45,roughness:.35});[br,dk].forEach(m=>{m.clippingPlanes=CLIP;});
+  _insD=[[d,br],[new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),64,.0065,6,true),dk],[new T.TubeGeometry(new T.CatmullRomCurve3(el,true),64,.015,8,true),br]];}
+ _insD.forEach(q=>{const m=new T.Mesh(q[0],q[1]);m.position.y=.026;m.userData.noEdge=true;g.add(m);});}
+/* toque no domo da bússola: distância até ele ao longo do raio, ou 0. O domo é montado depois da lista de peças tocáveis do navio */
+function insDomeAt(r){if(S.walk!=='ponte')return 0;let b=0;const p=V();INS.card.forEach(c=>{c.getWorldPosition(p);const d=p.distanceTo(r.origin);if(d<4&&r.distanceSqToPoint(p)<.028&&(!b||d<b))b=d;});return b;}
 /* qual instrumento foi tocado, pelo ponto no referencial do navio */
 function insPick(p){if(S.walk!=='ponte')return null;/* entre os raios da roda também vale: o toque atravessa o vão e acertaria o convés atrás */{const c=root.worldToLocal(cam.position.clone());for(const w of [[75.711,30.42,.01],[70.91,30.425,.02],[-118.2,27.37,.01]]){const k=(w[0]-c.x)/(p.x-c.x);if(!(k>0&&k<=1.001)||Math.abs(w[0]-c.x)>3)continue;const y=c.y+(p.y-c.y)*k,z=c.z+(p.z-c.z)*k;if(Math.hypot(y-w[1],z-w[2])<.6){p.z=z;return 'helm';}}}const x=p.x,y=p.y,z=p.z,az=Math.abs(z);
  if(x<-116.9&&x>-119.1&&y>26.5&&y<28.4){if(az<.72)return x<-117.95?'helm':'comp';if(az>1.1&&az<2.1)return z>0?'dock':'tele';}

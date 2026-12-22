@@ -24,7 +24,7 @@ const cmdClock=ctex(256,256,(c,w,h)=>{c.fillStyle='#f6f1e3';c.beginPath();c.arc(
  bookT.image=cv;bookT.needsUpdate=true;}
 /* luminária de teto (globo fosco preso ao forro): sem esfera flutuando; some quando a câmera está acima da sala sem forro */
 function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(.09,.09,.018,mBrass,0,-.009,0,f,null,18);cyl(.012,.012,.12,mBrass,0,-.07,0,f,null,8);
- const sh=new T.Mesh(new T.LatheGeometry([[.03,0],[.1,-.03],[.15,-.1],[.155,-.13],[.12,-.155],[0,-.16]].map(q=>new T.Vector2(q[0],q[1])),20),new T.MeshStandardMaterial({color:0xfff6e4,emissive:0xffe6b8,emissiveIntensity:.85,roughness:.4,transparent:true,opacity:.96}));sh.position.y=-.12;f.add(sh);
+ const sh=new T.Mesh(new T.LatheGeometry([[.03,0],[.1,-.03],[.15,-.1],[.155,-.13],[.12,-.155],[0,-.16]].map(q=>new T.Vector2(q[0],q[1])),20),ceilLamp.m||(ceilLamp.m=new T.MeshStandardMaterial({color:0xe9dcc2,emissive:0xffe6b8,emissiveIntensity:.5,roughness:.4})));sh.position.y=-.12;f.add(sh);
  const l=new T.PointLight(0xffdcae,i||.9,d||8,1.6);l.position.set(x,yc-.35,z);g.add(l);LAMPS.push(f);return l;}
 
 (function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrutura');if(!sup||!WALK.ponte)return;root.updateMatrixWorld(true);
@@ -117,11 +117,11 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
    const br=G();br.position.set(67.6,1.4,3.43);f.add(br);box(.12,.9,.04,mT2,0,0,.02,br);const bd=new T.Mesh(new T.CircleGeometry(.09,24),new T.MeshStandardMaterial({map:cmdClock,roughness:.3}));bd.position.set(0,.3,.045);br.add(bd);cyl(.012,.012,.55,M(0xd9d4c4,{roughness:.2}),0,-.12,.045,br,null,8);
    const cr=G();cr.position.set(68.55,0,5.0);f.add(cr);box(.7,.8,1.2,mT2,0,.4,0,cr);for(let i=0;i<6;i++)box(.68,.012,1.18,mSk,0,.1+i*.12,0,cr);}
  });
- {const C=SETS.capitao,old=C.doors;C.doors=[];const cg=G();try{C.build(cg);}finally{C.doors=old;}
+ {const C=SETS.capitao,old=C.doors;C.doors=[];const cg=G();try{C.build(cg);}finally{C.doors=old;}lampStrip(cg);
   /* sem portas de cenário (a passagem é a porta real), sem a parede de vante (a da sala de navegação faz esse papel) e sem luzes próprias */
   const kill=[];cg.traverse(o=>{if(o.userData&&o.userData.door)kill.push(o);if(o.isLight)kill.push(o);if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.x+4)<.05&&Math.abs(o.rotation.y-PI/2)<.01)kill.push(o);});
-  kill.forEach(o=>o.parent&&o.parent.remove(o));/* a estante que ficava junto à antiga porta de cenário tamparia a passagem: vai para a parede oposta */cg.children.forEach(o=>{if(Math.abs(o.position.x+3.8)<.2&&Math.abs(o.position.z+.3)<.35){o.position.x=3.62;o.position.z=.9;o.rotation.y+=PI;}});const k=(YC-Y0)/2.6;cg.scale.set(1,k,1);cg.rotation.y=PI;cg.position.set(60.4,Y0,4.75);rg.add(cg);
-  CMD.lights.push(ceilLamp(62.2,YC-.01,4.75,rg,.6,6),ceilLamp(57.8,YC-.01,4.75,rg,.5,6));}
+  kill.forEach(o=>o.parent&&o.parent.remove(o));/* a estante que ficava junto à antiga porta de cenário tamparia a passagem: vai para a parede oposta */cg.children.forEach(o=>{if(Math.abs(o.position.x+3.8)<.2&&Math.abs(o.position.z+.3)<.35){o.position.x=3.62;o.position.z=.9;o.rotation.y+=PI;}});/* o convés do modelo desce para a ré: o forro dos aposentos fica logo abaixo dele */const YA=31.912,k=(YA-Y0)/2.6;cg.scale.set(1,k,1);cg.rotation.y=PI;cg.position.set(60.4,Y0,4.75);rg.add(cg);
+  CMD.lights.push(ceilLamp(62.2,YA-.005,4.75,rg,.6,6),ceilLamp(57.8,YA-.005,4.75,rg,.5,6));}
  /* corredor dos oficiais, a bombordo, da sala de cartas até a antepara de ré da casa (x 41,4); portas fechadas das cabines dos oficiais no lado de dentro */
  /* o teto da casa dos oficiais desce para a ré (31,75 m sobre a Marconi): o corredor e a estação ficam abaixo dele */
  const YK=31.66;
@@ -132,7 +132,7 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   [61,55,48.5,43].forEach(x=>CMD.lights.push(ceilLamp(x,YK-.01,-5.3,rg,.45,5)));}
  /* estação Marconi: o cenário existente, girado e encaixado a bombordo da linha de centro (x 41,4–50; z −4,75 a −1,75), na zona da ficha;
     a parede da sala de operação voltada para o corredor ganha o vão da porta e uma porta de dobradiça */
- {const R=SETS.radio,old=R.doors;R.doors=[];const mg=G();try{R.build(mg);}finally{R.doors=old;}const kill=[];
+ {const R=SETS.radio,old=R.doors;R.doors=[];const mg=G();try{R.build(mg);}finally{R.doors=old;}lampStrip(mg);const kill=[];
   mg.traverse(o=>{if(o.userData&&o.userData.door)kill.push(o);if(o.isLight)kill.push(o);if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.x)<.05&&Math.abs(o.position.z-1.5)<.05&&Math.abs(Math.abs(o.rotation.y)-PI)<.01)kill.push(o);});
   kill.forEach(o=>o.parent&&o.parent.remove(o));mg.scale.set(1,(YK-Y0-.02)/2.4,1);mg.rotation.y=PI;mg.position.set(45.8,Y0,-3.25);rg.add(mg);
   const zw=-4.75;slab(44,46.25,Y0,YK,zw-.05,zw,mP);/* sala silenciosa e camarote: as paredes do cenário são planos de uma face só, invisíveis pelo corredor; antepara maciça do lado do corredor */slab(41.4,44,Y0,YK,zw-.05,zw,mP);slab(47.6,50,Y0,YK,zw-.05,zw,mP);slab(47.15,47.6,Y0,YK,zw-.05,zw,mP);slab(46.25,47.15,Y0+2.06,YK,zw-.05,zw,mP);
@@ -148,7 +148,7 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
  /* ginásio: o cenário existente (13 × 5,5 m), a boreste, logo a ré da entrada de boreste da Grande Escadaria (x 18–31; z 2,85–8,35).
     Espelhado para a porta do convés ficar na ponta de vante, junto à entrada da escadaria, como nas descrições do navio.
     A porta de ligação com o vestíbulo da escadaria fica fechada (a escadaria continua sendo um cenário à parte). */
- {const GY=28.87,sy=(31.72-GY)/2.9,R=SETS.ginasio,mg=G(),od=R.doors;DOOR_PLAIN=true;try{R.build(mg);}finally{DOOR_PLAIN=false;R.doors=od;}mg.updateMatrixWorld(true);const kill=[],wv=new T.Vector3();let ow=null;
+ {const GY=28.87,sy=(31.72-GY)/2.9,R=SETS.ginasio,mg=G(),od=R.doors;DOOR_PLAIN=true;try{R.build(mg);}finally{DOOR_PLAIN=false;R.doors=od;}lampStrip(mg);mg.updateMatrixWorld(true);const kill=[],wv=new T.Vector3();let ow=null;
   mg.traverse(o=>{if(o.isLight)kill.push(o);else if(o.userData&&o.userData.door){if(o.getWorldPosition(wv).x<-6)delete o.userData.door;else kill.push(o);}
    else if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.z-2.75)<.01&&Math.abs(Math.abs(o.rotation.y)-PI)<.01&&o.geometry.parameters.width>12)ow=o;});
   kill.forEach(o=>o.parent&&o.parent.remove(o));const wm=ow.material;ow.parent.remove(ow);
@@ -161,7 +161,7 @@ function ceilLamp(x,yc,z,g,i,d){const f=G();f.position.set(x,yc,z);g.add(f);cyl(
   /* soleira de teca e guarnições pintadas por toda a espessura da antepara, até a face externa do modelo */
   slab(29.22,30.12,28.84,GY+.004,zw-.03,8.79,mP);/* soleira rente ao piso, sem degrau */slab(29.17,29.22,GY,GY+1.93,zx,8.74,mJb);slab(30.12,30.17,GY,GY+1.93,zx,8.74,mJb);slab(29.17,30.17,GY+1.92,GY+1.98,zx,8.74,mJb);
   /* a folha e o quadro externo são os mesmos das outras entradas do convés dos Botes (m6b_acessos.js) */{const Wp=WALK.ponte;Wp.spots=Wp.spots||{};Wp.spots.ginasio=[[29.2,28.925,5.6],PI/2];}
-  CMD.lights.push(ceilLamp(27.5,GY+H-.01,5.6,rg,.6,7),ceilLamp(21.5,GY+H-.01,5.6,rg,.6,7));
+  CMD.lights.push(ceilLamp(27.75,GY+H-.01,5.5,rg,.6,7),ceilLamp(21.25,GY+H-.01,5.5,rg,.6,7));
   /* vão da porta na antepara externa do modelo: o trecho da parede dentro desta caixa não é desenhado (desligado no explodido) */
   const sup=items.find(i=>i.id==='superestrutura');if(sup){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),bx=new T.Box3(V(29.22,GY+.035,8.15),V(30.12,GY+1.94,8.8)),bx2=new T.Box3(V(18.06,GY+.03,2.9),V(30.94,GY+H-.03,8.3));/* bx2: peças do modelo (claraboia, caixilhos) que atravessavam o interior do ginásio */
    CMD.cut={on:{value:1},inv:{value:new T.Matrix4()},mn:{value:bx.min},mx:{value:bx.max},mn2:{value:bx2.min},mx2:{value:bx2.max}};const U=CMD.cut;

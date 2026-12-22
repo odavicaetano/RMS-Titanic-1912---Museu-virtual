@@ -205,3 +205,7 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Querubim (v108): o texto sobre a peça recuperada em 1987 segue titanicclock.com/the-titanic-cherub e en.wikipedia.org/wiki/Grand_Staircase_of_the_Titanic. Fotografia do Olympic por William H. Rau, domínio público, Wikimedia Commons.
 - Elevador (v108): cabine de madeira e grade de latão são reconstrução; a duração da viagem é abreviada.
 - As plantas da Harland & Wolff e o livro Titanic: The Ship Magnificent não foram consultados diretamente para a v108.
+- Luminárias (v109): os dois pendentes da cabine de 1ª classe, que ficavam dentro das paredes, viraram uma luminária de teto; ginásio, aposentos do comandante e estação Marconi perderam as cúpulas repetidas. As hastes chegam ao forro e as cúpulas mantêm folga de paredes, vaus e móveis. Modelos, quantidade e lugar das luminárias são reconstrução.
+- Acabamento dos quartos e salões (v109): cortinas, rodapés, cornijas, molduras de janela, nervuras do forro, guarda-roupas, lavatórios, aquecedor, edredom, escadinha do beliche, objetos da escrivaninha e raquetes da quadra são reconstrução no estilo da época. Tecidos, cores, medidas e posições não foram confirmados em planta ou fotografia do Titanic.
+- Bússolas (v109): as bitáculas da ponte, da casa do leme e da ponte de atracação voltaram a ter o domo dourado, com uma abertura para ler a rosa. O formato do domo e da abertura é reconstrução.
+- As plantas da Harland & Wolff e o livro Titanic: The Ship Magnificent não foram consultados diretamente para a v109.

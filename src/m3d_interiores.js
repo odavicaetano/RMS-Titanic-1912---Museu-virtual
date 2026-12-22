@@ -319,7 +319,7 @@ enrich('jantar',(g,s)=>addDoor(g,s,-7,0,2.5,1,0,'recepcao'));
 enrich('lounge',(g,s)=>{const br=M(0xb8924a,{metalness:.8,roughness:.35}),bulb=glow(0xfff1c8,1.2),h=3.7;
  const ch=G();ch.position.set(0,h,0);cyl(.012,.012,.5,br,0,-.25,0,ch);lathe([[.0,0],[.18,-.05],[.26,-.25],[.2,-.45],[.08,-.55],[0,-.6]],br,0,-.5,0,ch,16);
  for(let k=0;k<2;k++){const R=.55-k*.22,n=12-k*4,y=-.85+k*.2;const ring=new T.Mesh(new T.TorusGeometry(R,.015,6,40),br);ring.rotation.x=PI/2;ring.position.y=y;ch.add(ring);for(let i=0;i<n;i++){const a=i/n*PI*2;sph(.045,bulb,R*Math.cos(a),y+.06,R*Math.sin(a),ch);}}
- const pl=new T.PointLight(0xffe7b8,.3,9);pl.position.y=-1.1;ch.add(pl);g.add(ch);
+ const pl=new T.PointLight(0xffe0b0,1,26,1.5);pl.position.y=-1.4;ch.add(pl);g.add(ch);
  const st=G();st.position.set(-8.72,1.35,0);st.rotation.y=PI/2;const bz=M(0x6f5a3a,{metalness:.7,roughness:.4});
  cyl(.09,.1,.06,M(0x3a2a1c),0,.03,0,st,null,12);lathe([[0,0],[.07,0],[.09,.18],[.06,.32],[.05,.4],[0,.42]],bz,0,.06,0,st,12);sph(.04,bz,0,.52,0,st);cyl(.012,.012,.22,bz,.06,.38,.02,st).rotation.z=-.6;g.add(st);});
 /* ---- sala de leitura e escrita (convés A, estilo georgiano, branca): tinteiros, mata-borrões e papel de carta nas escrivaninhas ---- */
@@ -336,15 +336,9 @@ enrich('cabines',g=>{const lb=(x,y,z,ry,n)=>{for(let i=0;i<n;i++){const a=G();a.
  lb(-1.6,2.04,1.8,0,2);port(1.5,1.65,-2.08,0);floorOver(g,2.2,1.4,.6,.3,ctex(128,128,(c,W,H)=>{c.fillStyle='#6a2a30';c.fillRect(0,0,W,H);c.strokeStyle='#c9a24a';c.lineWidth=4;c.strokeRect(8,8,W-16,H-16);}),2.2).position.y=.003;
  pc(g,bx(.07,.1,.02),mBrass,-.35,.95,-2.08);sph(.015,km(0xf4f1e2),-.35,.95,-2.065,g);
  /* 2ª classe: cortinas meio fechadas na frente dos dois leitos, vigia sobre o sofá e coletes no alto */
- const ct=new T.MeshStandardMaterial({map:ctex(64,128,(c,W,H)=>{c.fillStyle='#2f4a6a';c.fillRect(0,0,W,H);for(let x=0;x<W;x+=8){c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,0,3,H);}}),side:DS,roughness:.9});
- [.45,1.35].forEach(y=>{const m=new T.Mesh(new T.PlaneGeometry(.7,.75),ct);m.position.set(-1.05,y+.55,6.58);g.add(m);pc(g,bx(2,.02,.02),mBrass,-.45,y+.93,6.58);});
  port(-.3,1.6,8.28,PI);pc(g,bx(.38,.03,.6),km(0x6e2f1c),-1.3,1.955,7.4);lb(-1.3,2.0,7.4,PI/2,2);
  /* 3ª classe: coletes numa prateleira alta */
  pc(g,bx(.9,.03,.3),km(0xe6e2d6),.9,1.98,11.57);lb(.9,2.03,11.57,0,2);});
-/* ---- biblioteca da 2ª classe (convés C): cortinas de seda presas nas laterais das janelas, com bandô ---- */
-enrich('biblioteca',g=>{const d=9,cm=new T.MeshStandardMaterial({map:ctex(64,128,(c,W,H)=>{c.fillStyle='#7d8a5e';c.fillRect(0,0,W,H);for(let x=0;x<W;x+=10){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,0,3,H);c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x+5,0,3,H);}}),side:DS,roughness:.6});
- [-3.5,0,3.5].forEach(x=>[[d/2-.06,PI],[-d/2+.06,0]].forEach(([z,ry])=>{[-1,1].forEach(sd=>{const m=new T.Mesh(new T.PlaneGeometry(.38,2.1),cm);m.position.set(x+sd*.78,1.72,z);m.rotation.y=ry;g.add(m);});
-  const v=new T.Mesh(new T.PlaneGeometry(1.95,.28),cm);v.position.set(x,2.78,z+(z>0?-.01:.01));v.rotation.y=ry;g.add(v);}));});
 /* ---- sala geral da 3ª classe (convés C, popa): piano de armário, relógio e quadro de avisos ---- */
 enrich('geral3',g=>{const w=11,d=9;
  cyl(.2,.2,.05,km(0x6e2f1c),-w/2+.04,1.95,-2.8,g,'x',20);const f=new T.Mesh(new T.CircleGeometry(.17,24),new T.MeshStandardMaterial({color:0xf3efe2}));f.position.set(-w/2+.075,1.95,-2.8);f.rotation.y=PI/2;g.add(f);
