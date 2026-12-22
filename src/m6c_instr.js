@@ -6,9 +6,9 @@ const INS={card:[],tel:[],dock:0,at:null,k:''};
 /* ordens usuais de telégrafos de atracação; o texto exato do mostrador do Titanic não foi confirmado */
 const DOCK_PT=['Sem ordem','Folgar cabos','Aguentar cabos','Virar cabos','Dar volta aos cabos','Largar cabos'];
 function insMag(){return bearing(shipHeading()-KELVIN.variation);}
-function insInit(){const sup=items.find(i=>i.id==='superestrutura');if(!GL||!sup)return;root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),ms=[];
- sup.o.traverse(m=>{if((m.isMesh||m.isLineSegments)&&m.geometry&&m.geometry.attributes.position&&m.geometry.attributes.position.count<400000)ms.push(m);});
- const at=(x,y,z)=>{const g=G();sup.o.add(g);g.position.copy(sup.o.worldToLocal(root.localToWorld(V(x,y,z))));g.updateMatrixWorld(true);return g;};
+function insInit(){const sup=items.find(i=>i.id==='superestrutura');if(!GL||!sup)return;root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),ms=[],pts=items.filter(i=>i.id==='superestrutura').pop(),gr=x=>(x<-79.6||x>77.2?pts:sup).o;
+ [sup,pts].forEach((q,i)=>{if(i&&q===sup)return;q.o.traverse(m=>{if((m.isMesh||m.isLineSegments)&&m.geometry&&m.geometry.attributes.position&&m.geometry.attributes.position.count<400000)ms.push(m);});});
+ const at=(x,y,z)=>{const g=G(),q=gr(x);q.add(g);g.position.copy(q.worldToLocal(root.localToWorld(V(x,y,z))));g.updateMatrixWorld(true);return g;};
  const cut=(g,bs)=>{let n=0;ms.forEach(m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld));if(!bs.some(q=>b.intersectsBox(q)))return;if(takeComps(m,c=>bs.some(q=>q.containsBox(c.b)),g))n++;});return n;};
  const w=at(-118.2,27.37,.01);if(cut(w,[new T.Box3(V(-118.27,26.75,-.64),V(-118.13,27.99,.66))]))INS.wheel=w;
  [-1,1].forEach(s=>{const g=at(-117.56,27.565,s*1.57),z=(a,b)=>s>0?[a,b]:[-b,-a],a=z(1.33,1.44),b=z(1.69,1.81);if(cut(g,[new T.Box3(V(-117.7,27.5,a[0]),V(-117.42,28,a[1])),new T.Box3(V(-117.7,27.5,b[0]),V(-117.42,28,b[1]))]))INS.tel.push({o:g,s});});

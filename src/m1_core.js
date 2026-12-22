@@ -87,6 +87,7 @@ function loadShip(cb){const ld=$('#load');let done=false;const fin=g=>{if(done)r
  sc.onload=()=>{try{$('#loadT').textContent=window.TitanicI18n?.tr('MONTANDO O NAVIO…')||'MONTANDO O NAVIO…';const s=atob(window.TITANIC_GLB_B64||'');window.TITANIC_GLB_B64=null;const n=s.length,u=new Uint8Array(n);for(let q=0;q<n;q++)u[q]=s.charCodeAt(q);const Ld=new T.GLTFLoader();Ld.setMeshoptDecoder(MeshoptDecoder);
    Ld.parse(u.buffer,'',g=>{rst();setTimeout(()=>fin(g.scene),30);},()=>{rst();fin(null);});}catch(e){rst();fin(null);}};
  setTimeout(()=>fin(null),150000);document.head.appendChild(sc);}
+const EXH=23.6;/* altura a que sobem, no explodido, o convés e as peças das pontas do navio */
 function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sz=b.getSize(new T.Vector3()),s=269.1/sz.x,c=b.getCenter(new T.Vector3());
  w.scale.setScalar(s);w.position.set(-c.x*s,-b.min.y*s,-c.z*s);w.updateMatrixWorld(true);
  const lm=new T.LineBasicMaterial({color:0xe6f2ff,transparent:true,opacity:.9});
@@ -97,7 +98,7 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
    else if(mm.color&&!mm.map){const cc=mm.color,l=(cc.r+cc.g+cc.b)/3;if(Math.abs(cc.r-cc.g)<.04&&Math.abs(cc.g-cc.b)<.04&&l>.1&&l<.45)cc.multiplyScalar(.27);else if(l>.85)cc.multiplyScalar(.9);}}});
  const N=k=>o.getObjectByName('G_'+k),put=(g,k)=>{const n=N(k);if(n){g.updateMatrixWorld(true);g.attach(n);}return g;};
  const mkI=(id,k,pos,opt)=>{const g=G();if(pos)g.position.copy(pos);const it=add(id,g,opt);put(g,k);return it;};
- mkI('casco','hullP',null,{ex:V(0,0,-46),shell:true,layer:'casco'});mkI('casco','hullS',null,{ex:V(0,0,46),shell:true,layer:'casco'});if(N('hdeck'))mkI('casco','hdeck',null,{ex:V(0,17,0),shell:true,layer:'casco'});
+ mkI('casco','hullP',null,{ex:V(0,0,-46),shell:true,layer:'casco'});mkI('casco','hullS',null,{ex:V(0,0,46),shell:true,layer:'casco'});if(N('hdeck'))mkI('casco','hdeck',null,{ex:V(0,EXH,0),shell:true,layer:'casco'});
  /* âncoras: a própria âncora do modelo 3D é recortada do casco (braços, haste e cruz são peças soltas na malha) e passa a ser uma peça móvel;
     a chapa e o anel do escovém continuam no casco. A corrente é a única geometria nova. */
  {GLX.anc=[];root.updateMatrixWorld(true);const rinv=new T.Matrix4().copy(root.matrixWorld).invert(),mA=M(0x1c1d1f,{metalness:.55,roughness:.5}),lk=new T.TorusGeometry(.13,.042,6,12);lk.scale(1,1.6,1);
@@ -165,9 +166,29 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
  bucket.forEach(o=>{const G2=grp[o.g];if(!G2||!o.A.position.length)return;const g2=new T.BufferGeometry();o.names.forEach(nm=>g2.setAttribute(nm,new T.Float32BufferAttribute(o.A[nm],o.sz[nm])));g2.computeBoundingSphere();
   const mm=new T.Mesh(g2,o.mat);mm.name=o.src.name+'_corte';mm.userData.noEdge=true;mm.castShadow=o.src.castShadow;mm.receiveShadow=o.src.receiveShadow;
   new T.Matrix4().copy(rl(G2)).invert().decompose(mm.position,mm.quaternion,mm.scale);G2.add(mm);});
- window.__seams={cortados:nCut,Y:+Y.toFixed(3),Z:+Z.toFixed(3)};}}
+ window.__seams={cortados:nCut,Y:+Y.toFixed(3),Z:+Z.toFixed(3)};
+ /* peças no grupo certo: pedaços de casarias e de telhados tinham ficado presos nas chaminés e na face interna do casco, e os guarda-corpos e
+    guinchos do castelo e do tombadilho subiam longe do próprio convés. Só o índice muda de malha (os vértices são compartilhados), sem custo de memória */
+ {const ge_=G();ge_.name='G_superPontas';add('superestrutura',ge_,{ex:V(0,EXH,0),shell:true,layer:'super'});root.updateMatrixWorld(true);
+  const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3();
+  const compBox=(ix,p,M,n)=>{/* caixa de cada peça solta da malha, por triângulo */const K=new Map(),par=[],id=[],f=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;},vi=i=>{if(id[i]!==undefined)return id[i];v.fromBufferAttribute(p,i).applyMatrix4(M);const q=Math.round(v.x*200)+','+Math.round(v.y*200)+','+Math.round(v.z*200);let w=K.get(q);if(w===undefined){w=par.length;K.set(q,w);par.push(w);}return id[i]=w;},I=(t,j)=>ix?ix[t*3+j]:t*3+j;
+   for(let t=0;t<n;t++){const a=f(vi(I(t,0)));par[f(vi(I(t,1)))]=a;par[f(vi(I(t,2)))]=a;}const B=new Map();for(let t=0;t<n;t++)for(let j=0;j<3;j++){const i=I(t,j),r=f(id[i]);let b=B.get(r);if(!b)B.set(r,b=new T.Box3());b.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(M));}return t=>B.get(f(id[I(t,0)]));};
+  const move=(k,to,test,okM,byC)=>{const src=NR(k);if(!src||!to)return;src.updateMatrixWorld(true);const L=[];src.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&!Array.isArray(m.material)&&(!okM||okM.test(m.material.name||'')))L.push(m);});
+   L.forEach(m=>{const g=m.geometry,p=g.attributes.position,ix=g.index?g.index.array:null,n=(ix?ix.length:p.count)/3,M=rl(m),keep=[],go=[],bb=new T.Box3();
+    if(!g.boundingBox)g.computeBoundingBox();const cb=byC?compBox(ix,p,M,n):null;
+    for(let t=0;t<n;t++){const a=ix?ix[t*3]:t*3,b=ix?ix[t*3+1]:t*3+1,c=ix?ix[t*3+2]:t*3+2;A.fromBufferAttribute(p,a).applyMatrix4(M);B.fromBufferAttribute(p,b).applyMatrix4(M);C.fromBufferAttribute(p,c).applyMatrix4(M);
+     if(cb?test(cb(t)):test(A,B,C)){go.push(a,b,c);[a,b,c].forEach(i=>bb.expandByPoint(v.fromBufferAttribute(p,i)));}else keep.push(a,b,c);}
+    if(!go.length)return;const g2=new T.BufferGeometry();Object.keys(g.attributes).forEach(q=>g2.setAttribute(q,g.attributes[q]));g2.setIndex(go);g2.boundingBox=bb;g2.boundingSphere=bb.getBoundingSphere(new T.Sphere());
+    const o=new T.Mesh(g2,m.material);o.name=m.name;o.userData=Object.assign({},m.userData);o.castShadow=m.castShadow;o.receiveShadow=m.receiveShadow;new T.Matrix4().copy(rl(to)).invert().multiply(M).decompose(o.position,o.quaternion,o.scale);to.add(o);
+    if(keep.length){const g3=new T.BufferGeometry();Object.keys(g.attributes).forEach(q=>g3.setAttribute(q,g.attributes[q]));g3.setIndex(keep);g3.boundingBox=g.boundingBox;g3.computeBoundingSphere();m.geometry=g3;}else m.parent.remove(m);});};
+  GLX.funLimpa=()=>{move('fun3',grp.super,b=>b.max.y<33.2&&b.min.y>31.4&&b.max.x<-13.5,/^material_16$/,true);[1,2,3,4].forEach(i=>move('fun'+i,grp.super,(a,b,c)=>a.y<40&&b.y<40&&c.y<40,/^(edge_color|0134_DimGray)/));};
+  if(grp.hdeck)['hullP','hullS'].forEach(k=>move(k,grp.hdeck,(a,b,c)=>{const y=(a.y+b.y+c.y)/3,x=(a.x+b.x+c.x)/3;return y>19.7&&Math.abs(x)<127&&Math.min(Math.abs(a.z),Math.abs(b.z),Math.abs(c.z))<hb(x,Math.min(y,21))-1;}));
+  if(grp.hdeck)move('hdeck',grp.super,(a,b,c)=>Math.min(a.x,b.x,c.x)>-40&&Math.max(a.x,b.x,c.x)<77);
+  ['hullP','hullS'].forEach(k=>move(k,grp.super,(a,b,c)=>Math.min(a.y,b.y,c.y)>24.02&&Math.min(a.x,b.x,c.x)>-79.6&&Math.max(a.x,b.x,c.x)<77.2));
+  move('super',ge_,b=>(b.min.x<-84&&b.max.x<-70&&b.max.y<27.4)||(b.min.x>71&&b.max.y<26.8&&Math.min(Math.abs(b.min.z),Math.abs(b.max.z))>12.8),/^edge_color/,true);
+  move('super',ge_,(a,b,c)=>Math.min(a.x,b.x,c.x)>77.2||Math.max(a.x,b.x,c.x)<-79.6);}}}
  {const g=G();add('bote',g,{ex:V(0,34.5,0),shell:true,layer:'super'});GLX.boats=[];for(let i=0;i<16;i++){const n=N('boat'+i);if(n){n.traverse(m=>{if(m.isMesh){const c=m.material.clone();c.userData.win=false;if(c.emissive){c.emissive.setRGB(0,0,0);c.emissiveIntensity=1;}m.material=c;}});put(g,'boat'+i);}GLX.boats.push(n||null);}}
- FX=[61,27.5,-6.5,-40.5];[55.3,21,-13,-47].forEach((tx,i)=>{const it=mkI(i<3?'chamine':'chamine4','fun'+(i+1),V(FX[i],34.3,0),{ex:V(0,56,0),shell:true,layer:'super'});it.r0=0;funnelTops.push(V(tx,50.6,0));});
+ FX=[61,27.5,-6.5,-40.5];[55.3,21,-13,-47].forEach((tx,i)=>{const it=mkI(i<3?'chamine':'chamine4','fun'+(i+1),V(FX[i],34.3,0),{ex:V(0,56,0),shell:true,layer:'super'});it.r0=0;funnelTops.push(V(tx,50.6,0));});root.updateMatrixWorld(true);if(GLX.funLimpa){GLX.funLimpa();GLX.funLimpa=null;}
  {const g=G(),it=add('mastro',g,{ex:V(0,26,0),shell:true,layer:'super'});it.r0=0;[['mastF',98.9],['mastM',-78.4]].forEach(q=>{const p=G();p.position.set(q[1],24.3,0);g.add(p);put(p,q[0]);});const rg=G();g.add(rg);put(rg,'rig');add('antena',G(),{shell:true,layer:'super'});}
  {const g=G();add('helice',g,{ex:V(-12,-28,0),layer:'ext',clip:false});[['propP',-110.123,3.162,-6.449,-1,1,[.9999,-.0093,-.0143]],['propS',-110.123,3.164,6.464,1,1,[.9999,-.0094,.0142]],['propC',-118.417,3.631,.008,1,2.2,[1,0,0]]].forEach(q=>{const o=G(),p=G();o.position.set(q[1],q[2],q[3]);o.quaternion.setFromUnitVectors(V(1,0,0),V(q[6][0],q[6][1],q[6][2]).normalize());o.add(p);g.add(o);put(p,q[0]);props.push({o:p,s:q[4],k:q[5]});});}
  rudder=G();rudder.position.set(-121.15,0,0);add('leme',rudder,{ex:V(-16,-8,0),layer:'ext',clip:false});put(rudder,'rudder');
@@ -196,10 +217,10 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
    const kn=new T.Mesh(new T.SphereGeometry(.02,10,8),mRp);kn.scale.set(1,1.35,1);kn.position.copy(P[N-1]);bd.add(kn);
    const tk=new T.Mesh(new T.TorusGeometry(.011,.005,6,12),mRp);tk.rotation.x=PI/2;tk.position.y=-.3;cl.add(tk);
    GLX.bellRope={on:true,P:P,O:O,M:Ms,knot:kn,seg:seg};}
-  add('sino',g,{layer:'ext',clip:false});GLX.bell=g;GLX.bellBody=bd;GLX.bellCl=cl;}
+  add('sino',g,{ex:V(0,26,0),layer:'ext',clip:false});GLX.bell=g;GLX.bellBody=bd;GLX.bellCl=cl;}
  /* controle dos apitos (sistema elétrico Willett-Bruce): duas chaves de alavanca na antepara de vante da ponte. Reconstrução aproximada
    a partir de fotos de chaves Willett-Bruce posteriores e das descrições do Olympic: caixa redonda de latão, alavanca com punho preto, posições marcadas */
- {const g=G();add('apito',g,{layer:'ext',clip:false});GLX.wb=[];
+ {const g=G();add('apito',g,{ex:V(0,34.5,0),layer:'ext',clip:false});GLX.wb=[];
   const mBr=M(0xb39a5e,{metalness:.75,roughness:.32}),mBd=M(0x8a7442,{metalness:.7,roughness:.4}),mBk=M(0x111214,{roughness:.35,metalness:.1}),mGl=M(0x6f6f6f,{metalness:.6,roughness:.45});
   const face=(auto)=>ctex(256,256,(c,w,h)=>{const r=c.createRadialGradient(w*.4,h*.35,10,w/2,h/2,w*.55);r.addColorStop(0,'#e8d8a2');r.addColorStop(.6,'#c8b177');r.addColorStop(1,'#9c834a');c.fillStyle=r;c.fillRect(0,0,w,h);
    for(let k=0;k<900;k++){c.fillStyle='rgba(90,70,30,'+(Math.random()*.08).toFixed(3)+')';c.fillRect(Math.random()*w,Math.random()*h,2,1);}
@@ -245,7 +266,7 @@ function deckFlow(){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(
   if(nu)g.setAttribute('uv',new T.BufferAttribute(nu,2));});}
 let _dkT;function deckWood(geo,mat){if(mat!==mWoodD||!GL)return geo;if(_dkT===undefined){_dkT=null;root.traverse(o=>{if(!_dkT&&o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='material_34'&&m.map)_dkT=m;});});if(_dkT){deckFlow();mWoodD.map=_dkT.map;mWoodD.color.copy(_dkT.color);mWoodD.roughness=_dkT.roughness;mWoodD.metalness=_dkT.metalness;mWoodD.needsUpdate=true;}}
  if(_dkT){const p=geo.attributes.position,u=geo.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,.125*p.getZ(i),-.0625*p.getX(i));u.needsUpdate=true;}return geo;}
-{const mk=(id,segs,mat,exy)=>{const g=G();segs.forEach(s=>g.add(new T.Mesh(deckWood(deckGeo(DY[id],s[0],s[1],s[2]),mat),mat)));add(id==='T'?'fundo':'conves',g,{ex:V(0,exy,0),shell:true,layer:'conves',deck:id});};
+{const mk=(id,segs,mat,exy)=>{const g=G();segs.forEach(s=>{const m=new T.Mesh(deckWood(deckGeo(DY[id],s[0],s[1],s[2]),mat),mat);if(GL&&(id==='BT'||(id==='B'&&(s[0]>90||s[1]<-90))))m.userData.exOff=1;/* o modelo já traz este piso: no explodido ele apareceria em dobro */g.add(m);});add(id==='T'?'fundo':'conves',g,{ex:V(0,exy,0),shell:true,layer:'conves',deck:id});};
  mk('T',[[-104,120]],M(0x5d6468,{side:DS}),0);mk('O',[[66,116],[-116,-88]],mDeckS,3);mk('G',[[66,120],[-120,-88]],mDeckS,6);
  mk('F',[[-33,123],[-122,-54],[-54,-33,9]],mDeckS,10);mk('E',[[-126,126]],mDeckS,14);mk('D',[[-128,128]],mDeckS,18);mk('C',[[-131,131]],mWoodD,22);
  mk('B',[[95.5,132.5],[-78,73],[-133.5,-104.5]],mWoodD,27);mk('A',[[-78,73]],mWoodD,32);if(GL)mk('BT',[[-72,66]],mWoodD,37);}

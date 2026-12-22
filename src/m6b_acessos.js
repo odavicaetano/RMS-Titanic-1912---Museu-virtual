@@ -12,12 +12,12 @@
  const BX=[];const cut=(...b)=>BX.push(b);
  const BF=21.66,PF=21.35,BO=[[5.95,6.71],[6.83,7.59]],PO=[[-100.62,-99.86],[-99.74,-98.98]],DH=1.84,oz=(s,a,b)=>s>0?[a,b]:[-b,-a];
  /* entradas do convés dos Botes: parede, centro do vão, normal, sentido da folha a partir da dobradiça */
- const EN=[{k:'esc_b',t:'escadaria',lab:'Entrada da 1ª classe',x:31.97,z:8.36,y:28.95,n:[0,1],d:[-1,0],op:2.7},
-  {k:'esc_e',t:'escadaria',lab:'Entrada da 1ª classe',x:31.2,z:-7.53,y:28.95,n:[-1,0],d:[0,-1],op:2.7},
-  {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:2.93,y:28.63,n:[0,1],d:[-1,0],op:1.6},
-  {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:-2.93,y:28.63,n:[0,-1],d:[-1,0],op:1.6},
+ const EN=[{k:'esc_b',t:'escadaria',lab:'Entrada da 1ª classe',x:31.97,z:8.36,y:28.877,n:[0,1],d:[-1,0],op:2.7},
+  {k:'esc_e',t:'escadaria',lab:'Entrada da 1ª classe',x:31.228,z:-7.53,y:28.864,n:[-1,0],d:[0,-1],op:2.7},
+  {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:2.936,y:28.648,n:[0,1],d:[-1,0],op:1.6},
+  {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:-2.92,y:28.648,n:[0,-1],d:[-1,0],op:1.6},
   /* convés A: porta da entrada de ré para o passeio (planta do convés A); o lugar exato segue a face cega do modelo */
-  {k:'re_b',t:'escRe',lab:'Escadaria de ré',out:'Passeio do convés A',x:-35.9,z:8.27,y:22.92,n:[0,1],d:[-1,0],op:1.6}],EW=.86,EH=1.86,ES=.09;
+  {k:'re_b',t:'escRe',lab:'Escadaria de ré',out:'Passeio do convés A',x:-36.9,z:8.06,y:25.57,n:[0,1],d:[-1,0],op:1.6}],EW=.86,EH=1.86,ES=.03;/* folha rente à parede e quase rente ao convés: só a folga de 3 cm para a água correr, sem degrau e sem moldura saliente */
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});
  EN.forEach(e=>{const w=EW/2+.02,c=e.n[0]?[e.x-.5,e.x+.5,e.z-w,e.z+w]:[e.x-w,e.x+w,e.z-.5,e.z+.5];cut(c[0],c[1],e.y+ES-.02,e.y+ES+EH+.02,c[2],c[3]);});
  const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<10){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
@@ -52,12 +52,17 @@
   const bf=band(b);return join(L,(y,nz,z)=>z*f<-.0149?.9:bf(y));});
  /* quadro de aço com os dois vãos e o montante entre eles, embutido na antepara (sem saliência no piso) */
  const frame=(a,b,dp,bd)=>memo('f'+a+dp+bd,()=>{const S=rr(new T.Shape(),a[0]-.07,-.07,b[1]+.07,DH+.07,.02);[a,b].forEach(q=>S.holes.push(rr(new T.Path(),q[0],0,q[1],DH,.09)));const bf=band(bd);return join([[ext(S,dp,-dp+.015)]],(y,nz)=>nz<-.5?.9:bf(y));});
- const wood=()=>memo('w',()=>{const W=0x1d0b05,D=0x120603,S=rr(new T.Shape(),0,0,EW,EH,.004),cy=EH-.4,r=.17,h=new T.Path();h.absarc(EW/2,cy,r,0,PI*2,true);S.holes.push(h);const L=[[ext(S,.045,-.0225),W],[cg(r,.008,EW/2,cy,0,1),0x5c686c]];
-  [-1,1].forEach(k=>{const t=new T.TorusGeometry(r+.018,.02,6,28);t.translate(EW/2,cy,k*.022);L.push([t,D]);[[.13,.86],[.98,EH-.68]].forEach(q=>{const x0=.12,x1=EW-.12;[[x1-x0,.02,EW/2,q[0]],[x1-x0,.02,EW/2,q[1]],[.02,q[1]-q[0],x0,(q[0]+q[1])/2],[.02,q[1]-q[0],x1,(q[0]+q[1])/2]].forEach(b=>L.push([bg(b[0],b[1],.012,b[2],b[3],k*.026),D]));});});return join(L);});
- const brass=()=>memo('b',()=>{const L=[];[-1,1].forEach(k=>{const s=new T.SphereGeometry(.03,12,9);s.translate(EW-.06,.96,k*.072);L.push([s],[cg(.011,.045,EW-.06,.96,k*.043,1)],[cg(.034,.006,EW-.06,.96,k*.026,1)],[cg(.022,.01,EW-.15,.96,k*.027,1)]);});return join(L);});
+ /* folha de madeira pintada: branca por fora, como todas as faces externas de porta do navio, e de madeira escura por dentro; vigia redonda no terço de cima.
+    A face de fora fica no plano da antepara (z local 0) e os painéis são só linhas finas, sem relevo */
+ const wood=f=>memo('w'+f,()=>{const W=0x1d0b05,D=0x120603,P=0xdedbd2,Q=0x9d9a92,O=()=>{const S=rr(new T.Shape(),0,0,EW,EH,.004),h=new T.Path();h.absarc(EW/2,cy,r,0,PI*2,true);S.holes.push(h);return S;},cy=EH-.4,r=.15,z=a=>-f*a;
+  const L=[[ext(O(),.02,f>0?-.02:0),P],[ext(O(),.025,f>0?-.045:.02),W],[cg(r,.008,EW/2,cy,z(.02),1),0x5c686c]];
+  [[P-0x101010,z(.002)],[D,z(.045)]].forEach(q=>{const t=new T.TorusGeometry(r+.012,.012,6,28);t.translate(EW/2,cy,q[1]);L.push([t,q[0]]);});
+  [[Q,f*.0012,.007],[D,z(.0462),.018]].forEach(c=>[[.13,.86],[.98,EH-.66]].forEach(q=>{const x0=.12,x1=EW-.12,w=c[2];[[x1-x0,w,EW/2,q[0]],[x1-x0,w,EW/2,q[1]],[w,q[1]-q[0],x0,(q[0]+q[1])/2],[w,q[1]-q[0],x1,(q[0]+q[1])/2]].forEach(b=>L.push([bg(b[0],b[1],.002,b[2],b[3],c[1]),c[0]]));}));return join(L);});
+ /* maçaneta de latão com espelho oval alongado */
+ const brass=f=>memo('b'+f,()=>{const L=[];[[f,0],[-f,-f*.045]].forEach(q=>{const k=q[0],o=q[1],s=new T.SphereGeometry(.027,12,9),e=cg(.026,.005,0,0,0,1);e.scale(1,2.3,1);e.translate(EW-.065,.95,o+k*.003);s.translate(EW-.065,.97,o+k*.05);L.push([s],[cg(.01,.045,EW-.065,.97,o+k*.024,1)],[e]);});return join(L);});
  /* porta: hx,hz = dobradiça; d = direção da folha fechada; n = lado de fora. Abre para fora */
  const hang=(kind,x,y,z,d,n,op,w,lab,out,o)=>{const ry=Math.atan2(-d[1],d[0]),sg=Math.sign(d[1]*n[0]-d[0]*n[1]),hp=G(),L=G();hp.position.set(x,y,z);L.rotation.y=ry;hp.add(L);ag.add(hp);
-  (kind==='s'?[[steel(-sg,o.band-y),mS]]:[[wood(),mWd],[brass(),mBr]]).forEach(q=>{const m=new T.Mesh(q[0],q[1]);m.userData.noEdge=true;L.add(m);});
+  (kind==='s'?[[steel(-sg,o.band-y),mS]]:[[wood(-sg),mWd],[brass(-sg),mBr]]).forEach(q=>{const m=new T.Mesh(q[0],q[1]);m.userData.noEdge=true;L.add(m);});
   const e=Object.assign({h:hp,a:0,open:sg*op,c:V(x+d[0]*w/2,y,z+d[1]*w/2),lab,n,lp:lab,lm:out,lat:.9,ext:1,r:1.5},o.x||{});CMD.doors.push(e);return e;};
  const setFrame=(g,m,x,y,z,ry)=>{const f=new T.Mesh(g,m);f.position.set(x,y,z);f.rotation.y=ry;f.userData.noEdge=true;ag.add(f);};
  /* ---- proa: um par de portas de cada bordo na antepara do castelo, por fora da escada (foto do Olympic, 1911); vestíbulo até os refeitórios ---- */
@@ -79,14 +84,14 @@
   PO.forEach(q=>{const r=[q[0]+.12,q[1]-.12,...o(4.1,5.75),({z})=>PF+.05-(PF+.05-A.py)*Math.max(0,Math.min(1,(Math.abs(z)-4.95)/.75))];r.up=1;Wp.surf.push(r);Wc.surf.push([q[0]+.12,q[1]-.12,...o(3.9,4.6),PF+.05]);});
   Wp.surf.push([-100.9,-98.7,...o(1.4,4.2),PF+.05]);});A.py=20.88;
  /* ---- entradas do convés dos Botes: vestíbulos curtos e escuros, porque a sala é outro cenário ---- */
- {const F1=memo('fw',()=>{const S=rr(new T.Shape(),-EW/2-.08,-.08,EW/2+.08,EH+.08,.004);S.holes.push(rr(new T.Path(),-EW/2-.004,-.004,EW/2+.004,EH+.004,.004));return join([[ext(S,.11,-.07)]],()=>.9);});
-  EN.forEach(e=>{const s=e.n[0]+e.n[1],y=e.y+ES,al=e.n[0]?[0,1]:[1,0],at=(a,o)=>[e.x+al[0]*a+e.n[0]*o,e.z+al[1]*a+e.n[1]*o],dg=e.d[0]+e.d[1],h=at(-dg*EW/2,.012);
+ {const F1=memo('fw',()=>{const S=rr(new T.Shape(),-EW/2-.03,-.03,EW/2+.03,EH+.03,.004);S.holes.push(rr(new T.Path(),-EW/2-.006,-.006,EW/2+.006,EH+.006,.004));return join([[ext(S,.07,-.067)]],()=>.9);});
+  EN.forEach(e=>{const s=e.n[0]+e.n[1],y=e.y+ES,al=e.n[0]?[0,1]:[1,0],at=(a,o)=>[e.x+al[0]*a+e.n[0]*o,e.z+al[1]*a+e.n[1]*o],dg=e.d[0]+e.d[1],h=at(-dg*EW/2,.002);
    setFrame(F1,mS,e.x,y,e.z,Math.atan2(e.n[0],e.n[1]));hang('w',h[0],y,h[1],e.d,e.n,e.op,EW,e.lab,e.out||'Convés dos Botes',{});
    {const a=at(-EW/2-.03,-1.6),b=at(EW/2+.03,-.03),m=new T.Mesh(new T.BoxGeometry(Math.abs(b[0]-a[0]),EH+.08,Math.abs(b[1]-a[1])),new T.MeshBasicMaterial({color:0x0b0805,side:T.BackSide}));m.position.set((a[0]+b[0])/2,y+EH/2,(a[1]+b[1])/2);m.userData.noEdge=true;ag.add(m);}
    const a=at(-.31,-1.35),b=at(.31,.9);Wp.surf.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),e.y+.02]);const p=at(0,-1.2);Wp.doors.push({p:[p[0],e.y,p[1]],n:e.n,t:e.t,as:'w:ponte:'+e.k});
    if(!Wp.spots[e.k]){const q=at(0,1.7);Wp.spots[e.k]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}
  /* ginásio: mesmo tipo de porta, dobradiça na borda de vante; aberta, a folha fica rente à antepara transversal */
- setFrame(memo('fw'),mS,29.67,28.89,8.79,0);hang('w',30.1,28.89,8.802,[-1,0],[0,1],1.55,EW,'Ginásio','Convés dos Botes',{x:{lat:1.4}});
+ setFrame(memo('fw'),mS,29.67,28.88,8.36,0);hang('w',30.1,28.88,8.362,[-1,0],[0,1],1.55,EW,'Ginásio','Convés dos Botes',{x:{lat:1.4}});
  /* ---- bases dos guindastes elétricos (popa e poços de convés): o modelo tinha só um retângulo preto pintado no lugar da porta.
     Porta de aço estanque, fechada, do mesmo tipo das outras portas de poço de convés; sem passagem, porque nenhuma planta consultada
     mostra o interior. A posição é a do modelo; o tipo segue guias de modelismo do Titanic (ver CREDITOS.md). ---- */
