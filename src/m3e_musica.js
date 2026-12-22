@@ -37,7 +37,9 @@ function trkArrange(ev,inst){const g=[];for(const e of ev){const last=g[g.length
   }return out;};
  const top=q=>{const m=Math.max(...q.n);return m>=58?m:null;},low=q=>{const m=Math.min(...q.n);return q.n.length>1||m<60?(m<60?m:null):null;},
   mid=q=>{if(q.n.length<3)return null;const s=[...new Set(q.n)].sort((a,b)=>b-a);return s[1];};
- if(inst==='violino')return [['v1',line(top,55,91,70,2400)]];
+ if(inst==='violino'||inst==='rab3')return [['v1',line(top,55,91,70,2400)]];
+ /* sanfona: melodia e baixo; junto do violino, a voz do meio (ou a melodia uma oitava abaixo, se a música for de uma voz só) */
+ if(inst==='sf3'||inst==='duo3'){const lo=['sb',line(low,41,60,180,1500)];if(inst==='sf3')return [['sf',line(top,60,88,70,1800)],lo];const m=line(mid,57,76,170,1600);return [['v1',line(top,55,91,70,2400)],['sf',m.length>12?m:line(q=>{const t=top(q);return t==null?null:t-12;},55,74,170,1200)],lo];}
  if(inst==='violoncelo')return [['vc',line(q=>{const m=top(q);return m==null?null:m-12;},36,72,70,2600)]];
  return [['v1',line(top,55,91,70,2400)],['v2',line(mid,55,79,260,2600)],['vc',line(low,36,62,140,2800)]];}
 /* ---- síntese de cordas (Web Audio, sem amostras). Para soar como um naipe e não como um oscilador:
@@ -87,7 +89,7 @@ async function strSample(inst,m){const key=inst+':'+m;if(STRDECODE.has(key))retu
  return {buf,rms};})();STRDECODE.set(key,promise);
  try{return await promise;}catch(e){STRDECODE.delete(key);throw e;}}
 const STRREADY=new Map();
-async function strPrepare(list){const keys=new Map();for(const e of list){const inst=strInst(e[3]),root=strRoot(inst,e[1]);keys.set(inst+':'+root,[inst,root]);}
+async function strPrepare(list){const keys=new Map();for(const e of list){if(e[3][0]==='s')continue;const inst=strInst(e[3]),root=strRoot(inst,e[1]);keys.set(inst+':'+root,[inst,root]);}
  // Small batches keep decoding from blocking mobile rendering.
  const entries=[...keys.entries()];for(let i=0;i<entries.length;i+=4)await Promise.allSettled(entries.slice(i,i+4).map(async([k,[inst,n]])=>{STRREADY.set(k,await strSample(inst,n));}));}
 function strRoom(dest){if(STRROOM&&STRROOM.dest===dest)return STRROOM.input;
@@ -172,7 +174,7 @@ function trkSound(e,at,tok){
   }
  }else if(!MUS.mute?.has(e[3])){
   const late=Math.max(0,at-MUS.t0-e[0]/1000);
-  strNote(e[3],e[1],at,Math.max(.065,e[2]/1000-late),MUS.bus,e[4]);
+  (e[3][0]==='s'?sfNote:strNote)(e[3],e[1],at,Math.max(.065,e[2]/1000-late),MUS.bus,e[4]);
   if(typeof strPulse==='function')setTimeout(()=>{if(tok===MUS.token)strPulse(e[3]);},delay);
  }
 }
@@ -255,15 +257,15 @@ function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS
 /* volta ao instrumento da faixa em reprodução, sem interromper a música */
 function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.keys(SETS).forEach(k=>{const s=SETS[k];if(s.g&&g&&s.g===g.parent)set=k;});
   const go=()=>{if(g)pianoEnter(g);};if(set&&S.visit!==set){fadeDo(()=>{visit(set);setTimeout(go,60);});}else go();}
- else{const go=()=>{if(typeof strEnter==='function')strEnter();};if(S.visit!=='recepcao'){fadeDo(()=>{visit('recepcao');setTimeout(go,80);});}else go();}}
+ else{const room=FKI[MUS.inst]?'aberto3':'recepcao',go=()=>strEnter();if(S.visit!==room){fadeDo(()=>{visit(room);setTimeout(go,80);});}else go();}}
 /* lista de músicas: repertório anterior a 1912 separado das trilhas do filme de 1997 (interpretações modernas, não música de bordo) */
 function trkMusicError(k){const lang=window.TitanicI18n?.lang||'pt';const msg={sound:{pt:'Ative o som para tocar a música.',en:'Enable sound to play music.',es:'Activa el sonido para reproducir música.',ga:'Cumasaigh an fhuaim chun ceol a sheinm.'},audio:{pt:'O áudio não iniciou. Toque em reproduzir novamente.',en:'Audio could not start. Tap play again.',es:'No se inició el audio. Pulsa reproducir otra vez.',ga:'Níor thosaigh an fhuaim. Brúigh seinn arís.'},score:{pt:'Não foi possível carregar a música. Tente novamente.',en:'Could not load the song. Try again.',es:'No se pudo cargar la música. Inténtalo de nuevo.',ga:'Níorbh fhéidir an ceol a lódáil. Bain triail eile as.'}};const u=PNO.ui;if(!u)return;const hint=u.querySelector('.music-error');if(hint){hint.hidden=false;hint.textContent=msg[k][lang]||msg[k].pt;hint.setAttribute('role','status');}}
 function trkMenuText(k){const lang=window.TitanicI18n?.lang||'pt';const d={history:{pt:'Repertório anterior a 1912',en:'Repertoire before 1912',es:'Repertorio anterior a 1912',ga:'Stór ceoil roimh 1912'},film:{pt:'Filme Titanic (1997) - interpretação moderna',en:'Titanic film (1997) - modern interpretation',es:'Película Titanic (1997) - interpretación moderna',ga:'Scannán Titanic (1997) - léiriú nua-aimseartha'},free:{pt:'Modo livre',en:'Free play',es:'Modo libre',ga:'Mód saor'},choose:{pt:'Escolher música',en:'Choose a song',es:'Elegir música',ga:'Roghnaigh ceol'}};return d[k][lang]||d[k].pt;}
 /* free: “Modo livre” como primeiro item (só nas cordas; não tem ano nem gravação) */
 function trkOptions(sel,free){const lv=sel==='livre',s=PSONGS.find(q=>q.id===sel)||PSONGS[0];
- const o=q=>'<button type="button" class="pl-song-opt'+(q.id===sel?' selected':'')+'" data-pl="pick-song" data-song="'+q.id+'" aria-pressed="'+(q.id===sel?'true':'false')+'"><span>'+q.name+'</span><span class="pl-year">'+q.year+'</span></button>';
+ const o=q=>'<button type="button" class="pl-song-opt'+(q.id===sel?' selected':'')+'" data-pl="pick-song" data-song="'+q.id+'" aria-pressed="'+(q.id===sel?'true':'false')+'"><span>'+q.name+'</span><span class="pl-year">'+(q.yl||q.year)+'</span></button>';
  const g=(key,songs)=>'<div class="pl-song-group"><div class="pl-group-title" data-lang>'+trkMenuText(key)+'</div>'+songs.map(o).join('')+'</div>';
- return '<div class="pl-song-picker"><button type="button" class="pl-song-toggle" data-pl="menu-song" aria-expanded="false" aria-controls="pl-song-list" aria-label="'+trkMenuText('choose')+'"><span class="pl-song-current">'+(lv?trkMenuText('free'):s.name+' ('+s.year+')')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="pl-song-list" class="pl-song-list" hidden>'+(free?'<div class="pl-song-group"><button type="button" class="pl-song-opt pl-free'+(lv?' selected':'')+'" data-pl="pick-song" data-song="livre" aria-pressed="'+lv+'"><span>'+trkMenuText('free')+'</span></button></div>':'')+g('history',PSONGS.filter(q=>q.year<1912).sort((a,b)=>a.year-b.year))+g('film',PSONGS.filter(q=>q.year>=1912))+'</div></div>';}
+ return '<div class="pl-song-picker"><button type="button" class="pl-song-toggle" data-pl="menu-song" aria-expanded="false" aria-controls="pl-song-list" aria-label="'+trkMenuText('choose')+'"><span class="pl-song-current">'+(lv?trkMenuText('free'):s.name+' ('+(s.yl||s.year)+')')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="pl-song-list" class="pl-song-list" hidden>'+(free?'<div class="pl-song-group"><button type="button" class="pl-song-opt pl-free'+(lv?' selected':'')+'" data-pl="pick-song" data-song="livre" aria-pressed="'+lv+'"><span>'+trkMenuText('free')+'</span></button></div>':'')+g('history',PSONGS.filter(q=>q.year<1912&&(!q.folk||STR.folk)).sort((a,b)=>a.year-b.year))+g('film',PSONGS.filter(q=>q.year>=1912))+'</div></div>';}
 function trkMenuOpen(p,open,focus){if(!p)return;const b=p.querySelector('.pl-song-toggle'),list=p.querySelector('.pl-song-list');if(!b||!list)return;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){
  // Uma linha em transformação vira o referencial da lista absoluta. Conclua a transição primeiro.
  const line=p.closest('.music-line');
@@ -394,10 +396,10 @@ function musicButton(action,icon,label){
 }
 /* “Sair e escutar”: o painel some, a câmera e a caminhada ficam livres e a música continua; só aparece com música tocando */
 function musicListen(){return '<button type="button" class="pl-listen" data-pl="listen" hidden>'+plSvg('out')+'<span>Sair e escutar</span></button>';}
-function musicPlayer(kind,sel){const str=kind!=='piano';
+function musicPlayer(kind,sel){const str=kind==='cordas',fk=kind==='folk';
  return '<div class="music-line">'+musicButton('toggle','play','Tocar')+trkOptions(sel,str)+musicButton('exit','x','Sair')+'</div>'+
  '<div class="pl-prog">'+musicButton('stop','stop','Parar')+'<span class="pl-t0"></span><div class="pl-bar"><i></i></div><span class="pl-t1"></span></div>'+
- '<div class="pl-acts">'+(str?arcoBowsRow():'')+musicListen()+'</div>'+(str?arcoRoles():'');
+ '<div class="pl-acts">'+(str?arcoBowsRow():'')+musicListen()+'</div>'+(str?arcoRoles():fk?folkRow():'');
 }
 function musicSide(){return matchMedia('(max-height:660px) and (min-width:620px)').matches;}
 function musicFrame(){
@@ -439,7 +441,7 @@ function musicPanel(kind,sel){
   const free=kind==='cordas'&&sel==='livre';
   u.querySelector('.pl-listen').hidden=!(active&&!free);
   if(play)play.disabled=free;
-  if(kind==='cordas'&&typeof strPanelSync==='function')strPanelSync(u,free);
+  if(kind==='cordas'&&typeof strPanelSync==='function')strPanelSync(u,free);if(kind==='folk')folkSync(u);
   const acts=u.querySelector('.pl-acts');acts.hidden=!Array.from(acts.children).some(c=>!c.hidden);
  }
  trkPlayerProg();musicFrame();

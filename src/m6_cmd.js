@@ -582,7 +582,9 @@ function spirStep(dt){const G_=CMD.fog;if(!G_)return;const tw=S.fp?spirTower():n
 /* lugares apertados do passeio (escadas em espiral, túnel, escada da 3ª classe): a câmera abre o ângulo ao entrar e volta ao normal ao sair */
 function tightHere(){if(S.visit){const s=SETS[S.visit],a=s&&s.surf&&s.surf[0];if(!a)return false;const w=a[1]-a[0],d=a[3]-a[2];return Math.min(w,d)<2.4||w*d<9;}
  if(S.walk!=='caldeiras')return false;const k=CMD.zk;return k==='esc'||k==='tun'||(k==='popa'&&F.p.y<20.4);}
-function tightStep(){const on=S.fp&&S.walk==='caldeiras'&&!S.visit&&!S.gavea&&!S.lad,k=on?tightHere()?2:1:0;if(k!==CMD._tk){if(k&&(CMD._tk||k===2))F.fovT=fpFov('deck');CMD._tk=k;}}
+/* na casa dos oficiais, a lente abre ao entrar num cômodo pequeno e volta ao normal ao sair para o convés ou para a casa do leme */
+function smallStep(){if(!S.fp||S.visit||S.walk!=='ponte'||S.gavea||S.lad){CMD._sm=null;return;}const k=smallHere();if(k!==CMD._sm){F.fovT=fpFov('deck');CMD._sm=k;}}
+function tightStep(){smallStep();const on=S.fp&&S.walk==='caldeiras'&&!S.visit&&!S.gavea&&!S.lad,k=on?tightHere()?2:1:0;if(k!==CMD._tk){if(k&&(CMD._tk||k===2))F.fovT=fpFov('deck');CMD._tk=k;}}
 /* vigia redonda assentada no costado, alinhada à curva do casco, com vista para o mar */
 function cmdPort(p,x,y,s,hw,rimM){const k=(hw(x+.2)-hw(x-.2))/.4,c=G();c.position.set(x,y,s*hw(x));c.rotation.y=Math.atan2(k,-s);c.add(new T.Mesh(new T.TorusGeometry(.19,.03,8,24),rimM));const gl=seaGlass(new T.CircleGeometry(.185,24));gl.position.z=.012;c.add(gl);
  const h=new T.Mesh(new T.CylinderGeometry(.018,.018,.09,8),rimM);h.position.set(-.215,0,.02);c.add(h);const b=new T.Mesh(new T.CylinderGeometry(.014,.014,.07,8),rimM);b.rotation.x=PI/2;b.position.set(.215,0,.03);c.add(b);c.children.forEach(o=>{if(o!==gl)o.position.z+=.018;});p.add(c);}

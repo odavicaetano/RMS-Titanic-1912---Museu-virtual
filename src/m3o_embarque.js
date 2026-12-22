@@ -24,22 +24,26 @@ void main(){vec3 d=normalize(vW-cameraPosition),c;if(d.y>-.0008)c=sky(d);else{
  vec3 hz=mix(vec3(.72,.79,.82),vec3(.028,.040,.064),uN);c=mix(c,hz,1.-exp(-t*.0011));}
  gl_FragColor=vec4(c,1.);}`});
 EMB.uT={value:0};EMB.uN={value:0};EMB.uV={value:0};
+/* medidas: a porta do convés D recuperada do fundo do mar tem 73 1/2 por 56 1/8 polegadas (1,87 x 1,43 m), oito travas de latão e duas janelas com
+   aro de latão (evergreene.com). As folhas somam essa medida; nas portas do convés E ela é usada por analogia. As folhas são parte do costado e
+   levam o preto do casco; por dentro, a cor original não foi confirmada. */
 /* x, y, z: centro do vão no piso; n: normal para dentro; o: largura, altura, profundidade do vão, altura do piso sobre a água (hw), proa em planta (bow), grade (gr) */
-function embDoor(g,s,x,y,z,nx,nz,o){o=Object.assign({w:1.5,h:2.1,p:.7,hw:3,bow:[1,0],gr:0,wc:0xe9e4d6,k:CRW},o||{});const ry=Math.atan2(nx,nz),hw=o.w/2,zs=-o.p;holeWall(g,x,y,z,ry,hw,0,o.h);
- const d=G();d.position.set(x,y,z);d.rotation.y=ry;d.userData.rot=1;g.add(d);const st=0x9a978a,ir=0x1c1c1e,L=[],R={a:0,b:0,want:0,s,x,y,z,n:[nx,nz],lv:[],gl:[]};
+function embDoor(g,s,x,y,z,nx,nz,o){o=Object.assign({w:1.63,h:1.99,p:.7,hw:3,bow:[1,0],gr:0,wc:0xe9e4d6,k:CRW},o||{});const ry=Math.atan2(nx,nz),hw=o.w/2,zs=-o.p;holeWall(g,x,y,z,ry,hw,0,o.h);
+ const d=G();d.position.set(x,y,z);d.rotation.y=ry;d.userData.rot=1;g.add(d);const st=0x3d3e42,ir=0x0f0f10,hc=0x1f2023,hs=0x3e3f44,br=0xb48e48,L=[],R={a:0,b:0,want:0,s,x,y,z,n:[nx,nz],lv:[],gl:[]};
  const tag=m=>{m.userData.heatToggle=()=>embTap(R);return m;};
  /* vão entre o forro da sala e o casco: laterais, teto e soleira de aço */
  [-1,1].forEach(q=>L.push([fnB(.05,o.h+.05,o.p),o.wc,q*(hw+.025),o.h/2,zs/2],[fnB(.1,o.h,.07),st,q*(hw-.05),o.h/2,zs+.03],[fnB(.13,o.h+.06,.045),o.k,q*(hw+.055),(o.h+.06)/2,.018]));
  L.push([fnB(o.w+.1,.05,o.p),o.wc,0,o.h+.02,zs/2],[fnB(o.w,.1,.07),st,0,o.h-.05,zs+.03],[fnB(o.w+.24,.13,.05),o.k,0,o.h+.1,.02],[fnB(o.w,.03,o.p),0x6d6b63,0,-.004,zs/2],[fnB(o.w,.07,.09),st,0,.035,zs+.02]);
  for(let i=0;i<9;i++)L.push([fnB(.02,.006,o.p-.1),0x85837a,-hw+.12+i*(o.w-.24)/8,.014,zs/2]);
- tag(rfAdd(d,L,crM().wd));
+ tag(rfAdd(d,L,p3Mat()));
  /* folhas do casco: chapa com reforços, dobradiças e grampos de aperto na borda */
  const lw=hw-.1,lh=o.h-.12;[-1,1].forEach(q=>{const p=G();p.userData.rot=1;p.position.set(q*(hw-.1),.07,zs+.075);d.add(p);const F=[],X=u=>-q*u;
-  F.push([fnB(lw-.004,lh,.022),o.wc,X(lw/2),lh/2,0]);[.12,.5,.88].forEach(t=>F.push([fnB(lw-.08,.055,.04),st,X(lw/2),lh*t,.03]));F.push([fnB(.05,lh-.08,.035),st,X(lw*.5),lh/2,.028]);
-  [.06,.31,.69,.94].forEach(t=>F.push([fnB(.02,.03,.05),ir,X(lw-.03),lh*t,.03],[fnB(.13,.026,.018),ir,X(lw-.07),lh*t,.058]));[.18,.82].forEach(t=>F.push([fnC(.018,.018,.16,10),ir,0,lh*t,.012],[fnB(.2,.045,.014),ir,X(.1),lh*t,.02]));
-  F.push([fnB(.03,.2,.03),ir,X(lw-.16),lh*.53,.07],[fnB(.03,.03,.05),ir,X(lw-.16),lh*.53+.09,.045],[fnB(.03,.03,.05),ir,X(lw-.16),lh*.53-.09,.045]);
-  for(let i=0;i<11;i++)[.03,lw-.012].forEach(u=>F.push([new T.SphereGeometry(.009,6,4),st,X(u),.06+i*(lh-.12)/10,.012]));
-  tag(rfAdd(p,F,crM().wd));R.lv.push([p,q]);});
+  F.push([fnB(lw-.004,lh,.022),hc,X(lw/2),lh/2,0]);[.12,.5,.88].forEach(t=>F.push([fnB(lw-.08,.055,.04),hs,X(lw/2),lh*t,.03]));/* vedação de borracha na borda; por fora, emendas e rebites do costado */F.push([fnB(.016,lh-.02,.012),0x0a0a0a,X(.012),lh/2,.016],[fnB(.016,lh-.02,.012),0x0a0a0a,X(lw-.012),lh/2,.016],[fnB(lw-.02,.016,.012),0x0a0a0a,X(lw/2),.012,.016],[fnB(lw-.02,.016,.012),0x0a0a0a,X(lw/2),lh-.012,.016]);[.05,lw-.05].forEach(u=>F.push([fnB(.06,lh-.01,.006),hs,X(u),lh/2,-.013]));for(let i=0;i<14;i++)[.035,.065,lw-.065,lw-.035].forEach(u=>F.push([new T.SphereGeometry(.0085,6,4),0x5a5b60,X(u),.06+i*(lh-.12)/13,-.016]));
+  if(o.gr){/* janela de vidro grosso com aro de latão */const wx=X(lw*.5),wy=lh*.7;[-1,1].forEach(k=>{F.push([fnB(.24,.3,.012),0x8fa9b4,wx,wy,k*.014],[fnB(.3,.035,.02),br,wx,wy+.165,k*.018],[fnB(.3,.035,.02),br,wx,wy-.165,k*.018],[fnB(.035,.36,.02),br,wx-.132,wy,k*.018],[fnB(.035,.36,.02),br,wx+.132,wy,k*.018]);for(let i=0;i<4;i++)F.push([new T.SphereGeometry(.007,6,4),0xe0c078,wx+(i%2?.132:-.132),wy+(i<2?.165:-.165),k*.03]);});}else F.push([fnB(.05,lh-.08,.035),hs,X(lw*.5),lh/2,.028]);
+  [.06,.31,.69,.94].forEach(t=>F.push([fnC(.02,.024,.04,12),br,X(lw-.04),lh*t,.036,PI/2],[fnB(.14,.028,.016),br,X(lw-.075),lh*t,.062],[new T.SphereGeometry(.014,8,6),br,X(lw-.145),lh*t,.066]));[.18,.82].forEach(t=>F.push([fnC(.018,.018,.16,10),ir,0,lh*t,.012],[fnB(.2,.045,.014),ir,X(.1),lh*t,.02]));
+  F.push([fnB(.03,.2,.03),br,X(lw-.16),lh*.53,.07],[fnB(.03,.03,.05),ir,X(lw-.16),lh*.53+.09,.045],[fnB(.03,.03,.05),ir,X(lw-.16),lh*.53-.09,.045]);
+  for(let i=0;i<11;i++)[.03,lw-.012].forEach(u=>F.push([new T.SphereGeometry(.009,6,4),0x5a5b60,X(u),.06+i*(lh-.12)/10,.012]));
+  tag(rfAdd(p,F,p3Mat()));R.lv.push([p,q]);});
  /* 1ª classe: grade dupla de ferro forjado do lado da sala */
  if(o.gr)[-1,1].forEach(q=>{const p=G();p.userData.rot=1;p.position.set(q*(hw-.01),.02,-.03);d.add(p);const F=[],w=hw-.02,h=o.h-.05,X=u=>-q*u,c=0x0e0c0a,br=0x7a5a22;
   [[.02,h],[w-.02,h]].forEach(k=>F.push([fnB(.03,h,.03),c,X(k[0]),h/2,0]));[.02,.42,h-.42,h-.02].forEach(yy=>F.push([fnB(w,.03,.03),c,X(w/2),yy,0]));
@@ -81,7 +85,7 @@ SETS.travF.surf.blk=[-1,1].map(q=>[1.17,1.57,q*1.8-.2,q*1.8+.2]);
 ['travE','travF'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-2000,0);DSTY[id]={t:doorPineT,f:0xd8d4c6,m:0};});
 Object.assign(DLBL,{travE:'Passagem de embarque (convés E, ré)',travF:'Passagem de embarque (convés E, vante)'});
 /* 1ª classe: vestíbulos ao lado da escadaria, na sala de recepção (proa em −x) */
-enrich('recepcao',(g,s)=>{s.emb=[];[-1,1].forEach(q=>embDoor(g,s,-7.6,0,q*6,0,-q,{w:1.4,h:2.15,hw:5.4,bow:[-1,0],gr:1}));});
+enrich('recepcao',(g,s)=>{s.emb=[];[-1,1].forEach(q=>embDoor(g,s,-7.6,0,q*6,0,-q,{hw:5.4,bow:[-1,0],gr:1}));});
 /* a escadaria da 2ª classe e a Scotland Road passam a sair pelas passagens transversais, como no relatório */
 enrich('escada2',(g,s)=>{s.doors.forEach(d=>{if(d.t==='tripulacao')embRetag(g,d,'travE');});});
 enrich('tripulacao',(g,s)=>{s.doors.forEach(d=>{if(d.t==='escada2')embRetag(g,d,'travE');else if(d.t==='cabines')embRetag(g,d,'travF');});});

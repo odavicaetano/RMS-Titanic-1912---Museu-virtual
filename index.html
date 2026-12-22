@@ -2981,7 +2981,9 @@ function trkArrange(ev,inst){const g=[];for(const e of ev){const last=g[g.length
   }return out;};
  const top=q=>{const m=Math.max(...q.n);return m>=58?m:null;},low=q=>{const m=Math.min(...q.n);return q.n.length>1||m<60?(m<60?m:null):null;},
   mid=q=>{if(q.n.length<3)return null;const s=[...new Set(q.n)].sort((a,b)=>b-a);return s[1];};
- if(inst==='violino')return [['v1',line(top,55,91,70,2400)]];
+ if(inst==='violino'||inst==='rab3')return [['v1',line(top,55,91,70,2400)]];
+ /* sanfona: melodia e baixo; junto do violino, a voz do meio (ou a melodia uma oitava abaixo, se a música for de uma voz só) */
+ if(inst==='sf3'||inst==='duo3'){const lo=['sb',line(low,41,60,180,1500)];if(inst==='sf3')return [['sf',line(top,60,88,70,1800)],lo];const m=line(mid,57,76,170,1600);return [['v1',line(top,55,91,70,2400)],['sf',m.length>12?m:line(q=>{const t=top(q);return t==null?null:t-12;},55,74,170,1200)],lo];}
  if(inst==='violoncelo')return [['vc',line(q=>{const m=top(q);return m==null?null:m-12;},36,72,70,2600)]];
  return [['v1',line(top,55,91,70,2400)],['v2',line(mid,55,79,260,2600)],['vc',line(low,36,62,140,2800)]];}
 /* ---- síntese de cordas (Web Audio, sem amostras). Para soar como um naipe e não como um oscilador:
@@ -3031,7 +3033,7 @@ async function strSample(inst,m){const key=inst+':'+m;if(STRDECODE.has(key))retu
  return {buf,rms};})();STRDECODE.set(key,promise);
  try{return await promise;}catch(e){STRDECODE.delete(key);throw e;}}
 const STRREADY=new Map();
-async function strPrepare(list){const keys=new Map();for(const e of list){const inst=strInst(e[3]),root=strRoot(inst,e[1]);keys.set(inst+':'+root,[inst,root]);}
+async function strPrepare(list){const keys=new Map();for(const e of list){if(e[3][0]==='s')continue;const inst=strInst(e[3]),root=strRoot(inst,e[1]);keys.set(inst+':'+root,[inst,root]);}
  // Small batches keep decoding from blocking mobile rendering.
  const entries=[...keys.entries()];for(let i=0;i<entries.length;i+=4)await Promise.allSettled(entries.slice(i,i+4).map(async([k,[inst,n]])=>{STRREADY.set(k,await strSample(inst,n));}));}
 function strRoom(dest){if(STRROOM&&STRROOM.dest===dest)return STRROOM.input;
@@ -3116,7 +3118,7 @@ function trkSound(e,at,tok){
   }
  }else if(!MUS.mute?.has(e[3])){
   const late=Math.max(0,at-MUS.t0-e[0]/1000);
-  strNote(e[3],e[1],at,Math.max(.065,e[2]/1000-late),MUS.bus,e[4]);
+  (e[3][0]==='s'?sfNote:strNote)(e[3],e[1],at,Math.max(.065,e[2]/1000-late),MUS.bus,e[4]);
   if(typeof strPulse==='function')setTimeout(()=>{if(tok===MUS.token)strPulse(e[3]);},delay);
  }
 }
@@ -3199,15 +3201,15 @@ function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS
 /* volta ao instrumento da faixa em reprodução, sem interromper a música */
 function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.keys(SETS).forEach(k=>{const s=SETS[k];if(s.g&&g&&s.g===g.parent)set=k;});
   const go=()=>{if(g)pianoEnter(g);};if(set&&S.visit!==set){fadeDo(()=>{visit(set);setTimeout(go,60);});}else go();}
- else{const go=()=>{if(typeof strEnter==='function')strEnter();};if(S.visit!=='recepcao'){fadeDo(()=>{visit('recepcao');setTimeout(go,80);});}else go();}}
+ else{const room=FKI[MUS.inst]?'aberto3':'recepcao',go=()=>strEnter();if(S.visit!==room){fadeDo(()=>{visit(room);setTimeout(go,80);});}else go();}}
 /* lista de músicas: repertório anterior a 1912 separado das trilhas do filme de 1997 (interpretações modernas, não música de bordo) */
 function trkMusicError(k){const lang=window.TitanicI18n?.lang||'pt';const msg={sound:{pt:'Ative o som para tocar a música.',en:'Enable sound to play music.',es:'Activa el sonido para reproducir música.',ga:'Cumasaigh an fhuaim chun ceol a sheinm.'},audio:{pt:'O áudio não iniciou. Toque em reproduzir novamente.',en:'Audio could not start. Tap play again.',es:'No se inició el audio. Pulsa reproducir otra vez.',ga:'Níor thosaigh an fhuaim. Brúigh seinn arís.'},score:{pt:'Não foi possível carregar a música. Tente novamente.',en:'Could not load the song. Try again.',es:'No se pudo cargar la música. Inténtalo de nuevo.',ga:'Níorbh fhéidir an ceol a lódáil. Bain triail eile as.'}};const u=PNO.ui;if(!u)return;const hint=u.querySelector('.music-error');if(hint){hint.hidden=false;hint.textContent=msg[k][lang]||msg[k].pt;hint.setAttribute('role','status');}}
 function trkMenuText(k){const lang=window.TitanicI18n?.lang||'pt';const d={history:{pt:'Repertório anterior a 1912',en:'Repertoire before 1912',es:'Repertorio anterior a 1912',ga:'Stór ceoil roimh 1912'},film:{pt:'Filme Titanic (1997) - interpretação moderna',en:'Titanic film (1997) - modern interpretation',es:'Película Titanic (1997) - interpretación moderna',ga:'Scannán Titanic (1997) - léiriú nua-aimseartha'},free:{pt:'Modo livre',en:'Free play',es:'Modo libre',ga:'Mód saor'},choose:{pt:'Escolher música',en:'Choose a song',es:'Elegir música',ga:'Roghnaigh ceol'}};return d[k][lang]||d[k].pt;}
 /* free: “Modo livre” como primeiro item (só nas cordas; não tem ano nem gravação) */
 function trkOptions(sel,free){const lv=sel==='livre',s=PSONGS.find(q=>q.id===sel)||PSONGS[0];
- const o=q=>'<button type="button" class="pl-song-opt'+(q.id===sel?' selected':'')+'" data-pl="pick-song" data-song="'+q.id+'" aria-pressed="'+(q.id===sel?'true':'false')+'"><span>'+q.name+'</span><span class="pl-year">'+q.year+'</span></button>';
+ const o=q=>'<button type="button" class="pl-song-opt'+(q.id===sel?' selected':'')+'" data-pl="pick-song" data-song="'+q.id+'" aria-pressed="'+(q.id===sel?'true':'false')+'"><span>'+q.name+'</span><span class="pl-year">'+(q.yl||q.year)+'</span></button>';
  const g=(key,songs)=>'<div class="pl-song-group"><div class="pl-group-title" data-lang>'+trkMenuText(key)+'</div>'+songs.map(o).join('')+'</div>';
- return '<div class="pl-song-picker"><button type="button" class="pl-song-toggle" data-pl="menu-song" aria-expanded="false" aria-controls="pl-song-list" aria-label="'+trkMenuText('choose')+'"><span class="pl-song-current">'+(lv?trkMenuText('free'):s.name+' ('+s.year+')')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="pl-song-list" class="pl-song-list" hidden>'+(free?'<div class="pl-song-group"><button type="button" class="pl-song-opt pl-free'+(lv?' selected':'')+'" data-pl="pick-song" data-song="livre" aria-pressed="'+lv+'"><span>'+trkMenuText('free')+'</span></button></div>':'')+g('history',PSONGS.filter(q=>q.year<1912).sort((a,b)=>a.year-b.year))+g('film',PSONGS.filter(q=>q.year>=1912))+'</div></div>';}
+ return '<div class="pl-song-picker"><button type="button" class="pl-song-toggle" data-pl="menu-song" aria-expanded="false" aria-controls="pl-song-list" aria-label="'+trkMenuText('choose')+'"><span class="pl-song-current">'+(lv?trkMenuText('free'):s.name+' ('+(s.yl||s.year)+')')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="pl-song-list" class="pl-song-list" hidden>'+(free?'<div class="pl-song-group"><button type="button" class="pl-song-opt pl-free'+(lv?' selected':'')+'" data-pl="pick-song" data-song="livre" aria-pressed="'+lv+'"><span>'+trkMenuText('free')+'</span></button></div>':'')+g('history',PSONGS.filter(q=>q.year<1912&&(!q.folk||STR.folk)).sort((a,b)=>a.year-b.year))+g('film',PSONGS.filter(q=>q.year>=1912))+'</div></div>';}
 function trkMenuOpen(p,open,focus){if(!p)return;const b=p.querySelector('.pl-song-toggle'),list=p.querySelector('.pl-song-list');if(!b||!list)return;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){
  // Uma linha em transformação vira o referencial da lista absoluta. Conclua a transição primeiro.
  const line=p.closest('.music-line');
@@ -3338,10 +3340,10 @@ function musicButton(action,icon,label){
 }
 /* “Sair e escutar”: o painel some, a câmera e a caminhada ficam livres e a música continua; só aparece com música tocando */
 function musicListen(){return '<button type="button" class="pl-listen" data-pl="listen" hidden>'+plSvg('out')+'<span>Sair e escutar</span></button>';}
-function musicPlayer(kind,sel){const str=kind!=='piano';
+function musicPlayer(kind,sel){const str=kind==='cordas',fk=kind==='folk';
  return '<div class="music-line">'+musicButton('toggle','play','Tocar')+trkOptions(sel,str)+musicButton('exit','x','Sair')+'</div>'+
  '<div class="pl-prog">'+musicButton('stop','stop','Parar')+'<span class="pl-t0"></span><div class="pl-bar"><i></i></div><span class="pl-t1"></span></div>'+
- '<div class="pl-acts">'+(str?arcoBowsRow():'')+musicListen()+'</div>'+(str?arcoRoles():'');
+ '<div class="pl-acts">'+(str?arcoBowsRow():'')+musicListen()+'</div>'+(str?arcoRoles():fk?folkRow():'');
 }
 function musicSide(){return matchMedia('(max-height:660px) and (min-width:620px)').matches;}
 function musicFrame(){
@@ -3383,7 +3385,7 @@ function musicPanel(kind,sel){
   const free=kind==='cordas'&&sel==='livre';
   u.querySelector('.pl-listen').hidden=!(active&&!free);
   if(play)play.disabled=free;
-  if(kind==='cordas'&&typeof strPanelSync==='function')strPanelSync(u,free);
+  if(kind==='cordas'&&typeof strPanelSync==='function')strPanelSync(u,free);if(kind==='folk')folkSync(u);
   const acts=u.querySelector('.pl-acts');acts.hidden=!Array.from(acts.children).some(c=>!c.hidden);
  }
  trkPlayerProg();musicFrame();
@@ -3584,7 +3586,7 @@ function strBuild(g){const root=G();root.userData.cordas='all';
 /* ---- modo das cordas: aproximação suave, interface igual à do piano, sair parando ou continuando a música ---- */
 function strGlide(to,ms){STR.glideTo=to;const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
  const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);else STR.glideTo=null;};step();}
-function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;sitOff(true);if(typeof waitArm==='function')waitArm();if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;
+function strEnter(role){if(S.visit==='aberto3'){folkEnter();return;}if(FKI[MUS.inst]&&!S.strLock&&S.visit==='recepcao')trkStop();if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;sitOff(true);if(typeof waitArm==='function')waitArm();if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;
  /* reabrir o reprodutor com o conjunto tocando recupera a mesma sessão */if(MUS.inst==='cordas'&&MUS.state!=='idle'&&MUS.song)STR.songId=MUS.song;
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();
  if(!S.fp){const s=SETS.recepcao;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
@@ -3600,8 +3602,8 @@ function strEnter(role){if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoE
 function strLens(v){
  const side=musicSide();
  const aspect=Math.max(.3,cam.aspect*(side?.52:1));
- v.radius=Math.min(3.56,Math.max(2.65,1.85/aspect));
- v.fov=Math.min(91,Math.max(side?50:(innerHeight<700?60:55),Math.atan(1.48/(v.radius*aspect))*360/Math.PI));
+ v.radius=Math.min(v.r1||3.56,Math.max(v.r0||2.65,1.85/aspect));
+ v.fov=Math.min(91,Math.max(side?50:(innerHeight<700?60:55),Math.atan((v.hw||1.48)/(v.radius*aspect))*360/Math.PI));
 }
 function strEye(yaw,pitch){
  const v=STR.view,r=v.radius*Math.cos(pitch);
@@ -3628,9 +3630,9 @@ function strResize(){
 }
 /* X: encerra (para a música; os arcos voltam às estantes). keep (“Sair e escutar”): a música segue, o painel some e o visitante
    volta a andar, de onde estava antes de abrir o conjunto, olhando para os instrumentos. */
-function strExit(quiet,keep){if(!S.strLock)return;STR.view=null;STR.glideTo=null;STR.pick=false;if(STR.bow&&typeof arcoExit==='function')arcoExit(false,true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
+function strExit(quiet,keep){if(!S.strLock)return;const fk=STR.folk;if(fk){STR.folk=false;FK.song=STR.songId;STR.songId=STR.songR;}STR.view=null;STR.glideTo=null;STR.pick=false;if(STR.bow&&typeof arcoExit==='function')arcoExit(false,true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
  const p=STR.prev;if(!quiet&&p){
-  if(keep){const s=SETS.recepcao,to=p.fp?p.p.clone():new T.Vector3(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]),c=s.O.clone().add(new T.Vector3(6.31,.79,3.93)),d=c.sub(new T.Vector3(to.x,to.y+1.62,to.z));
+  if(keep){const s=fk?SETS.aberto3:SETS.recepcao,to=p.fp?p.p.clone():new T.Vector3(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]),c=s.O.clone().add(fk?new T.Vector3(-2.55,.86,-2.3):new T.Vector3(6.31,.79,3.93)),d=c.sub(new T.Vector3(to.x,to.y+1.62,to.z));
    S.fp=true;F.fovT=p.fp?p.fov:fpFov('in');applyLook();strGlide({p:to,yaw:Math.atan2(-d.x,-d.z),pitch:Math.max(-.55,Math.min(.25,Math.atan2(d.y,Math.hypot(d.x,d.z))))},950);}
   else{F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}}
  trkUI();}
@@ -3639,11 +3641,11 @@ function strPlaying(){return MUS.state!=='idle'&&MUS.inst!=='piano';}
 function strUI(){
  if(!S.strLock||!PNO.ui)return;
  if(STR.bow){arcoUI();return;}
- musicPanel('cordas',STR.songId);
+ musicPanel(STR.folk?'folk':'cordas',STR.songId);
 }
 /* escolha dos instrumentos (Violino 1, Violino 2, Violoncelo, Trio): aparece depois do toque em “Tocar canções com o arco”; no Modo livre não há Trio */
 function strPanelSync(u,free){const r=u.querySelector('.pl-roles'),b=u.querySelector('[data-pl="bows"]');if(!r||!b)return;r.hidden=!STR.pick;b.setAttribute('aria-expanded',String(!!STR.pick));const t=r.querySelector('[data-ab="trio"]');if(t)t.hidden=free;}
-function strPlay(){if(STR.songId==='livre')return;STR.form='cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;MUS.mute=null;trkPlay(STR.songId,STR.form,{});}
+function strPlay(){if(STR.songId==='livre')return;STR.form=STR.folk?FK.inst:'cordas';const same=MUS.inst===STR.form&&MUS.song===STR.songId;if(same&&MUS.state==='paused'){trkResume();return;}if(same&&MUS.state==='playing')return;MUS.mute=null;trkPlay(STR.songId,STR.form,{});}
 /* toque num instrumento enquanto no modo: escolhe a formação correspondente */
 const _sr=new T.Raycaster(),_sn=new T.Vector2();
 function strTap(){/* toque nos instrumentos com o player aberto: sem efeito (sempre o conjunto) */}
@@ -4700,22 +4702,26 @@ void main(){vec3 d=normalize(vW-cameraPosition),c;if(d.y>-.0008)c=sky(d);else{
  vec3 hz=mix(vec3(.72,.79,.82),vec3(.028,.040,.064),uN);c=mix(c,hz,1.-exp(-t*.0011));}
  gl_FragColor=vec4(c,1.);}`});
 EMB.uT={value:0};EMB.uN={value:0};EMB.uV={value:0};
+/* medidas: a porta do convés D recuperada do fundo do mar tem 73 1/2 por 56 1/8 polegadas (1,87 x 1,43 m), oito travas de latão e duas janelas com
+   aro de latão (evergreene.com). As folhas somam essa medida; nas portas do convés E ela é usada por analogia. As folhas são parte do costado e
+   levam o preto do casco; por dentro, a cor original não foi confirmada. */
 /* x, y, z: centro do vão no piso; n: normal para dentro; o: largura, altura, profundidade do vão, altura do piso sobre a água (hw), proa em planta (bow), grade (gr) */
-function embDoor(g,s,x,y,z,nx,nz,o){o=Object.assign({w:1.5,h:2.1,p:.7,hw:3,bow:[1,0],gr:0,wc:0xe9e4d6,k:CRW},o||{});const ry=Math.atan2(nx,nz),hw=o.w/2,zs=-o.p;holeWall(g,x,y,z,ry,hw,0,o.h);
- const d=G();d.position.set(x,y,z);d.rotation.y=ry;d.userData.rot=1;g.add(d);const st=0x9a978a,ir=0x1c1c1e,L=[],R={a:0,b:0,want:0,s,x,y,z,n:[nx,nz],lv:[],gl:[]};
+function embDoor(g,s,x,y,z,nx,nz,o){o=Object.assign({w:1.63,h:1.99,p:.7,hw:3,bow:[1,0],gr:0,wc:0xe9e4d6,k:CRW},o||{});const ry=Math.atan2(nx,nz),hw=o.w/2,zs=-o.p;holeWall(g,x,y,z,ry,hw,0,o.h);
+ const d=G();d.position.set(x,y,z);d.rotation.y=ry;d.userData.rot=1;g.add(d);const st=0x3d3e42,ir=0x0f0f10,hc=0x1f2023,hs=0x3e3f44,br=0xb48e48,L=[],R={a:0,b:0,want:0,s,x,y,z,n:[nx,nz],lv:[],gl:[]};
  const tag=m=>{m.userData.heatToggle=()=>embTap(R);return m;};
  /* vão entre o forro da sala e o casco: laterais, teto e soleira de aço */
  [-1,1].forEach(q=>L.push([fnB(.05,o.h+.05,o.p),o.wc,q*(hw+.025),o.h/2,zs/2],[fnB(.1,o.h,.07),st,q*(hw-.05),o.h/2,zs+.03],[fnB(.13,o.h+.06,.045),o.k,q*(hw+.055),(o.h+.06)/2,.018]));
  L.push([fnB(o.w+.1,.05,o.p),o.wc,0,o.h+.02,zs/2],[fnB(o.w,.1,.07),st,0,o.h-.05,zs+.03],[fnB(o.w+.24,.13,.05),o.k,0,o.h+.1,.02],[fnB(o.w,.03,o.p),0x6d6b63,0,-.004,zs/2],[fnB(o.w,.07,.09),st,0,.035,zs+.02]);
  for(let i=0;i<9;i++)L.push([fnB(.02,.006,o.p-.1),0x85837a,-hw+.12+i*(o.w-.24)/8,.014,zs/2]);
- tag(rfAdd(d,L,crM().wd));
+ tag(rfAdd(d,L,p3Mat()));
  /* folhas do casco: chapa com reforços, dobradiças e grampos de aperto na borda */
  const lw=hw-.1,lh=o.h-.12;[-1,1].forEach(q=>{const p=G();p.userData.rot=1;p.position.set(q*(hw-.1),.07,zs+.075);d.add(p);const F=[],X=u=>-q*u;
-  F.push([fnB(lw-.004,lh,.022),o.wc,X(lw/2),lh/2,0]);[.12,.5,.88].forEach(t=>F.push([fnB(lw-.08,.055,.04),st,X(lw/2),lh*t,.03]));F.push([fnB(.05,lh-.08,.035),st,X(lw*.5),lh/2,.028]);
-  [.06,.31,.69,.94].forEach(t=>F.push([fnB(.02,.03,.05),ir,X(lw-.03),lh*t,.03],[fnB(.13,.026,.018),ir,X(lw-.07),lh*t,.058]));[.18,.82].forEach(t=>F.push([fnC(.018,.018,.16,10),ir,0,lh*t,.012],[fnB(.2,.045,.014),ir,X(.1),lh*t,.02]));
-  F.push([fnB(.03,.2,.03),ir,X(lw-.16),lh*.53,.07],[fnB(.03,.03,.05),ir,X(lw-.16),lh*.53+.09,.045],[fnB(.03,.03,.05),ir,X(lw-.16),lh*.53-.09,.045]);
-  for(let i=0;i<11;i++)[.03,lw-.012].forEach(u=>F.push([new T.SphereGeometry(.009,6,4),st,X(u),.06+i*(lh-.12)/10,.012]));
-  tag(rfAdd(p,F,crM().wd));R.lv.push([p,q]);});
+  F.push([fnB(lw-.004,lh,.022),hc,X(lw/2),lh/2,0]);[.12,.5,.88].forEach(t=>F.push([fnB(lw-.08,.055,.04),hs,X(lw/2),lh*t,.03]));/* vedação de borracha na borda; por fora, emendas e rebites do costado */F.push([fnB(.016,lh-.02,.012),0x0a0a0a,X(.012),lh/2,.016],[fnB(.016,lh-.02,.012),0x0a0a0a,X(lw-.012),lh/2,.016],[fnB(lw-.02,.016,.012),0x0a0a0a,X(lw/2),.012,.016],[fnB(lw-.02,.016,.012),0x0a0a0a,X(lw/2),lh-.012,.016]);[.05,lw-.05].forEach(u=>F.push([fnB(.06,lh-.01,.006),hs,X(u),lh/2,-.013]));for(let i=0;i<14;i++)[.035,.065,lw-.065,lw-.035].forEach(u=>F.push([new T.SphereGeometry(.0085,6,4),0x5a5b60,X(u),.06+i*(lh-.12)/13,-.016]));
+  if(o.gr){/* janela de vidro grosso com aro de latão */const wx=X(lw*.5),wy=lh*.7;[-1,1].forEach(k=>{F.push([fnB(.24,.3,.012),0x8fa9b4,wx,wy,k*.014],[fnB(.3,.035,.02),br,wx,wy+.165,k*.018],[fnB(.3,.035,.02),br,wx,wy-.165,k*.018],[fnB(.035,.36,.02),br,wx-.132,wy,k*.018],[fnB(.035,.36,.02),br,wx+.132,wy,k*.018]);for(let i=0;i<4;i++)F.push([new T.SphereGeometry(.007,6,4),0xe0c078,wx+(i%2?.132:-.132),wy+(i<2?.165:-.165),k*.03]);});}else F.push([fnB(.05,lh-.08,.035),hs,X(lw*.5),lh/2,.028]);
+  [.06,.31,.69,.94].forEach(t=>F.push([fnC(.02,.024,.04,12),br,X(lw-.04),lh*t,.036,PI/2],[fnB(.14,.028,.016),br,X(lw-.075),lh*t,.062],[new T.SphereGeometry(.014,8,6),br,X(lw-.145),lh*t,.066]));[.18,.82].forEach(t=>F.push([fnC(.018,.018,.16,10),ir,0,lh*t,.012],[fnB(.2,.045,.014),ir,X(.1),lh*t,.02]));
+  F.push([fnB(.03,.2,.03),br,X(lw-.16),lh*.53,.07],[fnB(.03,.03,.05),ir,X(lw-.16),lh*.53+.09,.045],[fnB(.03,.03,.05),ir,X(lw-.16),lh*.53-.09,.045]);
+  for(let i=0;i<11;i++)[.03,lw-.012].forEach(u=>F.push([new T.SphereGeometry(.009,6,4),0x5a5b60,X(u),.06+i*(lh-.12)/10,.012]));
+  tag(rfAdd(p,F,p3Mat()));R.lv.push([p,q]);});
  /* 1ª classe: grade dupla de ferro forjado do lado da sala */
  if(o.gr)[-1,1].forEach(q=>{const p=G();p.userData.rot=1;p.position.set(q*(hw-.01),.02,-.03);d.add(p);const F=[],w=hw-.02,h=o.h-.05,X=u=>-q*u,c=0x0e0c0a,br=0x7a5a22;
   [[.02,h],[w-.02,h]].forEach(k=>F.push([fnB(.03,h,.03),c,X(k[0]),h/2,0]));[.02,.42,h-.42,h-.02].forEach(yy=>F.push([fnB(w,.03,.03),c,X(w/2),yy,0]));
@@ -4757,7 +4763,7 @@ SETS.travF.surf.blk=[-1,1].map(q=>[1.17,1.57,q*1.8-.2,q*1.8+.2]);
 ['travE','travF'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-2000,0);DSTY[id]={t:doorPineT,f:0xd8d4c6,m:0};});
 Object.assign(DLBL,{travE:'Passagem de embarque (convés E, ré)',travF:'Passagem de embarque (convés E, vante)'});
 /* 1ª classe: vestíbulos ao lado da escadaria, na sala de recepção (proa em −x) */
-enrich('recepcao',(g,s)=>{s.emb=[];[-1,1].forEach(q=>embDoor(g,s,-7.6,0,q*6,0,-q,{w:1.4,h:2.15,hw:5.4,bow:[-1,0],gr:1}));});
+enrich('recepcao',(g,s)=>{s.emb=[];[-1,1].forEach(q=>embDoor(g,s,-7.6,0,q*6,0,-q,{hw:5.4,bow:[-1,0],gr:1}));});
 /* a escadaria da 2ª classe e a Scotland Road passam a sair pelas passagens transversais, como no relatório */
 enrich('escada2',(g,s)=>{s.doors.forEach(d=>{if(d.t==='tripulacao')embRetag(g,d,'travE');});});
 enrich('tripulacao',(g,s)=>{s.doors.forEach(d=>{if(d.t==='escada2')embRetag(g,d,'travE');else if(d.t==='cabines')embRetag(g,d,'travF');});});
@@ -4848,12 +4854,10 @@ mkRoom('cozinha','Cozinha da 1ª e da 2ª classes (convés D)',15,2.7,9.5,bhStee
 mkRoom('aberto3','Espaço aberto da 3ª classe (convés D, vante)',15,2.6,12,pine3T,linoT,(g,w,d,h)=>{const L=[],pt=0xe6e2d6;[-1,1].forEach(q=>{[-4.6,0,4.6].forEach(x=>bench(g,x,q*(d/2-.4),3,q<0?0:PI));});[[-2.6,-2.4],[2.6,-2.4]].forEach(p=>bench(g,p[0],p[1],1.9,0));stab(g,5.6,-3.4,1.5,.7,0x9a6a3a);bench(g,5.6,-4.05,1.5,0);
  [-5,0,5].forEach(x=>[-2.9,2.9].forEach(z=>L.push([fnC(.075,.085,h,14),pt,x,h/2,z],[fnC(.13,.15,.05,14),pt,x,.025,z],[fnC(.15,.1,.09,14),pt,x,h-.16,z])));for(let x=-w/2+.6;x<w/2;x+=1.2)L.push([fnB(.1,.14,d),0xe9e6db,x,h-.07,0]);
  [[-d/2+.14,.05,0xe8e4da],[-d/2+.3,.034,0xb98a55],[d/2-.14,.05,0xe8e4da]].forEach(q=>L.push([new T.CylinderGeometry(q[1],q[1],w-.1,10),q[2],0,h-.21,q[0],0,0,PI/2]));
- /* bagagem de mão e instrumentos dos próprios passageiros: rabeca com arco e uma sanfona de botões */
+ /* bagagem de mão; o violino e a sanfona dos passageiros estão em m3r_terceira.js */
  p3Bag(L,6.7,2.2,PI/2,.85,.5,.45,0x5a4028);p3Bag(L,6.72,2.2,PI/2,.6,.36,.2,0x7a5230,.5);p3Bag(L,6.75,3.3,PI/2,.7,.42,.26,0x3d4a3a);p3Bag(L,-6.9,-3.6,PI/2,.66,.4,.24,0x6b4426);
- const y=.47,vx=-2.9,vz=-2.38,vb=0x8a4420;[[.105,-.13],[.085,.05]].forEach(q=>L.push([fnC(q[0],q[0],.036,20),vb,vx+q[1],y+.018,vz]));L.push([fnB(.15,.036,.13),vb,vx-.05,y+.018,vz],[fnB(.27,.02,.028),0x1a120c,vx+.17,y+.045,vz],[fnB(.05,.03,.035),0x3a2113,vx+.33,y+.03,vz],[fnB(.02,.03,.05),0xd9b98a,vx-.07,y+.05,vz]);
- /* sanfona em três peças (caixa, fole, caixa), para o fole poder abrir em m3q_detalhes.js */const sf=(K,x)=>{const o=rfAdd(g,K,p3Mat());o.position.set(x,y,-2.38);o.userData.dtSf=1;},F=[],B=[[fnB(.055,.22,.22),0x3a2113,0,.11,0]];for(let i=0;i<7;i++)F.push([fnB(.018,.2-.012*(i%2),.2-.012*(i%2)),i%2?0x7a1f22:0x2a1a14,.009+i*.02,.1,0]);for(let i=0;i<6;i++)B.push([new T.SphereGeometry(.009,8,6),0xe9e4d6,.035,.05+(i%3)*.05,-.04+((i/3)|0)*.06]);sf([[fnB(.055,.22,.22),0x3a2113,0,.11,0]],-2.24);sf(F,-2.209);sf(B,-2.04);
  rfAdd(g,L,p3Mat());[[-4.6,0],[0,0],[4.6,0]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.85,12));SETS.aberto3.surf.blk=[-5,0,5].flatMap(x=>[-2.9,2.9].map(z=>[x-.22,x+.22,z-.22,z+.22]));},[],'Titanic third class open space');
-enrich('aberto3',(g,s)=>{crPass(g,s,-7.5,0,0,1,0,'travF',{w:1.3,h:2.1,tx:pine3T,fl:linoT,st:-1});rfTrim(g,s,15,2.6,12,{c:0xe6e2d6});});SETS.aberto3.spawn=[-6,0,0,-PI/2];
+enrich('aberto3',(g,s)=>{crPass(g,s,-7.5,0,0,1,0,'travF',{w:1.3,h:2.1,tx:pine3T,fl:linoT,st:-1});});SETS.aberto3.spawn=[-6,0,0,-PI/2];
 /* ---- cabine de oficial (convés dos Botes): cama de mogno com gavetas, sofá, lavatório e escrivaninha ---- */
 mkRoom('oficial','Cabine de oficial (convés dos Botes)',3.4,2.3,2.8,whiteT,linoT,(g,w,d,h)=>{const L=[],m=0x5e2a18;L.push([fnB(.86,.52,1.95),m,-1.25,.26,-.38],[fnPad(.8,.16,1.88,.03),0xf2efe6,-1.25,.6,-.38],[fnPad(.5,.1,.34,.04),0xffffff,-1.25,.72,-1.1],[fnB(.82,.03,1.2),0x24395a,-1.25,.69,.0],[fnB(.03,.34,1.95),m,-.83,.6,-.38],[fnB(.86,.75,.05),m,-1.25,.4,.62]);[-.8,.05].forEach(z=>L.push([fnB(.02,.3,.8),fnDark(m,1.2),-.81,.24,z],[new T.SphereGeometry(.015,8,6),0xc9a24a,-.795,.24,z]));
  /* quepe, sextante na caixa e livros */L.push([fnC(.13,.12,.05,18),0x141821,.52,.83,-1.14],[fnC(.15,.13,.03,18),0x141821,.52,.87,-1.14],[fnB(.16,.012,.1),0x0c0d10,.52,.81,-1.0,.25],[fnB(.26,.14,.26),m,1.05,.861,-1.16],[fnB(.03,.025,.012),0xc9a24a,1.05,.88,-1.025]);
@@ -5128,15 +5132,10 @@ enrich('cozinha',(g,s)=>{const w=15,h=2.7,d=9.5,L=[],wd=0x9a7447,wt=0xe9e6dc,st=
  tqSpot(g,-3.4,1.05,-d/2+.45,5.2,.26,.6,()=>tqSnd(TQS.clink.concat([['t',3300,.2,'sine',.03,.12]])));s.surf.blk.push([X-1.35,X+1.35,Zt-.65,Zt+.65]);
  dtShade(g,s,{w,h,d},[[-.6,-1.7,6.4,1.3],[-.6,1.7,6.4,1.3],[-3.4,-d/2+.5,5.5,.85],[4.2,d/2-.5,4.2,.85],[4.6,-2.9,.8,.8],[X,Zt,2.4,.9],[w/2-.62,-2.1,1.6,1],[-3.5,d/2-.62,.8,.8],[-2.4,d/2-.62,.8,.8],[-1.3,d/2-.62,.8,.8]]);});
 /* ---- espaço aberto da 3ª classe ---- */
-const DT_JIG=[[588,1],[494,.5],[494,.5],[392,.5],[494,.5],[494,.5],[392,.5],[494,.5],[588,.5],[784,.5],[740,.5],[659,.5],[588,.5],[523,.5],[523,.5],[440,.5],[523,.5],[523,.5],[440,.5],[523,.5],[588,.5],[523,.5],[494,.5],[440,.5],[392,1.5]];/* começo de uma jiga tradicional irlandesa, de domínio público */
 enrich('aberto3',(g,s)=>{const w=15,h=2.6,d=12,L=[],y=.781,wd=0x9a6a3a,en=0xdfe3e2;[[-2.4,1.5],[2.5,1.5]].forEach((p,i)=>{const [x,z]=p;stab(g,x,z,2.2,.8,wd);bench(g,x,z-.72,2,0);bench(g,x,z+.72,2,PI);for(let k=0;k<5;k++)L.push([fnC(.04,.038,.085,14),en,x-.85+k*.42,y+.043,z+(k%2?.2:-.22)],[fnC(.035,.035,.004,14),0x3a2010,x-.85+k*.42,y+.082,z+(k%2?.2:-.22)],[fnB(.008,.045,.02),0x2f4a6a,x-.8+k*.42,y+.045,z+(k%2?.2:-.22)],[fnC(.0405,.0405,.006,14),0x2f4a6a,x-.85+k*.42,y+.084,z+(k%2?.2:-.22)]);
   if(i)L.push([fnPad(.17,.1,.3,.04),0xa8662c,x,y+.05,z],[fnB(.3,.014,.2),0x8a6238,x,y+.007,z],[fnB(.2,.004,.024),0xc3c8ca,x+.05,y+.018,z+.13,0,.2]);else for(let k=0;k<9;k++)L.push([fnB(.058,.0016,.088),k%4?0xf4f1e6:0x2f4a6a,x-.15+(k%5)*.085,y+.003+k*.0012,z-.04+((k/5)|0)*.11,0,(k%3-1)*.25]);s.surf.blk.push([x-1.15,x+1.15,z-.5,z+.5]);});
  /* trouxas, cesto, baú e casaco nos ganchos */p3Bag(L,-6.85,3.3,PI/2,.9,.5,.5,0x4a3a2a);L.push([fnPad(.46,.34,.4,.1),0x7a6a8a,-6.85,.67,3.3],[new T.IcosahedronGeometry(.06,1),0x6a5a7a,-6.85,.86,3.3],[fnC(.24,.19,.26,18),0xb08a52,-6.7,.13,4.4],[new T.TorusGeometry(.2,.012,6,18,PI),0xb08a52,-6.7,.26,4.4],[fnPad(.36,.08,.34,.04),0xc9d0c4,-6.7,.28,4.4],[fnPad(.5,.3,.42,.1),0x5a6a4a,6.6,.15,4.5],[fnPad(.44,.26,.4,.1),0x8a5a4a,6.65,.15,-5.3]);
  L.push([fnB(.04,.1,2),0x8a6238,w/2-.03,1.75,-1.2]);for(let i=0;i<5;i++)L.push([fnC(.008,.008,.08,6),0x9a8a66,w/2-.08,1.74,-2+i*.4,0,0,PI/2]);L.push([fnPad(.12,.8,.4,.05),0x3a3a34,w/2-.13,1.3,-2],[fnPad(.1,.62,.34,.05),0x6a4a34,w/2-.13,1.38,-1.2],[fnC(.11,.12,.05,16),0x4a4438,w/2-.13,1.76,-.4],[fnB(.02,.1,.2),0x3a3a34,w/2-.2,1.71,-.4]);rfAdd(g,L,p3Mat());
- /* rabeca e sanfona do próprio cenário: tocam a mesma jiga */const vx=-2.9,vz=-2.38,vy=.47,bow=dtMv(g,[[fnB(.6,.01,.012),0x3a2113,0,0,0],[fnB(.56,.003,.006),0xefe8d4,0,.009,0]],vx,vy+.008,vz+.17,.06);
- const jig=(ty,v)=>{let t=0;DT_JIG.forEach(q=>{const D=q[1]*.24;tqSnd([['t',q[0],D*1.05,ty,v,t],['t',q[0]*2,D*.7,'sine',v*.3,t]]);t+=D;});return t;},DU=3.5;
- const pl=()=>{if(TQ.an.some(a=>/^(rabeca|sanfona)$/.test(a.id)))return;if(tqRun('rabeca',DU,t=>{const k=tqUpDn(t,.3,DU-.7,.4);bow.position.set(vx+.02+.13*Math.sin(t*13)*k,vy+.008+.075*k,vz+.17-.17*k);bow.rotation.y=.06+1.5*k;},()=>{bow.position.set(vx,vy+.008,vz+.17);bow.rotation.y=.06;}))jig('sawtooth',.03);};tqTap(bow,pl);tqSpot(g,vx+.08,vy+.05,vz,.66,.12,.32,pl);
- const sf=g.children.filter(o=>o.userData.dtSf);if(sf.length===3){const q=()=>{if(TQ.an.some(a=>/^(rabeca|sanfona)$/.test(a.id)))return;if(tqRun('sanfona',DU,t=>{const k=(1-Math.cos(t*PI*2/.875))/2*Math.min(1,(DU-t)*3);sf[1].scale.x=1+1.5*k;sf[2].position.x=-2.04+.13*1.5*k;},()=>{sf[1].scale.x=1;sf[2].position.x=-2.04;}))jig('square',.02);};sf.forEach(o=>tqTap(o,q));}
  dtTop(g,.2,-1.1,'c');dtShade(g,s,{w,h,d},[-5,0,5].flatMap(x=>[-2.9,2.9].map(z=>[x,z,.3,.3])).concat([[6.7,2.2,.45,.85],[6.75,3.3,.26,.7],[-6.9,-3.6,.24,.66],[-6.85,3.3,.5,.9],[-6.7,4.4,.46,.46],[6.6,4.5,.5,.42],[6.65,-5.3,.44,.4]]));});
 /* ---- cabine de oficial: janela para o convés e aquecedor (citados em titanicpages.com), casaco, luneta e sextante ---- */
 enrich('oficial',(g,s)=>{const L=[],br=0xc9a24a,y=.781;winSea(g,-1.67,1.55,-.35,PI/2,.72,.72);rfCurtains(g,[[-1.66,1.55,-.35,PI/2]],.72,.72,0x24395a,{short:1,pw:.24});
@@ -5184,6 +5183,104 @@ enrich('malas',(g,s)=>{const w=10,h=2.5,d=7,L=[];p3Bag(L,-.35,0,.04,1.05,.55,.62
  /* baú de tampa: abre e mostra roupa dobrada, cartola e um urso de pelúcia */const x=1.05,z=1.55,W=.9,H=.42,D=.52,c=0x6a3a24,e=0x2f1c12,B=[[fnB(W,.02,D),c,0,.02,0],[fnB(W,H,.02),c,0,H/2,D/2-.01],[fnB(W,H,.02),c,0,H/2,-D/2+.01],[fnB(.02,H,D),c,-W/2+.01,H/2,0],[fnB(.02,H,D),c,W/2-.01,H/2,0],[fnPad(W-.06,.08,D-.06,.02),0xe9e2d0,0,H-.13,0],[fnPad(.3,.06,.36,.02),0x3c5568,-.24,H-.08,0],[fnPad(.26,.05,.36,.02),0x7d3440,.06,H-.085,0]];[-.32,0,.32].forEach(k=>B.push([fnB(.045,H+.01,D+.014),e,k*W,H/2,0]));const bx_=dtMv(g,B,x,0,z,.25),tp=new T.Mesh(fnMerge([[fnB(W+.01,.12,D+.01),c,0,.06,D/2],[fnB(W-.04,.004,D-.04),0xb98a72,0,-.001,D/2],[fnB(.07,.07,.02),0xb8924a,0,.02,D+.012]].concat([-.32,0,.32].map(k=>[fnB(.045,.13,D+.024),e,k*W,.062,D/2]))),fnMat());tp.position.set(0,H,-D/2);bx_.add(tp);
  const ur=new T.Mesh(fnMerge([[new T.SphereGeometry(.075,14,10),0xa8743a,0,.07,0],[new T.SphereGeometry(.055,14,10),0xa8743a,0,.175,0],[new T.SphereGeometry(.02,8,6),0x8a5a2a,-.04,.22,0],[new T.SphereGeometry(.02,8,6),0x8a5a2a,.04,.22,0],[new T.SphereGeometry(.024,8,6),0xd8b07a,0,.165,.045],[new T.SphereGeometry(.007,6,5),0x14100c,-.02,.19,.048],[new T.SphereGeometry(.007,6,5),0x14100c,.02,.19,.048],[new T.SphereGeometry(.03,8,6),0xa8743a,-.075,.1,.02],[new T.SphereGeometry(.03,8,6),0xa8743a,.075,.1,.02],[fnC(.03,.03,.012,12),0x9a2a30,0,.132,.0]]),fnMat());ur.position.set(.3,H-.24,0);ur.visible=false;bx_.add(ur);tqTap(bx_,()=>{if(tqRun('bautampa',5.6,t=>{const k=tqUpDn(t,.9,3.6,.9),q=tqUpDn(Math.max(0,t-.7),.5,2.6,.6);tp.rotation.x=-1.75*k;ur.visible=k>.35;ur.position.y=H-.24+.17*q+.02*Math.abs(Math.sin(t*6))*q;ur.rotation.z=.12*Math.sin(t*5)*q;},()=>{tp.rotation.x=0;ur.visible=false;}))tqSnd([['n',.05,2200,.13],['n',.7,460,.07,.05],['t',784,.14,'triangle',.03,1],['t',988,.18,'triangle',.03,1.14],['n',.12,280,.26,5.3]]);});
  tqSpot(g,.1,.65,0,1.9,1.3,.8,()=>tqSnd(TQS.leather.concat([['n',.3,420,.06,.1]])));s.surf.blk.push([-1.05,1.2,-.5,.55],[.55,1.6,1.2,1.9]);dtShade(g,s,{w,h,d},[[-.35,0,1.05,.62],[.62,.06,.8,.58],[x,z,.9,.55],[-1.6,0,.2,.2],[1.6,0,.2,.2],[3.9,2.4,.8,.6]]);dtFloor(g,plateT,1.7);});
+
+/* ================= 3ª CLASSE: SALÕES E MÚSICA DOS PASSAGEIROS =================
+   Refino do espaço aberto (D), da sala geral, da sala de fumar e do salão de jantar: forro claro, tábuas, sombra de contato e objetos do dia a dia.
+   No banco do espaço aberto, um violino (o mesmo modelo do conjunto da recepção) e uma sanfona de botões tocam sozinhos, juntos ou separados, com o
+   mesmo reprodutor das cordas. O som da sanfona é sintetizado na hora. Instrumentos, objetos e arranjos são reconstrução (ver CREDITOS.md). */
+const FKI={rab3:'Violino',sf3:'Sanfona',duo3:'Violino e sanfona'};
+Object.assign(MUS.INST,FKI);
+/* jiga tradicional, de domínio público: [nota, tempos, baixo] em colcheias; as duas partes repetem */
+PSONGS.push((()=>{const N={D:62,E:64,F:66,G:67,A:69,B:71,c:72,d:74,e:76,f:78,g:79,a:81,b:83},A='dcBGGDGGBGBdcBcAAEAAcAcedcBGGDGGBGBdcBcBcAdcBGGG',B='dcgdgBgdgdgbagfdfAdffdfagfeggdggcggBggcBcAdcBGGG',
+ bass={A:'GGGGAAAAGGGGCDGG',B:'GGGGDDDDCGCGCDGG'},bs={G:43,A:45,C:48,D:50},out=[];const part=(s,b,rep)=>{for(let r=0;r<rep;r++){const q=[];for(const ch of s)q.push([N[ch],1,0]);/* anacruse de duas notas */let u=-2;q.forEach(k=>{if(u>=0&&u%3===0&&b[u/3])k[2]=bs[b[u/3]];u+=k[1];out.push(k);});}};part(A,bass.A,2);part(B,bass.B,2);part(A,bass.A,1);
+ return {id:'irish',name:'The Irish Washerwoman',year:1800,yl:'trad.',folk:1,beat:.19,notes:out};})());
+/* junta por material as muitas peças de um instrumento */
+function fkMerge(src){src.updateMatrixWorld(true);const by=new Map(),g=G();src.traverse(o=>{if(!o.isMesh)return;let q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);(by.get(o.material)||by.set(o.material,[]).get(o.material)).push([q,o.matrixWorld.determinant()<0]);});
+ by.forEach((L,m)=>{let n=0;L.forEach(q=>n+=q[0].attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let k=0;L.forEach(([q,neg])=>{const c=q.attributes.position.count,p=q.attributes.position.array,r=q.attributes.normal.array,u=q.attributes.uv&&q.attributes.uv.array;
+   for(let i=0;i<c;i++){const j=neg?i-i%3+[0,2,1][i%3]:i;for(let a=0;a<3;a++){P[(k+i)*3+a]=p[j*3+a];N[(k+i)*3+a]=r[j*3+a];}if(u){U[(k+i)*2]=u[j*2];U[(k+i)*2+1]=u[j*2+1];}}k+=c;q.dispose();});
+  const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(P,3));ge.setAttribute('normal',new T.BufferAttribute(N,3));ge.setAttribute('uv',new T.BufferAttribute(U,2));g.add(new T.Mesh(ge,m));});g.userData=Object.assign({},src.userData,{mv:1});return g;}
+let FK=null;
+/* sanfona de uma fileira: duas caixas de nogueira com frisos, grade vazada sobre pano vermelho, botões de madrepérola, cantoneiras de latão, alça de couro e fole de catorze dobras */
+function fkAccordion(){const g=G(),wd=0x6a3a1c,dk=0x3a2012,go=0xd0a850,br=0xc09a4c,H=.25,D=.2,box_=(q)=>{const L=[[fnB(.066,H,D),wd,0,H/2,0],[fnB(.01,H+.012,D+.012),dk,-.031,H/2,0],[fnB(.01,H+.012,D+.012),dk,.031,H/2,0]],o=q*.0372;
+  [[H-.02,0],[.02,0]].forEach(k=>L.push([fnB(.002,.003,D-.03),go,o,k[0],0]));[-1,1].forEach(k=>L.push([fnB(.002,H-.037,.003),go,o,H/2,k*(D/2-.016)]));[-.018,.018].forEach(x=>L.push([fnB(.0025,H-.03,.002),go,x,H/2,D/2+.0006],[fnB(.0025,.002,D-.02),go,x,H+.0006,0]));
+  [-1,1].forEach(a=>[0,1].forEach(b=>L.push([fnB(.074,.018,.018),br,0,b?H-.002:.002,a*(D/2-.001)])));/* grade redonda sobre pano */L.push([fnC(.066,.066,.003,28),0x8a2226,q*.037,H/2,-.012,0,0,PI/2],[new T.TorusGeometry(.066,.004,8,36),br,q*.039,H/2,-.012,0,PI/2,0]);
+  for(let i=0;i<8;i++){const t=i*PI/4;L.push([new T.TorusGeometry(.017,.0024,6,16),br,q*.039,H/2+Math.sin(t)*.045,-.012+Math.cos(t)*.045,0,PI/2,0]);}L.push([new T.TorusGeometry(.022,.0028,6,20),br,q*.039,H/2,-.012,0,PI/2,0],[new T.SphereGeometry(.008,10,8),br,q*.04,H/2,-.012]);return L;};
+ const A=box_(-1),B=box_(1);/* baixos e alça de couro */[.09,.15].forEach(y=>A.push([fnB(.02,.03,.012),br,-.01,y,D/2+.014],[fnC(.004,.004,.02,8),br,-.01,y,D/2+.006,PI/2]));{const s=new T.TubeGeometry(new T.CatmullRomCurve3([V(-.036,.03,-.07),V(-.07,.08,-.07),V(-.074,.17,-.07),V(-.036,.22,-.07)]),14,.009,6,false);s.scale(1,1,1.6);s.translate(0,0,.042);A.push([s,0x4a2c18,0,0,0]);}
+ /* teclado: régua clara e registros de latão no alto */B.push([fnB(.05,H-.03,.016),0xa9743c,0,H/2,D/2+.012],[fnB(.054,H-.024,.004),dk,0,H/2,D/2+.005]);for(let i=0;i<4;i++)B.push([fnC(.003,.003,.02,6),br,-.021+i*.014,H+.012,.05],[new T.SphereGeometry(.0055,8,6),0xf1ead8,-.021+i*.014,H+.024,.05]);
+ const F=[],n=14,st=.0125;for(let i=0;i<n;i++){const o=i%2;F.push([fnB(st*.92,H-.018-(o?.024:0),D-.012-(o?.024:0)),o?0x5a1518:0x9c2a2c,st*(i+.5),H/2,0]);if(!o)[-1,1].forEach(a=>[-1,1].forEach(b=>F.push([fnB(st*.98,.012,.012),br,st*(i+.5),H/2+a*(H/2-.012),b*(D/2-.0085)])));}
+ const l=rfAdd(g,A,p3Mat()),f=rfAdd(g,F,p3Mat()),r=rfAdd(g,B,p3Mat());const bt=new T.InstancedMesh(new T.CylinderGeometry(.0085,.0085,.012,14),new T.MeshStandardMaterial({color:0xf3ecdc,roughness:.25,emissive:0x3a3630}),10),m=new T.Matrix4(),set=(i,p)=>{m.makeRotationX(PI/2);m.setPosition((i%2?.009:-.009),.035+i*.02,D/2+.025-p*.007);bt.setMatrixAt(i,m);bt.instanceMatrix.needsUpdate=true;};for(let i=0;i<10;i++)set(i,0);r.add(bt);
+ const L0=n*st;g.userData={mv:1};return {g,set,open(k){const w=L0*k;f.scale.x=k;f.position.x=-w/2;l.position.x=-w/2-.036;r.position.x=w/2+.036;}};}
+function fkBuild(g){const v=fkMerge(strInstrument({kL:1,kW:1,rib:.031,arch:.0155,neck:.13,fb:.27,chin:true,bridgeH:.033})),b=fkMerge(strBow(.75)),a=fkAccordion(),m=new T.Matrix4(),y=.468;
+ const q0=new T.Quaternion().setFromRotationMatrix(m.makeBasis(V(0,0,1),V(1,0,0),V(0,1,0))),q1=new T.Quaternion().setFromEuler(new T.Euler(-.1,.12,.5,'ZXY'));
+ FK={g,v,b,a,q0,q1,p0:V(-3.0,y-v.userData.backZ,-2.36),p1:V(-3.02,1.02,-2.24),bp0:V(-3.38,y+.024,-2.215),bq0:new T.Quaternion().setFromEuler(new T.Euler(0,.05,0)),a0:V(-2.08,y,-2.33),a1:V(-2.02,.68,-2.24),kv:0,ka:0,s:.3,dir:1,vs:0,roll:0,rt:0,op:.62,od:1,pr:new Float32Array(10),t:0,rest:false,inst:'duo3',song:'irish'};
+ [v,b,a.g].forEach(o=>g.add(o));fkPose();tqSpot(g,-2.98,.62,-2.3,.8,.34,.42,()=>folkEnter('rab3'));tqSpot(g,-2.08,.62,-2.3,.42,.36,.36,()=>folkEnter('sf3'));}
+const _fq=new T.Quaternion(),_fq2=new T.Quaternion(),_fv=new T.Vector3(),_fY=new T.Vector3(0,1,0);
+function fkPose(){const f=FK,e=f.kv*f.kv*(3-2*f.kv),h=f.ka*f.ka*(3-2*f.ka),w=f.t;
+ f.v.position.lerpVectors(f.p0,f.p1,e);f.v.position.y+=e*.012*Math.sin(w*1.3);f.v.quaternion.copy(f.q0).slerp(f.q1,e);_fq.setFromAxisAngle(_fv.set(0,0,1),e*(.035*Math.sin(w*2.1)+.02*(f.s-.38)));f.v.quaternion.premultiply(_fq);
+ /* arco: a crina fica sobre a corda, perpendicular a ela, entre o cavalete e o espelho */const B=f.v.userData.br,k=Math.max(0,Math.min(1,(f.kv-.45)/.55)),c=k*k*(3-2*k);_fq.setFromAxisAngle(_fY,f.roll);_fv.set(-f.s,0,.0235+(1-c)*.12).applyQuaternion(_fq);_fv.x+=f.roll*-.03;_fv.y+=B.y+.034;_fv.z+=B.z;_fv.applyQuaternion(f.v.quaternion).add(f.v.position);
+ _fq2.setFromEuler(new T.Euler(PI/2,0,0));_fq.multiply(_fq2).premultiply(f.v.quaternion);f.b.position.lerpVectors(f.bp0,_fv,e);f.b.quaternion.copy(f.bq0).slerp(_fq,e);
+ f.a.g.position.lerpVectors(f.a0,f.a1,h);f.a.g.position.y+=h*.01*Math.sin(w*1.1+1);f.a.g.rotation.set(-.16*h,-.1*h,h*.05*Math.sin(w*1.4));f.a.open(.62+(f.op-.62)*h);}
+/* segue a partitura pelo relógio do áudio: cada nota do violino vira uma arcada, cada nota da sanfona aperta um botão; o fole abre e fecha */
+function folkStep(dt){const f=FK;if(!f||S.visit!=='aberto3')return;const on=MUS.state!=='idle'&&FKI[MUS.inst],wv=on&&MUS.inst!=='sf3'?1:0,wa=on&&MUS.inst!=='rab3'?1:0;if(f.rest&&!wv&&!wa)return;dt=Math.min(dt,.05);
+ const go=(a,b)=>a<b?Math.min(b,a+dt*1.15):Math.max(b,a-dt*1.15);f.kv=go(f.kv,wv);f.ka=go(f.ka,wa);
+ if(MUS.state==='playing'&&on){f.t+=dt;const t=trkNow()*1000;if(f.ev!==MUS.ev||t<f.lt-50){f.ev=MUS.ev;f.i=0;while(f.i<f.ev.length&&f.ev[f.i][0]<t-30)f.i++;}f.lt=t;
+  while(f.i<f.ev.length&&f.ev[f.i][0]<=t){const n=f.ev[f.i++],d=Math.max(.09,n[2]/1000);if(n[3]==='v1'){f.dir=-f.dir;let go_=Math.min(.42,.07+d*.42),to=f.s+f.dir*go_;if(to>.62||to<.15){f.dir=-f.dir;to=Math.max(.15,Math.min(.62,f.s+f.dir*go_));}f.vs=(to-f.s)/d;f.ve=t+d*1000;f.rt=n[1]>=76?.3:n[1]>=69?.1:n[1]>=62?-.1:-.3;}
+   else{if(n[3]==='sf')f.pr[n[1]%10]=d;else f.od=f.op>1.55?-1:f.op<.85?1:-f.od;}}
+  if(t<f.ve)f.s=Math.max(.13,Math.min(.64,f.s+f.vs*dt));f.roll+=(f.rt-f.roll)*(1-Math.exp(-dt*16));
+  f.op+=f.od*dt*.62;if(f.op>1.75){f.op=1.75;f.od=-1;}if(f.op<.66){f.op=.66;f.od=1;}
+  for(let i=0;i<10;i++){const p=f.pr[i];if(p>0){f.pr[i]=p-dt;f.a.set(i,f.pr[i]>0?1:0);}}}
+ else if(!on)for(let i=0;i<10;i++)if(f.pr[i]){f.pr[i]=0;f.a.set(i,0);}
+ fkPose();f.rest=!f.kv&&!f.ka&&!on;}
+/* som da sanfona: duas palhetas quase afinadas, ataque curto, corpo da caixa e um pouco de sala */
+function sfNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const bs=role==='sb',f=440*Math.pow(2,(m-69)/12),t=Math.max(a.currentTime+.006,at),d=Math.max(.07,dur),lv=(bs?.026:MUS.inst==='duo3'?.021:.034),g=a.createGain(),lp=a.createBiquadFilter(),pk=a.createBiquadFilter(),end=t+d+.09;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lv,t+.022);g.gain.linearRampToValueAtTime(lv*.82,t+Math.min(d,.18));if(d>.5)g.gain.linearRampToValueAtTime(lv*1.05,t+d*.7);g.gain.setValueAtTime(lv*.82,t+d);g.gain.linearRampToValueAtTime(0,end);
+ lp.type='lowpass';lp.frequency.value=bs?1500:3600;lp.Q.value=.4;pk.type='peaking';pk.frequency.value=bs?320:1150;pk.Q.value=.8;pk.gain.value=4;lp.connect(pk);pk.connect(g);g.connect(dest);try{const s=a.createGain();s.gain.value=.22;g.connect(s);s.connect(strRoom(dest));}catch(_){}
+ [['sawtooth',-5,.5],['square',6,.26],['sawtooth',12*100+3,bs?.2:.1]].forEach(q=>{const o=a.createOscillator(),k=a.createGain();o.type=q[0];o.frequency.value=f;o.detune.value=q[1];k.gain.value=q[2];o.connect(k);k.connect(lp);o.start(t);o.stop(end+.02);});MUS.voices.push({g,end:end+.02,role});}
+/* abre o reprodutor diante do banco; vindo de um instrumento, ele já começa a tocar */
+function folkEnter(k){if(S.strLock||S.visit!=='aberto3'||!FK)return;sitOff(true);waitArm();if(S.pianoLock)pianoExit(false,true);const mine=MUS.state!=='idle'&&FKI[MUS.inst];if(MUS.state!=='idle'&&!mine)trkStop();
+ STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;STR.folk=true;STR.songR=STR.songId;STR.songId=mine?MUS.song:FK.song;if(mine)FK.inst=MUS.inst;
+ if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();const s=SETS.aberto3;if(!S.fp){F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
+ S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();const v=STR.view={center:s.O.clone().add(V(-2.55,.86,-2.3)),yaw:.12,pitch:-.2,hw:.95,r0:1.55,r1:2.15};strLens(v);v.size=innerWidth+':'+innerHeight;F.fovT=v.fov;strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);strUI();trkUI();
+ if(k&&!mine){FK.inst=k;strPlay();}else if(k&&k!==MUS.inst&&MUS.inst!=='duo3')folkPick('duo3');}
+/* troca de instrumento sem voltar ao começo da música */
+function folkPick(k){if(!FKI[k]||!FK)return;const was=MUS.state==='playing'&&FKI[MUS.inst],at=was?trkNow()*1000:0;if(!was&&MUS.state!=='idle')trkStop();FK.inst=k;if(was)trkPlay(STR.songId,k,{from:at});strUI();}
+const FK_SF='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="5" height="14" rx="1.2"/><rect x="16" y="5" width="5" height="14" rx="1.2"/><path d="M10 6.5v11M12 5.5v13M14 6.5v11"/></svg>';
+function folkRow(){return '<div class="ar-acc fk">'+[['rab3',ARCO_IC,'Violino'],['sf3',FK_SF,'Sanfona'],['duo3',plSvg('note'),'Os dois']].map(q=>'<button type="button" data-fk="'+q[0]+'">'+q[1]+'<span>'+q[2]+'</span></button>').join('')+'</div>';}
+function folkSync(u){u.querySelectorAll('[data-fk]').forEach(b=>b.setAttribute('aria-pressed',String(FK&&b.dataset.fk===FK.inst)));}
+setTimeout(()=>{if(PNO.ui)PNO.ui.addEventListener('click',e=>{const b=e.target.closest('[data-fk]');if(b&&STR.folk)folkPick(b.dataset.fk);});},0);
+
+/* ---- salões ---- */
+let _fkC=null;const fkCeil=(g,w,d,y,oz)=>{const o=new T.Mesh(new T.PlaneGeometry(w-.04,d-.04),_fkC||(_fkC=new T.MeshStandardMaterial({color:0xf4f1e8,roughness:.85,emissive:0xfff3e0,emissiveIntensity:.36})));o.rotation.x=PI/2;o.position.set(0,y,oz||0);g.add(o);};
+/* caneca de ágata com frisos azuis */
+function fkMug(L,x,y,z,c,k){L.push([fnC(.04,.037,.085,16),c||0xe8ebea,x,y+.043,z],[fnC(.0365,.0365,.004,16),k||0x3a2010,x,y+.083,z],[fnC(.0415,.0415,.006,16),0x2f4a6a,x,y+.085,z],[new T.TorusGeometry(.024,.0045,6,12,PI),0x2f4a6a,x+.038,y+.045,z,0,0,-PI/2]);}
+function fkBook(L,x,y,z,ry,c){L.push([fnB(.13,.004,.19),c,x,y+.002,z,0,ry],[fnB(.124,.022,.182),0xe9e0c8,x,y+.015,z,0,ry],[fnB(.13,.004,.19),c,x,y+.028,z,0,ry]);}
+const FKC={cap(L,x,y,z,c){L.push([fnC(.115,.105,.045,20),c,x,y+.022,z],[new T.SphereGeometry(.013,8,6),fnDark(c,.7),x,y+.05,z],[fnB(.13,.01,.07),fnDark(c,.8),x,y+.008,z+.11,.12]);}};
+enrich('aberto3',g=>{ac3(g,Object.assign({w:15,h:2.6,d:12,step:.15,beam:99,dado:1.05,kind:'pine',gaps:{W:[0]},pipes:[]},AC3W));fkCeil(g,15,12,2.574);fkBuild(g);
+ /* no piso, o boné virado com umas moedas e o estojo do violino aberto */const L=[];L.push([new T.LatheGeometry([[0,.014],[.085,.014],[.112,.05],[.119,.05],[.096,0],[0,0]].map(q=>new T.Vector2(q[0],q[1])),24),0x5a5850,-3.3,0,-1.98],[fnB(.13,.008,.06),0x3e3c36,-3.3,.045,-1.845,.15]);[[.03,.0],[-.04,.02],[.0,-.035],[.05,.04]].forEach((q,i)=>L.push([fnC(.013,.013,.003,12),i%2?0xb5793a:0xc9ccce,-3.3+q[0],.017+.003*i,-1.98+q[1]]));
+ const cx=-1.55,cz=-1.98;L.push([fnB(.78,.084,.25),0x231c18,cx,.042,cz,0,.08],[fnB(.5,.012,.05),0x5a1c22,cx-.05,.09,cz,0,.08],[fnB(.74,.004,.21),0x7a2a30,cx,.093,cz,0,.08],[fnB(.79,.25,.02),0x231c18,cx+.01,.2,cz-.135,-.25,.08],[fnB(.74,.21,.006),0x7a2a30,cx+.01,.2,cz-.122,-.25,.08],[fnB(.09,.02,.012),0xb8923e,cx,.06,cz+.13,0,.08]);rfAdd(g,L,p3Mat());dtQuads(g,[[[-3.48,.007,-2.16],[-3.12,.007,-2.16],[-3.12,.007,-1.8],[-3.48,.007,-1.8]],[[cx-.5,.007,cz-.22],[cx+.5,.007,cz-.22],[cx+.5,.007,cz+.22],[cx-.5,.007,cz+.22]]],dtMs()[0]);});
+['travE','travF'].forEach(id=>enrich(id,g=>{fkCeil(g,EMX.a*2,EMX.Z*2,EMX.h-.004);if(id==='travF'){const w=EMX.c-EMX.a,q=G();q.position.x=EMX.a+w/2;fkCeil(q,w,EMX.cz*2,EMX.h-.004);g.add(q);}}));
+enrich('geral3',(g,s)=>{const L=[],y=.781,h=2.6;fkCeil(g,11,9,h-.026);
+ /* mesa 1: damas em andamento; mesa 2: costura; mesa 3: cartas para casa; mesa 4: chá e livros */
+ {const x=-1.75,z=-2.15;L.push([fnB(.36,.014,.36),0x4a2e18,x,y+.007,z]);for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)L.push([fnB(.04,.002,.04),0xd9c49a,x-.14+i*.04,y+.0145,z-.14+j*.04]);for(let i=0;i<11;i++){const a=i<6;L.push([fnC(.015,.015,.008,14),a?0x2a1a12:0xe9dcc0,x-.14+((i*2+(a?1:0))%8)*.04,y+.019,z+(a?-.14:.14)+(a?1:-1)*((i%6)>3?.04:0)]);}fkMug(L,x+.4,y,z-.2);fkMug(L,x-.42,y,z+.2);}
+ {const x=1.75,z=-2.15;L.push([fnC(.12,.1,.09,20),0xb08a52,x-.35,y+.045,z],[new T.TorusGeometry(.12,.009,6,22),0x8a6a3a,x-.35,y+.09,z,PI/2],[new T.SphereGeometry(.045,14,10),0x3f6a8a,x-.38,y+.1,z+.02],[new T.SphereGeometry(.04,14,10),0xc9b98a,x-.3,y+.1,z-.03],[fnPad(.3,.02,.22,.008),0x8a3a3a,x+.05,y+.01,z+.06,0,.2]);[0,1].forEach(i=>L.push([fnC(.003,.003,.26,6),0xc9b07a,x+.02+i*.05,y+.03,z-.02,PI/2,0,.6-i*.9]));L.push([fnB(.1,.004,.02),0xc3c8ca,x+.32,y+.004,z-.12,0,.5],[fnB(.1,.004,.02),0xc3c8ca,x+.32,y+.007,z-.12,0,.85]);}
+ {const x=-1.75,z=2.15;[[0,0,.1],[.24,.06,-.25],[-.3,-.08,.3]].forEach((q,i)=>{L.push([fnB(.15,.002,.21),0xf3ecd8,x+q[0],y+.002+i*.001,z+q[1],0,q[2]]);for(let k=0;k<5;k++)L.push([fnB(.1,.0008,.004),0x4a4a5a,x+q[0],y+.0035+i*.001,z+q[1]-.07+k*.028,0,q[2]]);});L.push([fnC(.024,.028,.045,14),0x20242c,x+.45,y+.022,z-.1],[fnC(.014,.014,.012,12),0xb8923e,x+.45,y+.05,z-.1],[fnC(.003,.004,.16,6),0x6a3a1c,x+.16,y+.008,z-.1,PI/2,0,.9]);fkMug(L,x-.6,y,z+.14);}
+ {const x=1.75,z=2.15;fkBook(L,x-.3,y,z,.2,0x5a1f22);fkBook(L,x-.29,y+.031,z+.01,-.15,0x24395a);dtPot(L,x+.2,y,z,0x6a4a36);fkMug(L,x+.42,y,z-.16);fkMug(L,x+.05,y,z+.2);L.push([fnC(.09,.07,.012,20),0xe8ebea,x-.02,y+.006,z-.16],[fnB(.09,.018,.05),0xb98146,x-.02,y+.02,z-.16,0,.4]);}
+ /* xale no encosto, chapéus e casacos na régua de ganchos entre as portas */L.push([fnPad(.7,.02,.46,.006),0x6a3a4a,-3.2,.475,-4.1],[fnPad(.7,.02,.42,.006),0x6a3a4a,-3.2,.68,-4.38,PI/2-.2]);const w=11;L.push([fnB(.02,.1,2.2),0x8a6238,w/2-.03,1.75,0]);for(let i=0;i<6;i++)L.push([fnC(.008,.008,.08,6),0x9a8a66,w/2-.08,1.74,-.95+i*.38,0,0,PI/2]);L.push([fnPad(.12,.84,.4,.05),0x3a3a44,w/2-.13,1.28,-.95],[fnPad(.1,.7,.34,.05),0x5a4a3a,w/2-.13,1.35,-.19],[fnPad(.1,.6,.34,.05),0x6a3a3a,w/2-.13,1.4,.57],[fnC(.11,.12,.06,18),0x2a2624,w/2-.15,1.77,.19],[fnC(.17,.17,.008,22),0x2a2624,w/2-.15,1.74,.19]);rfAdd(g,L,p3Mat());
+ /* boneca de pano no banco: acena; novelo no piso: rola */{const x=.5,z=4.02,o=dtMv(g,[[fnC(.02,.075,.16,14),0x7a4a6a,0,.08,0],[new T.SphereGeometry(.045,14,10),0xe9c9a6,0,.2,0],[new T.SphereGeometry(.05,14,10,0,PI*2,0,1.7),0x6a3a1c,0,.208,.006],[fnC(.012,.014,.1,8),0xe9c9a6,-.045,.13,0,0,0,-.7],[fnC(.012,.014,.1,8),0xe9c9a6,.045,.13,0,0,0,.7],[new T.SphereGeometry(.005,6,4),0x1a1412,-.016,.205,-.042],[new T.SphereGeometry(.005,6,4),0x1a1412,.016,.205,-.042]],x,.47,z);
+  tqTap(o,()=>{if(tqRun('boneca3',2.2,t=>{const k=tqUpDn(t,.2,1.5,.5);o.rotation.z=.28*Math.sin(t*9)*k;o.position.y=.47+.05*Math.abs(Math.sin(t*9))*k;},()=>{o.rotation.z=0;o.position.y=.47;}))[660,784,880,784].forEach((q,i)=>tqSnd([['t',q,.16,'sine',.04,i*.24]]));});tqSpot(g,x,.6,z,.22,.32,.2,()=>o.userData.tap());
+  const nx=.55,nz=-1.2,n=dtMv(g,[[new T.SphereGeometry(.055,16,12),0xa03a3a,0,0,0],[new T.TorusGeometry(.0545,.003,5,26),0xc05a55,0,0,0,.4],[new T.TorusGeometry(.0545,.003,5,26),0xc05a55,0,0,0,1.3,.5],[new T.TorusGeometry(.0545,.003,5,26),0x7a2a2c,0,0,0,.2,1.2]],nx,.055,nz);tqTap(n,()=>{if(tqRun('novelo',4,t=>{const k=tqUpDn(t,1.5,.6,1.9);n.position.z=nz+1.5*k;n.rotation.x=1.5*k/.055;},()=>{n.position.z=nz;n.rotation.x=0;}))tqSnd(TQS.cloth);});tqSpot(g,nx,.1,nz,.24,.24,.24,()=>n.userData.tap());}
+ dtShade(g,s,{w:11,h,d:9},[[-3,0,.2,.2],[3,0,.2,.2],[-5.1,2.5,.7,1.5],[-4.48,2.5,.4,.4],[.55,-1.2,.02,.02]]);});
+enrich('fumar3',(g,s)=>{const L=[],y=.781,h=2.6,br=0xb8923e;fkCeil(g,9,8,h-.026);const ash=(x,z)=>L.push([fnC(.06,.045,.022,18),br,x,y+.011,z],[fnC(.05,.05,.003,18),0x6a6660,x,y+.022,z],[fnC(.005,.005,.05,6),0xefe9dc,x+.03,y+.028,z,0,0,1.2]),pipe=(x,z,ry)=>L.push([fnC(.016,.012,.035,12),0x5a2e16,x,y+.02,z],[fnC(.012,.012,.003,10),0x1a1210,x,y+.038,z],[fnC(.004,.006,.12,8),0x1c1614,x+Math.cos(ry)*.065,y+.012,z-Math.sin(ry)*.065,0,ry,PI/2]);
+ {const x=-2,z=-1.2;ash(x,z);pipe(x+.18,z+.15,.6);for(let k=0;k<7;k++)L.push([fnB(.058,.0014,.088),k%3?0xf4f1e6:0x7a2a2c,x-.24+k*.05,y+.002+k*.001,z-.2,0,(k-3)*.12]);for(let k=0;k<5;k++)L.push([fnB(.058,.0014,.088),0xf4f1e6,x-.12+k*.055,y+.002+k*.001,z+.26,0,(k-2)*-.14]);}
+ {const x=2,z=-1.2;ash(x-.05,z+.02);const D=(u,v,r)=>L.push([fnB(.05,.011,.025),0x15120f,x+u,y+.0055,z+v,0,r],[fnB(.0015,.0005,.022),0xefe6cc,x+u,y+.0113,z+v,0,r],...[-.013,.013].map(q=>[fnC(.003,.003,.0006,8),0xefe6cc,x+u+Math.cos(r)*q,y+.0113,z+v-Math.sin(r)*q]));[[-.2,-.16,0],[-.145,-.16,0],[-.09,-.16,0],[-.05,-.13,PI/2],[-.05,-.075,PI/2],[.22,.2,.3],[.28,.14,.8]].forEach(q=>D(...q));pipe(x+.2,z-.18,2.2);}
+ {const x=-2,z=1.2;ash(x+.1,z-.05);L.push([fnB(.4,.003,.29),0xe9e2cc,x-.1,y+.002,z+.14,0,.25]);for(let k=0;k<4;k++)for(let j=0;j<7;j++)L.push([fnB(.075,.0008,.006),0x6a665c,x-.1-.135+k*.09,y+.0042,z+.05+j*.028+(k-1.5)*-.022,0,.25]);L.push([fnB(.3,.0008,.016),0x2a2824,x-.128,y+.0042,z+.022,0,.25]);}
+ {const x=2,z=1.2;ash(x,z);pipe(x-.2,z+.18,-.5);L.push([fnB(.1,.035,.065),0x2f5a3a,x+.2,y+.018,z+.2,0,.3],[fnB(.102,.008,.067),0xc9a24a,x+.2,y+.03,z+.2,0,.3],[fnB(.05,.014,.032),0xb5452f,x-.02,y+.007,z+.26,0,-.3]);}
+ const nx=-3.0,nz=-3.6;L.push([fnPad(.42,.05,.3,.02),0x4a4a3e,2.9,.475,3.6]);FKC.cap(L,2.9,.5,3.6,0x5a5040);rfAdd(g,L,p3Mat());
+ /* canecas de cerveja: um brinde */const mg=(x,z)=>{const M_=[];M_.push([fnC(.042,.045,.12,16),0xc08a3a,0,.06,0],[fnC(.043,.043,.018,16),0xf6efdc,0,.127,0],[fnC(.047,.047,.01,16),0xd9d4c6,0,.005,0],[new T.TorusGeometry(.032,.006,6,14,PI),0xd9d4c6,.042,.065,0,0,0,-PI/2]);for(let i=0;i<8;i++)M_.push([fnB(.006,.1,.006),0xd9b070,Math.cos(i*.785)*.044,.06,Math.sin(i*.785)*.044]);return dtMv(g,M_,x,y,z);};
+ [[-2,-1.2],[2,1.2],[2,-1.2]].forEach((p,i)=>{const a=mg(p[0]-.27,p[1]+.02),b=mg(p[0]+.27,p[1]-.02);b.rotation.y=PI;const f=()=>{if(tqRun('brinde'+i,2.2,t=>{const k=tqUpDn(t,.6,.5,.9);[[a,-1],[b,1]].forEach(([o,q])=>{o.position.set(p[0]+q*(.27-.215*k),y+.26*k,p[1]-q*.02*(1-k));o.rotation.z=q*.2*k;});},()=>{a.position.set(p[0]-.27,y,p[1]+.02);b.position.set(p[0]+.27,y,p[1]-.02);a.rotation.z=b.rotation.z=0;}))tqSnd([['t',2100,.25,'sine',.05,.6],['t',3150,.18,'sine',.03,.6],['n',.04,3200,.08,.6]]);};[a,b].forEach(o=>{tqTap(o,f);});tqSpot(g,p[0],y+.08,p[1],.72,.16,.2,f);});
+ /* cachimbo da mesa do jornal: solta fumaça */tqSpot(g,-1.9,y+.05,1.15,.24,.12,.24,()=>{tqSteam(g,-1.87,y+.05,1.15,'cig3',{n:6,d:2.6,h:.6,s:.2});tqSnd([['n',.5,1800,.03]]);});
+ dtShade(g,s,{w:9,h,d:8},[[-1.42,-.62,.1,.1],[2.58,-.62,.1,.1],[-1.42,1.78,.1,.1],[2.58,1.78,.1,.1]]);});
+enrich('jantar',g=>{if(DOOR_PLAIN)return;const L=[],y=.79;fkCeil(g,12,8,2.474,24);[-2.5,0,2.5].forEach((z,k)=>[-3.1,0,3.1].forEach((x,i)=>{const X=x+.31,Z=24+z;/* pão, jarro esmaltado, sal e cardápio */L.push([fnB(.34,.014,.15),0x8a6238,X-.05,y+.007,Z],[fnPad(.25,.1,.11,.04),0xb5763a,X-.05,y+.062,Z],...[-.06,0,.06].map(q=>[fnB(.012,.006,.08),0xe0b57a,X-.05+q,y+.113,Z,0,.4]));L.push([fnC(.045,.06,.17,18),0xe8ebea,X+.23,y+.085,Z],[fnC(.047,.047,.008,18),0x2f4a6a,X+.23,y+.172,Z],[new T.TorusGeometry(.05,.007,6,14,PI),0x2f4a6a,X+.285,y+.095,Z,0,0,-PI/2],[fnC(.018,.022,.04,12),0xf2efe6,X-.29,y+.02,Z]);}));rfAdd(g,L,p3Mat());});
 /* ===== MÓDULO 4 - conteúdo: fichas, ambientes por convés, categorias, rota ===== */
 // tag: D = informação histórica documentada · R = reconstrução visual plausível · S = simplificação da simulação
 // [grupo, nome, inglês, tag, âncora, distância, texto]
@@ -5567,7 +5664,7 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  $$('.lbl').forEach(b=>b.classList.toggle('on',S.sel.indexOf(b.dataset.id)>=0));
  $('#bRocket').classList.toggle('hide',inS);$('#bExit').classList.toggle('hide',!(inS||S.walk||S.gavea));$('#bWalk').classList.toggle('hide',!inS);$('#bWalk').classList.toggle('on',S.fp);syncWalkButtons();
  {const on=S.fp&&!S.gavea&&!S.lad;if(!on&&!S.swap&&window.__joyEnd)window.__joyEnd();$('#dpad').classList.toggle('show',on);if(on&&!S.visit)kbHint();}
- const rv=$('#rcV');if(rv)rv.classList.toggle('show',S.visit==='recepcao');
+ const rv=$('#rcV');if(rv)rv.classList.toggle('show',S.visit==='recepcao'||S.visit==='aberto3');
  const w=$('#where');if(inS){/* só o nome do ambiente e a natureza do cenário; as ações são intuitivas (tutorial inicial e Sobre explicam o resto) */w.innerHTML=SETS[S.visit].n+'<small>Reconstrução visual</small>';w.classList.add('show');}
  else if(S.lad&&!S.walk){w.innerHTML='Escada do mastro de proa';w.classList.add('show');}
  else if(S.gavea){w.innerHTML='Gávea do mastro de proa';w.classList.add('show');}
@@ -5582,7 +5679,7 @@ function rFor(span){return Math.max(span*.5/hTan(),span*.9);}
 function fly(o,ms){zoomCancel();tween={f:{t:C.t.clone(),th:C.th,ph:C.ph,r:C.r},to:{t:o.t||C.t.clone(),th:o.th===undefined?C.th:o.th,ph:o.ph===undefined?C.ph:o.ph,r:o.r||C.r},k:0,ms:ms||900};
  let d=tween.to.th-tween.f.th;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;tween.to.th=tween.f.th+d;}
 /* dentro dos ambientes (caminhada), a roda e a pinça mudam a lente: aproxima objetos sem precisar andar até eles */
-F.fovT=40;F.fov=40;function fpZoom(k){F.fovT=Math.max(9,Math.min(S.strLock?90:S.gavea?62:100,F.fovT*k));}
+F.fovT=40;F.fov=40;function fpZoom(k){F.fovT=Math.max(9,Math.min(S.strLock?90:S.gavea?62:116,F.fovT*k));}
 function camUpdate(dt){
  {const tf=S.fp?F.fovT:40;F.fov+=(tf-F.fov)*(1-Math.exp(-Math.min(dt,.1)*8));if(Math.abs(cam.fov-F.fov)>.005){cam.fov=F.fov;cam.updateProjectionMatrix();}}
  if(S.fp){const ne=navEye(dt);if(F.ys===undefined||Math.abs(F.p.y-F.ys)>1.6||(!S.visit&&S.walk!=='ponte'))F.ys=F.p.y;else F.ys+=(F.p.y-F.ys)*Math.min(1,dt*12);const ey=F.ys+tqSway();cam.position.set(F.p.x+ne.x,ey+(F.eye||1.62),F.p.z+ne.z);const cp=Math.cos(F.pitch),tg=V(F.p.x+ne.x-Math.sin(F.yaw)*cp,ey+(F.eye||1.62)+Math.sin(F.pitch),F.p.z+ne.z-Math.cos(F.yaw)*cp);if(!S.visit){root.updateMatrixWorld(true);cam.position.applyMatrix4(root.matrixWorld);tg.applyMatrix4(root.matrixWorld);}cam.lookAt(tg);return;}
@@ -5660,7 +5757,9 @@ function visit(id,focus){const id0=id,explicit=/_compare$/.test(id);id=explicit?
  const fk=focus&&P[focus]&&P[focus].g!=='z'?focus:null;const c=fk?V(P[fk].a[0],P[fk].a[1],P[fk].a[2]):V(s.c[0],s.c[1],s.c[2]);zoomCancel();C.t.copy(s.O).add(c);C.r=fk?Math.max(6,rFor(5)):Math.max(s.r,rFor(s.r)*.8);C.th=focus==='cab2'||focus==='cab3'||focus==='cab1'?1.57:.9;C.ph=1.0;tween=null;if(!explicit)startFP();}
 /* campo de visão em primeira pessoa pela proporção da tela: busca um ângulo horizontal confortável (interiores ~92°, conveses ~84°)
    sem passar de 80° na vertical (evita efeito olho de peixe no celular em pé) */
-function fpFov(k){if(tightHere())k='tight';const a=Math.max(.3,cam.aspect||1),hz=(k==='tight'?106:k==='deck'?84:92)*PI/360,v=2*Math.atan(Math.tan(hz)/a)*180/PI;return Math.max(k==='tight'?70:k==='deck'?50:58,Math.min(k==='tight'?100:k==='deck'?80:84,v));}
+/* cômodos pequenos (cabines, rádio, suíte, comandante, oficial) usam uma lente mais aberta, para caberem mais na tela em pé do celular */
+function smallHere(){return !!(S.visit?/^(cabines_[123]|oficial|suite)$/.test(S.visit):S.walk==='ponte'&&!S.gavea&&!S.lad&&/^(Estação Marconi|Corredor dos oficiais|Sala de cartas|Sala de navegação|Aposentos do comandante)$/.test(navZone(F.p.x,F.p.y,F.p.z)));}
+function fpFov(k){const sm=smallHere();if(tightHere())k='tight';if(sm){const q=S.visit&&SETS[S.visit].surf[0],big=!q||(q[1]-q[0])*(q[3]-q[2])>9,A=Math.max(.3,cam.aspect||1),v=2*Math.atan(Math.tan((big?112:118)*PI/360)/A)*180/PI;return Math.max(big?72:80,Math.min(big?102:112,v));}const a=Math.max(.3,cam.aspect||1),hz=(k==='tight'?106:k==='deck'?84:92)*PI/360,v=2*Math.atan(Math.tan(hz)/a)*180/PI;return Math.max(k==='tight'?70:k==='deck'?50:58,Math.min(k==='tight'?100:k==='deck'?80:84,v));}
 function startFP(from){F.sit=null;F.eye=1.62;F.fovT=fpFov('in');if(window.innerWidth<900&&S.tab&&S.tab!=='lift')closeSheet();if(S.visit){const s=SETS[S.visit],sp=s.spawn,ex=from&&s.doors?s.doors.filter(q=>q.t===from):[],ds=ex.length?ex:from&&s.doors?(/^cabines_/.test(S.visit)?s.doors:s.doors.filter(q=>q.t===classBase(from))):[],d=ds[S.dm||0]||ds[0];
  if(d){let x=d.p[0]+d.n[0]*1.3,z=d.p[2]+d.n[1]*1.3;if(/_(1|2|3)$/.test(S.visit)){const a=s.surf[0];x=Math.max(a[0]+.03,Math.min(a[1]-.03,x));z=Math.max(a[2]+.03,Math.min(a[3]-.03,z));}F.p.set(s.O.x+x,s.O.y+d.p[1],s.O.z+z);F.yaw=Math.atan2(-d.n[0],-d.n[1]);/* porta lateral de corredor estreito: chega olhando ao longo dele, não para a parede em frente */if(/^(corr|tripulacao|escEF)/.test(S.visit)&&Math.abs(d.n[1])>.7)F.yaw=x>0?PI/2:-PI/2;pLock=true;}else{F.p.set(s.O.x+sp[0],s.O.y+sp[1],s.O.z+sp[2]);F.yaw=sp[3];}F.pitch=0;F.ys=undefined;S.fp=true;applyLook();}}
 /* espera de transição (visitas, caminhadas, instrumentos): a última cena fica na tela; se o novo ambiente demorar mais de 200 ms,
@@ -6711,7 +6810,7 @@ function musBind(){const w=$('#musW'),tr=$('#musS');let did=null;
  w.addEventListener('pointerdown',e=>e.stopPropagation());musUI();}
 window.addEventListener('pointerdown',()=>{const w=$('#musW');if(w)w.classList.remove('open');});
 /* ================= SIMULAÇÃO E ANIMAÇÃO ================= */
-function lightApply(nf){const inS=!!S.visit,bp=S.bp;hemi.intensity=inS?(S.visit==='escadaria'?.6:/^(cabines_3|jantar_3|geral3|fumar3)$/.test(S.visit)?.66:.5):.95+(.3-.95)*nf;sun.intensity=inS?.24:1+(.14-1)*nf;fillL.intensity=inS?.2:.35+(.16-.35)*nf;if(!nuwOn&&S.tab!=='sink')hemi.color.copy(inS?cHemI:cHem);seaMat.uniforms.uN.value=sky.material.uniforms.uN.value=nf;
+function lightApply(nf){const inS=!!S.visit,bp=S.bp;hemi.intensity=inS?(S.visit==='escadaria'?.6:/^(cabines_3|jantar_3|geral3|fumar3|aberto3|travE|travF)$/.test(S.visit)?.66:.5):.95+(.3-.95)*nf;sun.intensity=inS?.24:1+(.14-1)*nf;fillL.intensity=inS?.2:.35+(.16-.35)*nf;if(!nuwOn&&S.tab!=='sink')hemi.color.copy(inS?cHemI:cHem);seaMat.uniforms.uN.value=sky.material.uniforms.uN.value=nf;
  stars.material.uniforms.uO.value=nf;stars.visible=nf>.03&&!bp&&!inS&&sea.visible;const k=S.dark?0:nf;emMats.forEach(mm=>{mm.emissiveIntensity=k;});glowM.forEach(m=>{m.userData.real.emissiveIntensity=k*.8;});
  if(GLX.deckL)GLX.deckL.forEach(l=>l.intensity=k*.9);if(GLX.nav)GLX.nav.forEach(m=>m.emissiveIntensity=.06+1.5*k);if(GLX.navS){GLX.navS.forEach(sp=>{sp.material.opacity=.3*k;sp.visible=k>.02&&!S.bp;});GLX.navL.forEach(l=>l.intensity=.25*k);}}
 const sunW=V(160,220,180).normalize(),tq=new T.Vector3();
@@ -6726,7 +6825,7 @@ function animate(dt,time){const run=S.run;
  if(navOn){root.rotation.order='YXZ';root.rotation.y=-nav.h;root.rotation.x+=(-nav.rate*3.2-root.rotation.x)*Math.min(1,dt*1.2);root.rotation.z*=Math.max(0,1-dt*3);if(Math.abs(root.rotation.z)<1e-4)root.rotation.z=0;root.position.y*=Math.max(0,1-dt*3);if(Math.abs(root.position.y)<1e-3)root.position.y=0;root.position.x=0;root.position.z=0;if(rudder)rudder.rotation.y+=(nav.rud*PI/180-rudder.rotation.y)*Math.min(1,dt*1.4);}else if(S.tab==='flood'){root.rotation.y=0;root.rotation.x=0;root.rotation.z=0;root.position.y=0;root._rol=0;}sea.rotation.y=navOn?-nav.h:(S.tab==='sink'&&sk.bow&&sk.t<161.5?(sk.bow.ry||0):0);
  if(GLX.wheel)GLX.wheel.rotation.x+=(nav.rud/35*PI*1.5-GLX.wheel.rotation.x)*Math.min(1,dt*2.2);if(GLX.wheel2&&GLX.wheel)GLX.wheel2.rotation.x=GLX.wheel.rotation.x;
  if(GLX.telH){const ta=-(tel.ord-4)*.36;GLX.telH.forEach(g=>{g.rotation.z+=(ta-g.rotation.z)*Math.min(1,dt*5);});}
- if(fx.bell>0)fx.bell=Math.max(0,fx.bell-dt*.5);bellStep(dt);cmdStep(dt);if(typeof accStep==='function')accStep(dt);if(typeof fnvStep==='function')fnvStep();spirStep(dt);tightStep();instrStep(dt);gateStep(dt);embStep(dt,time);tqStep(dt);
+ if(fx.bell>0)fx.bell=Math.max(0,fx.bell-dt*.5);bellStep(dt);cmdStep(dt);if(typeof accStep==='function')accStep(dt);if(typeof fnvStep==='function')fnvStep();spirStep(dt);tightStep();instrStep(dt);gateStep(dt);embStep(dt,time);folkStep(dt);tqStep(dt);
  if(GLX.wb){const on=fx.wh>0;if(on)fx.wh=Math.max(0,fx.wh-dt);if(GLX.wb){const h=Math.min(dt,.033);GLX.wb.forEach(W=>{const tg=(on||WB.hold||(W.auto&&S.wbAuto))?-2.15:-.7;W.v+=((tg-W.a)*160-W.v*17)*h;W.a+=W.v*h;W.lv.rotation.z=W.a;});
   if(WB.hold&&performance.now()-WB.t0>3300){WB.t0=performance.now();if(!hornOnce()&&!wh)whStart();}
   if(S.wbAuto&&S.tab!=='sink'){WB.ac+=dt;if(WB.ac>=60){WB.ac=0;wbBlast();}}}GLX.puff.forEach((sp,i)=>{const u=sp.userData;if(u.l<1)u.l+=dt/u.d;if(u.l>=1){if(on&&fx.wh>.25&&Math.random()<dt*22){u.l=0;u.d=1+Math.random()*.9;sp.position.set((u.f?FX[1]:FX[0])+1.45,45.3,(Math.random()-.5)*.25);u.v.set(2.2+Math.random()*3.2,9+Math.random()*5.5,(Math.random()-.5)*2.6);sp.material.rotation=Math.random()*6.283;}else{sp.visible=false;return;}}const q=u.l;sp.visible=!S.bp;u.v.x-=dt*(3+sim.kn*.5);u.v.y*=Math.exp(-dt*1.7);u.v.z*=Math.exp(-dt*.7);sp.position.addScaledVector(u.v,dt);const s=.45+6.8*Math.pow(q,.72);sp.scale.set(s*.82,s,1);sp.material.opacity=.9*Math.min(1,q*12)*Math.pow(1-q,1.5);});}
@@ -7461,7 +7560,9 @@ function spirStep(dt){const G_=CMD.fog;if(!G_)return;const tw=S.fp?spirTower():n
 /* lugares apertados do passeio (escadas em espiral, túnel, escada da 3ª classe): a câmera abre o ângulo ao entrar e volta ao normal ao sair */
 function tightHere(){if(S.visit){const s=SETS[S.visit],a=s&&s.surf&&s.surf[0];if(!a)return false;const w=a[1]-a[0],d=a[3]-a[2];return Math.min(w,d)<2.4||w*d<9;}
  if(S.walk!=='caldeiras')return false;const k=CMD.zk;return k==='esc'||k==='tun'||(k==='popa'&&F.p.y<20.4);}
-function tightStep(){const on=S.fp&&S.walk==='caldeiras'&&!S.visit&&!S.gavea&&!S.lad,k=on?tightHere()?2:1:0;if(k!==CMD._tk){if(k&&(CMD._tk||k===2))F.fovT=fpFov('deck');CMD._tk=k;}}
+/* na casa dos oficiais, a lente abre ao entrar num cômodo pequeno e volta ao normal ao sair para o convés ou para a casa do leme */
+function smallStep(){if(!S.fp||S.visit||S.walk!=='ponte'||S.gavea||S.lad){CMD._sm=null;return;}const k=smallHere();if(k!==CMD._sm){F.fovT=fpFov('deck');CMD._sm=k;}}
+function tightStep(){smallStep();const on=S.fp&&S.walk==='caldeiras'&&!S.visit&&!S.gavea&&!S.lad,k=on?tightHere()?2:1:0;if(k!==CMD._tk){if(k&&(CMD._tk||k===2))F.fovT=fpFov('deck');CMD._tk=k;}}
 /* vigia redonda assentada no costado, alinhada à curva do casco, com vista para o mar */
 function cmdPort(p,x,y,s,hw,rimM){const k=(hw(x+.2)-hw(x-.2))/.4,c=G();c.position.set(x,y,s*hw(x));c.rotation.y=Math.atan2(k,-s);c.add(new T.Mesh(new T.TorusGeometry(.19,.03,8,24),rimM));const gl=seaGlass(new T.CircleGeometry(.185,24));gl.position.z=.012;c.add(gl);
  const h=new T.Mesh(new T.CylinderGeometry(.018,.018,.09,8),rimM);h.position.set(-.215,0,.02);c.add(h);const b=new T.Mesh(new T.CylinderGeometry(.014,.014,.07,8),rimM);b.rotation.x=PI/2;b.position.set(.215,0,.03);c.add(b);c.children.forEach(o=>{if(o!==gl)o.position.z+=.018;});p.add(c);}
