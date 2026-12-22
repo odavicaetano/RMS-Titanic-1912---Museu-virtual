@@ -2,6 +2,21 @@
 (function(){
 'use strict';
 const catalog={
+ "Toques: clique (ou toque) nos objetos para vê-los reagir. No ginásio, o saco de pancada, as bicicletas, o remo, o cavalo e o camelo elétricos e os pesos; na quadra, a bola e as raquetes; nos quartos e salões, cortinas, guarda-roupas, travesseiros, cadeiras, malas, louça, copos e abajures; na cozinha da proa, panelas, chaleira e pia; na piscina, a água, as duchas e a escada de mármore, única entrada na água. As reações e os sons são interpretação do museu.": ["Touches: click (or tap) objects to see them react. In the gymnasium, the punchbag, the bicycles, the rowing machine, the electric horse and camel and the weights; in the squash court, the ball and the racquets; in cabins and public rooms, curtains, wardrobes, pillows, chairs, luggage, crockery, glasses and table lamps; in the forward galley, pots, the kettle and the sink; in the swimming bath, the water, the showers and the marble steps, the only way into the water. The reactions and sounds are the museum's interpretation.","Toques: haz clic (o toca) en los objetos para verlos reaccionar. En el gimnasio, el saco de boxeo, las bicicletas, el remo, el caballo y el camello eléctricos y las pesas; en la cancha, la pelota y las raquetas; en camarotes y salones, cortinas, armarios, almohadas, sillas, maletas, vajilla, copas y lámparas de mesa; en la cocina de proa, ollas, la tetera y el fregadero; en la piscina, el agua, las duchas y la escalera de mármol, única entrada al agua. Las reacciones y los sonidos son interpretación del museo.","Tadhaill: cliceáil (nó tapáil) ar na rudaí chun iad a fheiceáil ag freagairt. Sa ghiomnáisiam, an mála dornála, na rothair, an meaisín rámhaíochta, an capall agus an camall leictreach agus na meáchain; sa chúirt scuaise, an liathróid agus na raicéid; sna cábáin agus sna seomraí poiblí, cuirtíní, vardrúis, piliúir, cathaoireacha, bagáiste, gréithe, gloiní agus lampaí boird; i gcistin an bhogha, potaí, an citeal agus an doirteal; sa linn snámha, an t-uisce, na cithfholcadáin agus na céimeanna marmair, an t-aon bhealach isteach san uisce. Is léirmhíniú an mhúsaeim iad na freagairtí agus na fuaimeanna."],
+ "Onde estou no navio": ["Where am I on the ship","Dónde estoy en el barco","Cá bhfuil mé ar an long"],
+ "Posição no navio": ["Position on the ship","Posición en el barco","Suíomh ar an long"],
+ "Popa": ["Stern","Popa","Deireadh"],
+ "Castelo de proa": ["Forecastle","Castillo de proa","Caisleán tosaigh"],
+ "Tombadilho de ré": ["Poop deck","Toldilla de popa","Deic na deireadh"],
+ "Mastro de proa": ["Foremast","Palo de proa","Crann tosaigh"],
+ "Porões e máquinas": ["Holds and machinery","Bodegas y máquinas","Boilg agus innealra"],
+ "Convés A": ["A Deck","Cubierta A","Deic A"],
+ "Convés B": ["B Deck","Cubierta B","Deic B"],
+ "Convés C": ["C Deck","Cubierta C","Deic C"],
+ "Convés D": ["D Deck","Cubierta D","Deic D"],
+ "Convés E": ["E Deck","Cubierta E","Deic E"],
+ "Convés F": ["F Deck","Cubierta F","Deic F"],
+ "Convés G": ["G Deck","Cubierta G","Deic G"],
  "Corredor do convés A": ["A Deck corridor","Pasillo de la cubierta A","Dorchla dheic A"],
  "Corredores do convés C": ["C Deck corridors","Pasillos de la cubierta C","Dorchlaí dheic C"],
  "Corredor do convés A (boreste)": ["A Deck corridor (starboard)","Pasillo de la cubierta A (estribor)","Dorchla dheic A (deasbhord)"],
@@ -2313,10 +2328,10 @@ const catalog={
   "Aún sin escenario:",
   "Gan radharc fós:"
  ],
- "escadaria de ré, Verandah Café, sala de fumar da 2ª classe.": [
-  "aft staircase, Verandah Café, second-class smoking room.",
-  "escalera de popa, Café Verandah, sala de fumadores de segunda clase.",
-  "staighre an deiridh, Caifé Verandah, seomra tobac an dara rang."
+ "Verandah Café, sala de fumar da 2ª classe.": [
+  "Verandah Café, second-class smoking room.",
+  "Café Verandah, sala de fumadores de segunda clase.",
+  "Caifé Verandah, seomra tobac an dara rang."
  ],
  "14 de abril": [
   "14 April",

@@ -234,7 +234,10 @@ add('cavername',new T.Mesh(frameGeo(),mRed),{layer:'estr',shell:true});
  const d=G(),md=M(0x9a2c22);BH.slice(3,13).forEach(x=>{box(.35,2.2,1.4,md,x-.1,2.9,0,d);box(.4,.3,1.8,mIron,x-.1,4.2,0,d);});add('portas',d,{layer:'estr',shell:true});}
 /* conveses - cada um é um item próprio (para as plantas e o explodido) */
 const DECKS=[['T','Teto do fundo duplo',0],['O','Orlop',3],['G','Convés G · Inferior',6],['F','Convés F · Intermediário',10],['E','Convés E · Superior',14],['D','Convés D · Salão',18],['C','Convés C · Abrigo',22],['B','Convés B · Ponte',27],['A','Convés A · Passeio',32],['BT','Convés dos Botes',37]];
-{const mk=(id,segs,mat,exy)=>{const g=G();segs.forEach(s=>g.add(new T.Mesh(deckGeo(DY[id],s[0],s[1],s[2]),mat)));add(id==='T'?'fundo':'conves',g,{ex:V(0,exy,0),shell:true,layer:'conves',deck:id});};
+/* tabuado: os pisos que o modelo não traz usam a mesma textura de teca dos conveses dele, na mesma escala (8 m de bordo a bordo, 16 m ao longo do navio) */
+let _dkT;function deckWood(geo,mat){if(mat!==mWoodD||!GL)return geo;if(_dkT===undefined){_dkT=null;root.traverse(o=>{if(!_dkT&&o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='material_34'&&m.map)_dkT=m;});});if(_dkT){mWoodD.map=_dkT.map;mWoodD.color.copy(_dkT.color);mWoodD.roughness=_dkT.roughness;mWoodD.metalness=_dkT.metalness;mWoodD.needsUpdate=true;}}
+ if(_dkT){const p=geo.attributes.position,u=geo.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,.125*p.getZ(i),-.0625*p.getX(i));u.needsUpdate=true;}return geo;}
+{const mk=(id,segs,mat,exy)=>{const g=G();segs.forEach(s=>g.add(new T.Mesh(deckWood(deckGeo(DY[id],s[0],s[1],s[2]),mat),mat)));add(id==='T'?'fundo':'conves',g,{ex:V(0,exy,0),shell:true,layer:'conves',deck:id});};
  mk('T',[[-104,120]],M(0x5d6468,{side:DS}),0);mk('O',[[66,116],[-116,-88]],mDeckS,3);mk('G',[[66,120],[-120,-88]],mDeckS,6);
  mk('F',[[-33,123],[-122,-54],[-54,-33,9]],mDeckS,10);mk('E',[[-126,126]],mDeckS,14);mk('D',[[-128,128]],mDeckS,18);mk('C',[[-131,131]],mWoodD,22);
  mk('B',[[95.5,132.5],[-78,73],[-133.5,-104.5]],mWoodD,27);mk('A',[[-78,73]],mWoodD,32);if(GL)mk('BT',[[-72,66]],mWoodD,37);}

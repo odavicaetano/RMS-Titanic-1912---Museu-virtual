@@ -52,11 +52,12 @@ mkRoom('piscina','Piscina (convés F, boreste)',14,3,7.5,bhSteelT,wtileT,(g,w,d,
  /* lâmpadas nuas nos vaus */
  const gl=glow(0xffe9c4,1);for(let x=-5.04;x<=6;x+=2.52)[-1.9,.9].forEach(z=>{cyl(.03,.045,.06,mBrass,x,h-.27,z,k,null,10);sph(.05,gl,x,h-.33,z,k);});
  fuseMeshes(k);
- const wp=new T.Mesh(new T.PlaneGeometry(X1-X0-.02,Z1-Z0-.02),new T.MeshStandardMaterial({color:0x4fb3bd,transparent:true,opacity:.42,roughness:.06,metalness:.15,depthWrite:false}));wp.rotation.x=-PI/2;wp.position.set((X0+X1)/2,WY,(Z0+Z1)/2);g.add(wp);g.userData.water=wp;
+ const wp=new T.Mesh(new T.PlaneGeometry(X1-X0-.02,Z1-Z0-.02),new T.MeshStandardMaterial({color:0x4fb3bd,transparent:true,opacity:.42,roughness:.06,metalness:.15,depthWrite:false}));wp.rotation.x=-PI/2;wp.position.set((X0+X1)/2,WY,(Z0+Z1)/2);g.add(wp);g.userData.water=wp;tqPool(g,{w:wp,X1,Z0,YB});
  [[-3.2,.8],[2.6,.8]].forEach(q=>{const l=new T.PointLight(0xfff0d6,q[1],14,1.5);l.position.set(q[0],h-.5,.2);g.add(l);});
 },[['E',-2,'escEF']],'Titanic swimming bath');
 /* o tanque, as cabines e as cavernas não são piso: a volta inteira do tanque pode ser percorrida */
-SETS.piscina.surf=[[3.4,6.65,-3.25,2.55,0],[-6.65,6.65,1.95,2.55,0],[-6.65,-6.3,-3.25,2.55,0],[-6.65,6.65,-3.3,-2.95,0],[5.75,6.65,2.4,3.3,0]];
+/* só se entra na água pela escada de mármore: os degraus e o fundo do tanque são piso, as bordas não */
+SETS.piscina.surf=[Object.assign([1.02,3.44,-2.42,-2.0,({x})=>x>3.08?0:Math.max(-1.86,-(3.08-x)/.29*.26)],{up:1}),[-5.75,1.1,-2.3,1.3,-2.05],[.9,2.8,-1.45,1.3,-2.05],[3.4,6.65,-3.25,2.55,0],[-6.65,6.65,1.95,2.55,0],[-6.65,-6.3,-3.25,2.55,0],[-6.65,6.65,-3.3,-2.95,0],[5.75,6.65,2.4,3.3,0]];
 /* ---- sala de repouso ---- */
 const bhPanT=ctex(256,320,(c,w,h)=>{/* painel de azulejos azuis e verdes com faixa larga de tom mais forte */c.fillStyle='#12395c';c.fillRect(0,0,w,h);c.fillStyle='#c9a24e';c.fillRect(5,5,w-10,h-10);c.fillStyle='#154a6e';c.fillRect(8,8,w-16,h-16);
  for(let i=0;i<9;i++)[[26+i*25.5,22],[26+i*25.5,h-22]].forEach(q=>{c.fillStyle='#d8c98e';c.beginPath();c.arc(q[0],q[1],6,0,7);c.fill();c.fillStyle='#2d8a86';c.beginPath();c.arc(q[0],q[1],3.4,0,7);c.fill();});for(let i=1;i<11;i++)[[22,22+i*25],[w-22,22+i*25]].forEach(q=>{c.fillStyle='#d8c98e';c.beginPath();c.arc(q[0],q[1],6,0,7);c.fill();c.fillStyle='#2d8a86';c.beginPath();c.arc(q[0],q[1],3.4,0,7);c.fill();});
@@ -98,7 +99,7 @@ mkRoom('turco','Banhos turcos - sala de repouso (convés F)',9,3,7,panelTex('#7a
   chg(-1.65,.25,-.5);chg(-.2,.45,.35);chg(1.3,.1,-.3);chg(2.75,.25,.4);}
  /* bebedouro de mármore em moldura de azulejo, na parede de ré */
  {const f=G();f.position.set(w/2-.02,0,0);f.rotation.y=-PI/2;k.add(f);pc(f,bx(1.5,2.55,.08),car,0,1.28,.02);const a=new T.Shape();a.moveTo(-.4,0);a.lineTo(.4,0);a.lineTo(.4,.85);a.quadraticCurveTo(.4,1.2,0,1.42);a.quadraticCurveTo(-.4,1.2,-.4,.85);const am=new T.Mesh(new T.ShapeGeometry(a,10),bhM(bhPanT,{}));am.geometry.attributes.uv.array.forEach((v,i,u)=>{u[i]=i%2?v/1.42:(v+.4)/.8;});am.position.set(0,.85,.075);f.add(am);
-  const b=new T.Mesh(new T.CylinderGeometry(.3,.12,.16,24,1,false,-PI/2,PI),mar);b.position.set(0,.88,.08);f.add(b);cyl(.3,.3,.03,mar,0,.97,.08,f,null,24);cyl(.018,.018,.12,mBrass,0,1.28,.13,f,'z',10);sph(.04,mBrass,0,1.28,.09,f);}
+  const b=new T.Mesh(new T.CylinderGeometry(.3,.12,.16,24,1,false,-PI/2,PI),mar);b.position.set(0,.88,.08);f.add(b);cyl(.3,.3,.03,mar,0,.97,.08,f,null,24);cyl(.018,.018,.12,mBrass,0,1.28,.13,f,'z',10);sph(.04,mBrass,0,1.28,.09,f);tqSpot(f,0,1.1,.16,.5,.6,.35,()=>tqWater(f,[[0,1.27,.99,.185,.008]],'bebedouro',4));}
  /* penteadeira com espelho e armário de valores */
  {pc(k,bx(.42,.06,1.0),tk,w/2-.24,.78,2.5);[2.08,2.92].forEach(z=>pc(k,bx(.38,.76,.07),car,w/2-.24,.38,z));pc(k,bx(.05,.95,.8),car,w/2-.05,1.45,2.5);const mi=new T.Mesh(new T.PlaneGeometry(.62,.76),new T.MeshStandardMaterial({color:0xbfd0d4,metalness:.9,roughness:.12,emissive:0x5c6a6c,emissiveIntensity:.35}));mi.position.set(w/2-.078,1.46,2.5);mi.rotation.y=-PI/2;k.add(mi);
   pc(k,bx(.4,1.5,.95),tk,w/2-.23,.75,-2.5);for(let j=0;j<4;j++)for(let i=0;i<3;i++){pc(k,bx(.015,.3,.26),tkD,w/2-.435,.27+j*.34,-2.8+i*.3);sph(.012,mBrass,w/2-.445,.27+j*.34,-2.71+i*.3,k);}}

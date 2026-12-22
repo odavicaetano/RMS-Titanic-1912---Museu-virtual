@@ -20,7 +20,8 @@ function fnTub(r,t,y0,yf,a){const n=16,P=[],I=[];const pt=(R,u,y)=>P.push(Math.s
  for(let i=0;i<n;i++)for(let j=0;j<4;j++){const k=i*5+j;I.push(k,k+1,k+5,k+1,k+6,k+5);}[[0,1],[n*5,-1]].forEach(q=>{const k=q[0];q[1]>0?I.push(k,k+4,k+1,k+1,k+4,k+3,k+1,k+3,k+2):I.push(k,k+1,k+4,k+1,k+3,k+4,k+1,k+2,k+3);});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g;}
 const fnDark=(c,k)=>new T.Color(c).multiplyScalar(k).getHex();
-const fnGet=(k,f)=>FNG[k]||(FNG[k]=fnMerge(f()));
+/* o nome da geometria diz que móvel é (usado pelos toques, módulo 3n) */
+const fnGet=(k,f)=>FNG[k]||((FNG[k]=fnMerge(f())).name=k,FNG[k]);
 function fnPut(g,geo,x,z,ry){const o=new T.Mesh(geo,fnMat());o.position.set(x,0,z);o.rotation.y=ry||0;g.add(o);return o;}
 const FNW=0x4a2c16,FNOAK=0x6b4423;
 const fnWoodC=c=>[0x9a7447,0x7a5a3a,0x5a2a1a,0x3a2a1a].includes(c);

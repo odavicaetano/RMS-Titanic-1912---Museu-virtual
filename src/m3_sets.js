@@ -48,6 +48,14 @@ function balustrade(segs,g,mRail,skip){segs.forEach(s=>{const a=V(s[0],s[1],s[2]
   pos.push(a.x,a.y+.06,a.z, b.x,b.y+.06,b.z, b.x,b.y+.9,b.z, a.x,a.y+.9,a.z);uv.push(0,0,u,0,u,1,0,1);ix.push(k,k+1,k+2,k,k+2,k+3);});
  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(pos,3));gg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));gg.setIndex(ix);gg.computeVertexNormals();
  const gm=new T.Mesh(gg,grilleMat());part(gm,'balaustrada');g.add(gm);}
+/* escadas de serviço da 1ª classe, da 2ª e da 3ª: mesma família de desenho da principal (volutas em C entre montantes), em ferro escuro e sem dourado */
+let _grP=null;function grillePlain(){if(_grP)return _grP;const t=ctex(256,384,(c,w,h)=>{c.clearRect(0,0,w,h);const I='#26211c';c.lineCap='round';c.strokeStyle=I;c.lineWidth=13;c.strokeRect(6,6,w-12,h-12);c.lineWidth=10;c.beginPath();c.moveTo(w/2,0);c.lineTo(w/2,h);c.stroke();c.lineWidth=7;c.beginPath();c.moveTo(0,64);c.lineTo(w,64);c.moveTo(0,h-64);c.lineTo(w,h-64);c.stroke();
+ [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([a,b])=>{c.save();c.translate(w/2,h/2);c.scale(a,b);c.lineWidth=8;c.beginPath();c.moveTo(8,-4);c.bezierCurveTo(26,-60,104,-34,98,-84);c.stroke();c.beginPath();c.arc(74,-86,24,0,PI*1.65);c.stroke();c.beginPath();c.arc(76,-90,9,0,PI*2);c.stroke();c.restore();});
+ for(let i=0;i<4;i++){c.beginPath();c.arc(32+i*64,35,15,0,PI*2);c.stroke();c.beginPath();c.arc(32+i*64,h-35,15,0,PI*2);c.stroke();}c.fillStyle='#3a322a';c.beginPath();c.arc(w/2,h/2,14,0,PI*2);c.fill();});t.wrapS=T.RepeatWrapping;return _grP=new T.MeshStandardMaterial({map:t,alphaTest:.35,side:DS,roughness:.5,metalness:.35});}
+/* grade corrida entre o piso e o corrimão; segs: [x,y,z,x,y,z] na linha do piso */
+function grilleRun(g,segs,m,y0,y1){const P=[],U=[],I=[];segs.forEach(q=>{const a=V(q[0],q[1],q[2]),b=V(q[3],q[4],q[5]),u=a.distanceTo(b)/.55,k=P.length/3;P.push(a.x,a.y+y0,a.z,b.x,b.y+y0,b.z,b.x,b.y+y1,b.z,a.x,a.y+y1,a.z);U.push(0,0,u,0,u,1,0,1);I.push(k,k+1,k+2,k,k+2,k+3);});const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('uv',new T.Float32BufferAttribute(U,2));o.setIndex(I);o.computeVertexNormals();const r=new T.Mesh(o,m||grillePlain());g.add(r);return r;}
+/* pilar de escada: fuste com almofadas, base, capitel e remate torneado, em lista de peças para fnMerge */
+function newelL(L,x,y,z,c,h){h=h||1.12;const d=fnDark(c,.78);L.push([fnB(.135,h,.135),c,x,y+h/2,z],[fnB(.17,.12,.17),d,x,y+.06,z],[fnB(.155,.03,.155),d,x,y+.135,z],[fnB(.18,.035,.18),d,x,y+h,z],[fnB(.15,.03,.15),c,x,y+h+.03,z],[fnC(.03,.055,.05,16),d,x,y+h+.07,z],[new T.SphereGeometry(.062,18,12),c,x,y+h+.145,z],[fnC(.006,.02,.03,10),d,x,y+h+.215,z]);[-1,1].forEach(s=>L.push([fnB(.075,h-.42,.012),d,x,y+h/2+.02,z+s*.066],[fnB(.012,h-.42,.075),d,x+s*.066,y+h/2+.02,z]));}
 let _grM=null;function grilleMat(){if(_grM)return _grM;const t=ctex(256,384,(c,w,h)=>{c.clearRect(0,0,w,h);const iron='#1f1b17',gold='#c9a24a';c.lineCap='round';
  c.strokeStyle=iron;c.lineWidth=14;c.strokeRect(7,7,w-14,h-14);c.lineWidth=9;
  const S=(x,y,r,a0,a1,cw)=>{c.beginPath();c.arc(x,y,r,a0,a1,cw);c.stroke();};
@@ -168,7 +176,7 @@ function cabBedding(p,x0,x1,y,z,W,cov,np){const L=x1-x0,cx=(x0+x1)/2,sheet=M(0xf
  box(L-.02,.17,W-.02,M(0xefebe0,{roughness:.95}),cx,y+.085,z,p);
  const cs=L*.68;box(cs,.035,W+.03,cm,x1-cs/2,y+.185,z,p);[-1,1].forEach(sd=>box(cs,.2,.02,cm,x1-cs/2,y+.09,z+sd*(W/2+.012),p));box(.02,.2,W+.03,cm,x1+.012,y+.09,z,p);
  box(.16,.04,W+.03,sheet,x1-cs+.08,y+.2,z,p);
- for(let i=0;i<(np||1);i++){const q=new T.Mesh(fnPad(.4,.15,W/(np||1)-.07,.06),sheet);q.rotation.z=.08;q.position.set(x0+.25,y+.245,z+(np>1?(i-.5)*W/2:0));p.add(q);}
+ for(let i=0;i<(np||1);i++){const q=new T.Mesh(fnPad(.4,.15,W/(np||1)-.07,.06),sheet);q.rotation.z=.08;q.position.set(x0+.25,y+.245,z+(np>1?(i-.5)*W/2:0));p.add(q);tqPillow(q);}
  const sh=new T.Mesh(new T.PlaneGeometry(L+.25,W+.25),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));sh.rotation.x=-PI/2;sh.position.set(cx,.004,z);p.add(sh);}
 const SETS={
 escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,PI/2+.1],build(g){

@@ -55,4 +55,4 @@ enrich('biblioteca',(g,s)=>{const w=12,h=3,d=9;rfTrim(g,s,w,h,d,{c:0xb08a58});rf
 enrich('cafe',g=>stCeil(g));
 /* quadra de squash: balaústres e corrimão da galeria, raquetes e bola junto à parede */
 enrich('squash',g=>{stCeil(g);const w=9.2,d=6.1,x=w/2-1.6,L=[[fnB(.1,.05,d),0x5a3a1e,x,3.67,0]];for(let i=1;i<14;i++)L.push([fnB(.075,.8,.02),0x6b4526,x,3.2,-d/2+d*i/14]);
- [[-.12,.1],[.16,-.12]].forEach(q=>L.push([new T.TorusGeometry(.105,.009,6,20),0xb08048,w/2-.06,.62,2.2+q[0],0,PI/2,0],[fnC(.011,.015,.42,8),0x5a3018,w/2-.06,.3,2.2+q[0]]));L.push([new T.SphereGeometry(.021,10,8),0x1c1a18,w/2-.35,.021,1.9]);rfAdd(g,L,fnMat());});
+ [[-.12,.1],[.16,-.12]].forEach(q=>L.push([new T.TorusGeometry(.105,.009,6,20),0xb08048,w/2-.06,.62,-2.3+q[0],0,PI/2,0],[fnC(.011,.015,.42,8),0x5a3018,w/2-.06,.3,-2.3+q[0]]));tqSquash(g,L.splice(-4),w,d);rfAdd(g,L,fnMat());});

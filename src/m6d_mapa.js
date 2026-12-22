@@ -1,0 +1,27 @@
+
+/* ================= ONDE ESTOU: botão "i" ao lado do nome do lugar e perfil do navio =================
+   O perfil é um traço feito com as medidas do modelo (269 m; conveses, chaminés e mastros nas posições dele). O quadradinho marca a posição real de quem
+   anda pelo navio; nas salas montadas à parte, marca o lugar da sala no navio, pela planta de zonas do museu (posição aproximada). */
+const MAPA={open:false,t:0,last:''},MPX=x=>(x+140)*1.25,MPY=y=>(70-y)*1.25;
+/* [x, y do piso, metros de navio por metro da sala no eixo x, idem no eixo z] */
+const MAPA_POS={escadaria:[36,DY.A],recepcao:[33.5,DY.D],jantar_1:[8,DY.D],jantar_2:[-43,DY.D],jantar_3:[29,DY.F],cabines_1:[50,DY.B],cabines_2:[-56,DY.E],cabines_3:[-96,DY.E],corredor:[50,DY.B,1],leitura:[25.5,DY.A],lounge:[5,DY.A,1],fumar:[-51.5,DY.A],
+ cafe:[-43,DY.B],restaurante:[-43,DY.B],escRe:[-38,DY.C],corrA:[23.5,DY.A,.5],corrC:[0,DY.C,1],escEF:[45.5,DY.F],turco:[51,DY.F],piscina:[59.5,DY.F],escSq:[65,DY.G],squash:[70.5,DY.G],esc3:[44,DY.F],escada2:[-67.5,DY.E],biblioteca:[-68.5,DY.C],
+ geral3:[-111,DY.C],fumar3:[-111,DY.C],tripulacao:[4,DY.E,5.6],radio:[42.5,DY.BT],capitao:[58.5,DY.BT],ponte:[70,DY.BT],ginasio:[24.5,DY.BT]};
+function mapaPos(){if(S.gavea)return [98.6,43];if(S.visit){const p=MAPA_POS[S.visit]||MAPA_POS[classBase(S.visit)],s=SETS[S.visit];if(!p||!s)return null;return [p[0]+(p[2]?(F.p.x-s.O.x)*p[2]:0),p[1]+(mapaEnd(p[0])?2.75:0)+Math.max(-2,F.p.y-s.O.y)];}return [F.p.x,F.p.y];}
+/* fora da superestrutura (castelo de proa, poços e tombadilho) o piso do mesmo convés fica cerca de 2,7 m mais alto no modelo, pelo tosamento do casco */
+const mapaEnd=x=>x>73||x<-78;
+function mapaDeck(y,x){if(mapaEnd(x)){y-=2.75;if(y>=DY.B-1.15)return x>0?'Castelo de proa':'Tombadilho de ré';}const k=['BT','A','B','C','D','E','F','G','O'],n={BT:'Convés dos Botes',A:'Convés A',B:'Convés B',C:'Convés C',D:'Convés D',E:'Convés E',F:'Convés F',G:'Convés G',O:'Porões e máquinas'};for(const d of k)if(y>=DY[d]-1.15)return n[d];return n.O;}
+function mapaSvg(){const p=(L)=>L.map((q,i)=>(i?'L':'M')+MPX(q[0]).toFixed(1)+' '+MPY(q[1]).toFixed(1)).join(''),R=(a,b,c,d)=>'M'+MPX(a).toFixed(1)+' '+MPY(b).toFixed(1)+'H'+MPX(c).toFixed(1)+'V'+MPY(d).toFixed(1)+'H'+MPX(a).toFixed(1)+'Z';
+ const hull=p([[-134.5,24.6],[-104,24.4],[-103.5,21.5],[-78,21.4],[-77.8,24.4],[73,24.4],[73.2,21.6],[95.5,21.7],[96,24.5],[115,24.9],[134.6,25.9],[134.4,12],[133.6,2.5],[131,0],[-102,0],[-108,.8],[-119,1.2],[-120.5,8.8],[-126.5,11.8],[-132.6,17.5],[-134.5,21]])+'Z';
+ const fun=[61,27.5,-6.5,-40.5].map((x,i)=>{const t=[55.3,21,-13,-47][i];return p([[x-3.4,31],[t-3.4,50.6],[t+3.4,50.6],[x+3.4,31]])+'Z';}).join('');
+ const mast=[[98.6,24.5,93,66],[-90,24.4,-96,64]].map(m=>p([[m[0],m[1]],[m[2],m[3]]])).join(''),win=[14.6,17.3,19.9].map(y=>'M'+MPX(-118).toFixed(1)+' '+MPY(y).toFixed(1)+'H'+MPX(116).toFixed(1)).join('');
+ return '<svg viewBox="0 0 350 92" aria-hidden="true"><path class="ms" d="'+p([[93,66],[-96,64]])+'"/><path class="ml" d="'+mast+'"/><path class="mf" d="'+fun+'"/><path class="mh" d="'+R(-72,29.6,69,24.3)+R(-60,31.2,66,29.6)+R(66,32.6,72,29.6)+hull+'"/><path class="mk" d="M'+MPX(-120).toFixed(1)+' '+MPY(10.5).toFixed(1)+'H'+MPX(134).toFixed(1)+'"/><path class="mw" d="'+win+'"/><g class="mm"><rect x="-9" y="-9" width="18" height="18" rx="2"/><rect class="mp" x="-4.5" y="-4.5" width="9" height="9" rx="1"/></g></svg>';}
+{const w=$('#where'),b=document.createElement('button'),box=document.createElement('div');b.type='button';b.className='wi';b.textContent='i';b.setAttribute('aria-label','Onde estou no navio');b.title='Onde estou no navio';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','shipMap');b.dataset.i18nSkip='1';
+ box.id='shipMap';box.setAttribute('role','group');box.setAttribute('aria-label','Posição no navio');box.innerHTML=mapaSvg()+'<div class="mt"><span>Popa</span><b></b><span>Proa</span></div>';w.after(box);
+ const place=()=>{const r=w.getBoundingClientRect(),q=w.offsetParent.getBoundingClientRect();box.style.left=(r.left-q.left)+'px';box.style.top=(r.bottom-q.top+7)+'px';};
+ const upd=()=>{if(!MAPA.open)return;const p=mapaPos(),on=p&&w.classList.contains('show');if(!on){MAPA.set(false);return;}place();const x=Math.max(4,Math.min(346,MPX(p[0]))),y=Math.max(4,Math.min(88,MPY(p[1]+1.4))),k=x.toFixed(1)+','+y.toFixed(1);if(k===MAPA.last)return;MAPA.last=k;box.querySelector('.mm').setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');const t=S.gavea?'Mastro de proa':mapaDeck(p[1],p[0]),e=box.querySelector('b');if(MAPA.dk!==t){MAPA.dk=t;e.textContent=t;}};
+ MAPA.set=v=>{if(v===MAPA.open)return;MAPA.open=v;MAPA.last='';b.setAttribute('aria-expanded',v?'true':'false');box.classList.remove('on','off');void box.offsetWidth;box.classList.add(v?'on':'off');clearInterval(MAPA.t);if(v){upd();MAPA.t=setInterval(upd,150);}};
+ b.addEventListener('click',e=>{e.stopPropagation();MAPA.set(!MAPA.open);b.blur();});
+ /* o texto da caixa é reescrito a cada mudança de lugar: o botão volta sozinho */
+ const keep=()=>{const need=!!(S.visit||S.walk||S.gavea||S.lad);if(need&&w.textContent&&b.parentNode!==w)w.prepend(b);if(MAPA.open&&!w.classList.contains('show'))MAPA.set(false);};new MutationObserver(keep).observe(w,{childList:true,attributes:true,attributeFilter:['class']});keep();
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&MAPA.open)MAPA.set(false);});}

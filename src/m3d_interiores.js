@@ -24,7 +24,7 @@ function tableware(g,places,opt){opt=opt||{};const m4=new T.Matrix4(),n=places.l
  /* talheres: garfo à esquerda, faca e colher à direita de quem se senta */
  const ct=new T.InstancedMesh(mqMerge([[mqB(.008,.004,.12),.155,.003,-.03],[mqB(.024,.004,.016),.155,.004,.03],...[-.009,-.003,.003,.009].map(o=>[mqB(.003,.003,.045),.155+o,.005,.055]),[mqB(.012,.005,.09),-.152,.003,-.055],[mqB(.017,.002,.12),-.152,.004,.045],[mqB(.007,.004,.13),-.182,.003,-.03],[new T.SphereGeometry(.017,8,5,0,PI*2,0,PI/2),-.182,.001,.05]]),new T.MeshStandardMaterial({color:0xd4d6d8,metalness:.75,roughness:.3}),n),up=new T.Vector3(0,1,0);
  places.forEach((p,i)=>{const a=p[2]||0,b=p[3]||0,f=Math.abs(a)>.5?[a-b,a+b]:[0,b];q.setFromAxisAngle(up,Math.atan2(f[0],f[1]));m4.compose(v.set(p[0],y,p[1]),q,sc);ct.setMatrixAt(i,m4);});
- [pl,rim,gl,cup,ct].forEach(o=>{if(o)g.add(o);});}
+ [pl,cup].forEach(o=>{if(o)o.geometry.name='louca';});if(gl)gl.geometry.name='copo';if(rim){pl.userData.pal=rim;rim.userData.pal=pl;rim.geometry.name='louca';}[pl,rim,gl,cup,ct].forEach(o=>{if(o)g.add(o);});}
 /* ---- salões de jantar ---- */
 enrich('jantar',g=>{
  /* 1ª classe (convés D): forro jacobino em relevo, piso de linóleo em ladrilhos, louça de borda dourada, copos e aparadores */
@@ -441,7 +441,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
    um único botão circular com ícone de retorno à interface, que some sozinho depois de 2,5 s parado. Esc também sai. Toques no navio não abrem fichas. */
 {const st=document.createElement('style');st.textContent=`
  #top,#hud,#cutbar,#deckbar,#where,#side,#dpad,#sheet,#hint,#bottom,#labels,#pnoUI{transition:opacity .6s ease}
- body.zen #top,body.zen #hud,body.zen #cutbar,body.zen #deckbar,body.zen #where,body.zen #side,body.zen #dpad,body.zen #sheet,body.zen #hint,body.zen #bottom,body.zen #labels{opacity:0!important;pointer-events:none!important}
+ body.zen #top,body.zen #hud,body.zen #cutbar,body.zen #deckbar,body.zen #where,body.zen #shipMap,body.zen #side,body.zen #dpad,body.zen #sheet,body.zen #hint,body.zen #bottom,body.zen #labels{opacity:0!important;pointer-events:none!important}
  #zenB{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px;padding:0;z-index:60;display:flex;align-items:center;justify-content:center;border-radius:50%;
   background:rgba(12,20,36,.24);color:#fbf7ec;border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease,background .3s ease,border-color .3s ease}
  #zenB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

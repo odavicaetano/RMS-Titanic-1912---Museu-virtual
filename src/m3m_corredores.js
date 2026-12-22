@@ -9,9 +9,10 @@
    - escada própria da quadra de squash, do convés D ao G, passando pela galeria no F;
    - escada larga de Scotland Road (E) para o salão de jantar da 3ª classe (F).
    x aponta para a proa e z para boreste. As medidas do convés A saíram da planta (escala pelo comprimento do lounge); as outras são aproximadas. */
-const CRW=0xf0ede4,CROK=0x7a4c28,CROD=0x54331a;
+const CRW=0xf0ede4,CROK=0x7a4c28,CROD=0x54331a,/* carvalho das escadarias: tom fechado, como na principal */SCK=0x5a3317,SCD=0x331b0c,SCP=0x693c1e;
 let _crM=null;const crM=()=>_crM||(_crM={ceil:new T.MeshStandardMaterial({color:0xf2eee2,roughness:.85,emissive:0xfff0d8,emissiveIntensity:.24}),end:new T.MeshStandardMaterial({color:0xcfc7b4,roughness:.9,emissive:0x5a4c38,emissiveIntensity:.5}),
- glass:new T.MeshStandardMaterial({color:0xcfe0e2,transparent:true,opacity:.22,roughness:.08,metalness:.1,side:DS,depthWrite:false}),wd:new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:DS,emissive:0x211d18})});
+ glass:new T.MeshStandardMaterial({color:0xcfe0e2,transparent:true,opacity:.22,roughness:.08,metalness:.1,side:DS,depthWrite:false}),wd:new T.MeshStandardMaterial({vertexColors:true,roughness:.6,side:DS,emissive:0x211d18}),
+ /* madeira das escadarias: cor por peça com o veio por cima, sem o brilho cinza dos corredores */ok:triMat(woodGrainT("#cdbba4",1,1),.55,{vertexColors:true,roughness:.5,metalness:.03,side:DS,emissive:0x0d0703})});
 /* plano horizontal com textura em escala de metros; up: piso (1) ou forro (-1) */
 function crFlat(g,x0,x1,z0,z1,y,m,up){if(x1-x0<.02||z1-z0<.02)return;const o=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0),m.isMaterial?m:mT(m,(x1-x0)/.8,(z1-z0)/.8));o.rotation.x=up<0?PI/2:-PI/2;o.position.set((x0+x1)/2,y,(z0+z1)/2);g.add(o);return o;}
 /* parede de um andar entre dois pontos; a face visível fica à esquerda de quem vai de a para b vista de cima (z para baixo) */
@@ -52,8 +53,8 @@ enrich('corrA',(g,s)=>{rfTrim(g,s,22.4,2.7,1.7);rfCeil(g,22.4,2.7,1.7,8,1);});SE
 
 /* ---- escadaria de ré (conveses A, B e C) e corredor de bombordo do convés A ---- */
 const CRE={H:2.9,n:8,xf:-.6,xl:1.8,xe:3,c:1.35,s0:1.5,s1:2.7,zw:2.78,X:4.9,Z:6.4,xa:25.7,za:-4.6};
-SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic aft grand staircase',c:[0,6,0],r:17,spawn:[-3.6,5.8,2.6,-PI/2+.5],surf:[],build(g){const {H,n,xf,xl,xe,c,s0,s1,zw,X,Z,xa,za}=CRE,s=SETS.escRe;s.doors=[];const L=[],yT=k=>k*H,ch=H-.14,oak=triMat(woodGrainT('#80552f',1,1),.55,{roughness:.48,metalness:.04});
- for(let k=0;k<3;k++){const y=yT(k),tx=k===2?oakT:whiteT,tc=k===2?CROK:CRW,fl=k===2?linoT:carpetG;
+SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic aft grand staircase',c:[0,6,0],r:17,spawn:[-3.6,5.8,2.6,-PI/2+.5],surf:[],build(g){const {H,n,xf,xl,xe,c,s0,s1,zw,X,Z,xa,za}=CRE,s=SETS.escRe;s.doors=[];const L=[],yT=k=>k*H,ch=H-.14,oak=triMat(woodGrainT('#5c3414',1,1),.55,{roughness:.48,metalness:.04,color:0x94664a});
+ for(let k=0;k<3;k++){const y=yT(k),tx=k===2?oakT:whiteT,tc=k===2?SCK:CRW,fl=k===2?linoT:carpetG;
   /* pisos com o poço aberto acima do convés C; forros com a mesma abertura */
   if(!k)crFlat(g,-X,X,-Z,Z,y,fl,1);else{crFlat(g,-X,xf,-Z,Z,y,fl,1);crFlat(g,xf,X,-Z,-zw,y,fl,1);crFlat(g,xf,X,zw,Z,y,fl,1);}
   const cm=crM().ceil;crFlat(g,-X,xf,-Z,Z,y+ch,cm,-1);crFlat(g,xf,X,-Z,-zw,y+ch,cm,-1);crFlat(g,xf,X,zw,Z,y+ch,cm,-1);
@@ -68,13 +69,13 @@ SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic a
  /* corredor de bombordo do convés A: 20,8 m, encostado na caixa das máquinas; abre direto para a entrada, como na planta */
  {const y=yT(2);crFlat(g,X,xa,za,-zw,y,carpetP,1);crFlat(g,X,xa,za,-zw,y+ch,crM().ceil,-1);crSide(g,L,whiteT,CRW,X,za,xa,za,y,ch,[0,1]);crSide(g,L,whiteT,CRW,X,-zw,xa,-zw,y,ch,[0,-1]);crWall(g,whiteT,xa,za,xa,-zw,y,ch,[-1,0]);
   for(let x=X+2.6;x<xa-1;x+=2.6)[-1,1].forEach(q=>L.push([fnB(.12,ch-.3,.03),0xe6e1d4,x,y+ch/2,q<0?za+.015:-zw-.015],[fnB(.09,.035,-zw-za),CRW,x+1.3,y+ch-.018,(za-zw)/2]));
-  crRevolve(g,s,xa,y,(za-zw)/2,-1,0,'lounge',{tx:oakT,fl:carpetG,c:CROK});stTulip(g,[8,13,18,23].map(x=>[x,y+ch-.02,(za-zw)/2]));[9,16,23].forEach(x=>crLight(g,x,y+ch-.55,(za-zw)/2,.5,9));}
+  crRevolve(g,s,xa,y,(za-zw)/2,-1,0,'lounge',{tx:oakT,fl:carpetG,c:SCK});stTulip(g,[8,13,18,23].map(x=>[x,y+ch-.02,(za-zw)/2]));[9,16,23].forEach(x=>crLight(g,x,y+ch-.55,(za-zw)/2,.5,9));}
  /* lances: o central desce para a popa; os laterais partem do patamar de vante */
- for(let k=0;k<2;k++){const y=yT(k),ym=y+H/2,o={solid:!k,c:CROK,r:k?CROD:CRW,str:CROD};crFlight(L,xf,y,xl,ym,0,c*2,n,o);[-1,1].forEach(q=>{const zc=q*(s0+s1)/2;if(!k)L.push([fnB(xl-xf,H/2-.05,s1-s0),CRW,(xf+xl)/2,(H/2-.05)/2,zc]);crFlight(L,xl,ym,xf,y+H,zc,s1-s0,n,Object.assign({},o,{r:k?CROD:CROK}));L.push([fnB(xl-xf,.04,s0-c),CROD,(xf+xl)/2,ym-.3,q*(s0+c)/2]);});
-  if(!k)L.push([fnB(xe-xl,H/2-.06,s1*2),CRW,(xl+xe)/2,(H/2-.06)/2,0]);L.push([fnB(xe-xl,.08,zw*2),CROK,(xl+xe)/2,ym-.04,0]);
+ for(let k=0;k<2;k++){const y=yT(k),ym=y+H/2,o={solid:!k,c:SCK,r:SCD,str:SCD};crFlight(L,xf,y,xl,ym,0,c*2,n,o);[-1,1].forEach(q=>{const zc=q*(s0+s1)/2;if(!k){L.push([fnB(xl-xf,H/2-.05,s1-s0),SCD,(xf+xl)/2,(H/2-.05)/2,zc]);const zo=q*(s1+.012),F=(x,y0,w,h)=>L.push([fnB(w,h,.02),SCP,x,y0+h/2,zo],[fnB(w+.07,.035,.03),SCK,x,y0,zo],[fnB(w+.07,.035,.03),SCK,x,y0+h,zo],[fnB(.035,h,.03),SCK,x-w/2-.017,y0+h/2,zo],[fnB(.035,h,.03),SCK,x+w/2+.017,y0+h/2,zo]);F(xf+.62,.22,.9,.95);F(xf+1.78,.22,.9,.95);F((xl+xe)/2,.22,.86,.95);L.push([fnB(xe-xf,.14,.03),SCK,(xf+xe)/2,.07,zo]);}crFlight(L,xl,ym,xf,y+H,zc,s1-s0,n,Object.assign({},o,{r:k?SCD:SCK}));L.push([fnB(xl-xf,.04,s0-c),SCD,(xf+xl)/2,ym-.3,q*(s0+c)/2]);});
+  if(!k)L.push([fnB(xe-xl,H/2-.06,s1*2),SCD,(xl+xe)/2,(H/2-.06)/2,0]);L.push([fnB(xe-xl,.08,zw*2),SCK,(xl+xe)/2,ym-.04,0]);
   balustrade([[xf,y,-c-.04,xl,ym,-c-.04],[xf,y,c+.04,xl,ym,c+.04],[xl,ym,-s0+.04,xf,y+H,-s0+.04],[xl,ym,s0-.04,xf,y+H,s0-.04],[xl,ym,-s1,xf,y+H,-s1],[xl,ym,s1,xf,y+H,s1],[xf,y+H,-zw,xe,y+H,-zw],[xf,y+H,zw,xe,y+H,zw]].concat(k?[[xf,y+H,-s0+.04,xf,y+H,s0-.04]]:[]),g,oak);
   /* painel da antepara do patamar; no de cima, o relógio simples citado para esta escadaria */
-  L.push([fnB(.05,1.9,2.3),CROK,xe-.02,ym+1.35,0],[fnB(.03,1.6,2),0x8a5a34,xe-.05,ym+1.35,0]);if(k){L.push([fnB(.05,.62,.62),CROD,xe-.07,ym+1.5,0]);const ck=new T.Mesh(new T.CircleGeometry(.24,28),new T.MeshStandardMaterial({roughness:.5,map:ctex(128,128,(x,w)=>{x.fillStyle='#f4eedd';x.fillRect(0,0,w,w);x.translate(w/2,w/2);x.strokeStyle='#2a1c10';x.lineWidth=3;x.beginPath();x.arc(0,0,58,0,7);x.stroke();x.fillStyle='#2a1c10';x.font='600 13px Georgia';x.textAlign='center';x.textBaseline='middle';['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((t,i)=>{const a=i*PI/6;x.save();x.rotate(a);x.fillText(t,0,-46);x.restore();});x.lineCap='round';[[4,28,10],[3,40,2]].forEach(q=>{x.save();x.rotate(q[2]*PI/6);x.lineWidth=q[0];x.beginPath();x.moveTo(0,5);x.lineTo(0,-q[1]);x.stroke();x.restore();});})}));ck.position.set(xe-.1,ym+1.5,0);ck.rotation.y=-PI/2;g.add(ck);}}
+  L.push([fnB(.05,1.9,2.3),SCK,xe-.02,ym+1.35,0],[fnB(.03,1.6,2),SCP,xe-.05,ym+1.35,0]);if(k){L.push([fnB(.05,.62,.62),SCD,xe-.07,ym+1.5,0]);const ck=new T.Mesh(new T.CircleGeometry(.24,28),new T.MeshStandardMaterial({roughness:.5,map:ctex(128,128,(x,w)=>{x.fillStyle='#f4eedd';x.fillRect(0,0,w,w);x.translate(w/2,w/2);x.strokeStyle='#2a1c10';x.lineWidth=3;x.beginPath();x.arc(0,0,58,0,7);x.stroke();x.fillStyle='#2a1c10';x.font='600 13px Georgia';x.textAlign='center';x.textBaseline='middle';['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((t,i)=>{const a=i*PI/6;x.save();x.rotate(a);x.fillText(t,0,-46);x.restore();});x.lineCap='round';[[4,28,10],[3,40,2]].forEach(q=>{x.save();x.rotate(q[2]*PI/6);x.lineWidth=q[0];x.beginPath();x.moveTo(0,5);x.lineTo(0,-q[1]);x.stroke();x.restore();});})}));ck.position.set(xe-.1,ym+1.5,0);ck.rotation.y=-PI/2;g.add(ck);}}
  /* cúpula de ferro e vidro sobre o poço, mais simples que a de vante */
  {const y=yT(2)+ch,cx=(xf+xe)/2,rx=(xe-xf)/2,ring=new T.Mesh(new T.RingGeometry(.985,1.5,4,1,PI/4),crM().ceil);const sh=new T.Shape();sh.moveTo(-rx,-zw);sh.lineTo(rx,-zw);sh.lineTo(rx,zw);sh.lineTo(-rx,zw);sh.closePath();const ho=new T.Path();ho.absellipse(0,0,rx-.12,zw-.2,0,PI*2,true);sh.holes.push(ho);ring.geometry.dispose();ring.geometry=new T.ShapeGeometry(sh,28);ring.rotation.x=PI/2;ring.position.set(cx,y,0);g.add(ring);
   const sp=new T.SphereGeometry(1,32,8,0,PI*2,0,PI/2),dm=new T.Mesh(sp,new T.MeshStandardMaterial({color:0xf6f1dc,emissive:0xffeec6,emissiveIntensity:.42,roughness:.5,side:DS}));dm.scale.set(rx-.12,.8,zw-.2);dm.position.set(cx,y-.01,0);g.add(dm);
@@ -83,7 +84,7 @@ SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic a
  /* portas: salão de fumar (duas), restaurante e café; os corredores dos conveses B e C seguem abertos */
  const D=yT(2),B=yT(1);[-4.2,4.2].forEach(z=>addDoor(g,s,-X,D,z,1,0,'fumar'));addDoor(g,s,-2.6,D,Z,0,-1,'w:ponte:re_b');addDoor(g,s,-X,B,-2,1,0,'restaurante');addDoor(g,s,-X,B,5.2,1,0,'cafe');
  crPass(g,s,X,B,4.6,-1,0,'corredor',{fl:carpetP,L:11});[-1,1].forEach(q=>crPass(g,s,X,0,q*4.6,-1,0,'corrC',{fl:carpetP,L:11}));
- rfAdd(g,L,crM().wd);
+ rfAdd(g,L,crM().ok);
  /* sofá encostado na antepara de ré do convés A (marcado na planta) e vime na recepção do restaurante */
  const up=(y,f)=>{const q=G();q.position.y=y;g.add(q);f(q);};up(D,q=>sofa(q,-X+.5,0,PI/2,0x2f5a3a,2.6));up(B,q=>{[[-3.5,-4.9],[2.6,-4.9]].forEach(p=>{rtab(q,p[0],p[1],.34,0xe9e4d6);armch(q,p[0]-.85,p[1],PI/2,WICK);armch(q,p[0]+.85,p[1],-PI/2,WICK);});palm(q,-4.35,-5.9);});
  [0,1].forEach(k=>stTulip(g,[[-2.8,yT(k)+ch-.02,-3.2],[-2.8,yT(k)+ch-.02,3.2]]));stTulip(g,[[-2.8,D+ch-.02,-3.2],[-2.8,D+ch-.02,3.2]]);crLight(g,-2.8,B-.9,0,.7,11);crLight(g,-2.8,B+ch-.7,0,.75,11);crLight(g,-2.9,D+ch-.7,0,.5,10);}};
@@ -103,41 +104,46 @@ SETS.corrC={n:'Corredores da 1ª classe (convés C)',ph:'Titanic C deck first cl
  rfAdd(g,L,crM().wd);rfAdd(g,R,rfCeilMat());const L2=[];crCabDoors(g,L2,DD);rfAdd(g,L2,crM().wd);}};
 
 /* ---- escadas retas de lances sobrepostos: subida e descida no mesmo lado, passagem livre no outro ---- */
-function crStack(id,name,ph,N,H,o){const X=4.5,Z=1.5,xa=-1.2,xb=2.4,zi=-.3,n=14,s=SETS[id]={n:name,ph,c:[0,N*H*.45,0],r:9,spawn:o.spawn,surf:[],build(g){s.doors=[];const L=[],rail=[];for(let k=0;k<N;k++){const y=k*H,top=k===N-1,ch=H-.12,tx=o.tx[k],tc=o.tc||CRW;
+function crStack(id,name,ph,N,H,o){const X=4.5,Z=1.5,xa=-1.2,xb=2.4,zi=-.3,n=14,s=SETS[id]={n:name,ph,c:[0,N*H*.45,0],r:9,spawn:o.spawn,surf:[],build(g){s.doors=[];const L=[],GR=[],NW=new Set();for(let k=0;k<N;k++){const y=k*H,top=k===N-1,ch=H-.12,tx=o.tx[k],tc=o.tc||CRW;
    if(!k)crFlat(g,-X,X,-Z,Z,0,o.fl[k],1);else{crFlat(g,-X,xa,-Z,Z,y,o.fl[k],1);crFlat(g,xb,X,-Z,Z,y,o.fl[k],1);crFlat(g,xa,xb,zi,Z,y,o.fl[k],1);}
    if(top)crFlat(g,-X,X,-Z,Z,y+ch,crM().ceil,-1);else{crFlat(g,-X,xa,-Z,Z,y+ch,crM().ceil,-1);crFlat(g,xb,X,-Z,Z,y+ch,crM().ceil,-1);crFlat(g,xa,xb,zi,Z,y+ch,crM().ceil,-1);L.push([fnB(xb-xa,.14,.06),tc,(xa+xb)/2,y+H-.07,zi+.03],[fnB(.06,.14,zi+Z),tc,xa-.03,y+H-.07,(zi-Z)/2],[fnB(.06,.14,zi+Z),tc,xb+.03,y+H-.07,(zi-Z)/2]);}
    const gp=(q,c)=>(o.gaps[k]||[]).filter(d=>d[0]===q).map(d=>[d[1]+c,d[2]||.6]),wh=top?ch:H;
    crSide(g,L,tx,tc,-X,-Z,-X,Z,y,ch,[1,0],gp('W',Z));crSide(g,L,tx,tc,X,-Z,X,Z,y,ch,[-1,0],gp('E',Z));crSide(g,L,tx,tc,-X,Z,X,Z,y,ch,[0,-1],gp('S',X));crWall(g,tx,-X,-Z,X,-Z,y,wh,[0,1]);
-   if(!top)crFlight(L,xa,y,xb,y+H,(zi-Z)/2,zi+Z-.04,n,{c:o.st||CROK,r:o.ri||CRW,str:o.str||CROD,nose:0xb8924a});
+   if(!top)crFlight(L,xa,y,xb,y+H,(zi-Z)/2,zi+Z-.04,n,{c:o.st||SCK,r:o.ri||CRW,str:o.str||SCD,nose:0xb8924a});
    stTulip(g,[[-2.9,y+ch-.02,0]]);if(k%2===N%2||N<4)crLight(g,-2.6,y+ch-.5,.3,.75,9);else crLight(g,2.9,y+ch-.5,.3,.6,8);
-   const bar=(x0,y0,x1,y1)=>{const p=V(x0,y0+.92,zi+.02),q=V(x1,y1+.92,zi+.02),len=p.distanceTo(q),m=Math.round(len/.2),ang=Math.atan2(y1-y0,x1-x0);L.push([fnB(len,.055,.06),o.st||CROK,(x0+x1)/2,(p.y+q.y)/2,zi+.02,0,0,ang]);for(let i=0;i<=m;i++)L.push([fnC(.011,.011,.9,6),0x2e2822,x0+(x1-x0)*i/m,y0+(y1-y0)*i/m+.46,zi+.02]);[[x0,y0],[x1,y1]].forEach(e=>L.push([fnB(.1,1.08,.1),o.str||CROD,e[0],e[1]+.54,zi+.02]));};
-   if(!top)bar(xa,y,xb,y+H);if(k)bar(xa,y,xb,y);if(top){L.push([fnB(.06,.055,zi+Z),o.st||CROK,xa,y+.92,(zi-Z)/2]);for(let i=1;i<6;i++)L.push([fnC(.011,.011,.9,6),0x2e2822,xa,y+.46,-Z+(zi+Z)*i/6]);}
-   L.push([fnB(xb-xa,.05,.05),o.st||CROK,(xa+xb)/2,y+H/2+.92,-Z+.06,0,0,Math.atan2(H,xb-xa)]);if(top)L.pop();}
-  o.doors(g,s,H,X,Z);rfAdd(g,L,crM().wd);}};
+   const bar=(x0,y0,x1,y1)=>{const p=V(x0,y0+.92,zi+.02),q=V(x1,y1+.92,zi+.02),len=p.distanceTo(q),m=Math.round(len/.2),ang=Math.atan2(y1-y0,x1-x0);L.push([fnB(len,.07,.085),o.st||SCK,(x0+x1)/2,(p.y+q.y)/2+.02,zi+.02,0,0,ang],[fnC(.042,.042,len,14),o.st||SCK,(x0+x1)/2,(p.y+q.y)/2+.055,zi+.02,0,0,PI/2+ang]);GR.push([x0,y0,zi+.02,x1,y1,zi+.02]);[[x0,y0],[x1,y1]].forEach(e=>{const key=e.map(v=>v.toFixed(2)).join();if(NW.has(key))return;NW.add(key);newelL(L,e[0],e[1],zi+.02,o.st||SCK,1.08);});};
+   if(!top)bar(xa,y,xb,y+H);if(k)bar(xa,y,xb,y);if(top){L.push([fnB(.085,.07,zi+Z),o.st||SCK,xa,y+.94,(zi-Z)/2]);GR.push([xa,y,-Z,xa,y,zi]);}
+   /* lambri de carvalho até meia altura nas paredes compridas, com almofadas; some nos vãos */
+   const dd=(o.gaps[k]||[]),pn=(x,z,n,ew)=>{const r=Math.atan2(n[0],n[1]),X=x+n[0]*.012,Z_=z+n[1]*.012;L.push([fnB(.62,.8,.02),SCP,X,y+.53,Z_,0,r,0],[fnB(.81,.92,.012),SCD,X-n[0]*.004,y+.53,Z_-n[1]*.004,0,r,0]);};if(o.dado){for(let x=-X+.5;x<X-.3;x+=.8)if(!dd.some(q=>q[0]==='S'&&Math.abs(q[1]-x)<(q[2]||.6)+.42))pn(x,Z,[0,-1]);[[-X,-X+.02,xa-.05],[0,xb+.05,X]].forEach(q=>{for(let x=q[1]+.42;x<q[2]-.3;x+=.8)pn(x,-Z,[0,1]);});L.push([fnB(X*2,.05,.05),SCK,0,y+1.02,Z-.025],[fnB(xa+X,.05,.05),SCK,(xa-X)/2,y+1.02,-Z+.025],[fnB(X-xb,.05,.05),SCK,(X+xb)/2,y+1.02,-Z+.025]);}
+   L.push([fnB(xb-xa,.05,.05),o.st||SCK,(xa+xb)/2,y+H/2+.92,-Z+.06,0,0,Math.atan2(H,xb-xa)]);if(top)L.pop();}
+  o.doors(g,s,H,X,Z);grilleRun(g,GR,o.gold?grilleMat():null,.05,.93);rfAdd(g,L,crM().ok);}};
  const m=.32;for(let k=0;k<N;k++){const y=k*H;s.surf.push([-X+m,xa,-Z+m,Z-m,y],[xb,X-m,-Z+m,Z-m,y],[xa-.05,xb+.05,zi+.28,Z-m,y]);if(k<N-1)s.surf.push(Object.assign([xa,xb,-Z+.3,zi-.2,crStep(xa,y,xb,y+H,n)],{up:1}));}
  /* no andar de cima o vão da escada fica atrás do guarda-corpo */}
 /* escadaria de vante abaixo da recepção: conveses D, E e F */
-crStack('escEF','Escadaria de vante da 1ª classe (conveses D, E e F)','Titanic forward staircase F deck',3,2.5,{spawn:[-3.4,2.5,.5,-PI/2],tx:[whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT],gaps:[[['W',.6],['E',.6]],[['W',.6]],[['W',.5,.85],['E',.5,.85]]],doors(g,s,H,X,Z){
+crStack('escEF','Escadaria de vante da 1ª classe (conveses D, E e F)','Titanic forward staircase F deck',3,2.5,{gold:1,dado:1,tc:SCK,ri:SCD,spawn:[-3.4,2.5,.5,-PI/2],tx:[whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT],gaps:[[['W',.6],['E',.6]],[['W',.6]],[['W',.5,.85],['E',.5,.85]]],doors(g,s,H,X,Z){
  addDoor(g,s,X,0,.6,-1,0,'piscina');addDoor(g,s,-X,0,.6,1,0,'turco');addDoor(g,s,-X,H,.6,1,0,'tripulacao');crPass(g,s,-X,H*2,.5,1,0,'recepcao',{fl:carpetP});crPass(g,s,X,H*2,.5,-1,0,'escSq',{fl:linoT,L:5});
- /* elevadores: param no convés E */const L=[],x=-2.1,y=H,z=Z-.03;[-.57,.57].forEach(q=>L.push([fnB(.08,2.3,.1),CROD,x+q,y+1.15,z]));L.push([fnB(1.22,.12,.1),CROD,x,y+2.3,z],[fnB(1.06,2.2,.02),0x1a1410,x,y+1.1,z]);rfAdd(g,L,crM().wd);const p=new T.Mesh(new T.PlaneGeometry(1.04,2.2),rcGateMat());p.position.set(x,y+1.1,z-.06);p.rotation.y=PI;p.userData.door='lift';g.add(p);s.doors.push({p:[x,y,Z],n:[0,-1],t:'lift'});}});
+ /* elevadores: param no convés E */const L=[],x=-2.1,y=H,z=Z-.03;[-.57,.57].forEach(q=>L.push([fnB(.08,2.3,.1),SCD,x+q,y+1.15,z]));L.push([fnB(1.22,.12,.1),SCD,x,y+2.3,z],[fnB(1.06,2.2,.02),0x1a1410,x,y+1.1,z]);rfAdd(g,L,crM().ok);const p=new T.Mesh(new T.PlaneGeometry(1.04,2.2),rcGateMat());p.position.set(x,y+1.1,z-.06);p.rotation.y=PI;p.userData.door='lift';g.add(p);s.doors.push({p:[x,y,Z],n:[0,-1],t:'lift'});}});
 /* escada da quadra de squash: conveses D, E, F (galeria) e G (piso da quadra) */
-crStack('escSq','Escada da quadra de squash (conveses D a G)','Titanic squash racquet court',4,2.5,{spawn:[-3.4,7.5,.5,-PI/2],tx:[pine3T,whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT,linoT],gaps:[[['W',.5]],[['W',.5]],[],[['W',.5,.85]]],doors(g,s,H,X){
+crStack('escSq','Escada da quadra de squash (conveses D a G)','Titanic squash racquet court',4,2.5,{dado:1,tc:SCK,ri:SCD,spawn:[-3.4,7.5,.5,-PI/2],tx:[whiteT,whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT,linoT],gaps:[[['W',.5]],[['W',.5]],[],[['W',.5,.85]]],doors(g,s,H,X){
  addDoor(g,s,-X,0,.5,1,0,'squash');addDoor(g,s,-X,H,.5,1,0,'squash');crPass(g,s,-X,H*3,.5,1,0,'escEF',{fl:linoT});}});
 
 /* ---- escada larga de Scotland Road (convés E) para o salão de jantar da 3ª classe (convés F) ---- */
-SETS.esc3={n:'Escada da 3ª classe (Scotland Road ao salão de jantar)',ph:'Titanic third class dining saloon stairs',c:[0,2,0],r:10,spawn:[0,2.6,3,0],surf:[[-3.1,3.1,2.18,3.58,2.6],[-3.1,3.1,-4.4,-1.6,0],Object.assign([-3,3,-1.65,2.2,p=>2.6/14*Math.max(1,Math.min(14,Math.floor((p.z+1.6)/3.8*14)+1))],{up:1})],build(g){const s=SETS.esc3,H=2.6,X=3.3,L=[],st=0x8d918e,pt=0xe6e2d6,n=14,z0=-1.6,z1=2.2;s.doors=[];
+SETS.esc3={n:'Escada da 3ª classe (Scotland Road ao salão de jantar)',ph:'Titanic third class dining saloon stairs',c:[0,2,0],r:10,spawn:[0,2.6,3,0],surf:[[-3.1,3.1,2.18,3.58,2.6],[-3.1,3.1,-4.4,-1.6,0],Object.assign([-3,3,-1.65,2.2,p=>2.6/14*Math.max(1,Math.min(14,Math.floor((p.z+1.6)/3.8*14)+1))],{up:1})],build(g){const s=SETS.esc3,H=2.6,X=3.3,L=[],GR=[],pt=0xe6e2d6,n=14,z0=-1.6,z1=2.2;s.doors=[];
  crFlat(g,-X,X,z1,3.9,H,redFlT,1);crFlat(g,-X,X,-4.7,z0,0,redFlT,1);crFlat(g,-X,X,z0-.9,3.9,H+2.4,crM().ceil,-1);crFlat(g,-X,X,-4.7,z0-.9,H-.1,crM().ceil,-1);
  [-1,1].forEach(q=>{crWall(g,pine3T,q*X,-4.7,q*X,3.9,0,H+2.4,[-q,0]);});crSide(g,L,pine3T,pt,-X,3.9,X,3.9,H,2.4,[0,-1],[[X,.6]]);crSide(g,L,pine3T,pt,-X,-4.7,X,-4.7,0,H-.1,[0,1],[[X,.6]]);crWall(g,pine3T,-X,z0-.9,X,z0-.9,H-.1,2.5,[0,1]);
- for(let i=0;i<n;i++){const z=z0+(z1-z0)*(i+.5)/n,y=H*(i+1)/n;L.push([fnB(X*2-.1,.04,.3),0x7d5a38,0,y-.02,z-.015],[fnB(X*2-.1,H/n,.02),pt,0,y-H/n/2-.02,z0+(z1-z0)*i/n+.01],[fnB(X*2-.1,.012,.03),0xb8924a,0,y+.003,z0+(z1-z0)*i/n+.012]);}
- const len=Math.hypot(z1-z0,H),an=-Math.atan2(H,z1-z0);[-X+.08,-1.05,1.05,X-.08].forEach((x,j)=>{L.push([fnB(.055,.055,len),0x7d5a38,x,H/2+.95,(z0+z1)/2,an]);if(j%3)for(let i=0;i<=4;i++)L.push([fnC(.022,.022,.95,8),st,x,H*i/4+.48,z0+(z1-z0)*i/4]);});
- [-1.5,1.5].forEach(x=>lampCage(x,H+2.4,1.6,g,.5,9));lampCage(0,H-.1,-3.6,g,.5,8);addDoor(g,s,0,H,3.9,0,-1,'tripulacao');addDoor(g,s,0,0,-4.7,0,1,'jantar');rfAdd(g,L,crM().wd);}};
+ for(let i=0;i<n;i++){const z=z0+(z1-z0)*(i+.5)/n,y=H*(i+1)/n;L.push([fnB(X*2-.1,.04,.3),0x634022,0,y-.02,z-.015],[fnB(X*2-.1,H/n,.02),pt,0,y-H/n/2-.02,z0+(z1-z0)*i/n+.01],[fnB(X*2-.1,.012,.03),0xb8924a,0,y+.003,z0+(z1-z0)*i/n+.012]);}
+ const len=Math.hypot(z1-z0,H),an=-Math.atan2(H,z1-z0);[-X+.08,-1.05,1.05,X-.08].forEach((x,j)=>{const mid=j%3>0;L.push([fnB(.085,.07,len),0x634022,x,H/2+.96,(z0+z1)/2,an],[fnC(.042,.042,len,14),0x634022,x,H/2+1.0,(z0+z1)/2,PI/2+an]);if(mid){GR.push([x,0,z0,x,H,z1]);newelL(L,x,0,z0-.02,0x634022,1.08);newelL(L,x,H,z1+.02,0x634022,1.08);}else [.1,.5,.9].forEach(t=>L.push([fnB(.1,.03,.03),0xb8924a,x+(x<0?-.05:.05),H*t+.9,z0+(z1-z0)*t]));});
+ /* lambri de pinho em almofadas nos dois patamares */
+ {const pn=(x,y,z,n)=>L.push([fnB(.78,.84,.012),0xcfc8b6,x+n[0]*.008,y+.56,z+n[1]*.008,0,Math.atan2(n[0],n[1]),0],[fnB(.66,.72,.02),0xf0ecdf,x+n[0]*.012,y+.56,z+n[1]*.012,0,Math.atan2(n[0],n[1]),0]);[-1,1].forEach(q=>{[-4.2,-3.3,-2.4].forEach(z=>pn(q*X,0,z,[-q,0]));pn(q*X,H,3.0,[-q,0]);[1.15,2.05,2.9].forEach(x=>{pn(q*x,0,-4.7,[0,1]);pn(q*x,H,3.9,[0,-1]);});L.push([fnB(.05,.05,3),0x634022,q*(X-.02),1.04,-3.2],[fnB(.05,.05,1.6),0x634022,q*(X-.02),H+1.04,3.1],[fnB(X-.62,.05,.05),0x634022,q*(X+.62)/2,1.04,-4.68],[fnB(X-.62,.05,.05),0x634022,q*(X+.62)/2,H+1.04,3.88]);});}
+ grilleRun(g,GR,null,.05,.93);
+ stTulip(g,[[-1.6,H+2.38,1.9],[1.6,H+2.38,1.9],[-1.6,H-.12,-3.6],[1.6,H-.12,-3.6]]);crLight(g,0,H+1.95,2.2,.7,10);crLight(g,0,H-.6,-3.6,.6,8);addDoor(g,s,0,H,3.9,0,-1,'tripulacao');addDoor(g,s,0,0,-4.7,0,1,'jantar');rfAdd(g,L,crM().ok);}};
 SETS.esc3.surf.blk=[[-1.14,-.96,-1.6,2.2],[.96,1.14,-1.6,2.2]];DSTY.esc3={t:doorPineT,f:0xd8d4c6,m:0};DSTY.escSq={t:doorT,f:0x8a6a48,m:0};
 ['corrA','escRe','corrC','escEF','escSq','esc3'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-1800,0);});
 Object.assign(DLBL,{corrA:'Corredor do convés A',escRe:'Escadaria de ré',corrC:'Corredores do convés C',escEF:'Escadaria de vante (conveses D, E e F)',escSq:'Escada da quadra de squash',esc3:'Escada para o salão da 3ª classe','w:ponte:re_b':'Passeio do convés A','w:caldeiras:entrada3':'Entrada da 3ª classe (popa)'});
 /* recepção: arco para o vestíbulo atrás da escadaria (dali saem o lance para o convés E e a passagem de vante) e topo de boreste para o convés C */
 enrich('recepcao',(g,s)=>{crPass(g,s,-9,0,-4.55,1,0,'escEF',{fl:linoT,w:1.3});s.doors.filter(d=>d.t==='escadaria'&&d.p[2]>0).forEach(d=>d.t='corrC');});
 /* quadra: porta no piso (convés G) e na galeria (convés F) */
-enrich('squash',(g,s)=>{addDoor(g,s,4.6,0,.9,-1,0,'escSq');addDoor(g,s,4.6,2.76,-1.5,-1,0,'escSq');});
+enrich('squash',(g,s)=>{addDoor(g,s,4.6,0,2.25,-1,0,'escSq');addDoor(g,s,4.6,2.76,-1.5,-1,0,'escSq');});
 SETS.squash.surf.push([3.35,4.28,-2.7,2.7,2.76]);
 /* lounge: portas giratórias dos dois corredores (chamada na montagem da sala, antes dos rodapés) */
 function crLounge(g){const s=SETS.lounge;crRevolve(g,s,9,0,3,-1,0,'corrA',{fl:carpetP,c:CROK});crRevolve(g,s,-9,0,-4.5,1,0,'escRe',{fl:carpetP,c:CROK});}
