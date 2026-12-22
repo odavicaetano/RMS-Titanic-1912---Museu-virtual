@@ -2,6 +2,9 @@
 (function(){
 'use strict';
 const catalog={
+ "Saída de emergência: Scotland Road": ["Emergency exit: Scotland Road","Salida de emergencia: Scotland Road","Bealach éalaithe: Scotland Road"],
+ "Galeria de comando: toque na borda para subir": ["Control gallery: tap the edge to go up","Galería de mando: toca el borde para subir","Áiléar rialaithe: tapáil an imeall chun dul suas"],
+ "Sala dos dínamos: toque no piso para descer": ["Dynamo room: tap the floor to go down","Sala de dinamos: toca el suelo para bajar","Seomra na ndineamónna: tapáil an t-urlár chun dul síos"],
  "Os dois": ["Both","Los dos","An dá cheann"],
  "Sanfona": ["Accordion","Acordeón","Bosca ceoil"],
  "Violino e sanfona": ["Violin and accordion","Violín y acordeón","Veidhlín agus bosca ceoil"],

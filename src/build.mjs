@@ -2,7 +2,7 @@
 import {readFileSync as r,writeFileSync as w} from 'node:fs';
 import {dirname,join} from 'node:path';import {fileURLToPath} from 'node:url';
 const S=dirname(fileURLToPath(import.meta.url)),R=join(S,'..'),PERM=process.argv[2]||'0.85';
-const parts=['a_head.html','m1_core.js','m1b_caldnav.js','m2_mach.js','m3_sets.js','m3a_moveis.js','m3b_rooms.js','m3k_banhos.js','m3c_nav.js','m3d_interiores.js','m3e_musica.js','m3f_cordas.js','m3g_arco.js','m3h_bussola.js','m3i_acabam.js','m3l_refino.js','m3j_conexoes.js','m3m_corredores.js','m3o_embarque.js','m3p_salas.js','m3n_toques.js','m3q_detalhes.js','m3r_terceira.js','m4_data.js','m5_app.js'];
+const parts=['a_head.html','m1_core.js','m1b_caldnav.js','m2_mach.js','m3_sets.js','m3a_moveis.js','m3b_rooms.js','m3k_banhos.js','m3c_nav.js','m3d_interiores.js','m3e_musica.js','m3f_cordas.js','m3g_arco.js','m3h_bussola.js','m3i_acabam.js','m3l_refino.js','m3j_conexoes.js','m3m_corredores.js','m3o_embarque.js','m3p_salas.js','m3n_toques.js','m3q_detalhes.js','m3r_terceira.js','m3s_maquinas.js','m4_data.js','m5_app.js'];
 let s=parts.map(f=>r(join(S,f),'utf8')).join('').replaceAll('__PERM__',PERM);
 s=s.replace('/*@@CMD@@*/',()=>r(join(S,'m6_cmd.js'),'utf8')+r(join(S,'m6b_acessos.js'),'utf8')+r(join(S,'m6c_instr.js'),'utf8')+r(join(S,'m6d_mapa.js'),'utf8')+r(join(S,'m6e_mobilia.js'),'utf8')+r(join(S,'m6f_destrocos.js'),'utf8'));
 for(const f of ['iceberg']){const tag=`<script src="assets/models/${f}.js"></script>`;
