@@ -54,7 +54,7 @@ mkRoom('piscina','Piscina (convés F, boreste)',14,3,7.5,bhSteelT,wtileT,(g,w,d,
  fuseMeshes(k);
  const wp=new T.Mesh(new T.PlaneGeometry(X1-X0-.02,Z1-Z0-.02),new T.MeshStandardMaterial({color:0x4fb3bd,transparent:true,opacity:.42,roughness:.06,metalness:.15,depthWrite:false}));wp.rotation.x=-PI/2;wp.position.set((X0+X1)/2,WY,(Z0+Z1)/2);g.add(wp);g.userData.water=wp;
  [[-3.2,.8],[2.6,.8]].forEach(q=>{const l=new T.PointLight(0xfff0d6,q[1],14,1.5);l.position.set(q[0],h-.5,.2);g.add(l);});
-},[['E',-2,'turco'],['E',2,'lift']],'Titanic swimming bath');
+},[['E',-2,'escEF']],'Titanic swimming bath');
 /* o tanque, as cabines e as cavernas não são piso: a volta inteira do tanque pode ser percorrida */
 SETS.piscina.surf=[[3.4,6.65,-3.25,2.55,0],[-6.65,6.65,1.95,2.55,0],[-6.65,-6.3,-3.25,2.55,0],[-6.65,6.65,-3.3,-2.95,0],[5.75,6.65,2.4,3.3,0]];
 /* ---- sala de repouso ---- */
@@ -107,6 +107,6 @@ mkRoom('turco','Banhos turcos - sala de repouso (convés F)',9,3,7,panelTex('#7a
  /* lanternas árabes de bronze pendentes dos painéis */
  const lg=glow(0xffc878,.95);[[-3,-1.9],[0,-1.9],[3,-1.9],[-1.2,-.1],[1.8,-.1]].forEach(p=>{const y=h-.62;cyl(.006,.006,.42,brz,p[0],h-.22,p[1],k,null,5);cyl(.02,.1,.12,brz,p[0],y+.2,p[1],k,null,8);cyl(.085,.085,.24,lg,p[0],y+.02,p[1],k,null,8);[-.1,.02,.14].forEach(o=>{const t=new T.Mesh(new T.TorusGeometry(.092,.01,5,8),brz);t.rotation.x=PI/2;t.position.set(p[0],y+o,p[1]);k.add(t);});for(let i=0;i<8;i++){const a=(i+.5)*PI/4;cyl(.006,.006,.25,brz,p[0]+Math.sin(a)*.09,y+.02,p[1]+Math.cos(a)*.09,k,null,4);}cyl(.08,.015,.1,brz,p[0],y-.15,p[1],k,null,8);});
  fuseMeshes(k);[[-2.4,.75],[2.2,.75]].forEach(q=>{const l=new T.PointLight(0xffcf90,q[1],11,1.4);l.position.set(q[0],h-.75,-.5);g.add(l);});
-},[['W',-2,'piscina']],'Titanic Turkish bath cooling room');
+},[['W',-2,'escEF']],'Titanic Turkish bath cooling room');
 SETS.turco.surf.blk=[[-4.5,.1,2.2,3.6],[-3.7,3.7,-3.5,-2.55],[3.9,4.5,1.95,3.05],[3.9,4.5,-3.05,-1.95],[-2.75,-2.45,.85,1.15],[.3,.6,.85,1.15],[2.95,3.25,.85,1.15]];
 ['piscina','turco'].forEach(id=>{const i=Object.keys(SETS).indexOf(id);SETS[id].O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);});

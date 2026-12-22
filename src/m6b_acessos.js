@@ -15,10 +15,12 @@
  const EN=[{k:'esc_b',t:'escadaria',lab:'Entrada da 1ª classe',x:31.97,z:8.36,y:28.95,n:[0,1],d:[-1,0],op:2.7},
   {k:'esc_e',t:'escadaria',lab:'Entrada da 1ª classe',x:31.2,z:-7.53,y:28.95,n:[-1,0],d:[0,-1],op:2.7},
   {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:2.93,y:28.63,n:[0,1],d:[-1,0],op:1.6},
-  {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:-2.93,y:28.63,n:[0,-1],d:[-1,0],op:1.6}],EW=.86,EH=1.86,ES=.09;
+  {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:-2.93,y:28.63,n:[0,-1],d:[-1,0],op:1.6},
+  /* convés A: porta da entrada de ré para o passeio (planta do convés A); o lugar exato segue a face cega do modelo */
+  {k:'re_b',t:'escRe',lab:'Escadaria de ré',out:'Passeio do convés A',x:-35.9,z:8.27,y:22.92,n:[0,1],d:[-1,0],op:1.6}],EW=.86,EH=1.86,ES=.09;
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});
  EN.forEach(e=>{const w=EW/2+.02,c=e.n[0]?[e.x-.5,e.x+.5,e.z-w,e.z+w]:[e.x-w,e.x+w,e.z-.5,e.z+.5];cut(c[0],c[1],e.y+ES-.02,e.y+ES+EH+.02,c[2],c[3]);});
- const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<8){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
+ const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<10){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
  const U=A.cut={inv:{value:new T.Matrix4()},on:{value:1}},bb=BX.map((b,i)=>new T.Box3(lo[i],hi[i]));
  root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),mats=new Map();
  items.filter(i=>i.id==='casco'||i.id==='superestrutura').forEach(it=>it.o.traverse(o=>{if(!o.isMesh||!o.geometry||Array.isArray(o.material))return;
@@ -26,8 +28,8 @@
   if(!m){m=old.clone();const pv=old.onBeforeCompile,pk=old.customProgramCacheKey&&old.customProgramCacheKey();
    m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.uniforms.uDbInv=U.inv;sh.uniforms.uDbOn=U.on;sh.uniforms.uDbLo={value:lo};sh.uniforms.uDbHi={value:hi};
     if(!/vCutW/.test(sh.vertexShader))sh.vertexShader='varying vec3 vCutW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvCutW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[8];uniform vec3 uDbHi[8];\n'+
-     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<8;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
+    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[10];uniform vec3 uDbHi[10];\n'+
+     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<10;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
    m.customProgramCacheKey=()=>(pk||'')+'dbx';m.clippingPlanes=old.clippingPlanes;mats.set(old,m);}
   if(o.userData.real===old)o.userData.real=m;o.material=m;}));
  const wh=new T.MeshStandardMaterial({color:0xeeebe2,roughness:.6,metalness:.1,clippingPlanes:CLIP}),pnt=M(0xd8d2c2,{roughness:.86,side:DS}),flo=new T.MeshStandardMaterial({map:plateT,metalness:.4,roughness:.6,color:0xa6aaad}),blk=new T.MeshBasicMaterial({color:0x000000});
@@ -79,7 +81,7 @@
  /* ---- entradas do convés dos Botes: vestíbulos curtos e escuros, porque a sala é outro cenário ---- */
  {const F1=memo('fw',()=>{const S=rr(new T.Shape(),-EW/2-.08,-.08,EW/2+.08,EH+.08,.004);S.holes.push(rr(new T.Path(),-EW/2-.004,-.004,EW/2+.004,EH+.004,.004));return join([[ext(S,.11,-.07)]],()=>.9);});
   EN.forEach(e=>{const s=e.n[0]+e.n[1],y=e.y+ES,al=e.n[0]?[0,1]:[1,0],at=(a,o)=>[e.x+al[0]*a+e.n[0]*o,e.z+al[1]*a+e.n[1]*o],dg=e.d[0]+e.d[1],h=at(-dg*EW/2,.012);
-   setFrame(F1,mS,e.x,y,e.z,Math.atan2(e.n[0],e.n[1]));hang('w',h[0],y,h[1],e.d,e.n,e.op,EW,e.lab,'Convés dos Botes',{});
+   setFrame(F1,mS,e.x,y,e.z,Math.atan2(e.n[0],e.n[1]));hang('w',h[0],y,h[1],e.d,e.n,e.op,EW,e.lab,e.out||'Convés dos Botes',{});
    {const a=at(-EW/2-.03,-1.6),b=at(EW/2+.03,-.03),m=new T.Mesh(new T.BoxGeometry(Math.abs(b[0]-a[0]),EH+.08,Math.abs(b[1]-a[1])),new T.MeshBasicMaterial({color:0x0b0805,side:T.BackSide}));m.position.set((a[0]+b[0])/2,y+EH/2,(a[1]+b[1])/2);m.userData.noEdge=true;ag.add(m);}
    const a=at(-.31,-1.35),b=at(.31,.9);Wp.surf.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),e.y+.02]);const p=at(0,-1.2);Wp.doors.push({p:[p[0],e.y,p[1]],n:e.n,t:e.t,as:'w:ponte:'+e.k});
    if(!Wp.spots[e.k]){const q=at(0,1.7);Wp.spots[e.k]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}

@@ -39,5 +39,5 @@ Object.assign(DLBL,{escada2:'Escadaria da 2ª classe','w:ponte:esc2':'Convés do
 DSTY.escada2={t:doorT,f:0x6a4220,m:0};
 enrich('biblioteca',(g,s)=>addDoor(g,s,-6,0,-3,1,0,'escada2'));
 /* Scotland Road (corredor de serviço do convés E): ligações citadas pelo relatório de 1912. A ordem segue o navio, da popa (esquerda) para a proa */
-enrich('tripulacao',(g,s)=>{addDoor(g,s,-11.96,0,0,1,0,'w:caldeiras:popaE',true);addDoor(g,s,-7.4,0,-1.26,0,1,'escada2',true);addDoor(g,s,-2.3,0,-1.26,0,1,'w:caldeiras:maqE',true);addDoor(g,s,6.5,0,-1.26,0,1,'recepcao',true);
+enrich('tripulacao',(g,s)=>{addDoor(g,s,-11.96,0,0,1,0,'w:caldeiras:popaE',true);addDoor(g,s,-7.4,0,-1.26,0,1,'escada2',true);addDoor(g,s,-2.3,0,-1.26,0,1,'w:caldeiras:maqE',true);addDoor(g,s,6.5,0,-1.26,0,1,'escEF',true);
 });
