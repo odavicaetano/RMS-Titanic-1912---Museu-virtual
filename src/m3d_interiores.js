@@ -151,9 +151,16 @@ function rcCandelabra(g,x,z){const a=G();a.position.set(x,0,z);g.add(a);const go
 /* portões dos elevadores (grade de bronze); a posição exata em relação à sala é aproximada */
 let _rcGr=null;function rcGateMat(){if(!_rcGr)_rcGr=new T.MeshStandardMaterial({map:ctex(64,128,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='#caa25a';c.lineWidth=2;for(let i=4;i<w;i+=8){c.beginPath();c.moveTo(i,4);c.lineTo(i,h-4);c.stroke();}
   c.lineWidth=3;c.strokeRect(2,2,w-4,h-4);for(let y=20;y<h;y+=36){c.beginPath();c.moveTo(2,y);c.lineTo(w-2,y);c.stroke();}}),transparent:true,alphaTest:.3,side:DS,metalness:.6,roughness:.35});return _rcGr;}
+/* interior da cabine visto pela grade: painéis de mogno, teto claro, corrimão de latão e cantos escuros, pintados numa textura só (sem luz a mais) */
+let _rcCb=null;function rcCabBack(g,x,y,z,ry,w){if(!_rcCb)_rcCb=new T.MeshBasicMaterial({map:ctex(128,256,(c,W,H)=>{c.fillStyle='#4a2212';c.fillRect(0,0,W,H);const f=[22,34,84,176];/* fundo da cabine */c.fillStyle='#6b3319';c.fillRect(f[0],f[1],f[2],f[3]);
+ c.fillStyle='#d9cdb0';c.beginPath();c.moveTo(0,0);c.lineTo(W,0);c.lineTo(f[0]+f[2],f[1]);c.lineTo(f[0],f[1]);c.fill();c.fillStyle='#5d4a37';c.beginPath();c.moveTo(0,H);c.lineTo(W,H);c.lineTo(f[0]+f[2],f[1]+f[3]);c.lineTo(f[0],f[1]+f[3]);c.fill();
+ c.strokeStyle='#8a4a26';c.lineWidth=2;[0,1].forEach(i=>[[40,62],[112,86]].forEach(q=>{c.strokeRect(f[0]+7+i*38,q[0],32,q[1]);}));c.strokeStyle='#2f140a';c.lineWidth=1.5;[[0,0,f[0],f[1]],[W,0,f[0]+f[2],f[1]],[0,H,f[0],f[1]+f[3]],[W,H,f[0]+f[2],f[1]+f[3]]].forEach(q=>{c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3]);c.stroke();});
+ c.strokeStyle='#d8b25e';c.lineWidth=3;c.beginPath();c.moveTo(0,150);c.lineTo(f[0],138);c.lineTo(f[0]+f[2],138);c.lineTo(W,150);c.stroke();const l=c.createRadialGradient(W/2,16,2,W/2,16,120);l.addColorStop(0,'rgba(255,236,190,.85)');l.addColorStop(.25,'rgba(255,220,160,.3)');l.addColorStop(1,'rgba(255,210,150,0)');c.fillStyle=l;c.fillRect(0,0,W,H);
+ const e=c.createLinearGradient(0,0,W,0);e.addColorStop(0,'rgba(8,4,2,.72)');e.addColorStop(.25,'rgba(8,4,2,.12)');e.addColorStop(.75,'rgba(8,4,2,.12)');e.addColorStop(1,'rgba(8,4,2,.72)');c.fillStyle=e;c.fillRect(0,0,W,H);const b=c.createLinearGradient(0,H*.55,0,H);b.addColorStop(0,'rgba(8,4,2,0)');b.addColorStop(1,'rgba(8,4,2,.6)');c.fillStyle=b;c.fillRect(0,0,W,H);})});
+ const p=new T.Mesh(new T.PlaneGeometry(w||1,2.2),_rcCb);p.position.set(x,y,z);p.rotation.y=ry;p.userData.noEdge=true;g.add(p);return p;}
 function rcLiftGate(g,s,x,z){rcGateMat();
  const fr=km(0xe9e4d6);pc(g,bx(.08,2.3,.08),fr,x+.05,1.15,z-.47);pc(g,bx(.08,2.3,.08),fr,x+.05,1.15,z+.47);pc(g,bx(.08,.1,1.02),fr,x+.05,2.32,z);
- pc(g,bx(.02,2.2,.86),km(0x2b241c),x+.01,1.1,z);const p=new T.Mesh(new T.PlaneGeometry(.86,2.2),_rcGr);p.position.set(x+.04,1.1,z);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);
+ pc(g,bx(.02,2.2,.86),km(0x2b241c),x+.01,1.1,z);const p=new T.Mesh(new T.PlaneGeometry(.86,2.2),_rcGr);rcCabBack(g,x+.028,1.1,z,PI/2,.86);p.position.set(x+.04,1.1,z);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);
  (s.doors=s.doors||[]).push({p:[x,0,z],n:[1,0],t:'lift'});}
 SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic reception room D deck',c:[-1,1.6,0],r:22,spawn:[7,0,0,PI/2],build(g){
  const w=18,d=12,h=3.1,R=RC;room(w,h,d,whiteT,carpetP,g,0,0);
@@ -281,7 +288,7 @@ enrich('escadaria',(g,s)=>{[-2.4,2.4].forEach(z=>[0,3.2].forEach(y=>s.doors.push
 const LCAB={on:false,sc:null,cam:null,p:0,g:0,want:0};
 function liftCab(n){if(!LCAB.sc){const sc=LCAB.sc=new T.Scene(),br=M(0xc9a24e,{metalness:.85,roughness:.3}),wd=mT(mahT,1,1),wd2=mT(mahT,1.4,1),st=M(0x3b3f42,{metalness:.3,roughness:.8});sc.background=new T.Color(0x14110d);LCAB.cam=new T.PerspectiveCamera(72,1,.05,30);
   sc.add(new T.HemisphereLight(0xfff0d8,0x2a1c10,.55));const l=new T.PointLight(0xffe0aa,1.05,7,1.5);l.position.set(0,2.15,.1);sc.add(l);const b=(w,h,d,m,x,y,z,p)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||sc).add(o);return o;};
-  b(2,.05,1.9,mT(rbtileT,2,2),0,-.025,0);b(2,.05,1.9,M(0xe9e0c8),0,2.4,0);[-1,1].forEach(s=>{b(.05,2.4,1.9,wd2,s*1,1.2,0);b(.03,.06,1.8,br,s*.94,.95,0);b(.28,2.4,.06,wd,s*.86,1.2,-.92);b(.02,2.16,.09,br,s*.71,1.08,-.92);});b(2,.26,.06,wd,0,2.27,-.92);b(1.44,.025,.1,br,0,.012,-.92);
+  b(2,.05,1.9,mT(rbtileT,2,2),0,-.025,0);b(2,.05,1.9,M(0xe9e0c8),0,2.4,0);[-1,1].forEach(s=>{b(.05,2.4,1.9,wd2,s*1,1.2,0);b(.03,.06,1.8,br,s*.94,.95,0);b(.25,2.14,.06,wd,s*.845,1.07,-.918);b(.02,2.16,.09,br,s*.71,1.08,-.92);});b(1.94,.235,.066,wd,0,2.2575,-.918);b(1.44,.025,.1,br,0,.012,-.92);
   sph(.11,new T.MeshStandardMaterial({color:0xfff2d8,emissive:0xffdca0,emissiveIntensity:1.1}),0,2.3,.1,sc);cyl(.14,.14,.03,br,0,2.36,.1,sc);
   /* manivela do ascensorista e corrimão */b(.05,.26,.2,br,.95,1.22,-.45);rod(V(.9,1.24,-.45),V(.9,1.4,-.34),.012,.012,br,sc,8);sph(.028,wd,.9,1.41,-.33,sc);
   /* porta pantográfica: barras verticais e tesouras; recolhe para a esquerda */

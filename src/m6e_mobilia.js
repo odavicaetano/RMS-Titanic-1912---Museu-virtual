@@ -19,9 +19,8 @@ function fnvBlk(x0,z0,x,z,y){for(const b of FNV.blk)if(Math.abs(y-b[4])<1.2&&x>b
   L.push(br(.48,.012,0,.13,.95,.6,.37,CN),br(.48,.012,0,.62,.365,1.08,.385,CN),[fnB(.56,.05,.03),TK,0,1.0,.07],[fnB(.54,.03,.03),TD,0,.37,1.1]);for(let i=0;i<4;i++){const k=(i+.5)/4;L.push([fnB(.5,.012,.07),TK,0,.385-.19*k,1.13+.55*k,.32]);}return fnMerge(L);};
  /* seis cadeiras dobradas, deitadas em pilha */
  const pile=()=>{const L=[];for(let i=0;i<6;i++){const y=.05+i*.095,dx=(i%3-1)*.02,dz=((i*2)%5-2)*.018;[-.26,.26].forEach(x=>L.push([fnB(.04,.05,1.35),i%2?TK:TD,x+dx,y,.72+dz]));L.push([fnB(.48,.014,.62),CN,dx,y+.012,.42+dz],[fnB(.5,.02,.5),TK,dx,y-.008,1.08+dz],[fnB(.56,.035,.04),TD,dx,y+.02,.06+dz]);}return fnMerge(L);};
- /* banco de ripas de teca com três pés de bronze fundido */
- const bench=()=>{const L=[];for(let i=0;i<5;i++)L.push([fnB(1.9,.028,.075),TK,0,.44,.2+i*.09]);for(let i=0;i<4;i++)L.push([fnB(1.9,.075,.026),TK,0,.55+i*.1,.15-i*.024,-.24]);
-  [-.82,0,.82].forEach(x=>L.push(br(.045,.04,x,.17,.42,.05,.92,BZ),br(.045,.04,x,.12,.415,.62,.415,BZ),br(.045,.04,x,.18,.42,.08,0,BZ),br(.045,.04,x,.55,.41,.63,0,BZ)));return fnMerge(L);};
+ /* banco de ripas de teca com três pés de bronze fundido: o mesmo desenho das salas (fnSlat), encostado na parede em z=0 */
+ const bench=()=>fnMerge(fnSlat(1.9,[-.86,0,.86],TK,BZ,BZ,.335));
  const rug=()=>fnMerge([[fnB(.44,.05,.36),0xffffff,0,.41,.85,-.04],[fnB(.44,.02,.12),0xd8d0c0,0,.445,.85,-.04]]);
  const coil=()=>{const P=[];for(let i=0;i<3;i++)for(let k=0;k<4;k++){const a=-PI/2+k*PI/3;P.push(new T.Vector2(.3+.035*Math.cos(a),.036+i*.066+.036*Math.sin(a)));}for(let k=0;k<3;k++)P.push(new T.Vector2(.29-k*.05,.21-(k%2)*.02));P.push(new T.Vector2(.14,.15));return fnMerge([[new T.LatheGeometry(P,16),RP],[fnC(.03,.03,.3,6),RD,.12,.215,.12,0,.6,PI/2]]);};
  const ty={chair,pile,bench,rug,coil},set={},R=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647;})();

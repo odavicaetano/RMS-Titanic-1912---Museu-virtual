@@ -4,7 +4,7 @@ const T=THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),
 const cv=$('#c');let R;
 try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}
 catch(e){{const tr=window.TitanicI18n?.tr||((v)=>v);$('#load').innerHTML=tr('WEBGL INDISPONÍVEL')+'<br><br>'+tr('Este navegador não conseguiu iniciar a renderização 3D.');}return;}
-R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.localClippingEnabled=true;
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,window.matchMedia&&matchMedia('(pointer:coarse)').matches?1.75:2));R.outputEncoding=T.sRGBEncoding;R.localClippingEnabled=true;
 R.debug.checkShaderErrors=/debug=1/.test(location.search);
 /* LUZES: o número de luzes pontuais entra no código de cada material. Quando ele mudava de sala para sala (ou de zona em zona, a pé), a placa de vídeo recompilava
    tudo e a tela congelava. Aqui a cena desenha sempre 7 luzes: entram as acesas mais próximas e, se faltar, luzes apagadas completam.
@@ -107,7 +107,8 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
  /* posições quantizadas → Float32, para que toque/seleção (raycast) funcionem */
  o.traverse(m=>{const ge=m.geometry,p=ge&&ge.attributes.position;if(!p||(p.array instanceof Float32Array&&!p.normalized&&!p.isInterleavedBufferAttribute))return;const A=p.isInterleavedBufferAttribute?p.data.array:p.array,k=p.normalized?(A instanceof Int16Array?1/32767:A instanceof Int8Array?1/127:A instanceof Uint16Array?1/65535:A instanceof Uint8Array?1/255:1):1,n=p.count,f=new Float32Array(n*3);for(let i=0;i<n;i++){f[i*3]=p.getX(i)*k;f[i*3+1]=p.getY(i)*k;f[i*3+2]=p.getZ(i)*k;}ge.setAttribute('position',new T.BufferAttribute(f,3));ge.computeBoundingSphere();});
  o.traverse(m=>{if(m.isLineSegments||m.isLine){m.material=lm.clone();m.userData.bpOnly=true;m.userData.rc=0x9bd8ff;m.visible=false;return;}
-  if(m.isMesh){m.userData.noEdge=true;const mm=m.material,nm=mm.name||'';if(nm==='material'||nm==='0134_DimGray'||/glass/i.test(nm)){mm.userData.win=true;mm.userData.ec=[1,.82,.5];mm.emissive=new T.Color(1,.82,.5);mm.emissiveIntensity=0;if(nm==='0134_DimGray')mm.color.multiplyScalar(.5);}
+  if(m.isMesh){m.userData.noEdge=true;const mm=m.material,nm=mm.name||'';if(nm==='material'||nm==='0134_DimGray'||/glass/i.test(nm)){mm.userData.win=true;mm.userData.ec=[1,.82,.5];mm.emissive=new T.Color(1,.82,.5);mm.emissiveIntensity=0;if(nm==='0134_DimGray'){mm.color.multiplyScalar(.5);
+    if(!mm.userData.gl){mm.userData.gl=1;}}}
    else if(mm.color&&!mm.map){const cc=mm.color,l=(cc.r+cc.g+cc.b)/3;if(Math.abs(cc.r-cc.g)<.04&&Math.abs(cc.g-cc.b)<.04&&l>.1&&l<.45)cc.multiplyScalar(.27);else if(l>.85)cc.multiplyScalar(.9);}}});
  const N=k=>o.getObjectByName('G_'+k),put=(g,k)=>{const n=N(k);if(n){g.updateMatrixWorld(true);g.attach(n);}return g;};
  const mkI=(id,k,pos,opt)=>{const g=G();if(pos)g.position.copy(pos);const it=add(id,g,opt);put(g,k);return it;};

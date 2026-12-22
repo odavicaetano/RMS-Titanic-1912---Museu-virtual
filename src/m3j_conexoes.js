@@ -16,7 +16,7 @@ SETS.escada2={n:'Escadaria da 2ª classe (convés E ao convés dos Botes)',ph:'T
   stTulip(g,[[-1.7,y+H-.13,1.35],[1.7,y+H-.13,1.35]]);
   /* rodapé, friso e cornija em volta do patamar, abertos nas portas; o mesmo acabamento da escadaria principal, sem os dourados */
   {const T1=(x0,z0,x1,z1,n)=>{crTrimLine(TL,x0,z0,x1,z1,y,H-.12,n,OD);TL.push([fnB(Math.hypot(x1-x0,z1-z0),.05,.045),OK,(x0+x1)/2+n[0]*.022,y+.98,(z0+z1)/2+n[1]*.022,0,Math.atan2(n[0],n[1]),0]);};
-   if(k<3){T1(hx,.05,hx,.75,[-1,0]);T1(hx,1.95,hx,zf,[-1,0]);}else T1(hx,.05,hx,zf,[-1,0]);T1(-hx,.05,-hx,.54,[1,0]);T1(-hx,1.76,-hx,zf,[1,0]);if(k===N-1){T1(-hx,zf,-.6,zf,[0,-1]);T1(.6,zf,hx,zf,[0,-1]);}else T1(-hx,zf,hx,zf,[0,-1]);[-1,1].forEach(s=>T1(s*(w+.1),0,s*hx,0,[0,1]));}
+   if(k<4){T1(hx,.05,hx,.75,[-1,0]);T1(hx,1.95,hx,zf,[-1,0]);}else T1(hx,.05,hx,zf,[-1,0]);T1(-hx,.05,-hx,.54,[1,0]);T1(-hx,1.76,-hx,zf,[1,0]);if(k===N-1){T1(-hx,zf,-.6,zf,[0,-1]);T1(.6,zf,hx,zf,[0,-1]);}else T1(-hx,zf,hx,zf,[0,-1]);[-1,1].forEach(s=>T1(s*(w+.1),0,s*hx,0,[0,1]));}
   if(k===N-1)continue;
   /* dois lances de dez degraus e o patamar do meio */
   const n=10,rs=H/2/n,rn=-zm/n;for(let i=0;i<n;i++){const z1=-(i+.5)*rn,y1=y+rs*(i+1),z2=zm+(i+.5)*rn,y2=y+H/2+rs*(i+1);
@@ -37,15 +37,15 @@ SETS.escada2={n:'Escadaria da 2ª classe (convés E ao convés dos Botes)',ph:'T
  for(const k of [0,2,4]){const l=new T.PointLight(0xffdcae,1.05,10,1.35);l.position.set(0,k*H+2.1,1.1);g.add(l);}
  /* elevador da 2ª classe: grade em cada patamar */
  const s=SETS.escada2;s.doors=[];for(let k=0;k<N;k++){const y=k*H,x=-hx+.03;pc(g,bx(.1,2.3,.08),oakD,x,y+1.15,.62);pc(g,bx(.1,2.3,.08),oakD,x,y+1.15,1.68);pc(g,bx(.1,.12,1.14),oakD,x,y+2.32,1.15);pc(g,bx(.02,2.2,1),km(0x1a1410),x,y+1.1,1.15);
-  const p=new T.Mesh(new T.PlaneGeometry(1,2.2),rcGateMat());p.position.set(x+.06,y+1.1,1.15);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);s.doors.push({p:[-hx,y,1.15],n:[1,0],t:'lift'});}
- addDoor(g,s,hx,0,1.35,-1,0,'tripulacao');addDoor(g,s,hx,H,1.35,-1,0,'jantar');addDoor(g,s,hx,2*H,1.35,-1,0,'biblioteca');addDoor(g,s,0,5*H,zf,0,-1,'w:ponte:esc2');},
+  const p=new T.Mesh(new T.PlaneGeometry(1,2.2),rcGateMat());rcCabBack(g,x+.03,y+1.1,1.15,PI/2,1);p.position.set(x+.06,y+1.1,1.15);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);s.doors.push({p:[-hx,y,1.15],n:[1,0],t:'lift'});}
+ addDoor(g,s,hx,0,1.35,-1,0,'tripulacao');addDoor(g,s,hx,H,1.35,-1,0,'jantar');addDoor(g,s,hx,2*H,1.35,-1,0,'biblioteca');addDoor(g,s,hx,3*H,1.35,-1,0,'fumar2');addDoor(g,s,0,5*H,zf,0,-1,'w:ponte:esc2');},
  surf:[]};
 {const {H,N,hx,zf,zm,zb,w}=E2,Q=SETS.escada2.surf,up=q=>{q.up=1;Q.push(q);};for(let k=0;k<N;k++){const y=k*H;Q.push([-hx+.3,hx-.3,.3,zf-.3,y],[-w+.12,w-.12,-.02,.32,y]);if(k===N-1)continue;
   up([-w+.16,-.16,zm,0,({z})=>y+H/2*(z/zm)]);Q.push([-w+.16,w-.16,zb+.25,zm+.02,y+H/2]);up([.16,w-.16,zm,0,({z})=>y+H-H/2*(z/zm)]);}}
 {const i=Object.keys(SETS).indexOf('escada2');SETS.escada2.O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);}
 Object.assign(DLBL,{escada2:'Escadaria da 2ª classe','w:ponte:esc2':'Convés dos Botes','w:ponte:esc_b':'Convés dos Botes (boreste)','w:ponte:esc_e':'Convés dos Botes (bombordo)','w:caldeiras:maqE':'Casa de máquinas (escadas de serviço)','w:caldeiras:popaE':'Escada da 3ª classe (popa)','w:recepcao':'1ª classe (porta de emergência)'});
 DSTY.escada2={t:doorT,f:0x6a4220,m:0};
-enrich('biblioteca',(g,s)=>addDoor(g,s,-6,0,-3,1,0,'escada2'));
+enrich('biblioteca',(g,s)=>addDoor(g,s,-6,0,-3,1,0,'escAr2'));
 /* Scotland Road (corredor de serviço do convés E): ligações citadas pelo relatório de 1912. A ordem segue o navio, da popa (esquerda) para a proa */
-enrich('tripulacao',(g,s)=>{addDoor(g,s,-11.96,0,0,1,0,'w:caldeiras:popaE',true);addDoor(g,s,-7.4,0,-1.26,0,1,'escada2',true);addDoor(g,s,-2.3,0,-1.26,0,1,'w:caldeiras:maqE',true);addDoor(g,s,6.5,0,-1.26,0,1,'escEF',true);
+enrich('tripulacao',(g,s)=>{addDoor(g,s,-11.96,0,0,1,0,'corr3',true);addDoor(g,s,-7.4,0,-1.26,0,1,'escada2',true);addDoor(g,s,-2.3,0,-1.26,0,1,'w:caldeiras:maqE',true);addDoor(g,s,6.5,0,-1.26,0,1,'escEF',true);
 });

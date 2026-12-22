@@ -6,7 +6,7 @@ const MAPA={open:false,t:0,last:''},MPX=x=>(x+140)*1.25,MPY=y=>(70-y)*1.25;
 /* [x, y do piso, metros de navio por metro da sala no eixo x, idem no eixo z] */
 const MAPA_POS={escadaria:[36,DY.A],recepcao:[33.5,DY.D],jantar_1:[8,DY.D],jantar_2:[-43,DY.D],jantar_3:[29,DY.F],cabines_1:[50,DY.B],cabines_2:[-56,DY.E],cabines_3:[-96,DY.E],corredor:[50,DY.B,1],leitura:[25.5,DY.A],lounge:[5,DY.A,1],fumar:[-51.5,DY.A],
  cafe:[-43,DY.B],restaurante:[-43,DY.B],escRe:[-38,DY.C],corrA:[23.5,DY.A,.5],corrC:[0,DY.C,1],escEF:[45.5,DY.F],turco:[51,DY.F],piscina:[59.5,DY.F],escSq:[65,DY.G],squash:[70.5,DY.G],esc3:[44,DY.F],escada2:[-67.5,DY.E],travE:[-70,DY.E,1],travF:[84,DY.E,1],biblioteca:[-68.5,DY.C],
- geral3:[-111,DY.C],fumar3:[-111,DY.C],tripulacao:[4,DY.E,5.6],radio:[42.5,DY.BT],capitao:[58.5,DY.BT],ponte:[70,DY.BT],ginasio:[24.5,DY.BT]};
+ geral3:[-111,DY.C],fumar3:[-111,DY.C],tripulacao:[4,DY.E,5.6],radio:[42.5,DY.BT],capitao:[58.5,DY.BT],ponte:[70,DY.BT],ginasio:[24.5,DY.BT],corr2:[-80,DY.E,1],corr3:[-96,DY.E,1],corr3v:[92,DY.E,-1],escAr2:[-77,DY.E],fumar2:[-69.5,DY.B],palm:[-62,DY.A],suite:[20,DY.B],cozinha:[-20,DY.D,1],aberto3:[98,DY.D,1],oficial:[58.6,DY.BT],correio:[79.5,DY.G],malas:[74,DY.O],frig:[-101,DY.O],dinamos:[-66,DY.O]};
 /* portas de embarque no casco: [x, piso, sala] */
 const MAPA_EMB=[[37.5,DY.D,'recepcao'],[-70,DY.E,'travE'],[84,DY.E+2.75,'travF']];
 function mapaEmb(){return '<g class="me">'+MAPA_EMB.map(q=>'<rect data-s="'+q[2]+'" x="'+(MPX(q[0])-2).toFixed(1)+'" y="'+(MPY(q[1]+2.2)).toFixed(1)+'" width="4" height="4.6" rx=".5"/>').join('')+'</g>';}

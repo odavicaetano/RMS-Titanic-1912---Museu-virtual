@@ -48,4 +48,7 @@ function wrkHalf(s,t){if(!WRK.g.B)return;const u=WRK.u,d=s>0?smo(t,TBL,TBL+1.5):
 function wrkEnd(){if(!WRK.g.B)return;WRK.u.uWk.value.set(0,0,0,0);WRK.g.B.visible=WRK.g.S.visible=false;}
 /* da ruptura em diante o interior aparece pela quebra */
 function wrkShow(t){if(!GL||t<SPL)return;if(WRK.build)WRK.build();items.forEach(it=>{if(it.id==='caldeira'||it.id==='maquina'||it.id==='fundo')it.o.visible=true;});}
+/* vidro: reflexo discreto do céu, para janelas e vigias não parecerem vãos pretos; segue a luz do céu e some à noite */
+meshes.forEach(m=>{const r=m.userData.real;if(Array.isArray(r)||!r.userData||!r.userData.gl||r.userData.glz)return;r.userData.glz=1;const pv=r.onBeforeCompile,pk=Object.prototype.hasOwnProperty.call(r,'customProgramCacheKey')?r.customProgramCacheKey():'';
+ r.onBeforeCompile=function(sh,rn){pv.call(this,sh,rn);sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','#if NUM_HEMI_LIGHTS>0\n{vec3 gV=normalize(vViewPosition),gN=normalize(normal);vec3 gR=inverseTransformDirection(reflect(-gV,gN),viewMatrix);float gF=.16+.5*pow(1.-abs(dot(gV,gN)),3.);gl_FragColor.rgb+=mix(vec3(.12,.16,.19),vec3(.55,.68,.80),smoothstep(-.12,.4,gR.y))*gF*min(1.,hemisphereLights[0].skyColor.g);}\n#endif\n#include <tonemapping_fragment>');};r.customProgramCacheKey=()=>pk+'glz'+pv.toString().length;});
 if(WRK.patch)WRK.patch();

@@ -47,11 +47,18 @@ function fnArmGeo(c){return fnGet('arm'+c,()=>{const L=[],wick=c===0xc9b182;[[-.
 function fnSofaGeo(c,w){return fnGet('sofa'+c+'_'+w,()=>{const L=[],n=Math.max(2,Math.round(w/.62)),iw=w-.26;[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(p=>L.push([fnC(.028,.018,.14,8),FNW,p[0]*(w/2-.08),.07,p[1]*.26]));
  L.push([fnB(w-.06,.17,.64),fnDark(c,.86),0,.225,0]);for(let i=0;i<n;i++){const x=-iw/2+iw*(i+.5)/n;L.push([fnPad(iw/n-.008,.14,.56,.05),c,x,.375,.05],[fnPad(iw/n-.008,.12,.44,.05),c,x,.67,-.21,PI/2-.16]);}
  L.push([fnB(w-.1,.6,.09),fnDark(c,.92),0,.54,-.31,-.1],[fnC(.05,.05,w-.1,12),c,0,.86,-.335,0,0,PI/2]);[-1,1].forEach(s=>L.push([fnB(.11,.42,.6),c,s*(w/2-.07),.4,.01],[fnC(.07,.07,.62,14),c,s*(w/2-.07),.62,.01,PI/2],[fnC(.035,.035,.012,12),FNW,s*(w/2-.07),.62,.324,PI/2]));return L;});}
-/* banco da 3ª classe: ripas de teca sobre pés laterais curvos */
-function fnBenchGeo(w){return fnGet('bench'+w,()=>{const tk=0x8d6236,dk=0x6e4a28,L=[],n=w>2.6?3:2;for(let i=0;i<4;i++)L.push([fnB(w,.024,.092),i%2?tk:fnDark(tk,1.07),0,.44+(i===0?-.006:0),.165-i*.105,i===0?.12:0]);
- [.6,.71,.82].forEach((y,i)=>L.push([fnB(w,.082,.022),i%2?tk:fnDark(tk,1.06),0,y,-.205-i*.022,-.2]));
- for(let k=0;k<n;k++){const x=-w/2+.07+(w-.14)*k/(n-1);L.push([fnB(.045,.42,.05),dk,x,.21,.15,-.08],[fnB(.045,.46,.05),dk,x,.22,-.2,.1],[fnB(.045,.05,.42),dk,x,.405,-.02],[fnB(.04,.46,.036),dk,x,.67,-.236,-.2],[fnB(.04,.03,.3),dk,x,.12,-.02]);
-  if(k===0||k===n-1)L.push([fnB(.05,.028,.4),tk,x,.64,-.03,.04],[fnB(.036,.22,.036),dk,x,.53,.14]);}return L;});}
+/* banco de ripas: assento e encosto numa curva só, ripas estreitas com frestas, pés e braços recurvados e cabeças de parafuso. O mesmo desenho serve às
+   salas da 3ª classe (pés de madeira) e ao convés (pés de bronze), refinando os que já existiam; medidas gerais e altura do assento iguais às de antes */
+function fnBar(w,t,x,z0,y0,z1,y1,c){const L=Math.hypot(z1-z0,y1-y0);return[fnB(w,t,L+t*.35),c,x,(y0+y1)/2,(z0+z1)/2,-Math.atan2(y1-y0,z1-z0),0,0];}
+function fnSlat(w,xs,tk,ft,bz,dz){const L=[],C=[[.232,.404],[.196,.44],[.137,.4555],[.075,.4535],[.013,.446],[-.049,.439],[-.111,.438]],B=[[-.196,.525],[-.214,.59],[-.231,.655],[-.249,.72],[-.27,.785],[-.299,.848]];
+ [C,B].forEach((Q,q)=>Q.forEach((p,i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(Q.length-1,i+1)],t=Math.atan2(b[1]-a[1],b[0]-a[0]),top=q&&i===Q.length-1;L.push([fnB(w,top?.03:.02,top?.07:.052),(i+q)%2?tk:fnDark(tk,1.07),0,p[1],p[0]+dz,-t]);
+  xs.forEach(x=>{L.push([fnB(.015,.006,.015),bz,x,p[1]+Math.abs(Math.cos(t))*.0118,p[0]+(q?Math.abs(Math.sin(t)):0)*.0118+dz,-t]);});}));
+ const run=(P,x,wd,th,c)=>{for(let i=0;i<P.length-1;i++)L.push(fnBar(wd,th,x,P[i][0]+dz,P[i][1],P[i+1][0]+dz,P[i+1][1],c));};
+ xs.forEach((x,k)=>{const end=k===0||k===xs.length-1;/* berço das ripas, do assento ao alto do encosto */run([[.215,.392],[.137,.432],[.013,.424],[-.111,.416],[-.18,.45],[-.226,.58],[-.262,.71],[-.312,.852]],x,.038,.03,ft);
+  /* pés recurvados e travessa */run([[.17,.42],[.196,.3],[.178,.17],[.186,.07],[.225,.012]],x,.042,.036,ft);run([[-.13,.42],[-.15,.3],[-.19,.17],[-.25,.07],[-.3,.012]],x,.042,.036,ft);run([[.18,.17],[.06,.215],[-.07,.215],[-.19,.17]],x,.03,.026,ft);
+  if(end){/* braço com voluta na ponta */run([[-.24,.65],[-.12,.668],[.02,.664],[.12,.652],[.172,.618],[.176,.572],[.142,.552]],x,.05,.026,ft===bz?ft:tk);run([[.13,.645],[.15,.55],[.13,.44]],x,.032,.028,ft);}});
+ if(w>1.2)L.push([fnB(w-.16,.03,.03),ft,0,.205,dz-.005]);return L;}
+function fnBenchGeo(w){return fnGet('bench'+w,()=>{const n=w>2.6?3:2;return fnSlat(w,Array.from({length:n},(_,k)=>-w/2+.08+(w-.16)*k/(n-1)),0x8d6236,0x6e4a28,0xb08a45,0);});}
 /* mesas: tampo com moldura e quatro pernas torneadas; compridas, sobre cavaletes */
 function fnTableGeo(w,d,c){return fnGet('tab'+[w,d,c],()=>{const leg=c===0xfaf8f2||c===0x6e2f1c?FNW:fnDark(c,.72),L=[[fnB(w,.03,d),c,0,.765,0]];
  if(c===0xfaf8f2){/* toalha: caimento curto em volta do tampo */[[0,d/2,w,.012],[0,-d/2,w,.012]].forEach(q=>L.push([fnB(q[2],.17,q[3]),fnDark(c,.93),q[0],.69,q[1]]));[-1,1].forEach(s=>L.push([fnB(.012,.17,d),fnDark(c,.93),s*w/2,.69,0]));}

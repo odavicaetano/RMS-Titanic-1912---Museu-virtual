@@ -147,10 +147,14 @@ function kelvinTarget(lp){
  const f=KELVIN.floor;
  return f&&Math.abs(lp.x-f.x)<.52&&Math.abs(lp.z)<.62&&lp.y>f.y+.05&&lp.y<f.y+1.85;
 }
+/* perto da bússola (na plataforma ou no convés ao pé dela): o clique abre direto a vista da rosa */
+function kelvinNear(){const f=KELVIN.floor;return S.fp&&S.walk==='ponte'&&!!f&&(kelvinHere()||Math.hypot(F.p.x-f.x,F.p.z)<6.5&&Math.abs(F.p.y-f.y)<4.2);}
+/* de qualquer lugar: vai à plataforma e já abre a vista da rosa */
+function kelvinGo(){if(kelvinNear()){if(S.tab&&window.innerWidth<900)closeSheet();kelvinOpen();return;}if(S.tab)closeSheet();walk('ponte:bussolaPadrao');const t0=performance.now(),w=()=>{if(S.walk!=='ponte'||performance.now()-t0>15000)return;if(kelvinNear()&&NAV.d){setTimeout(()=>{if(kelvinNear())kelvinOpen();},700);return;}setTimeout(w,120);};setTimeout(w,300);}
 function kelvinHere(){return S.fp&&S.walk==='ponte'&&kelvinPlatform(F.p.x,F.p.y);}
 function kelvinButton(w){
  const b=document.createElement('button');
- b.id='lookKelvin';b.className='btn on';b.innerHTML=ic('eye')+'<span>Observar bússola</span>';
+ b.id='lookKelvin';b.className='btn on';b.innerHTML=ic('compass')+'<span>Visualizar bússola</span>';
  b.onclick=kelvinOpen;w.appendChild(b);
 }
 /* A rosa gira sob a linha de fé (fixa na direção da proa). Apenas a mira
@@ -266,7 +270,7 @@ function kelvinDialog(){
  return box;
 }
 function kelvinOpen(){
- if(!kelvinHere())return;
+ if(!kelvinNear())return;
  if(!KELVIN.dialog){KELVIN.sight=45;KELVIN.dialog=kelvinDialog();}
  window.__joyEnd?.();
  if(!KELVIN.dialog.open)KELVIN.dialog.showModal();

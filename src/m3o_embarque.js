@@ -63,17 +63,17 @@ function embPass(id){const v=id==='travF';return g=>{const s=SETS[id],{a,Z,h,c,c
  crFlat(g,-a,a,-Z,Z,0,linoT,1);crFlat(g,-a,a,-Z,Z,h,crM().ceil,-1);if(v){crFlat(g,a,c,-cz,cz,0,linoT,1);crFlat(g,a,c,-cz,cz,h,crM().ceil,-1);}
  const W=(x0,z0,x1,z1,n,gp)=>crSide(g,L,whiteT,CRW,x0,z0,x1,z1,0,h,n,gp);
  W(-a,-Z,a,-Z,[0,1],[[a,.85]]);W(-a,Z,a,Z,[0,-1],[[a,.85]]);
- if(v){W(-a,-Z,-a,Z,[1,0],[[Z-8,.7]]);W(a,-Z,a,-cz,[-1,0]);W(a,cz,a,Z,[-1,0],[[8-cz,.58]]);W(c,-cz,c,cz,[-1,0]);W(a,-cz,c,-cz,[0,1]);W(a,cz,c,cz,[0,-1]);[-1,1].forEach(q=>L.push([fnC(.075,.09,h,12),CRW,a,h/2,q*(cz-1.6)]));}
- else{W(-a,-Z,-a,Z,[1,0],[[Z+3.4,.7]]);W(a,-Z,a,Z,[-1,0],[[Z-8,.7]]);
+ if(v){W(-a,-Z,-a,Z,[1,0],[[Z-8,.7]]);W(a,-Z,a,-cz,[-1,0]);W(a,cz,a,Z,[-1,0],[[8-cz,.58]]);W(c,-cz,c,cz,[-1,0],[[cz,.7]]);W(a,-cz,c,-cz,[0,1]);W(a,cz,c,cz,[0,-1]);[-1,1].forEach(q=>L.push([fnC(.075,.09,h,12),CRW,a,h/2,q*(cz-1.6)]));}
+ else{W(-a,-Z,-a,Z,[1,0],[[Z+3.4,.7],[Z+8,.7]]);W(a,-Z,a,Z,[-1,0],[[Z-8,.7]]);
   /* divisória entre a 3ª classe (bombordo) e a 2ª (boreste), com a porta aberta */
   [-1,1].forEach(q=>L.push([fnB(a-.47,h,.07),0xe6e1d4,q*(a+.47)/2,h/2,-3],[fnB(.07,2.1,.13),CRW,q*.47,1.05,-3]));L.push([fnB(.94,h-2.05,.07),0xe6e1d4,0,(h+2.05)/2,-3],[fnB(1.08,.08,.13),CRW,0,2.1,-3],[fnB(.045,2.02,.88),0xe9e5da,.5,1.02,-2.5],[new T.SphereGeometry(.026,10,8),0xb08d4a,.455,1,-2.15]);}
  /* vaus, tubos junto ao forro e corrimão */
  for(let z=-Z+.6;z<Z;z+=1.2)L.push([fnB(a*2,.12,.09),0xe9e6db,0,h-.06,z]);[[-a+.14,.045,0xd8d2c2],[-a+.27,.03,0xb9b2a0]].forEach(q=>L.push([new T.CylinderGeometry(q[1],q[1],Z*2-.1,10),q[2],q[0],h-.2,0,PI/2]));
  const rl=(x,z0,z1,q)=>{L.push([new T.CylinderGeometry(.02,.02,z1-z0,10),CROD,x-q*.07,.95,(z0+z1)/2,PI/2]);for(let z=z0+.3;z<z1;z+=1.4)L.push([fnB(.07,.02,.02),0x8a7a55,x-q*.035,.94,z]);};
- if(v){rl(-a,-6.9,12,-1);rl(a,-12,-3.8,1);}else{rl(-a,4.5,12,-1);rl(a,-6.9,-3.4,1);rl(a,-2,12,1);}
+ if(v){rl(-a,-6.9,12,-1);rl(a,-12,-3.8,1);}else{rl(-a,4.5,7,-1);rl(-a,9,12,-1);rl(a,-6.9,-3.4,1);rl(a,-2,12,1);}
  rfAdd(g,L,crM().wd);[-10.4,-5.2,0,5.2,10.4].forEach(z=>lampCage(0,h,z,g,.62,8));
  const o={hw:v?3.8:2.7,bow:[1,0]};embDoor(g,s,0,0,-Z,0,1,o);embDoor(g,s,0,0,Z,0,-1,o);
- crPass(g,s,v?-a:a,0,-8,v?1:-1,0,'tripulacao',{w:1.3,h:2.1,tx:whiteT,fl:redFlT});if(v)addDoor(g,s,a,0,8,-1,0,'cabines');else crPass(g,s,-a,0,3.4,1,0,'escada2',{w:1.3,h:2.1,fl:linoT});};}
+ crPass(g,s,v?-a:a,0,-8,v?1:-1,0,'tripulacao',{w:1.3,h:2.1,tx:whiteT,fl:redFlT});if(v){addDoor(g,s,a,0,8,-1,0,'corr3v');crPass(g,s,c,0,0,-1,0,'aberto3',{w:1.3,h:2.1,fl:linoT,st:1});}else{crPass(g,s,-a,0,3.4,1,0,'escada2',{w:1.3,h:2.1,fl:linoT});crPass(g,s,-a,0,8,1,0,'corr2',{w:1.3,h:2.1,fl:linoT});}};}
 SETS.travE={n:'Passagem de embarque da 2ª e da 3ª classe (convés E, ré)',ph:'Titanic E deck gangway door',c:[0,1.2,0],r:16,spawn:[0,0,7.2,PI],surf:[[-1.02,1.02,-2.72,12.55,0],[-1.02,1.02,-12.55,-3.28,0],[-.36,.36,-3.5,-2.5,0]],build:embPass('travE')};
 SETS.travE.surf.blk=[[.4,.6,-3,-1.95]];
 SETS.travF={n:'Passagem de embarque da 3ª classe (convés E, vante)',ph:'Titanic E deck gangway door',c:[0,1.2,0],r:16,spawn:[0,0,-6.6,0],surf:[[-1.02,1.02,-12.55,12.55,0],[.9,2.85,-3.05,3.05,0]],build:embPass('travF')};
@@ -85,5 +85,4 @@ enrich('recepcao',(g,s)=>{s.emb=[];[-1,1].forEach(q=>embDoor(g,s,-7.6,0,q*6,0,-q
 /* a escadaria da 2ª classe e a Scotland Road passam a sair pelas passagens transversais, como no relatório */
 enrich('escada2',(g,s)=>{s.doors.forEach(d=>{if(d.t==='tripulacao')embRetag(g,d,'travE');});});
 enrich('tripulacao',(g,s)=>{s.doors.forEach(d=>{if(d.t==='escada2')embRetag(g,d,'travE');else if(d.t==='cabines')embRetag(g,d,'travF');});});
-enrich('cabines',(g,s)=>{s.doors.forEach(d=>{if(d.t==='tripulacao')embRetag(g,d,'travF');});});
 function embRetag(g,d,t){const o=d.t;d.t=t;const k=g.children.find(q=>q.userData.door===o&&Math.hypot(q.position.x-d.p[0],q.position.y-d.p[1],q.position.z-d.p[2])<.02);if(k)k.traverse(m=>{if(m.userData.door===o)m.userData.door=t;});}

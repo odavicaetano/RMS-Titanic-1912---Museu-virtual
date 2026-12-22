@@ -251,3 +251,12 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Mar visto pelas portas (v115): calculado no navegador; não reproduz um dia, hora ou estado de mar documentado.
 - As plantas originais da Harland & Wolff e o livro Titanic: The Ship Magnificent não foram consultados diretamente para a v115.
 - Portas externas abertas (v116): vistas de fora, mostram um vão escuro em degradê, que não representa nenhum interior documentado. A pé, o ginásio, os refeitórios da proa e a entrada da 3ª classe na popa mostram o interior reconstruído.
+- Ambientes novos (v117): corredores da 2ª e da 3ª classe, escadaria de ré e sala de fumar da 2ª classe, Verandah Café, suíte com passeio privativo, cozinha, espaço aberto da 3ª classe, cabine de oficial, correio, câmaras frigoríficas, sala dos dínamos e porão de bagagens. A existência e o convés seguem o relatório britânico de 1912 (https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php e https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php); medidas, mobília, cores e posição exata das portas são reconstrução.
+- Verandah Café e salas da 3ª classe (v117): apoio em https://titanic.fandom.com/wiki/Veranda_cafe_and_Palm_court, https://titanic.fandom.com/wiki/Third_Class_General_Room e https://titanic.fandom.com/wiki/Third_Class_Open_Space, fontes secundárias. Nenhuma fonte consultada indica pista de dança própria da 3ª classe.
+- Portas da 3ª classe (v117): nenhuma fonte consultada confirma portas externas pretas; elas seguem a pintura das anteparas do modelo.
+- Cartazes da 3ª classe (v117): arte própria no estilo da época; não reproduzem cartazes originais.
+- Escotilha do porão nº 2 (v117): o tronco aberto, a escada, o cabo e a lingada são reconstrução; no mar a escotilha ficava fechada.
+- Vigias da casa dos oficiais (v117): o modelo trazia discos de latão maciços; receberam vidro. O reflexo de céu nos vidros é efeito visual.
+- Portas externas (v117): o piso junto às portas repete a madeira do convés do próprio modelo; o fundo escurece porque a sala é outro cenário.
+- Buzina do Renault (v117): som sintetizado no navegador, não gravação.
+- Clique por fora (v117): o ambiente indicado atrás do casco vem da planta aproximada do museu, não de uma planta original.

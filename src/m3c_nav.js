@@ -11,6 +11,13 @@ function navLoad(cb){if(NAV.d){cb&&cb();return;}if(cb)NAV.cbs.push(cb);if(NAV.ld
   NAV.d={x0:r.x0,z0:r.z0,h:r.h,nx:r.nx,nz:r.nz,off,y:new Int16Array(yb.buffer,0,yb.length/2),e:b(r.e)};delete window.CONVES_NAV;NAV.cbs.splice(0).forEach(f=>f());};
  if(window.CONVES_NAV){fin();return;}const s=document.createElement('script');s.src='assets/models/conves_nav.js';s.onload=fin;s.onerror=fail;document.head.appendChild(s);}
 const NAV_STEP=.47;
+/* folga dos olhos: ao ar livre, afasta só a câmera (não os pés) de anteparas e bordas, para a vista nunca entrar na chapa.
+   Entre duas paredes próximas os dois empurrões se compensam e a câmera fica no meio */
+const NEY={x:0,z:0,w:null,r:.42};
+function navEye(dt){const d=NAV.d;let tx=0,tz=0;if(d&&S.walk==='ponte'&&!S.visit&&!S.gavea&&!S.lad&&!S.sit){const x=F.p.x,z=F.p.z,y=F.p.y,c=navCell(x,z),n=c<0?-1:navLayer(c,y,.6),L=WALK.ponte.surf;
+  if(n>=0){const fx=((x-d.x0)/d.h)%1*d.h,fz=((z-d.z0)/d.h)%1*d.h,free=(i,j)=>{let m=n,k=c,yy=y,f=i?(i>0?d.h-fx:fx):(j>0?d.h-fz:fz);for(let q=0;q<2&&f<NEY.r;q++){const a=navAdj(m,k,i,j);if(a<0)return surfY(L,Z0,x+i*(f+.12),z+j*(f+.12),yy)!==null?NEY.r:f;m=a;k+=i*d.nz+j;yy=d.y[a]/100;f+=d.h;}return Math.min(NEY.r,f);};
+   const a=free(1,0),b=free(-1,0),e=free(0,1),g=free(0,-1);tx=a-b;tz=e-g;}}
+ if(NEY.w!==S.walk||F.ys===undefined){NEY.x=tx;NEY.z=tz;NEY.w=S.walk;}else{const k=Math.min(1,dt*9);NEY.x+=(tx-NEY.x)*k;NEY.z+=(tz-NEY.z)*k;}return NEY;}
 function navCell(x,z){const d=NAV.d,i=Math.floor((x-d.x0)/d.h),j=Math.floor((z-d.z0)/d.h);return i<0||j<0||i>=d.nx||j>=d.nz?-1:i*d.nz+j;}
 /* piso da coluna c mais próximo da altura y (dentro de tol); devolve o índice da camada ou -1 */
 function navLayer(c,y,tol){const d=NAV.d;if(c<0)return -1;let b=-1,bd=tol;for(let n=d.off[c];n<d.off[c+1];n++){const q=Math.abs(d.y[n]/100-y);if(q<=bd){bd=q;b=n;}}return b;}
@@ -30,7 +37,7 @@ function navOpen(c,y){const d=NAV.d;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)
 function navNear(x,y,z,r){const d=NAV.d;if(!d)return null;let best=null,bd=1e9;const R=Math.ceil((r||3)/d.h),ci=Math.floor((x-d.x0)/d.h),cj=Math.floor((z-d.z0)/d.h);
  for(let i=ci-R;i<=ci+R;i++)for(let j=cj-R;j<=cj+R;j++){if(i<0||j<0||i>=d.nx||j>=d.nz)continue;const c=i*d.nz+j;for(let n=d.off[c];n<d.off[c+1];n++){if(d.e[n]!==15||!navOpen(c,d.y[n]/100))continue;const px=d.x0+(i+.5)*d.h,pz=d.z0+(j+.5)*d.h,py=d.y[n]/100;if(Math.abs(py-y)>1.2)continue;const q=Math.hypot(px-x,pz-z)+Math.abs(py-y)*3;if(q<bd){bd=q;best=[px,py,pz];}}}return best;}
 /* pontos de partida no convés (aproximados; ajustados ao piso real ao carregar) */
-const NAV_SPOTS={ponte:null,bussolaPadrao:[[3.25,29.85,0],-PI/2],botes:[[48,29,12.4],-PI/2],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],popa:[[-112,24.5,3],PI/2],passeioA:[[30,26,11],-PI/2],passeioB:[[30,23.3,11],-PI/2],passeioC:[[-70,20.3,12],PI/2],passeioAre:[[-47,23,11],PI/2]};
+const NAV_SPOTS={ponte:null,bussolaPadrao:[[3.25,29.85,0],-PI/2],botes:[[48,29,12.4],-PI/2],cadeiras:[[7.4,29,11.3],PI/2-.32],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],popa:[[-112,24.5,3],PI/2],passeioA:[[30,26,11],-PI/2],passeioB:[[30,23.3,11],-PI/2],passeioC:[[-70,20.3,12],PI/2],passeioAre:[[-47,23,11],PI/2]};
 /* regiões, só para o letreiro do canto (ordem importa) */
 /* ambientes internos da casa dos oficiais e do ginásio (pisos retangulares de WALK.ponte), para o letreiro indicar o ambiente de chegada */
 const NAV_ROOMS=[[18.4,30.6,2.9,8.4,'Ginásio'],[41.6,50,-4.75,-1.9,'Estação Marconi'],[41.4,64.4,-5.85,-4.75,'Corredor dos oficiais'],[64.45,68.75,-6.7,-3.6,'Sala de cartas'],[64.45,68.75,3.6,6.7,'Sala de navegação'],[56.7,64.4,2.95,6.6,'Aposentos do comandante'],[68.3,71.35,-3.25,3.25,'Casa do leme']];

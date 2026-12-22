@@ -40,11 +40,11 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  const wh=new T.MeshStandardMaterial({color:0xeeebe2,roughness:.6,metalness:.1,clippingPlanes:CLIP}),pnt=M(0xd8d2c2,{roughness:.86,side:DS}),flo=new T.MeshStandardMaterial({map:plateT,metalness:.4,roughness:.6,color:0xa6aaad}),blk=new T.MeshBasicMaterial({color:0x000000});
  const box=(p,x0,x1,y0,y1,z0,z1,m)=>{const b=new T.Mesh(new T.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),m);b.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);b.userData.noEdge=true;p.add(b);return b;};
  /* junta geometrias numa só malha: uma chamada de desenho por folha. fn(posição, normal) devolve uv; col = cor por peça */
- const join=(L,fn)=>{const P=[],N=[],U=[],C=[],c=new T.Color();L.forEach(q=>{const g=q[0].index?q[0].toNonIndexed():q[0],p=g.attributes.position,n=g.attributes.normal;c.setHex(q[1]||0xffffff);for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));const u=fn?fn(p.getY(i),n.getZ(i),p.getZ(i)):.5;U.push(.5,u);C.push(c.r,c.g,c.b);}g.dispose();});
+ const join=(L,fn)=>{const P=[],N=[],U=[],C=[],c=new T.Color();L.forEach(q=>{const g=q[0].index?q[0].toNonIndexed():q[0],p=g.attributes.position,n=g.attributes.normal;c.setHex(q[1]||0xffffff);const bs=q[2]?c.clone():null;for(let i=0;i<p.count;i++){if(bs)c.copy(bs).multiplyScalar(q[2](p.getX(i)));P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));const u=fn?fn(p.getY(i),n.getZ(i),p.getZ(i)):.5;U.push(.5,u);C.push(c.r,c.g,c.b);}g.dispose();});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g;};
  const rr=(S,x0,y0,x1,y1,r)=>{S.moveTo(x0+r,y0);S.lineTo(x1-r,y0);S.absarc(x1-r,y0+r,r,-PI/2,0,false);S.lineTo(x1,y1-r);S.absarc(x1-r,y1-r,r,0,PI/2,false);S.lineTo(x0+r,y1);S.absarc(x0+r,y1-r,r,PI/2,PI,false);S.lineTo(x0,y0+r);S.absarc(x0+r,y0+r,r,PI,PI*1.5,false);return S;};
- const ext=(S,d,z)=>{const g=new T.ExtrudeGeometry(S,{depth:d,bevelEnabled:false,curveSegments:5});g.translate(0,0,z);return g;};
- const bg=(w,h,d,x,y,z)=>{const g=new T.BoxGeometry(w,h,d);g.translate(x,y,z);return g;},cg=(r,l,x,y,z,ax)=>{const g=new T.CylinderGeometry(r,r,l,10);if(ax)g.rotateX(PI/2);g.translate(x,y,z);return g;};
+ const ext=(S,d,z)=>{const g=new T.ExtrudeGeometry(S,{depth:d,bevelEnabled:false,curveSegments:9});g.translate(0,0,z);return g;};
+ const bg=(w,h,d,x,y,z)=>{const g=new T.BoxGeometry(w,h,d);g.translate(x,y,z);return g;},cg=(r,l,x,y,z,ax)=>{const g=new T.CylinderGeometry(r,r,l,r>.1?40:12);if(ax)g.rotateX(PI/2);g.translate(x,y,z);return g;};
  /* pintura da antepara: escuro abaixo da faixa, branco acima, nas mesmas cores do modelo */
  const twoT=new T.DataTexture(new Uint8Array([0x67,0x3b,0x1c,255,0xce,0xce,0xce,255]),1,2,T.RGBAFormat);twoT.magFilter=twoT.minFilter=T.NearestFilter;twoT.needsUpdate=true;
  const mS=new T.MeshStandardMaterial({map:twoT,vertexColors:true,roughness:.6,metalness:0,clippingPlanes:CLIP}),mWd=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.05,clippingPlanes:CLIP}),mBr=new T.MeshStandardMaterial({color:0xc9a35a,metalness:.8,roughness:.3,clippingPlanes:CLIP});
@@ -60,7 +60,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  /* folha de madeira pintada: branca por fora, como todas as faces externas de porta do navio, e de madeira escura por dentro; vigia redonda no terço de cima.
     A face de fora fica no plano da antepara (z local 0) e os painéis são só linhas finas, sem relevo */
  const wood=f=>memo('w'+f,()=>{const W=0x1d0b05,D=0x120603,P=0xdedbd2,Q=0x9d9a92,O=()=>{const S=rr(new T.Shape(),0,0,EW,EH,.004),h=new T.Path();h.absarc(EW/2,cy,r,0,PI*2,true);S.holes.push(h);return S;},cy=EH-.4,r=.15,z=a=>-f*a;
-  const L=[[ext(O(),.02,f>0?-.02:0),P],[ext(O(),.025,f>0?-.045:.02),W],[cg(r,.008,EW/2,cy,z(.02),1),0x5c686c]];
+  const L=[[ext(O(),.02,f>0?-.02:0),P],[ext(O(),.025,f>0?-.045:.02),W,/* face interna em degradê: some na sombra do lado da dobradiça */x=>.22+1.9*Math.max(0,x)/EW],[cg(r,.008,EW/2,cy,z(.02),1),0x5c686c]];
   [[P-0x101010,z(.002)],[D,z(.045)]].forEach(q=>{const t=new T.TorusGeometry(r+.012,.012,6,28);t.translate(EW/2,cy,q[1]);L.push([t,q[0]]);});
   [[Q,f*.0012,.007],[D,z(.0462),.018]].forEach(c=>[[.13,.86],[.98,EH-.66]].forEach(q=>{const x0=.12,x1=EW-.12,w=c[2];[[x1-x0,w,EW/2,q[0]],[x1-x0,w,EW/2,q[1]],[w,q[1]-q[0],x0,(q[0]+q[1])/2],[w,q[1]-q[0],x1,(q[0]+q[1])/2]].forEach(b=>L.push([bg(b[0],b[1],.002,b[2],b[3],c[1]),c[0]]));}));return join(L);});
  /* maçaneta de latão com espelho oval alongado */
@@ -73,7 +73,12 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  /* vão escuro atrás de uma porta aberta: caixa vista por dentro, que clareia só junto à soleira e chega ao preto no fundo.
     c = centro da porta no plano da parede, n = lado de fora. Os vãos de vo somem a pé, porque ali há um interior montado */
  const vo=G();ag.add(vo);A.vo=vo;const vMat=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,clippingPlanes:CLIP});
- const vaoEsc=(p,x,y,z,n,w,h,dp)=>{const g=new T.BoxGeometry(w,h,dp,1,1,6),P=g.attributes.position,C=[];g.translate(0,h/2,-dp/2);for(let i=0;i<P.count;i++){const k=Math.max(0,1+P.getZ(i)/(dp*.8)),v=k*k;C.push(.2*v,.185*v,.165*v);}g.setAttribute('color',new T.Float32BufferAttribute(C,3));
+ /* piso junto às portas: a mesma madeira do convés do modelo, com o mesmo mapeamento (as tábuas continuam as de fora) */
+ let dkT=null;root.traverse(o=>{if(!dkT&&o.isMesh&&(o.name==='M_super_1'||o.name==='M_hdeck')&&!Array.isArray(o.material)&&o.material.map)dkT=o.material.map;});
+ const mPis=new T.MeshStandardMaterial({map:dkT,vertexColors:true,roughness:.6,metalness:0,side:DS,clippingPlanes:CLIP});
+ const piso=(p,x,y,z,n,w,dp,k)=>{if(!dkT)return;const N=8,P=[],U=[],C=[],I=[],R=[];for(let i=0;i<=N;i++)[-1,1].forEach(s=>{const d=dp*i/N,X=x-n[0]*d+n[1]*s*w/2,Z=z-n[1]*d+n[0]*s*w/2,v=k?Math.pow(Math.max(0,1-i/N/.8),2)*.75+(i===0?.25:0):1;P.push(X,y,Z);U.push(Z/8,-X/16);C.push(v,v,v);R.push(0,1,0);});for(let i=0;i<N;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(R,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);const m=new T.Mesh(g,mPis);m.userData.noEdge=true;m.receiveShadow=true;p.add(m);return m;};
+ const vaoEsc=(p,x,y,z,n,w,h,dp)=>{piso(p,x+n[0]*.03,y+.014,z+n[1]*.03,n,w,dp,1);const g=new T.BoxGeometry(w,h,dp,1,1,6),P=g.attributes.position,C=[];g.translate(0,h/2,-dp/2);for(let i=0;i<P.count;i++){const k=Math.max(0,1+P.getZ(i)/(dp*.8)),v=k*k;C.push(.2*v,.185*v,.165*v);}g.setAttribute('color',new T.Float32BufferAttribute(C,3));
   const m=new T.Mesh(g,vMat);m.position.set(x,y,z);m.rotation.y=Math.atan2(n[0],n[1]);m.userData.noEdge=true;p.add(m);return m;};
  /* ---- proa: um par de portas de cada bordo na antepara do castelo, por fora da escada (foto do Olympic, 1911); vestíbulo até os refeitórios ---- */
  const vg=G();vg.visible=false;root.add(vg);A.v=vg;
@@ -82,7 +87,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   setFrame(frame(...(s<0?[[-BO[1][1],-BO[1][0]],[-BO[0][1],-BO[0][0]]]:BO),.09,22.775-BF),mS,96.2,BF,0,-PI/2);
   hang('s',96.165,BF-.05,s*(BO[1][1]+.05),[0,-s],[-1,0],1.6,LW,'Castelo de proa · refeitórios','Convés da proa',{band:22.775,x:{int:1}});hang('s',96.165,BF-.05,s*(BO[0][0]-.05),[0,s],[-1,0],1.6,LW,'Castelo de proa · refeitórios','Convés da proa',{band:22.775,x:{int:1}});
   vaoEsc(vo,96.22,BF-.01,s*(BO[0][0]+BO[1][1])/2,[-1,0],BO[1][1]-BO[0][0]+.06,DH+.05,1.7);
-  box(vg,X0,98.93,BF-.03,BF,s*z0,s*(hw(97)+.1),flo);box(vg,98.9,98.94,21.36,BF,s*z0,s*hw(99),wh);box(vg,98.93,99.55,21.33,21.37,s*z0,s*hw(99),flo);
+  box(vg,X0,98.93,BF-.03,BF,s*z0,s*(hw(97)+.1),flo);piso(vg,X0,BF+.004,s*(z0+hw(97))/2,[-1,0],hw(97)-z0+.1,98.93-X0,0);box(vg,98.9,98.94,21.36,BF,s*z0,s*hw(99),wh);box(vg,98.93,99.55,21.33,21.37,s*z0,s*hw(99),flo);
   box(vg,X0,X1,21.4,24.42,s*(z0-.05),s*z0,pnt);box(vg,X0,X1,24.38,24.42,s*z0,s*hw(97),pnt);
   {const P=[],I=[];for(let i=0;i<=4;i++){const x=X0+(X1-X0)*i/4;P.push(x,21.3,s*hw(x),x,24.42,s*hw(x));}for(let i=0;i<4;i++){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();vg.add(new T.Mesh(g,pnt));}
   box(vg,X0,X0+.04,21.4,24.42,s*z0,s*(BO[0][0]-.03),pnt);box(vg,X0,X0+.04,21.4,24.42,s*(BO[1][1]+.03),s*hw(96.3),pnt);box(vg,X0,X0+.04,BF+DH+.03,24.42,s*(BO[0][0]-.03),s*(BO[1][1]+.03),pnt);
@@ -111,6 +116,11 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   [82.2,7.2,1.81,21.38,81.05,5.87,22.36],[82.2,-7.2,1.81,21.38,80.88,-6.06,22.36]].forEach(q=>{const [cx,cz,R,y,dx,dz,bd]=q,g=G(),b=bd-y-.11;g.position.set(cx,y+.11,cz);g.rotation.y=Math.atan2(dx-cx,dz-cz);ag.add(g);
   const bf=band(b),cs=memo('pg'+R+b,()=>join([[ext(rr(new T.Shape(),-.53,-.1,.53,LH+.09,.16),.13,R-.1)]],y=>bf(y))),lf=new T.Mesh(steel(1,b),mS);
   const m=new T.Mesh(cs,mS);lf.position.set(-LW/2,0,R+.048);[m,lf].forEach(o=>{o.userData.noEdge=true;g.add(o);});});
+ /* ---- vigias da casa dos oficiais: o modelo trazia só um disco de latão maciço; a mesma peça vira o aro e recebe o vidro escuro ---- */
+ {let o=null;root.traverse(q=>{if(q.name==='M_super_82')o=q;});if(o){const P=o.geometry.attributes.position,m=new T.Matrix4().copy(root.matrixWorld).invert().multiply(o.matrixWorld),K=[],v=new T.Vector3();
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m);if(Math.abs(v.z)<6.9||v.y<31||v.y>32||v.x<44||v.x>67)continue;let k=K.find(q=>q.z*v.z>0&&Math.abs(q.x0-v.x)<.6);if(!k)K.push(k={x0:v.x,z:v.z,a:9e9,b:-9e9,c:9e9,d:-9e9});k.a=Math.min(k.a,v.x);k.b=Math.max(k.b,v.x);k.c=Math.min(k.c,v.y);k.d=Math.max(k.d,v.y);if(Math.abs(v.z)>Math.abs(k.z))k.z=v.z;}
+  const gg=new T.MeshStandardMaterial({color:0x10171c,roughness:.12,metalness:.35,clippingPlanes:CLIP}),cg0=new T.CircleGeometry(1,36),tg=new T.TorusGeometry(1,.09,8,40);A.vig=K.length;
+  K.forEach(k=>{const r=Math.min(k.b-k.a,k.d-k.c)/2,s=Math.sign(k.z);if(r<.1||r>.4)return;[[cg0,gg,r*.76,.004],[tg,mBr,r*.8,.002]].forEach(q=>{const e=new T.Mesh(q[0],q[1]);e.scale.setScalar(q[2]);e.position.set((k.a+k.b)/2,(k.c+k.d)/2,k.z+s*q[3]);if(s<0)e.rotation.y=PI;e.userData.noEdge=true;ag.add(e);});});}}
  /* ---- escadas de mão da popa (convés B ao A): sobe-se andando de frente para elas, devagar ---- */
  [-1,1].forEach(s=>{const r=[-78.5,-77.72,s>0?6.6:-7.4,s>0?7.4:-6.6,({x})=>23.17+2.65*Math.max(0,Math.min(1,(x+78.42)/.7))];r.up=1;r.slow=1;Wp.surf.push(r);});
  /* ---- mecanismo da âncora, visto da sala das máquinas do molinete ---- */
@@ -128,6 +138,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   /* tocar na máquina ou na amarra aciona a âncora */
   A.hit=box(wg,113.75,118.1,CY,CY+1.75,-2.7,2.7,new T.MeshBasicMaterial({visible:false}));A.hit.userData.chain=1;}
  A.fn=V6;})();
+{const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[66.2,y,-5.1],-PI/2],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-4.1],PI],ofc:[[43.2,y,-5.3],-PI/2],ofic:[[58.6,y,-5.3],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5]});
+  (Wp.doors=Wp.doors||[]).push({p:[40.75,y,-5.31],n:[1,0],t:'escadaria',as:'w:ponte:ofc'},{p:[58.6,y,-4.05],n:[0,-1],t:'oficial',as:'w:ponte:ofic'});}
 /* troca entre o passeio do convés e o dos ambientes internos, no mesmo ponto do navio: um piscar curto cobre a mudança de luz */
 function accSwap(to){const A=CMD.acc;if(A.sw)return;A.sw=1;fadeDo(()=>{A.sw=0;if((to==='ponte'?'caldeiras':'ponte')!==S.walk||S.visit)return;const p=F.p.clone(),y=F.yaw,pt=F.pitch;F.fovT=fpFov('deck');
  /* setMode encerra o passeio anterior; posição e olhar são repostos em seguida */
