@@ -209,7 +209,28 @@ mkRoom('cafe','Café Parisien (convés B, boreste)',13,2.9,5,trellisT,linoT,(g,w
  for(let x=-5.2;x<=5.2;x+=2.6)winSea(g,x,1.6,d/2-.03,PI,1.9,1.8);palm(g,-6,-2);palm(g,6,-2);lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['N',-3,'restaurante']],'Titanic Cafe Parisien');
 mkRoom('restaurante','Restaurante à la carte (convés B)',14,3.2,12,walnutT,carpetP,(g,w,d,h)=>{for(let x=-5;x<=5;x+=2.5)for(let z=-4.4;z<=4.4;z+=2.2)dine(g,x,z,0xa8566a,0xfaf8f2);[[-3.7,-2.2],[-3.7,2.2],[3.7,-2.2],[3.7,2.2]].forEach(p=>colm(g,p[0],p[1],h,0xb98a55));
  [-4,0,4].forEach(x=>win(g,x,1.9,-d/2+.03,0,1.5,2));lamp(0,h-.4,0,g,1,22);},[['S',-3,'cafe'],['E',0,'corredor']],'Titanic a la carte restaurant');
-mkRoom('ginasio','Ginásio (convés dos Botes, boreste)',13,2.9,5.5,pineT,linoT,(g,w,d,h)=>{const ir=km(0x2a2d33);
+/* ginásio: painéis brancos em cima, rodapé alto de carvalho, pilastras com mísulas entre as janelas e teto claro com vaus, como na ilustração do
+   folheto da White Star Line (1912) */
+const gymFloT=ctex(128,128,(c,w,h)=>{c.fillStyle='#8a6a48';c.fillRect(0,0,w,h);c.fillStyle='#6f4f35';c.fillRect(0,0,64,64);c.fillRect(64,64,64,64);c.strokeStyle='rgba(40,26,16,.5)';c.lineWidth=2;[0,64].forEach(p=>{c.strokeRect(p,0,64,64);c.strokeRect(p,64,64,64);});});
+let _gymPl=null;
+function gymDecor(g,w,d,h){const wh=M(0xf3efe4,{roughness:.55,metalness:.02}),oak=M(0x6b4526,{roughness:.5}),oakD=M(0x4c2f18,{roughness:.55}),k=G(),H=.56;
+ g.children.forEach(o=>{if(o.isMesh&&Math.abs(o.rotation.x-PI/2)<.01&&Math.abs(o.position.y-h)<.01){o.material=new T.MeshStandardMaterial({color:0xf0ece0,roughness:.9,emissive:0xf0ece0,emissiveIntensity:.2});}});
+ /* rodapé: na antepara externa (z +) para no vão da porta (x -5,72 a -4,62) */
+ const run=(a,b,z,s)=>{pc(k,bx(b-a,H,.03),oak,(a+b)/2,H/2,z-s*.015);pc(k,bx(b-a,.05,.06),oakD,(a+b)/2,H,z-s*.03);pc(k,bx(b-a,.09,.045),oakD,(a+b)/2,.045,z-s*.022);const n=Math.max(1,Math.round((b-a)/.98)),u=(b-a)/n;for(let i=0;i<n;i++)pc(k,bx(u-.16,H-.24,.012),oakD,a+u*(i+.5),H/2+.02,z-s*.034);};
+ run(-w/2,w/2,-d/2,-1);run(-w/2,-5.72,d/2-.03,1);run(-4.62,w/2,d/2-.03,1);
+ [-1,1].forEach(s=>{pc(k,bx(.03,H,d),oak,s*(w/2-.015),H/2,0);pc(k,bx(.06,.05,d),oakD,s*(w/2-.03),H,0);for(let i=0;i<5;i++)pc(k,bx(.012,H-.24,.92),oakD,s*(w/2-.034),H/2+.02,-2.2+i*1.1);});
+ /* pilastras e mísulas */
+ const pil=(x,z,s)=>{pc(k,bx(.16,h-H-.2,.05),wh,x,H+(h-H-.2)/2,z-s*.025);[-.045,0,.045].forEach(o=>pc(k,bx(.018,h-H-.75,.012),wh,x+o,H+(h-H-.75)/2+.1,z-s*.054));pc(k,bx(.2,.1,.08),wh,x,H+.06,z-s*.04);pc(k,bx(.19,.12,.17),wh,x,h-.28,z-s*.085);pc(k,bx(.17,.16,.11),wh,x,h-.42,z-s*.055);pc(k,bx(.15,.1,.07),wh,x,h-.55,z-s*.035);};
+ [6.38,5.0,3.03,1.08,-.9,-2.88,-4.5].forEach(x=>pil(x,d/2-.03,1));for(let x=-6.38;x<6.5;x+=1.82)if(Math.abs(x-.9)>1.0&&Math.abs(x+3.2)>.75)pil(x,-d/2,-1);
+ [-1,1].forEach(s=>pc(k,bx(w,.16,.12),wh,0,h-.09,s*(d/2-.07)));[-1,1].forEach(s=>pc(k,bx(.12,.16,d),wh,s*(w/2-.06),h-.09,0));
+ /* vaus do teto e longarina */
+ for(let x=-5.2;x<=5.3;x+=1.3)pc(k,bx(.09,.1,d),wh,x,h-.05,0);pc(k,bx(w,.15,.13),wh,0,h-.075,.2);
+ /* corte de um navio da classe Olympic em moldura entalhada, que ficava no ginásio; a imagem é o perfil do acervo do museu */
+ {const f=G();f.position.set(.9,1.68,-d/2+.03);k.add(f);[[0,.5,1.9,.09],[0,-.5,1.9,.09],[-.95,0,.09,1.09],[.95,0,.09,1.09]].forEach(q=>pc(f,bx(q[2],q[3],.07),oak,q[0],q[1],.02));pc(f,bx(1.3,.12,.05),oakD,0,.6,.02);if(!_gymPl){/* a imagem do acervo é um negativo azul: aqui vira traço escuro sobre papel */const q=document.createElement('canvas');q.width=1024;q.height=518;const c=q.getContext('2d');c.fillStyle='#e6d9b8';c.fillRect(0,0,1024,518);const t=new T.CanvasTexture(q);t.encoding=T.sRGBEncoding;_gymPl=new T.MeshStandardMaterial({map:t,roughness:.6});const mt=_gymPl,im=new Image();im.onload=()=>{try{c.drawImage(im,0,0,1024,518);const D=c.getImageData(0,0,1024,518),a=D.data;for(let i=0;i<a.length;i+=4){const v=Math.min(1,Math.max(0,(a[i]*.6+a[i+1]*.4-26)/150));a[i]=230-190*v;a[i+1]=217-185*v;a[i+2]=184-160*v;}c.putImageData(D,0,0);t.needsUpdate=true;}catch(_){}};im.src='assets/images/historical/blueprints/titanic-perfil-planos-1911.jpg';}const p=new T.Mesh(new T.PlaneGeometry(1.82,.92),_gymPl);p.position.z=.02;f.add(p);}
+ /* aparelho de pesos com polias, na parede de vante */
+ {const a=G();a.position.set(-w/2+.05,0,-1.4);a.rotation.y=PI/2;k.add(a);const ir=M(0x2a2d33,{metalness:.5,roughness:.45});pc(a,bx(1.0,.1,.06),oakD,0,2.15,.03);pc(a,bx(1.0,.08,.12),oakD,0,.6,.05);[-.36,.36].forEach(x=>{[-.07,.07].forEach(o=>cyl(.009,.009,1.5,ir,x+o,1.38,.07,a,null,6));for(let i=0;i<5;i++)pc(a,bx(.17,.055,.09),ir,x,.7+i*.062,.075);cyl(.06,.06,.025,mBrass,x,2.08,.1,a,'x',16);rod(V(x,2.03,.15),V(x,1.35,.17),.004,.004,oak,a,4);cyl(.014,.014,.13,oak,x,1.33,.17,a,'x',8);});}
+ fuseMeshes(k);g.add(k);}
+mkRoom('ginasio','Ginásio (convés dos Botes, boreste)',13,2.9,5.5,pineT,gymFloT,(g,w,d,h)=>{const ir=km(0x2a2d33);gymDecor(g,w,d,h);
  /* aparelhos (formas simplificadas a partir da foto de 1912 do folheto da White Star): bicicletas ergométricas ligadas ao mostrador de corrida da parede,
     máquina de remo, cavalo e camelo elétricos de sela sobre coluna */
  const lea=km(0x5a3420),nick=new T.MeshStandardMaterial({color:0xb9bdc2,metalness:.85,roughness:.3});
@@ -226,23 +247,21 @@ mkRoom('ginasio','Ginásio (convés dos Botes, boreste)',13,2.9,5.5,pineT,linoT,
   [[0xa02a22,.7],[0x2a4a8a,2.3]].forEach(([c,t])=>{const hd=pc(g,bx(.025,.42,.012),km(c),-3.2+.19*Math.sin(t),1.9+.19*Math.cos(t),-d/2+.095);hd.rotation.z=-t;});cyl(.035,.035,.03,mBrass,-3.2,1.9,-d/2+.1,g,'z',12);}
  const rw=G();rw.position.set(.5,0,-1);pc(rw,bx(2.2,.1,.36),km(0x5a3a1e),0,.16,0);[-1.05,1.05].forEach(x=>pc(rw,bx(.08,.16,.5),ir,x,.08,0));pc(rw,bx(.42,.07,.36),lea,-.35,.26,0);
   {const fb=pc(rw,bx(.06,.32,.4),km(0x7a5230),.78,.36,0);fb.rotation.z=.5;}[-1,1].forEach(sd=>{const pv=V(.45,.42,sd*.34);cyl(.03,.03,.12,ir,pv.x,.34,pv.z,rw,null,8);rod(pv,V(-.25,.62,sd*.75),.016,.016,km(0x9a6a3a),rw,6);rod(pv,V(1.0,.32,sd*.22),.012,.012,km(0x9a6a3a),rw,6);cyl(.02,.02,.14,lea,1.02,.32,sd*.2,rw,'z',6);});g.add(rw);
- [[3,'cavalo'],[4.7,'camelo']].forEach(([x,k])=>{const a=G();a.position.set(x,0,-1.15);cyl(.24,.3,.06,ir,0,.03,0,a,null,18);cyl(.12,.16,.58,ir,0,.32,0,a,null,14);cyl(.17,.13,.08,nick,0,.64,0,a,null,14);
-  const L=k==='camelo'?1.05:.9,bd=cyl(.19,.19,L,lea,0,.86,0,a,'z',16);[-1,1].forEach(sd=>sph(.19,lea,0,.86,sd*L/2,a));
-  const pz=k==='camelo'?.08:0;if(k==='camelo'){const hu=sph(.22,lea,0,1.02,pz,a);hu.scale.set(.9,.75,1.1);}
-  const sd_=sph(.17,km(0x3a2416),0,k==='camelo'?1.18:1.05,pz,a);sd_.scale.set(1.05,.3,1.25);cyl(.03,.04,.1,km(0x3a2416),0,k==='camelo'?1.24:1.1,pz+.2,a,null,8);
-  rod(V(0,.9,L/2+.05),V(0,k==='camelo'?1.35:1.28,L/2+.3),.08,.06,lea,a,10);const hd=sph(.1,lea,0,k==='camelo'?1.36:1.3,L/2+.38,a);hd.scale.set(.8,.8,1.5);
-  [-1,1].forEach(sd=>{rod(V(sd*.17,1.02,pz),V(sd*.2,.62,pz),.006,.006,km(0x3a2416),a,4);const st=new T.Mesh(new T.TorusGeometry(.05,.008,6,12),nick);st.position.set(sd*.2,.57,pz);st.rotation.y=PI/2;a.add(st);});g.add(a);});
+ /* cavalo e camelo elétricos (Rossel, Schwarz & Co.): não tinham cabeça nem pescoço. Eram barris de couro com sela, sobre um cavalete de barras de
+    ferro numa base de madeira, com motor e excêntrico por baixo, como na ilustração de 1912 */
+ [[3,'cavalo'],[4.7,'camelo']].forEach(([x,k])=>{const a=G(),cm=k==='camelo',Y=cm?1.0:.88,oa=km(0x5a3a1e),sd=km(0x3a2416);a.position.set(x,0,-1.15);
+  pc(a,bx(.72,.09,1.15),oa,0,.045,0);pc(a,bx(.6,.03,1.0),km(0x7a5230),0,.105,0);
+  [-1,1].forEach(s=>[-1,1].forEach(t=>rod(V(s*.26,.1,t*.42),V(s*.1,Y-.2,t*.2),.017,.017,ir,a,7)));[-1,1].forEach(t=>{rod(V(-.26,.12,t*.42),V(.14,Y-.32,t*.24),.01,.01,ir,a,5);rod(V(.26,.12,t*.42),V(-.14,Y-.32,t*.24),.01,.01,ir,a,5);});
+  cyl(.1,.1,.3,ir,0,.24,-.05,a,'z',18);cyl(.13,.13,.05,nick,0,.24,.13,a,'z',22);rod(V(.07,.27,.16),V(.03,Y-.2,.14),.014,.014,nick,a,7);
+  const R=cm?.25:.22,L=.86;cyl(R,R,L,lea,0,Y,0,a,'z',26);[-1,1].forEach(s=>{cyl(R+.012,R+.012,.05,sd,0,Y,s*(L/2-.03),a,'z',26);cyl(R*.8,R*.8,.02,km(0x1f1510),0,Y,s*(L/2+.002),a,'z',22);cyl(.03,.03,.03,nick,0,Y,s*(L/2+.015),a,'z',10);});
+  if(cm){/* assento entre dois arções altos */const se=sph(.2,sd,0,Y+R+.02,0,a);se.scale.set(1.05,.34,1.2);[-1,1].forEach(s=>{const p=pc(a,bx(.3,.26,.06),sd,0,Y+R+.13,s*.29);p.rotation.x=s*.22;cyl(.018,.018,.32,nick,0,Y+R+.27,s*.32,a,'x',8);});}
+  else{const se=sph(.19,sd,0,Y+R+.01,-.04,a);se.scale.set(1.05,.3,1.5);const po=sph(.05,sd,0,Y+R+.1,.22,a);po.scale.set(.8,1.4,.8);const ca=pc(a,bx(.26,.12,.05),sd,0,Y+R+.07,-.3);ca.rotation.x=-.35;}
+  /* cabo de apoio e estribos */rod(V(0,Y+R-.03,.34),V(0,Y+R+.34,.46),.014,.014,nick,a,7);cyl(.015,.015,.34,oa,0,Y+R+.35,.46,a,'x',8);
+  [-1,1].forEach(s=>{rod(V(s*(R-.02),Y+.12,0),V(s*(R+.03),Y-.36,.04),.008,.008,sd,a,4);const st=new T.Mesh(new T.TorusGeometry(.055,.009,6,14),nick);st.position.set(s*(R+.03),Y-.42,.04);st.rotation.y=PI/2;a.add(st);});g.add(a);});
  const bag=sph(.2,km(0x6a3a1e),5.5,1.7,1.4,g);bag.scale.y=1.4;pc(g,bx(.6,.05,.6),km(0x5a3a1e),5.5,2.1,1.4);for(let i=0;i<4;i++)cyl(.03,.03,2,km(0x9a6a3a),-5.9,1,1+i*.3,g,null,6);
  /* seis janelas de topo em arco na antepara externa (boreste), nas mesmas posições das janelas do modelo do navio, com o mar ao fundo */[6.0,4.0,2.05,.1,-1.9,-3.85].forEach(x=>winArch(g,x,1.455,d/2-.04,PI,.72,1.73));lamp(-3,h-.4,0,g,.7,12);lamp(3,h-.4,0,g,.7,12);},[['S',-5.7,'ponte']],'Titanic gymnasium');
 /* um ginásio só: a visita leva ao ginásio dentro do navio, no convés dos Botes; a porta interna para a Grande Escadaria não tem comprovação e foi retirada */
 SETS.ginasio.ship=true;
-mkRoom('piscina','Piscina (convés F, boreste)',14,3,7.5,wtileT,wtileT,(g,w,d,h)=>{const wm=new T.MeshStandardMaterial({color:0x3fa6b8,transparent:true,opacity:.75,roughness:.1,metalness:.2}),wp=new T.Mesh(new T.PlaneGeometry(9.1,4.2),wm);wp.rotation.x=-PI/2;wp.position.set(-1.5,.06,-.6);g.add(wp);g.userData.water=wp;
- [[-1.5,-2.75,9.4,.12],[-1.5,1.55,9.4,.12]].forEach(q=>pc(g,bx(q[2],.3,q[3]),km(0xdde3e3),q[0],.15,q[1]));[[-6.15],[3.15]].forEach(q=>pc(g,bx(.12,.3,4.4),km(0xdde3e3),q[0],.15,-.6));
- for(let x=-6;x<=5;x+=1.2)pc(g,bx(1.1,2,.9),km(0xe6e2d6),x,1,d/2-.5);rod(V(3.1,0,-2),V(3.1,1,-2),.025,.025,mBrass,g,6);rod(V(3.1,0,-1.5),V(3.1,1,-1.5),.025,.025,mBrass,g,6);
- for(let x=-6;x<=6;x+=3)pc(g,bx(.2,.25,d),km(0xcfd6d6),x,h-.13,0);lamp(-3,h-.4,-.6,g,.8,14);lamp(2,h-.4,-.6,g,.8,14);},[['E',-2,'turco'],['E',2,'lift']],'Titanic swimming bath');
-mkRoom('turco','Banhos turcos - sala de repouso (convés F)',9,3,7,moorT,rbtileT,(g,w,d,h)=>{[[-3,-2.6],[0,-2.6],[3,-2.6],[-3,2.6],[0,2.6]].forEach((p,i)=>{pc(g,bx(1.9,.35,.75),km(0x7a2a2a),p[0],.3,p[1]);pc(g,bx(.5,.3,.75),km(0xb88a3a),p[0]-.7,.6,p[1]);rtab(g,p[0]+1.25,p[1],.25,0x6a4420);});
- [[-2.2,0],[2.2,0]].forEach(p=>colm(g,p[0],p[1],h,0x6a4420));const c=new T.Mesh(new T.PlaneGeometry(w-.2,d-.2),km(0x8a2a22));c.rotation.x=PI/2;c.position.y=h-.02;g.add(c);for(let x=-3;x<=3;x+=2)pc(g,bx(.18,.2,d),km(0xb88a3a),x,h-.12,0);
- [-2,2].forEach(x=>{sph(.16,glow(0xffc070,.9),x,h-.7,0,g);});lamp(0,h-.8,0,g,.8,14);},[['W',-2,'piscina']],'Titanic Turkish bath cooling room');
 mkRoom('squash','Quadra de squash (conveses G e F)',9.2,5,6.1,pineT,plankT,(g,w,d,h)=>{const rd=km(0xb0301c);pc(g,bx(.03,.05,d),rd,-w/2+.02,.48,0);pc(g,bx(.03,.05,d),rd,-w/2+.02,1.8,0);pc(g,bx(.03,.05,d),rd,-w/2+.02,4.4,0);pc(g,bx(.04,.01,d),rd,1,.01,0);pc(g,bx(w/2-1,.01,.04),rd,(w/2+1)/2,.01,0);
  pc(g,bx(1.6,.12,d),km(0x8a5a2e),w/2-.8,2.7,0);pc(g,bx(.06,.9,d),km(0x8a5a2e),w/2-1.6,3.2,0);lamp(-1,h-.4,0,g,1,16);},[],'Titanic squash court');
 mkRoom('biblioteca','Biblioteca da 2ª classe (convés C)',12,3,9,sycT,carpetB,(g,w,d,h)=>{shelf(g,-w/2+.2,0,PI/2,3.2);[-3.5,0,3.5].forEach(x=>{stab(g,x,d/2-.8,1,.6,MAHc);chair(g,x,d/2-1.5,0,GRN);win(g,x,1.8,d/2-.03,PI,1.2,1.7);win(g,x,1.8,-d/2+.03,0,1.2,1.7);});

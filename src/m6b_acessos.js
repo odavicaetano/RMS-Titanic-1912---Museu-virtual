@@ -83,10 +83,19 @@
    {const a=at(-EW/2-.03,-1.6),b=at(EW/2+.03,-.03),m=new T.Mesh(new T.BoxGeometry(Math.abs(b[0]-a[0]),EH+.08,Math.abs(b[1]-a[1])),new T.MeshBasicMaterial({color:0x0b0805,side:T.BackSide}));m.position.set((a[0]+b[0])/2,y+EH/2,(a[1]+b[1])/2);m.userData.noEdge=true;ag.add(m);}
    const a=at(-.31,-1.35),b=at(.31,.9);Wp.surf.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),e.y+.02]);const p=at(0,-1.2);Wp.doors.push({p:[p[0],e.y,p[1]],n:e.n,t:e.t,as:'w:ponte:'+e.k});
    if(!Wp.spots[e.k]){const q=at(0,1.7);Wp.spots[e.k]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}
+ /* ginásio: mesmo tipo de porta, dobradiça na borda de vante; aberta, a folha fica rente à antepara transversal */
+ setFrame(memo('fw'),mS,29.67,28.89,8.79,0);hang('w',30.1,28.89,8.802,[-1,0],[0,1],1.55,EW,'Ginásio','Convés dos Botes',{x:{lat:1.4}});
+ /* ---- bases dos guindastes elétricos (popa e poços de convés): o modelo tinha só um retângulo preto pintado no lugar da porta.
+    Porta de aço estanque, fechada, do mesmo tipo das outras portas de poço de convés; sem passagem, porque nenhuma planta consultada
+    mostra o interior. A posição é a do modelo; o tipo segue guias de modelismo do Titanic (ver CREDITOS.md). ---- */
+ [[-102.5,6.95,1.92,23.5,-103.74,5.92,-9],[-102.5,-6.95,1.92,23.5,-103.95,-6.13,-9],[-84.6,7.9,1.8,20.63,-86.36,8.31,21.62],[-84.6,-7.9,1.8,20.63,-86.36,-8.29,21.62],
+  [82.2,7.2,1.81,21.38,81.05,5.87,22.36],[82.2,-7.2,1.81,21.38,80.88,-6.06,22.36]].forEach(q=>{const [cx,cz,R,y,dx,dz,bd]=q,g=G(),b=bd-y-.11;g.position.set(cx,y+.11,cz);g.rotation.y=Math.atan2(dx-cx,dz-cz);ag.add(g);
+  const bf=band(b),cs=memo('pg'+R+b,()=>join([[ext(rr(new T.Shape(),-.53,-.1,.53,LH+.09,.16),.13,R-.1)]],y=>bf(y))),lf=new T.Mesh(steel(1,b),mS);
+  const m=new T.Mesh(cs,mS);lf.position.set(-LW/2,0,R+.048);[m,lf].forEach(o=>{o.userData.noEdge=true;g.add(o);});});
  /* ---- escadas de mão da popa (convés B ao A): sobe-se andando de frente para elas, devagar ---- */
  [-1,1].forEach(s=>{const r=[-78.5,-77.72,s>0?6.6:-7.4,s>0?7.4:-6.6,({x})=>23.17+2.65*Math.max(0,Math.min(1,(x+78.42)/.7))];r.up=1;r.slow=1;Wp.surf.push(r);});
  /* ---- mecanismo da âncora, visto da sala das máquinas do molinete ---- */
- if(CMD.wind&&GLX.anc){const wg=CMD.wind.g,CY=21.35,YT=24.4,link=new T.TorusGeometry(.11,.036,6,10);link.scale(1,1.6,1);const cm=M(0x4a4038,{metalness:.55,roughness:.55}),iron=M(0x2a2b2d,{metalness:.5,roughness:.5}),pip=M(0x3a3c3e,{metalness:.4,roughness:.5,side:DS});
+ if(CMD.wind&&GLX.anc){const wg=CMD.wind.g,CY=21.35,YT=24.85,link=new T.TorusGeometry(.11,.036,6,10);link.scale(1,1.6,1);const cm=M(0x4a4038,{metalness:.55,roughness:.55}),iron=M(0x2a2b2d,{metalness:.5,roughness:.5}),pip=M(0x3a3c3e,{metalness:.4,roughness:.5,side:DS});
   const N=26,runs=[];A.runs=runs;const run=(p0,p1,sg)=>{const m=new T.InstancedMesh(link,cm,N);m.frustumCulled=false;m.userData.chain=1;wg.add(m);const d=p1.clone().sub(p0),L=d.length();d.normalize();runs.push({m,p0,d,L,sg,q:new T.Quaternion().setFromUnitVectors(V(0,1,0),d)});};
   GLX.anc.forEach(a=>{const d=a.A0.clone().sub(a.H).normalize(),t1=(YT+.1-a.H.y)/d.y,t0=(CY-.1-a.H.y)/d.y,p0=a.H.clone().addScaledVector(d,t0),p1=a.H.clone().addScaledVector(d,t1);
    /* tubo do escovém em meia-cana (corte didático), com colares no piso e no teto */
@@ -111,7 +120,7 @@ const PDX=[-100.6,-99];function accStep(dt){const A=CMD.acc;if(!A)return;A.cut.i
  if(w==='ponte'){if(p.y>20.5&&p.y<23){if(p.x>99.9&&p.x<103&&Math.abs(p.z)>3.5)accSwap('caldeiras');else if(p.x<-98.6&&p.x>-103&&Math.abs(p.z)<3.5)accSwap('caldeiras');}}
  else if(w==='caldeiras'&&p.y>20.5){if(p.x>95&&p.x<99.3)accSwap('ponte');else if(p.x>PDX[0]&&p.x<PDX[1]&&Math.abs(p.z)>3.95)accSwap('ponte');}
  /* mecanismo: a amarra sobe do paiol e desce pelo escovém na velocidade da âncora; ao recolher, as máquinas e os eixos giram */
- const on=w==='caldeiras'&&CMD.zk==='wind';if(A.btn){const v=on&&GLX.anc?'block':'none';if(A.btn.style.display!==v){A.btn.style.display=v;if(on)ancUI();}}
+ const on=w==='caldeiras'&&CMD.zk==='wind';if(A.btn){const v=on&&GLX.anc?'block':'none';if(A.btn.style.display!==v){A.btn.style.display=v;if(on){const h=$('#bottom');A.btn.style.bottom=((h?h.offsetHeight:90)+14)+'px';ancUI();}}}
  if(on&&A.runs){const o=ANC.out||0,do_=A.po===undefined?0:o-A.po;A.po=o;A.runs.forEach(r=>{let n=0;const P=.29,s0=r.sg<0?r.off:0;
    /* escovém: elos contados a partir do anete da âncora; paiol: mesmos elos, em sentido contrário */
    const a0=r.sg<0?o+s0:-o,k0=Math.ceil(a0/P);for(let k=k0;n<26;k++){const t=k*P-a0;if(t>r.L)break;if(r.sg<0&&k<0)continue;_aq3.setFromAxisAngle(r.d,k&1?PI/2:0).multiply(r.q);_am.compose(_ap3.copy(r.p0).addScaledVector(r.d,t),_aq3,_as);r.m.setMatrixAt(n++,_am);}

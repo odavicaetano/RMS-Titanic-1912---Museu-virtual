@@ -276,25 +276,41 @@ enrich('escadaria',(g,s)=>{[-2.4,2.4].forEach(z=>[0,3.2].forEach(y=>s.doors.push
  #liftRide .t1{position:relative;font:600 13px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#d9b36a}
  #liftRide .t2{position:relative;font:600 20px Barlow,system-ui,sans-serif;text-align:center;max-width:86vw}
  #liftRide .t3{position:relative;font-size:13px;color:#9fb0c3;text-align:center;max-width:86vw}`;document.head.appendChild(st);}
+/* cabine em 3D: painéis de madeira, porta pantográfica de latão que fecha na partida e abre na chegada, e os andares passando do lado de fora.
+   Cena própria e leve, criada na primeira viagem. Forma e medidas da cabine são reconstrução */
+const LCAB={on:false,sc:null,cam:null,p:0,g:0,want:0};
+function liftCab(n){if(!LCAB.sc){const sc=LCAB.sc=new T.Scene(),br=M(0xc9a24e,{metalness:.85,roughness:.3}),wd=mT(mahT,1,1),wd2=mT(mahT,1.4,1),st=M(0x3b3f42,{metalness:.3,roughness:.8});sc.background=new T.Color(0x14110d);LCAB.cam=new T.PerspectiveCamera(72,1,.05,30);
+  sc.add(new T.HemisphereLight(0xfff0d8,0x2a1c10,.55));const l=new T.PointLight(0xffe0aa,1.05,7,1.5);l.position.set(0,2.15,.1);sc.add(l);const b=(w,h,d,m,x,y,z,p)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||sc).add(o);return o;};
+  b(2,.05,1.9,mT(rbtileT,2,2),0,-.025,0);b(2,.05,1.9,M(0xe9e0c8),0,2.4,0);[-1,1].forEach(s=>{b(.05,2.4,1.9,wd2,s*1,1.2,0);b(.03,.06,1.8,br,s*.94,.95,0);b(.28,2.4,.06,wd,s*.86,1.2,-.92);b(.02,2.16,.09,br,s*.71,1.08,-.92);});b(2,.26,.06,wd,0,2.27,-.92);b(1.44,.025,.1,br,0,.012,-.92);
+  sph(.11,new T.MeshStandardMaterial({color:0xfff2d8,emissive:0xffdca0,emissiveIntensity:1.1}),0,2.3,.1,sc);cyl(.14,.14,.03,br,0,2.36,.1,sc);
+  /* manivela do ascensorista e corrimão */b(.05,.26,.2,br,.95,1.22,-.45);rod(V(.9,1.24,-.45),V(.9,1.4,-.34),.012,.012,br,sc,8);sph(.028,wd,.9,1.41,-.33,sc);
+  /* porta pantográfica: barras verticais e tesouras; recolhe para a esquerda */
+  const gt=LCAB.gt=G();gt.position.set(-.7,0,-.86);sc.add(gt);const nb=9,w=1.4,dx=w/(nb-1);for(let i=0;i<nb;i++)b(.014,2.06,.014,br,i*dx,1.06,0,gt);for(let i=0;i<nb-1;i++)for(let k=0;k<4;k++){const y=.2+k*.48;rod(V(i*dx,y,.01),V((i+1)*dx,y+.4,.01),.005,.005,br,gt,5);rod(V(i*dx,y+.4,-.01),V((i+1)*dx,y,-.01),.005,.005,br,gt,5);}
+  LCAB.sh=G();sc.add(LCAB.sh);const F1=LCAB.fl=G(),wl=mT(whiteT,2,1),dk=M(0x5a2c1a,{roughness:.55}),cr=mT(carpetP,2,1);
+  b(3.6,.3,.08,st,0,-.17,-1.02,F1);b(3.6,.62,.08,st,0,2.7,-1.02,F1);b(3.6,.04,2.2,cr,0,-.02,-2.1,F1);b(3.6,.04,2.2,M(0xe9e2d0),0,2.4,-2.1,F1);b(3.6,2.4,.06,wl,0,1.2,-3.2,F1);b(3.6,.09,.1,dk,0,.05,-3.15,F1);b(3.6,.07,.1,dk,0,.92,-3.15,F1);[-1,1].forEach(s=>{b(.08,2.4,2.2,wl,s*1.78,1.2,-2.1,F1);b(.09,2.4,.09,br,s*.78,1.2,-1.02,F1);b(.96,2.4,.05,wl,s*1.28,1.2,-1.02,F1);});
+  {const g=new T.Mesh(new T.PlaneGeometry(1.1,.8),new T.MeshStandardMaterial({color:0xffe7bd,emissive:0xffd9a0,emissiveIntensity:.5}));g.position.set(0,2.37,-2.2);g.rotation.x=PI/2;F1.add(g);}fuseMeshes(F1);}
+ if(LCAB.n!==n){while(LCAB.sh.children.length)LCAB.sh.remove(LCAB.sh.children[0]);for(let i=0;i<n;i++){const f=LCAB.fl.clone();f.position.y=-i*3.01;LCAB.sh.add(f);}LCAB.n=n;}}
+function liftCabDraw(dt){const c=LCAB.cam;if(c.aspect!==cam.aspect){c.aspect=cam.aspect;c.fov=cam.aspect<1?84:66;c.updateProjectionMatrix();}LCAB.g+=(LCAB.want-LCAB.g)*Math.min(1,dt*6);LCAB.gt.scale.x=.1+.9*LCAB.g;LCAB.sh.position.y=LCAB.p*3.01;const m=LCAB.mv||0;c.position.set(0,1.56+Math.sin(performance.now()*.021)*.004*m,.72);c.rotation.set(-.04,0,0);R.render(LCAB.sc,c);}
+{const st=document.createElement('style');st.textContent='body.lifting #app>*:not(canvas){opacity:0!important;pointer-events:none!important}#liftRide{background:none;justify-content:flex-start;gap:6px;padding-top:calc(env(safe-area-inset-top,0px) + 12px)}#liftRide .bk{position:absolute;inset:0;background:#0c0a08;opacity:1;transition:opacity .32s}#liftRide .bk.off{opacity:0}#liftRide svg{width:min(48vw,190px)}#liftRide .t1,#liftRide .t2,#liftRide .t3{text-shadow:0 1px 5px #000,0 0 2px #000}';document.head.appendChild(st);}
 function liftRide(t,done,o){const L=o?o.L:LIFT,to=o?o.to:L.findIndex(l=>l[2]===t);let cur=o?o.cur:L.findIndex(l=>l[2]===classBase(S.visit||''));
  if(to<0){fadeDo(done);return;}if(cur<0)cur=to;
  let ov=document.getElementById('liftRide');if(!ov){ov=document.createElement('div');ov.id='liftRide';document.body.appendChild(ov);}
  const n=L.length,R=118,cx=150,cy=140,ang=i=>Math.PI*(1-(n<2?.5:i/(n-1)))*.8+Math.PI*.1;
  let marks='';L.forEach((l,i)=>{const a=ang(i),x=cx+Math.cos(a)*R,y=cy-Math.sin(a)*R;marks+='<circle cx="'+(cx+Math.cos(a)*(R-22)).toFixed(1)+'" cy="'+(cy-Math.sin(a)*(R-22)).toFixed(1)+'" r="3" fill="#6d5424"/><text data-i="'+i+'" x="'+x.toFixed(1)+'" y="'+(y+7).toFixed(1)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#3a2a10">'+l[0]+'</text>';});
  ov.className=to>cur?'down':to<cur?'up':'';
- ov.innerHTML='<div class="gr"></div><div class="t1">'+(o?o.t:'Elevador da 1ª classe')+'</div><svg viewBox="0 0 300 170" aria-hidden="true"><defs><radialGradient id="lrB" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".55" stop-color="#c99a45"/><stop offset="1" stop-color="#7e5a22"/></radialGradient></defs>'+
+ ov.innerHTML='<div class="bk"></div><div class="t1">'+(o?o.t:'Elevador da 1ª classe')+'</div><svg viewBox="0 0 300 170" aria-hidden="true"><defs><radialGradient id="lrB" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".55" stop-color="#c99a45"/><stop offset="1" stop-color="#7e5a22"/></radialGradient></defs>'+
   '<path d="M10 150 A140 140 0 0 1 290 150 Z" fill="url(#lrB)" stroke="#5a4218" stroke-width="3"/><path d="M28 150 A122 122 0 0 1 272 150" fill="none" stroke="#7d6430" stroke-width="1.5"/>'+marks+
   '<g id="lrN"><path d="M'+cx+' '+cy+' L'+(cx-5)+' '+(cy-8)+' L'+cx+' '+(cy-92)+' L'+(cx+5)+' '+(cy-8)+' Z" fill="#1d150a"/></g><circle cx="'+cx+'" cy="'+cy+'" r="11" fill="#2a1d0a" stroke="#c9a24a" stroke-width="2"/></svg>'+
   '<div class="t2"></div><div class="t3">'+(to===cur?'Mesmo convés':(to>cur?'Descendo':'Subindo')+' · transição do museu')+'</div>';
  const N=ov.querySelector('#lrN'),T2=ov.querySelector('.t2'),labs=ov.querySelectorAll('text[data-i]');
  const set=p=>{const a=ang(p),deg=90-a*180/Math.PI;N.setAttribute('transform','rotate('+deg.toFixed(2)+' '+cx+' '+cy+')');const k=Math.round(p);
   labs.forEach(e=>e.setAttribute('fill',+e.dataset.i===k?'#fff6dc':'#3a2a10'));T2.textContent=(L[k][0]==='BT'?'Convés dos Botes':'Convés '+L[k][0])+(k===to&&L[to][1]?' - '+L[to][1].replace(/^Convés [A-Z] - /,''):'');};
- set(cur);void ov.offsetWidth;ov.classList.add('on');
- const steps=Math.abs(to-cur),dur=Math.max(1200,900+steps*750),t0=performance.now()+350;
+ set(cur);liftCab(n);LCAB.p=cur;LCAB.g=0;LCAB.want=1;LCAB.mv=0;const bk=ov.querySelector('.bk');void ov.offsetWidth;ov.classList.add('on');setTimeout(()=>{LCAB.on=true;document.body.classList.add('lifting');bk.classList.add('off');},330);
+ const steps=Math.abs(to-cur),dur=Math.max(1200,900+steps*750),t0=performance.now()+1500;
  try{ac();tone(70,dur/1000+.3,'sawtooth',.025);tone(105,dur/1000+.3,'triangle',.02);}catch(_){}
- let loaded=false;const tick=now=>{const q=Math.min(1,Math.max(0,(now-t0)/dur)),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;set(cur+(to-cur)*e);
+ let loaded=false;const tick=now=>{const q=Math.min(1,Math.max(0,(now-t0)/dur)),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;set(cur+(to-cur)*e);LCAB.p=cur+(to-cur)*e;LCAB.mv=q>0&&q<1?1:0;
   if(!loaded&&q>.35){loaded=true;try{done();}catch(err){console.error(err);}}
-  if(q<1)requestAnimationFrame(tick);else{try{tone(1318,.5,'sine',.06);tone(1046,.7,'sine',.05,.18);}catch(_){}setTimeout(()=>ov.classList.remove('on'),450);}};
+  if(q<1)requestAnimationFrame(tick);else{try{tone(1318,.5,'sine',.06);tone(1046,.7,'sine',.05,.18);}catch(_){}LCAB.want=0;setTimeout(()=>bk.classList.remove('off'),950);setTimeout(()=>{LCAB.on=false;document.body.classList.remove('lifting');ov.classList.remove('on');},1300);}};
  requestAnimationFrame(tick);}
 LIFT.forEach(q=>{if(q[0]==='D'){q[1]='Convés D - sala de recepção e salão de jantar';q[2]='recepcao';}});
 /* o salão de jantar ganha uma porta de volta para a recepção */

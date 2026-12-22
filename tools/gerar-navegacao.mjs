@@ -10,7 +10,7 @@ const H=0.25,X0=-137,X1=137,Z0=-15.5,Z1=15.5,NX=Math.round((X1-X0)/H),NZ=Math.ro
 /* EYE: alturas (acima do piso) em que se testa se o caminho está livre. LOW: peças mais baixas que isso (correntes, cabeços,
    escotilhas de ventilação baixas, chapas, cantoneiras) não barram a passagem nem tiram o pé-direito: o visitante passa por elas,
    como numa visita guiada, em vez de ficar enganchado. Paredes, guinchos, ventiladores, botes e casarias continuam barrando. */
-const CLEAR=1.95,STEP=0.47,EYE=JSON.parse(process.env.EYE||"[1.0,1.45,1.8]"),LOW=+(process.env.LOW||0.95);
+const CLEAR=1.95,STEP=0.47,EYE=JSON.parse(process.env.EYE||"[1.3,1.5,1.8]"),LOW=+(process.env.LOW||1.25);
 /* --- índice 2D (raios verticais) e 3D (segmentos horizontais) --- */
 const B2=0.5,B2X=Math.ceil((X1-X0)/B2),B2Z=Math.ceil((Z1-Z0)/B2),bin2=new Array(B2X*B2Z);
 const B3=0.5,Y0=-4,Y1=48,B3Y=Math.ceil((Y1-Y0)/B3),bin3=new Map();
@@ -62,6 +62,24 @@ for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const x=X0+(i+.5)*H,z=Z0+(j+.5)*H,h=c
   for(const y1 of A){const y2=B.find(v=>Math.abs(v-y1)<=STEP);if(y2===undefined)continue;const ym=(y1+y2)/2;if(layers[c]&&layers[c].some(v=>Math.abs(v-ym)<.6))continue;
    const x=X0+(i+.5)*H,z=Z0+(j+.5)*H,lo=Math.min(y1,y2),hi=Math.max(y1,y2);if(column(x,z).some(q=>q[0]>lo-.05&&q[0]<hi+CLEAR))continue;
    (layers[c]||(layers[c]=[])).push(ym);layers[c].sort((p,q)=>p-q);add++;nl++;}}}console.log('vãos de uma coluna fechados',add);}
+/* peças baixas inteiras (quebra-mar, claraboias, caixas, bancos, guinchos pequenos): com até LOW de altura e nada acima delas até o pé-direito,
+   o visitante passa. A coluna só vira piso se houver convés no mesmo nível dos dois lados, a até 3 m; por isso os guarda-corpos da borda,
+   que têm o mar do outro lado, e as aberturas do convés (sem nada no nível do piso) continuam barrando. Tampos ligados ao convés por
+   degraus (escadas, escotilhas com degrau) não mudam: contam como piso */
+/* guarda-corpos que separam dois conveses de passageiros continuam fechados: [x0,x1,y0,y1,|z|0,|z|1] (passeio de ré do convés B e poço de ré) */
+const FECHA=[[-81.8,-80.8,20,21.2,6.5,15]];
+{const st=[],ok=new Map(),key=(c,k)=>c*8+k;for(let c=0;c<NX*NZ;c++)if(layers[c]&&layers[c].length>8)layers[c].length=8;
+ const SD=JSON.parse(process.argv[3]||'[[73.3,29.62,0]]');for(const s of SD){const c=Math.floor((s[0]-X0)/H)*NZ+Math.floor((s[2]-Z0)/H),f=layers[c];if(!f)continue;let b=-1,bd=3;f.forEach((y,k)=>{if(Math.abs(y-s[1])<bd){bd=Math.abs(y-s[1]);b=k;}});if(b>=0){ok.set(key(c,b),1);st.push([c,b]);}}
+ while(st.length){const [c,k]=st.pop(),y=layers[c][k];for(const d of [NZ,-NZ,1,-1]){const f=layers[c+d];if(!f)continue;f.forEach((v,q)=>{if(Math.abs(v-y)<=STEP&&!ok.has(key(c+d,q))){ok.set(key(c+d,q),1);st.push([c+d,q]);}});}}
+ const reach=(c,y)=>{const f=layers[c];if(!f)return null;for(let k=0;k<f.length;k++)if(ok.has(key(c,k))&&Math.abs(f[k]-y)<=.35)return f[k];return null;},R=12,add=[];
+ for(let i=1;i<NX-1;i++)for(let j=1;j<NZ-1;j++){const c=i*NZ+j;let col=null;const done=new Set();
+  for(const [d,di,dj] of [[NZ,1,0],[1,0,1]])for(let a=1;a<=R;a++){if(i-di*a<0||j-dj*a<0)break;const A=layers[c-d*a];if(!A)continue;let any=false;
+   A.forEach((ya,k)=>{if(!ok.has(key(c-d*a,k))||done.has(Math.round(ya*2)))return;any=true;let yb=null;for(let b=1;b<=R&&yb===null;b++){if(i+di*b>=NX||j+dj*b>=NZ)break;yb=reach(c+d*b,ya);}if(yb===null)return;const y=(ya+yb)/2;
+    if(layers[c]&&layers[c].some((v,q)=>Math.abs(v-y)<.3||(ok.has(key(c,q))&&Math.abs(v-y)<1.9)))return;
+    col=col||column(X0+(i+.5)*H,Z0+(j+.5)*H);const px=X0+(i+.5)*H,pz=Math.abs(Z0+(j+.5)*H);if(FECHA.some(q=>px>q[0]&&px<q[1]&&y>q[2]&&y<q[3]&&pz>q[4]&&pz<q[5]))return;if(col.some(q=>q[0]>y+LOW&&q[0]<y+CLEAR)||!col.some(q=>q[0]>=y-.2&&q[0]<=y+LOW))return;done.add(Math.round(ya*2));add.push([c,y]);});
+   if(any&&a>2)break;}}
+ for(const [c,y] of add){let f=layers[c]||[];f=f.filter(v=>v<y-.3||v>y+LOW+.05);f.push(y);f.sort((p,q)=>p-q);layers[c]=f;}
+ console.log('colunas de peças baixas liberadas',add.length);}
 console.log('camadas de piso',nl);
 /* ligações entre vizinhos (+x, +z): mesma camada dentro de STEP e caminho livre na altura das pernas, do tronco e da cabeça */
 const id=new Map(),Ly=[],Lc=[];for(let c=0;c<NX*NZ;c++){const f=layers[c];if(!f)continue;f.forEach((y,k)=>{id.set(c*8+k,Ly.length);Ly.push(y);Lc.push(c);});}
