@@ -225,3 +225,6 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Toques (v111): os movimentos e os sons dos objetos (saco, aparelhos, bola, cortinas, guarda-roupas, cadeiras, louça, panelas, torneiras, volantes de vapor) são interpretação do museu, com sons sintetizados no navegador. Na piscina só se entra pela escada de mármore.
 - Perfil "Onde estou" (v111): traço feito com as medidas do modelo. O marcador é exato para quem anda pelo navio e aproximado nas salas montadas à parte.
 - As plantas originais da Harland & Wolff e o livro Titanic: The Ship Magnificent não foram consultados diretamente para a v111.
+- Conveses de passeio (v112): nos passeios a pé vale só o piso do modelo 3D. Os pisos internos do museu, usados nos cortes, ficavam até 1,1 m acima dos conveses do modelo e cortavam portas e janelas.
+- Nomes dos conveses (v112): pela posição no modelo, o passeio envidraçado logo abaixo do convés dos Botes é o convés A, o seguinte é o convés B, e o passeio coberto de ré da 2ª classe fica no convés C. As versões anteriores chamavam os dois últimos de A e B. A correspondência foi feita pela contagem de níveis do modelo, não por medição em planta original.
+- Madeira dos conveses (v112): é a mesma textura do modelo em todo o exterior, agora com as tábuas contínuas de proa a popa, sem emendas desencontradas entre trechos.

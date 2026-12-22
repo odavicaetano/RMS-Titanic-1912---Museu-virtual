@@ -235,7 +235,15 @@ add('cavername',new T.Mesh(frameGeo(),mRed),{layer:'estr',shell:true});
 /* conveses - cada um é um item próprio (para as plantas e o explodido) */
 const DECKS=[['T','Teto do fundo duplo',0],['O','Orlop',3],['G','Convés G · Inferior',6],['F','Convés F · Intermediário',10],['E','Convés E · Superior',14],['D','Convés D · Salão',18],['C','Convés C · Abrigo',22],['B','Convés B · Ponte',27],['A','Convés A · Passeio',32],['BT','Convés dos Botes',37]];
 /* tabuado: os pisos que o modelo não traz usam a mesma textura de teca dos conveses dele, na mesma escala (8 m de bordo a bordo, 16 m ao longo do navio) */
-let _dkT;function deckWood(geo,mat){if(mat!==mWoodD||!GL)return geo;if(_dkT===undefined){_dkT=null;root.traverse(o=>{if(!_dkT&&o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='material_34'&&m.map)_dkT=m;});});if(_dkT){mWoodD.map=_dkT.map;mWoodD.color.copy(_dkT.color);mWoodD.roughness=_dkT.roughness;mWoodD.metalness=_dkT.metalness;mWoodD.needsUpdate=true;}}
+/* uma só madeira ao ar livre: as tábuas de todos os conveses do modelo passam a seguir a mesma malha do navio, sem emendas desencontradas entre um trecho e outro */
+function deckFlow(){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),M4=new T.Matrix4(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),e=new T.Vector3();
+ root.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.uv)return;const arr=Array.isArray(o.material),g=o.geometry,p=g.attributes.position,id=g.index,tot=id?id.count:p.count;let nu=null;
+  (arr?g.groups:[{start:0,count:tot,materialIndex:0}]).forEach(r=>{const mt=arr?o.material[r.materialIndex]:o.material;if(!mt||mt.name!=='material_34')return;M4.multiplyMatrices(inv,o.matrixWorld);
+   for(let k=r.start,z=Math.min(tot,r.start+r.count);k<z;k+=3){const I=[0,1,2].map(q=>id?id.getX(k+q):k+q);a.fromBufferAttribute(p,I[0]).applyMatrix4(M4);b.fromBufferAttribute(p,I[1]).applyMatrix4(M4);c.fromBufferAttribute(p,I[2]).applyMatrix4(M4);n.subVectors(b,a).cross(e.subVectors(c,a));if(Math.abs(n.y)<.7*n.length())continue;
+    if(!nu){const u=g.attributes.uv;nu=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){nu[i*2]=u.getX(i);nu[i*2+1]=u.getY(i);}}
+    [a,b,c].forEach((v,q)=>{nu[I[q]*2]=.125*v.z;nu[I[q]*2+1]=-.0625*v.x;});}});
+  if(nu)g.setAttribute('uv',new T.BufferAttribute(nu,2));});}
+let _dkT;function deckWood(geo,mat){if(mat!==mWoodD||!GL)return geo;if(_dkT===undefined){_dkT=null;root.traverse(o=>{if(!_dkT&&o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='material_34'&&m.map)_dkT=m;});});if(_dkT){deckFlow();mWoodD.map=_dkT.map;mWoodD.color.copy(_dkT.color);mWoodD.roughness=_dkT.roughness;mWoodD.metalness=_dkT.metalness;mWoodD.needsUpdate=true;}}
  if(_dkT){const p=geo.attributes.position,u=geo.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,.125*p.getZ(i),-.0625*p.getX(i));u.needsUpdate=true;}return geo;}
 {const mk=(id,segs,mat,exy)=>{const g=G();segs.forEach(s=>g.add(new T.Mesh(deckWood(deckGeo(DY[id],s[0],s[1],s[2]),mat),mat)));add(id==='T'?'fundo':'conves',g,{ex:V(0,exy,0),shell:true,layer:'conves',deck:id});};
  mk('T',[[-104,120]],M(0x5d6468,{side:DS}),0);mk('O',[[66,116],[-116,-88]],mDeckS,3);mk('G',[[66,120],[-120,-88]],mDeckS,6);

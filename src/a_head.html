@@ -163,9 +163,9 @@ a{color:var(--line)}
 #shipMap .mh,#shipMap .mf{fill:rgba(202,162,90,.13)}#shipMap .mw{stroke-dasharray:.1 3.4;opacity:.65}#shipMap .mk{opacity:.5}#shipMap .ms{stroke-width:.6;opacity:.45}
 #shipMap rect{fill:none;stroke:#eaf6ff;stroke-width:1.4}#shipMap .mp{fill:#7fd1ff;stroke:none;animation:mapPulse 1.7s ease-in-out infinite}
 #shipMap .mt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;font:400 9.5px "IBM Plex Mono",monospace;color:var(--dim);letter-spacing:.04em}#shipMap .mt b{font:600 11.5px "Barlow Condensed",sans-serif;color:var(--brass);letter-spacing:.08em;text-transform:uppercase;text-align:center}
-#shipMap.on{visibility:visible;opacity:1;animation:mapIn .72s cubic-bezier(.3,.7,.3,1)}#shipMap.off{animation:mapOut .2s ease-in}
-@keyframes mapIn{0%{opacity:0;transform:scale(.7,.04)}32%{opacity:1;transform:scale(.965,1.13)}52%{transform:scale(1.022,.94)}70%{transform:scale(.991,1.03)}86%{transform:scale(1.004,.988)}100%{transform:none}}
-@keyframes mapOut{from{visibility:visible;opacity:1;transform:none}to{visibility:visible;opacity:0;transform:scale(.9,.1)}}@keyframes mapPulse{50%{opacity:.35}}
+#shipMap.on{visibility:visible;opacity:1;animation:mapIn .22s cubic-bezier(.22,1,.36,1)}#shipMap.off{animation:mapOut .18s ease-in}
+@keyframes mapIn{from{opacity:0;transform:translateY(-5px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mapOut{from{visibility:visible;opacity:1;transform:none}to{visibility:visible;opacity:0;transform:translateY(-4px) scale(.97)}}@keyframes mapPulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#shipMap.on,#shipMap.off,#shipMap .mp{animation:none}}
 #dpad{position:absolute;left:18px;bottom:124px;display:none;z-index:3}#dpad.show{display:block}
 /* o analógico só aparece para quem usa toque; no computador, as setas do teclado. No toque ele fica mais translúcido */
@@ -229,6 +229,7 @@ table.cmp td:first-child{font:600 10px "Barlow Condensed",sans-serif;letter-spac
 .ev strong{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase}
 .ev p{margin:3px 0 0;font-size:12.5px;line-height:1.4;display:none}.ev.on p{display:block}
 .map{width:100%;border:1px solid var(--line2);background:#0a2a52;display:block;margin-bottom:8px}
+.cgE{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--dim)}.tpc{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;font-size:13.5px;line-height:1.42}.tpc li{position:relative;padding-left:14px}.tpc li::before{content:"";position:absolute;left:1px;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--brass)}.tpc b{color:var(--brass);font-weight:600}.tpc.sm{font-size:12px;color:var(--dim);gap:5px}
 .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
 .cgrid button{border:1px solid var(--line2);background:rgba(127,209,255,.05);color:var(--ink);font:500 10px "IBM Plex Mono",monospace;padding:6px 2px;cursor:pointer}
 .cgrid button.on{background:#2f8fe0;border-color:#2f8fe0;color:#fff}
@@ -297,9 +298,9 @@ table.cmp td:first-child{font:600 10px "Barlow Condensed",sans-serif;letter-spac
 #iRud{height:38px}#iRud::-webkit-slider-thumb{width:34px;height:34px;margin-top:-16px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e3b75e' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='17' stroke-width='5' fill='%230b1a2e'/%3E%3Ccircle cx='32' cy='32' r='4.5' stroke-width='3.5'/%3E%3Cpath stroke-width='3.5' d='M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(var(--r,0deg));cursor:grab}#iRud::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e3b75e' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='17' stroke-width='5' fill='%230b1a2e'/%3E%3Ccircle cx='32' cy='32' r='4.5' stroke-width='3.5'/%3E%3Cpath stroke-width='3.5' d='M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(var(--r,0deg));cursor:grab}
 figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,.25)}figure.hist img{display:block;width:100%;max-height:230px;object-fit:cover;cursor:zoom-in;filter:sepia(.15)}figure.hist figcaption{padding:7px 9px;font:400 11px/1.45 "Barlow",sans-serif;color:var(--dim)}figure.hist figcaption b{color:var(--brass);font-weight:600}figure.hist a{color:var(--line)}figure.hist.off{border-style:dashed}
 #lb{position:fixed;inset:0;z-index:40;background:rgba(3,7,13,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}#lb.on{display:flex}#lb img{max-width:100%;max-height:78vh;border:1px solid var(--line2)}#lb p{color:var(--ink);font:400 12px/1.5 "Barlow",sans-serif;max-width:720px;text-align:center;margin:10px 0 0}#lb button{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
-#fade{position:absolute;inset:0;background:#05080d;opacity:0;pointer-events:none;transition:opacity .25s;z-index:0}/* escurece só a cena 3D: fica acima do canvas e abaixo do menu */#fade.on{opacity:1}
+#fade{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 30%,#0b3550 0%,#05192b 60%,#020a14 100%);opacity:0;pointer-events:none;transition:opacity .25s;z-index:0}/* escurece só a cena 3D: fica acima do canvas e abaixo do menu */#fade.on{opacity:1}#fade.cena{transition:opacity .6s ease-in-out}#fade.cena.on{transition:opacity .32s ease-in-out}#cenaT{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:0;color:#dcebf5;font:500 15px Barlow,system-ui,sans-serif;text-align:center;width:min(300px,80vw);opacity:0;transition:opacity .3s;pointer-events:none}#cenaT.on{opacity:1}
 /* espera de transição: a tela escurece por inteiro e clareia quando o cenário fica pronto, sem indicador de carregamento */
-#wait{position:absolute;inset:0;z-index:0;display:none;align-items:center;justify-content:center;background:#05080d;opacity:0;pointer-events:none}
+#wait{position:absolute;inset:0;z-index:0;display:none;align-items:center;justify-content:center;background:radial-gradient(120% 100% at 50% 30%,#0b3550 0%,#05192b 60%,#020a14 100%);opacity:0;pointer-events:none}
 #wait.arm,#wait.out,#wait.err{display:flex}
 #wait.arm{animation:waitIn .16s ease-out both}
 #wait.out{animation:waitOut .35s ease-in both}
@@ -478,7 +479,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
  <canvas id="c" tabindex="0" aria-label="Modelo 3D do RMS Titanic"></canvas>
  <div id="skFade"></div>
  <div id="labels"></div>
- <div id="fade"></div>
+ <div id="fade"></div><div id="cenaT" role="status"></div>
  <div id="wait" aria-hidden="true"><svg class="helm" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="32" cy="32" r="17" stroke-width="4"/><circle cx="32" cy="32" r="4.5" stroke-width="3"/><g stroke-width="3"><path d="M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5"/></g></g></svg><div class="wErr" role="alert"><p>Este ambiente não abriu.</p><div class="wB"><button type="button" data-w="retry">Tentar de novo</button><button type="button" data-w="back">Voltar</button></div></div></div>
  <header id="top">
   <div class="brand"><span class="tag">CASCO Nº 401 · HARLAND &amp; WOLFF · BELFAST</span><h1>RMS Titanic <em>1912</em></h1><p>White Star Line · museu virtual 3D</p></div>
