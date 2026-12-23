@@ -630,7 +630,7 @@ const REF_V='a verificar',REFS=[
  ['Fotografias e desenhos históricos','Wikimedia Commons · autoria indicada em cada ficha','https://commons.wikimedia.org/wiki/Category:RMS_Titanic','Domínio público ou sem restrições conhecidas'],
  ['Plano de perfil e fotografia da popa','Arquivos fornecidos pelo autor do museu','','Origem e licença'],
  ['Baralho do vinte e um','Vecteezy.com','https://www.vecteezy.com','Licença gratuita com crédito; tipo de licença'],
- ['Folha de desenho, quadros, tapetes e estampas','Desenhos do próprio museu']]],
+ ['Folha de desenho (provisória), quadros, tapetes e estampas','Desenhos do próprio museu']]],
 ['Recursos tridimensionais',[
  ['RMS Titanic 1912','Renan_1912 · dividido em partes e adaptado pelo museu','https://sketchfab.com/3d-models/rms-titanic-1912-fe1019b8f4bf46eea28cdb7a866f05e0','CC BY 4.0|http://creativecommons.org/licenses/by/4.0/'],
  ['Heart of the Ocean','Martin Wörister · só o formato do arquivo foi convertido','https://skfb.ly/CQtR','CC BY-NC-ND 4.0|http://creativecommons.org/licenses/by-nc-nd/4.0/'],

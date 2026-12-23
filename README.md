@@ -42,11 +42,20 @@ Toda porta que liga dois ambientes está em `DOORS` ([src/m3zc_portas.js](src/m3
 O conjunto fica em [src/m3zl_suite.js](src/m3zl_suite.js) (sala, dois quartos, dois banheiros) e [src/m3zk_desenho.js](src/m3zk_desenho.js) (os traços do retrato).
 
 - **Base histórica:** sala com painéis folheados, colunetas, forro em caixotões, lareira elétrica e estofado de medalhões, pela fotografia H1589 da Harland & Wolff; ordem dos cômodos pela planta: sala, quartos com vestíbulo, banheiro, WC e passeio privativo.
-- **Interpretação:** cores, tapetes, móveis e louças dos quartos e banheiros, medidas, divã. O passeio tem 12 m no museu e 15 m no navio. Não foram construídos o quarto da criadagem e o interior dos WCs; as portas deles e a saída própria do segundo quarto ficam fechadas. A porta em diagonal da planta foi feita reta.
-- **Homenagem ao cinema, não história:** a sala (mogno avermelhado, talha dourada, estofado oliva e ouro), o primeiro quarto (damasco vermelho e cama de dossel), a folha e o colar lembram o filme de 1997. Tudo é modelagem do museu; nenhuma imagem, desenho ou cenário do filme é usado. O retrato é um desenho original de uma mulher de 1912 que não existiu. O segundo quarto segue o estilo claro e dourado das cabines da Harland & Wolff.
+- **Interpretação:** cores, tapetes, móveis e louças dos quartos e banheiros, medidas, divã. O passeio tem 12 m no museu e 15 m no navio. Não foram construídos o quarto da criadagem e o interior dos WCs; a planta mostra um WC ao lado do banheiro, e a porta fechada que o indicava saiu na v134 por decisão do autor. A saída própria do segundo quarto fica fechada. A porta em diagonal da planta foi feita reta.
+- **Homenagem ao cinema, não história:** a sala (mogno avermelhado, talha dourada, estofado oliva e ouro), o primeiro quarto (damasco vermelho e cama de dossel), a pasta de desenhos, o cofre verde e o colar lembram o filme de 1997. Tudo é modelagem do museu; nenhuma imagem, desenho ou cenário do filme é usado. O retrato é um desenho original de uma mulher de 1912 que não existiu. O segundo quarto segue o estilo claro e dourado das cabines da Harland & Wolff.
 - **Colar:** modelo "Heart of the Ocean", de Martin Wörister, CC BY-NC-ND 4.0. A geometria e a textura são as do autor; não as altere. A licença não permite uso comercial.
 
-A cena The Portrait acontece dentro da sala, sem painel, botão ou texto. A câmera vai para trás da poltrona, e o progresso do desenho é a posição da música dividida pela duração: o último traço fecha com a última nota. Com o som desligado, ele corre em silêncio no mesmo tempo. Qualquer comando de andar encerra (também a tecla Esc); a música some aos poucos e a câmera volta. Não acrescente controles sobre essa cena.
+A cena The Portrait acontece dentro da sala, sem painel nem texto, só com um X para fechar. A câmera vai para trás da poltrona, e o progresso do desenho é a posição da música dividida pela duração: o último traço fecha com a última nota. Com o som desligado, ele corre em silêncio no mesmo tempo. O X, a tecla Esc e qualquer comando de andar encerram; a música some aos poucos e a câmera volta.
+
+### Trocar o desenho da folha
+O desenho é um arquivo comum: `assets/images/art/desenho-rose.jpg`. O que está lá é provisório. Para trocar, substitua o arquivo com o mesmo nome; não é preciso mudar código nem a versão do `sw.js`.
+
+- **Tamanho:** 1600 x 1200 pixels, horizontal, proporção 4:3, JPEG. Até 1 MB, para abrir rápido no celular.
+- **Outra proporção:** a imagem entra inteira, centrada, com margem de papel.
+- **Papel claro:** a animação lê os contornos e as sombras da própria imagem (`dsLe`, em `src/m3zk_desenho.js`). Desenho escuro sobre papel claro dá o melhor resultado.
+- **Nome:** tudo minúsculo e com final `.jpg`. Com outro nome, a cena usa os traços de reserva do museu.
+- **Créditos:** ao trocar, atualize o `CREDITOS.md` e a lista `REFS` com autor e licença da nova imagem. Desenho feito para o filme de 1997 é obra protegida e pede autorização.
 
 ## Busca
 A pesquisa ajuda o visitante a encontrar lugares; a exploração permite descobrir experiências. Por isso o resultado mostra só o nome do ambiente, sem avisar que ali há um jogo, uma música ou uma surpresa.
@@ -85,7 +94,7 @@ O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/
 - Funciona em HTTPS (GitHub Pages) ou em `localhost`; abrindo o arquivo direto (file://) o Service Worker não é registrado.
 - Cache-first: depois da primeira visita online, o museu abre sem internet. Ao publicar uma nova versão, altere `VERSION` no início de `sw.js`.
 
-## Referências históricas (revisão v133)
+## Referências históricas (revisão v134)
 Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e notas por peça em `CREDITOS.md`.
 
 | Assunto | Fonte | O que comprova | O que é interpretação |

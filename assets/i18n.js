@@ -66,7 +66,7 @@ const catalog={
 "Arquivos fornecidos pelo autor do museu":["Files supplied by the museum's author","Archivos aportados por el autor del museo","Comhaid ó údar an mhúsaeim"],
 "Baralho do vinte e um":["Twenty-one playing cards","Baraja del veintiuno","Cártaí an fiche a haon"],
 "Licença gratuita com crédito; tipo de licença":["Free licence with credit; licence type","Licencia gratuita con crédito; tipo de licencia","Ceadúnas saor in aisce le creidiúint; cineál ceadúnais"],
-"Folha de desenho, quadros, tapetes e estampas":["Drawing sheet, pictures, rugs and patterns","Hoja de dibujo, cuadros, alfombras y estampados","Leathanach líníochta, pictiúir, rugaí agus patrúin"],
+"Folha de desenho (provisória), quadros, tapetes e estampas":["Drawing sheet (temporary), pictures, rugs and patterns","Hoja de dibujo (provisional), cuadros, alfombras y estampados","Leathanach líníochta (sealadach), pictiúir, rugaí agus patrúin"],
 "Desenhos do próprio museu":["Drawn by the museum","Dibujos del propio museo","Dearaí an mhúsaeim féin"],
 "Recursos tridimensionais":["Three-dimensional resources","Recursos tridimensionales","Acmhainní tríthoiseacha"],
 "Renan_1912 · dividido em partes e adaptado pelo museu":["Renan_1912 · split into parts and adapted by the museum","Renan_1912 · dividido en partes y adaptado por el museo","Renan_1912 · roinnte ina chodanna agus curtha in oiriúint ag an músaem"],

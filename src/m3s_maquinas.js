@@ -144,7 +144,7 @@ enrich('escRe',g=>{const {H,X,Z}=CRE,o=0x4e2a12,d=0x3c1f0c,L=[],Q=[],w=0xf4f1ea,
  for(let k=0;k<3;k++){const y=k*H+H-.14,rib=(x,z,a,b)=>Q.push([fnB(a,.03,b),w,x,y-.015,z],[fnB(a>b?a:.04,.02,a>b?.04:b),w,x,y-.04,z]);[-3.45,-2.05].forEach(x=>rib(x,0,.09,2*Z-.1));[-5.1,-3.4,0,3.4,5.1].forEach(z=>{if(Math.abs(z)<3.3)rib((-X-.66)/2,z,X-.72,.09);else{rib(-.02,z,2*X-.1,.09);}});[-1,1].forEach(s=>[.7,2.7].forEach(x=>rib(x,s*(Z+3.1)/2,.09,Z-3.2)));}
  rfAdd(g,Q,rfCeilMat());});
 enrich('escRe',g=>{const {H,xe}=CRE,y=H+H/2+1.5;clkAdd(g,xe-.104,y,0,-PI/2,.23,'escRe');tqSpot(g,xe-.12,y,0,.08,.56,.56,()=>tqClock());});
-enrich('suite',g=>clkAdd(g,-3.42,1.48,0,PI/2,.07,'suite'));
+enrich('suite',g=>clkAdd(g,-3.432,1.522,0,PI/2,.068,'suite'));
 /* passagens de embarque: mangueira e mala de um passageiro, que abre */
 enrich('travE',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,-1.1,-6,PI/2,.62,.22,.4,0x6b4426,{k:1});});
 enrich('travF',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,1.1,-6,-PI/2,.6,.24,.38,0x4a3a2a,{k:2});});
