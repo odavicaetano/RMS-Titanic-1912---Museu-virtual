@@ -2,8 +2,8 @@
    inclusive nos navegadores internos de aplicativos; sem rede em 4 s, usa a cópia guardada. Os demais arquivos (modelos, sons,
    imagens, bibliotecas) vêm do cache primeiro (carregamento imediato e uso offline). Para publicar uma nova versão, altere VERSION.
    Exceção: os arquivos de TROCA podem ser substituídos no repositório sem mudar VERSION; vêm da rede primeiro e a cópia guardada serve só sem conexão. */
-const TROCA=/\/assets\/images\/art\/desenho-rose\.jpg$/;
-const VERSION='v137';
+const TROCA=/\/assets\/(images\/art\/desenho-rose\.jpg|audio\/the-portrait\.mp3)$/;
+const VERSION='v138';
 const CACHE='titanic3d-'+VERSION;
 const CORE=['./','index.html','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
  'assets/models/titanic_glb.js','assets/models/querubim_glb.js','assets/models/conves_nav.js','assets/models/iceberg.js','assets/models/heart-of-the-ocean.json','assets/models/heart-of-the-ocean.png',

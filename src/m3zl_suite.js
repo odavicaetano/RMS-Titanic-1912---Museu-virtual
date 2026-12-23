@@ -145,7 +145,7 @@ function suFolhaTroca(){const f=SUF.f;if(!f||!f.pend)return;f.pend=0;f.a=1-f.a;c
 /* z: [x0, y0, x1, y1] em pontos da folha; sem z, a folha inteira */
 function suFolhaSobe(z,ja){const f=SUF.f,c=SUF.c;if(!f)return;suFolhaTroca();const W=c.width,H=c.height;z=z?[Math.max(0,Math.floor(z[0])),Math.max(0,Math.floor(z[1])),Math.min(W,Math.ceil(z[2])),Math.min(H,Math.ceil(z[3]))]:[0,0,W,H];for(let i=0;i<2;i++){const q=f.Z[i];f.Z[i]=q?[Math.min(q[0],z[0]),Math.min(q[1],z[1]),Math.max(q[2],z[2]),Math.max(q[3],z[3])]:z.slice();}
  const b=1-f.a,q=f.Z[b],w=q[2]-q[0],h=q[3]-q[1];if(w<1||h<1)return;const t=f.T[b];R.initTexture(t);const s=new T.DataTexture(new Uint8Array(SUF.x.getImageData(q[0],q[1],w,h).data.buffer),w,h,T.RGBAFormat);R.copyTextureToTexture(new T.Vector2(q[0],q[1]),s,t);f.Z[b]=null;f.pend=1;if(ja)suFolhaTroca();}
-enrich('suite',(g,s)=>{suVaranda(g,s);SUF.luz=[];g.traverse(o=>{if(o.isPointLight)SUF.luz.push({l:o,i:o.intensity,y:o.position.y,z:o.position.z,s:o.position.z<1});});g.traverse(o=>{if(o.isMesh&&!SUF.h&&o.userData.heatSet){SUF.h=1;SUF.fogo=o.userData.heatSet;SUF.fogo(true);}});SUF.h=0;suMoveis(g,s);
+enrich('suite',(g,s)=>{suVaranda(g,s);dpBusca();SUF.luz=[];g.traverse(o=>{if(o.isPointLight)SUF.luz.push({l:o,i:o.intensity,y:o.position.y,z:o.position.z,s:o.position.z<1});});g.traverse(o=>{if(o.isMesh&&!SUF.h&&o.userData.heatSet){SUF.h=1;SUF.fogo=o.userData.heatSet;SUF.fogo(true);}});SUF.h=0;suMoveis(g,s);
  /* pasta de desenhos do Jack: couro costurado, aberta sobre um calço, com a capa caída para trás e folhas soltas por baixo da que está em uso. É homenagem, com desenho próprio */const B=G();B.position.set(SUF.x,SUF.y,SUF.z);B.rotation.y=SUF.ry;B.userData.mv=1;g.add(B);const pr=G();pr.position.set(0,.012,.2);pr.rotation.x=SUF.tilt;B.add(pr);
  rfAdd(B,[...suPasta(0),[fnB(.2,.15,.03),0x4a2a18,0,.075,-.13],[fnB(.24,.02,.12),0x4a2a18,0,.01,-.12]],p3Mat());const bo=rfAdd(B,[[fnPad(.034,.014,.02,.002),0xd8cdb8,0,0,0],[fnB(.0335,.0125,.006),0xb9ab92,0,-.0006,.0072]],p3Mat());bo.userData.mv=1;bo.userData.keep=1;SUF.bo=bo;rfAdd(pr,[...suPasta(1)],p3Mat());
  const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d',{willReadFrequently:true});dsPapel(x,1200,900);dsImagem().then(q=>{SUF.q=q;if(!DU.on&&!DU.p){SUF.x.drawImage(q.papel,0,0);suFolhaSobe(null,1);}}).catch(e=>console.warn('Desenho '+DS_ARQ+' indisponível, uso os traços do museu:',e.message));const f=suFolhaTex(c,x),t=f.T[0];const o=new T.Mesh(new T.PlaneGeometry(.4,.3),new T.MeshStandardMaterial({map:t,color:0xc4beb2,roughness:.95,emissive:0xffe2b4,emissiveMap:t,emissiveIntensity:0}));o.rotation.x=-PI/2;o.position.set(0,.0104,-.17);o.userData.mv=1;o.userData.keep=1;pr.add(o);
@@ -268,49 +268,98 @@ Object.assign(DOORS,{'suite|suiteq1':['seis',DKW1,DKB,'suiteq1',0,0,{suite:[0x6a
 Object.assign(DLBL,{suiteq1:'Primeiro quarto da suíte',suiteq2:'Segundo quarto da suíte',suiteb1:'Banheiro da suíte',suiteb2:'Banheiro da suíte'});
 /* ================= THE PORTRAIT =================
    Cena dentro da própria sala, sem painel nem texto, só com um X para fechar: a câmera vai com calma para trás da poltrona de quem desenha e o lápis percorre a folha que está na mesa.
-   Um relógio só: a posição da música. O último traço fecha com a última nota. Com o som desligado, o desenho corre em silêncio, no mesmo tempo.
-   Qualquer comando de andar (teclado ou controle do celular) encerra: música e lápis somem aos poucos e a câmera volta para onde o visitante estava. */
-const DU={on:0,p:0,i:0,dur:282};
+   O desenho leva um minuto e a música segue além dele; a cena fica aberta até a música acabar. O botão >> adianta o desenho. O X, ou qualquer comando de andar, encerra: o desenho aparece
+   pronto e fica assim até o visitante sair da sala, e a música passa, em fusão, para os 20 segundos finais, que continuam mesmo em outro ambiente. */
+const DU={on:0,p:0,i:0,dur:DS_SEG};
 function duCss(){if(DU.css)return;DU.css=1;const st=document.createElement('style');st.textContent=`body.duOn #bottom,body.duOn #side,body.duOn #where,body.duOn #top,body.duOn #deckbar,body.duOn #labels,body.duOn #hint,body.duOn #shipMap,body.duOn #musPanel,body.duOn #sheet,body.duOn #toast,body.duOn #insP{visibility:hidden!important;opacity:0!important;transition:opacity .6s}
  /* o controle de andar continua no lugar e responde ao toque; só não aparece */body.duOn #dpad{opacity:0!important}
- #duX{position:fixed;z-index:70;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(214,178,104,.38);background:rgba(27,36,39,.84);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}body.duOn:not(.duSai) #duX{opacity:1;visibility:visible;transition:opacity .4s}
- #duX svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#duX:hover{background:rgba(60,72,76,.92)}#duX:focus-visible{outline:2px solid #ffe3a8;outline-offset:2px}`;document.head.appendChild(st);}
+ #duX,#duA{position:fixed;z-index:70;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(214,178,104,.38);background:rgba(27,36,39,.84);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}#duA{right:calc(68px + env(safe-area-inset-right,0px))}body.duOn:not(.duSai) #duX,body.duOn.duRisca:not(.duSai) #duA{opacity:1;visibility:visible;transition:opacity .4s}
+ #duA[disabled]{color:#efbd6b;cursor:default}#duX svg,#duA svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#duX:hover,#duA:not([disabled]):hover{background:rgba(60,72,76,.92)}#duX:focus-visible,#duA:focus-visible{outline:2px solid #ffe3a8;outline-offset:2px}`;document.head.appendChild(st);}
 const duMix=(a,b,k)=>a+(b-a)*k,duSm=k=>k*k*k*(k*(k*6-15)+10);
 /* lápis pousado ao lado da folha */
 function duRepouso(k){const l=SUF.lp;if(!l)return;l.position.set(duMix(l.position.x,.214,k),duMix(l.position.y,.0129,k),duMix(l.position.z,-.24,k));l.rotation.set(duMix(l.rotation.x,PI/2,k),0,duMix(l.rotation.z,.03,k));}
 /* borracha: q é o ponto [x, z] na folha, ou null para voltar à mesa. Viaja erguida e encosta para esfregar */
 function duBorracha(q,k){const b=SUF.bo;if(!b)return;const c=Math.cos(SUF.tilt),n=Math.sin(SUF.tilt),e=q?[q[0],.012+.0177*c-q[1]*n,.2+.0177*n+q[1]*c]:[.35,.007,.06],d=Math.hypot(b.position.x-e[0],b.position.z-e[2]);b.position.x=duMix(b.position.x,e[0],k);b.position.z=duMix(b.position.z,e[2],k);b.position.y=duMix(b.position.y,e[1]+(k<1?Math.min(.05,d*.45):0),Math.min(1,k*1.4));b.rotation.x=duMix(b.rotation.x,q?SUF.tilt:0,k);b.rotation.y=duMix(b.rotation.y,q?.15:.4,k);}
 /* o X da cena, no canto de cima, como nos outros painéis: fecha com um toque */
-function duBotao(){if(DU.x)return;const b=DU.x=document.createElement('button');b.id='duX';b.type='button';b.title='Fechar';b.setAttribute('aria-label','Fechar');b.innerHTML=ic('x');document.body.appendChild(b);['pointerdown','pointerup','touchstart'].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));b.addEventListener('click',e=>{e.stopPropagation();b.blur();duFecha();});}
+function duBotao(){if(DU.x)return;const b=DU.x=document.createElement('button');b.id='duX';b.type='button';b.title='Fechar';b.setAttribute('aria-label','Fechar');b.innerHTML=ic('x');document.body.appendChild(b);['pointerdown','pointerup','touchstart'].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));b.addEventListener('click',e=>{e.stopPropagation();b.blur();duFecha();});
+ /* >>: o lápis corre e a folha fica pronta em poucos segundos; a música não muda */const a=DU.a=document.createElement('button');a.id='duA';a.type='button';a.title='Adiantar o desenho';a.setAttribute('aria-label','Adiantar o desenho');a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 6-7 6M12.5 6l7 6-7 6"/></svg>';document.body.appendChild(a);['pointerdown','pointerup','touchstart'].forEach(k=>a.addEventListener(k,e=>e.stopPropagation(),{passive:true}));a.addEventListener('click',e=>{e.stopPropagation();a.blur();if(!DU.on||!DU.ini||DU.p>=1)return;DU.rap=1;a.disabled=true;});}
 /* luz da cena: a noite chega às janelas, a sala baixa e o clarão fica junto das arandelas. Entra e sai devagar; fora da cena a sala tem a luz de sempre */
-function duLuz(){const L=SUF.luz;if(S.visit!=='suite'){if(DU.lz){DU.lz=0;duLuzPoe(0);}return 0;}const a=DU.on&&!DU.sai?1:0,n=performance.now(),dt=Math.min(.1,(n-(DU.lt||n))/1000);DU.lt=n;if(!DU.lz&&!a||!L)return 0;DU.lz=a?Math.min(1,(DU.lz||0)+dt/2.6):Math.max(0,DU.lz-dt/1.3);const k=duSm(DU.lz);duLuzPoe(k);return k;}
+function duLuz(){const L=SUF.luz;if(S.visit!=='suite'){if(DU.feito||DU.p)duLimpa();if(DU.lz){DU.lz=0;duLuzPoe(0);}return 0;}const a=DU.on&&!DU.sai?1:0,n=performance.now(),dt=Math.min(.1,(n-(DU.lt||n))/1000);DU.lt=n;if(!DU.lz&&!a||!L)return 0;DU.lz=a?Math.min(1,(DU.lz||0)+dt/2.6):Math.max(0,DU.lz-dt/1.3);const k=duSm(DU.lz);duLuzPoe(k);return k;}
 const _duC=[new T.Color(0xffdcae),new T.Color(0xffb866)];function duLuzPoe(k){/* a folha recebe um clarão suave, para o traço se ler na penumbra */if(SUF.o)SUF.o.material.emissiveIntensity=.3*k;(SUF.luz||[]).forEach(q=>{const l=q.l;if(q.s){l.intensity=duMix(q.i,1.25,k);l.position.set(0,duMix(q.y,1.78,k),duMix(q.z,1.72,k));l.color.copy(_duC[0]).lerp(_duC[1],k);}else l.intensity=duMix(q.i,.1,k);});}
 /* onde a câmera fica: atrás e à direita da cadeira, com a mesa, o sofá, a mesa lateral, a janela e as arandelas no quadro */
 function duVista(){const O=SETS.suite.O,r=cam.aspect<.85,p=r?[-.98,1.7,-2.12]:[-1.5,1.52,-2.42],a=r?[.3,.76,.1]:[.2,.84,.6],dx=a[0]-p[0],dz=a[2]-p[2];return{p:V(O.x+p[0],O.y,O.z+p[2]),yaw:Math.atan2(-dx,-dz),pitch:Math.atan2(a[1]-p[1],Math.hypot(dx,dz)),fov:r?68:cam.aspect>1.9?46:52};}
 const duAgora=()=>({p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT});
 function duPoe(a,b,k){const e=duSm(Math.max(0,Math.min(1,k)));let d=b.yaw-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));F.p.lerpVectors(a.p,b.p,e);F.yaw=a.yaw+d*e;F.pitch=duMix(a.pitch,b.pitch,e);F.fovT=duMix(a.fov,b.fov,e);}
 function duAbre(){if(DU.on||S.visit!=='suite'||S.pianoLock||S.strLock||NG.g||LUN.o)return;sitOff(true);if(typeof waitArm==='function')waitArm();duCss();duBotao();if(S.tab)closeSheet();if(typeof musOpen==='function')musOpen(false);if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;S.desLock=true;document.body.classList.add('duOn');
- Object.assign(DU,{on:1,z:null,p:0,i:0,k:0,mudo:!S.snd,ini:false,sai:0,fim:0,tx:0,fp:S.fp});if(SUF.fogo)SUF.fogo(true);
- const vai=()=>{DU.de=duAgora();DU.ate=duVista();DU.asp=cam.aspect;DU.t0=performance.now();DU.l=DU.t0;DU.ms=2300;cancelAnimationFrame(DU.raf);DU.raf=requestAnimationFrame(duPasso);clearTimeout(DU.tm);DU.tm=setTimeout(()=>{if(!DU.on||DU.sai)return;DU.q=SUF.q||null;if(DU.q){SUF.x.globalAlpha=1;SUF.x.drawImage(DU.q.papel,0,0);}else dsPapel(SUF.x,1200,900);suFolhaSobe();DU.ini=true;if(!DU.mudo)trkPlay('portrait','piano',{});},1900);};
+ /* já desenhado nesta visita: a folha continua pronta */Object.assign(DU,{on:1,z:null,k:0,ini:false,sai:0,fim:0,tx:0,rap:0,vel:1,tr:null,mao:'c',fp:S.fp});if(!DU.feito)Object.assign(DU,{p:0,i:0,pf:0});DU.p0r=DU.p;DU.a.disabled=false;dpArma();if(SUF.fogo)SUF.fogo(true);
+ const vai=()=>{DU.de=duAgora();DU.ate=duVista();DU.asp=cam.aspect;DU.t0=performance.now();DU.l=DU.t0;DU.ms=2300;cancelAnimationFrame(DU.raf);DU.raf=requestAnimationFrame(duPasso);clearTimeout(DU.tm);DU.tm=setTimeout(()=>{if(!DU.on||DU.sai)return;if(!DU.feito){DU.q=SUF.q||null;duBranca();suFolhaSobe();document.body.classList.add('duRisca');}DU.ini=true;dpToca();},1900);};
  if(S.fp){DU.volta=duAgora();vai();}else{/* da vista de longe: escurece, entra a pé e já chega ao lugar */DU.volta=null;fadeDo(()=>{if(!DU.on)return;S.fp=true;applyLook();const v=duVista();F.p.copy(v.p);F.yaw=v.yaw;F.pitch=v.pitch;F.fovT=v.fov;F.ys=undefined;vai();});}}
-/* onde o desenho deve estar agora */
-function duAlvo(dt){if(!DU.ini)return 0;if(MUS.song==='portrait'&&MUS.state!=='idle'){DU.mudo=false;return MUS.dur&&MUS.state!=='loading'?Math.max(0,Math.min(1,trkNow()/MUS.dur)):DU.p;}if(DU.mudo)return Math.min(1,DU.p+dt/DU.dur);/* a música pode falhar (sem áudio): o desenho segue sozinho */if(DU.p<.985){DU.mudo=true;return DU.p;}return 1;}
+/* ---- a música da cena ----
+   Se existir o arquivo DP_ARQ, a cena usa essa gravação; sem ele, toca a versão de piano que o museu já tem. A gravação passa por duas saídas (A e B), para uma poder entrar
+   enquanto a outra some. O final toca fora da cena também, em qualquer ambiente */
+const DP_ARQ='assets/audio/the-portrait.mp3',DP_FIM=20,DP_FUSAO=3;
+const DP={st:0,url:null,L:null,a:0,on:0,cauda:0};
+function dpBusca(){if(DP.st)return;DP.st=1;fetch(DP_ARQ,{cache:'no-cache'}).then(r=>{if(!r.ok||!/audio|octet/.test(r.headers.get('content-type')||'audio'))throw new Error('HTTP '+r.status);return r.blob();}).then(b=>{DP.url=URL.createObjectURL(b);DP.st=2;}).catch(()=>{DP.st=3;});}
+/* no toque do visitante: prepara as duas saídas, que o navegador só libera dentro de um gesto */
+function dpArma(){if(DP.st!==2||!S.snd||!ac())return;if(!DP.L)DP.L=[0,1].map(()=>{const e=new Audio();e.preload='auto';e.src=DP.url;const g=AC.createGain();g.gain.value=0;AC.createMediaElementSource(e).connect(g);g.connect(bus());return{e,g};});
+ DP.L.forEach((q,i)=>{if(DP.on&&i===DP.a)return;const p=q.e.play();if(p&&p.then)p.then(()=>{if(!q.vai)q.e.pause();}).catch(()=>{});});}
+function dpRampa(q,v,d){const p=q.g.gain,t=AC.currentTime,a=p.value;p.cancelScheduledValues(t);p.setValueAtTime(a,t);/* volume percebido constante na fusão */for(let i=1;i<=12;i++){const k=i/12;p.linearRampToValueAtTime(v>a?a+(v-a)*Math.sin(k*PI/2):v+(a-v)*Math.cos(k*PI/2),t+d*k);}}
+/* entra no ponto s (segundos; negativo conta do fim) enquanto a saída atual some */
+function dpEntra(s,d){const v=DP.L[DP.on?1-DP.a:DP.a],o=DP.on?DP.L[DP.a]:null,tk=DP.tk=(DP.tk||0)+1;DP.a=DP.L.indexOf(v);DP.on=1;v.vai=1;clearTimeout(v.tm);const go=()=>{if(DP.tk!==tk)return;v.e.onseeked=null;dpRampa(v,MUS.vol,d);if(o)dpSai(o,d);},ini=()=>{if(DP.tk!==tk)return;const at=s<0?Math.max(0,v.e.duration+s):s;v.e.onended=()=>{if(DP.L[DP.a]===v){DP.on=0;DP.cauda=0;v.vai=0;}};const p=v.e.play();if(p&&p.catch)p.catch(()=>{if(DP.tk===tk){DP.on=0;v.vai=0;}});if(Math.abs(v.e.currentTime-at)<.05)go();else{v.e.onseeked=go;v.e.currentTime=at;}};if(v.e.readyState>0)ini();else v.e.addEventListener('loadedmetadata',ini,{once:true});}
+function dpSai(q,d){dpRampa(q,0,d);q.vai=0;clearTimeout(q.tm);q.tm=setTimeout(()=>{if(!q.vai)q.e.pause();},d*1000+80);}
+/* outra música vai começar */
+function dpPara(){if(!DP.on)return;DP.tk++;DP.on=0;DP.cauda=0;DP.L.forEach(q=>dpSai(q,.8));}
+const dpTrk=()=>MUS.song==='portrait'&&MUS.oculto&&MUS.state!=='idle';
+function dpToca(){DU.som=0;if(!S.snd)return;DP.cauda=0;if(DP.L&&DP.st===2){if(MUS.state!=='idle')trkStop();DU.som=1;dpEntra(0,DP.on?DP_FUSAO:.6);return;}
+ DU.som=2;if(dpTrk()&&MUS.state==='playing'){trkFunde(0,DP_FUSAO);return;}trkPlay('portrait','piano',{cena:1});if(MUS.song==='portrait'){MUS.oculto=1;trkUI();}}
+/* a música da cena ainda toca? */
+const dpToca_=()=>DU.som===1?!!DP.on:DU.som===2?dpTrk():false;
+/* encerramento: passa para os 20 segundos finais, em fusão. Se a música já está neles, só segue */
+function dpFinal(){if(!DU.som||DP.cauda)return;if(DU.som===1&&DP.on){const e=DP.L[DP.a].e;DP.cauda=1;if(!(e.duration-e.currentTime<=DP_FIM+1))dpEntra(-DP_FIM,DP_FUSAO);}
+ else if(DU.som===2&&dpTrk()){if(MUS.state!=='playing'){trkStop();return;}DP.cauda=1;if(MUS.dur-trkNow()>DP_FIM+1)trkFunde(MUS.dur-DP_FIM,DP_FUSAO);}}
+/* página em segundo plano: a gravação espera, como o resto do som */
+document.addEventListener('visibilitychange',()=>{if(!DP.L)return;DP.L.forEach(q=>{if(document.hidden){q.es=!q.e.paused&&q.vai;q.e.pause();}else if(q.es&&q.vai){q.es=0;q.e.play().catch(()=>{});}});});
+
+/* ---- a folha ---- */
+function duBranca(){SUF.x.globalAlpha=1;const q=SUF.q;if(q)SUF.x.drawImage(q.papel,0,0);else dsPapel(SUF.x,1200,900);}
+/* o visitante saiu da sala: folha em branco para a próxima visita */
+function duLimpa(){DU.feito=0;DU.p=0;DU.i=0;if(!SUF.x)return;duBranca();suFolhaSobe(null,1);}
+/* o que falta do desenho aparece enquanto a câmera volta; k de 0 a 1 */
+function duCompleta(k,now){if(DU.feito||!DU.ini)return;if(k<1&&now-DU.tx<110)return;const q=DU.q;if(q)dsFunde(SUF.x,q,k>=1?1:Math.min(1,Math.max(.05,(k-(DU.kf||0))/(1-(DU.kf||0)))));else{const n=dsSegs().s.length,m=k>=1?n:Math.max(DU.i,DU.i+(n-DU.i)*k|0);dsPinta(SUF.x,1200,DU.i,m);DU.i=m;}DU.kf=k;DU.tx=now;suFolhaSobe();if(k>=1){DU.feito=1;DU.p=1;DU.sujo=0;DU.z=null;}}
+
+/* ---- a mão ----
+   Lápis e borracha nunca se cruzam: um é levado de volta à mesa, em arco, e só quando ele pousa o outro sai. u é o andamento da troca, de 0 a 1 */
+const DU_LR={x:.214,y:.0129,z:-.24,a:PI/2,b:.03},DU_AR=(a,b,u,h)=>{const e=duSm(Math.max(0,Math.min(1,u)));const o={};for(const k in b)o[k]=duMix(a[k],b[k],e);o.y+=h*Math.sin(PI*e);return o;};
+const duLe=()=>{const l=SUF.lp;return{x:l.position.x,y:l.position.y,z:l.position.z,a:l.rotation.x,b:l.rotation.z};},duLeB=()=>{const b=SUF.bo;return{x:b.position.x,y:b.position.y,z:b.position.z,a:b.rotation.x,b:b.rotation.y};};
+const duPoeL=o=>{const l=SUF.lp;l.position.set(o.x,o.y,o.z);l.rotation.set(o.a,0,o.b);},duPoeB=o=>{const b=SUF.bo;b.position.set(o.x,o.y,o.z);b.rotation.set(o.a,o.b,0);};
+const duNaFolha=(px,py)=>[(px/800-.5)*.4,(py/600-.5)*.3-.17];
+/* lugar da borracha encostada no ponto da folha, e na mesa */
+const duBF=(X,Z)=>{const c=Math.cos(SUF.tilt),n=Math.sin(SUF.tilt);return{x:X,y:.012+.0177*c-Z*n,z:.2+.0177*n+Z*c,a:SUF.tilt,b:.15};},DU_BM={x:.35,y:.007,z:.06,a:0,b:.4};
+function duTroca(u,j,K,s){const e=K[j][3]==='e',[X,Z]=duNaFolha(s[0],s[1]);if(!DU.tr||DU.tr.j!==j)DU.tr={j,l:duLe(),b:duLeB()};const f=DU.tr,v=u/.5,w=(u-.46)/.54;
+ if(e){duPoeL(DU_AR(f.l,DU_LR,v,.03));duPoeB(DU_AR(f.b,duBF(X,Z),w,.05));}else{duPoeB(DU_AR(f.b,DU_BM,v,.05));duPoeL(DU_AR(f.l,{x:X,y:.02,z:Z,a:.42,b:-.62},w,.03));}}
+
 function duPasso(now){if(!DU.on)return;suFolhaTroca();DU.raf=requestAnimationFrame(duPasso);const dt=Math.min(.1,(now-DU.l)/1000);DU.l=now;
- if(DU.ate){const k=(now-DU.t0)/DU.ms;duPoe(DU.de,DU.ate,k);if(k>=1){DU.ate=null;if(DU.sai){duLivre();return;}}}
+ if(DU.ate){const k=(now-DU.t0)/DU.ms;duPoe(DU.de,DU.ate,k);if(DU.sai)duCompleta(Math.max(0,Math.min(1,k*1.05)),now);if(k>=1){DU.ate=null;if(DU.sai){duLivre();return;}}}
  if(!DU.sai&&!DU.ate&&Math.abs(cam.aspect-DU.asp)>.02){DU.de=duAgora();DU.ate=duVista();DU.t0=now;DU.ms=500;DU.asp=cam.aspect;}
  if(DU.sai){duRepouso(Math.min(1,dt*6));duBorracha(null,Math.min(1,dt*6));return;}
  if(keys.w||keys.a||keys.s||keys.d){duFecha();return;}
- const p=duAlvo(dt),Q=DU.q||dsSegs(),S_=Q.s,K=Q.k,p0=DU.p;let n=DU.i;while(n<S_.length&&S_[n][6]<=p)n++;if(n>DU.i||DU.q&&p>.95&&p0<1){if(DU.q)dsPintaIm(SUF.x,DU.q,DU.i,n,p);else dsPinta(SUF.x,1200,DU.i,n);{const z=DU.z||(DU.z=[1e9,1e9,-1e9,-1e9]);if(DU.q&&p>.95){z[0]=z[1]=0;z[2]=1200;z[3]=900;}else for(let i=DU.i;i<n;i++){const s=S_[i],r=s[4]*1.3+3;z[0]=Math.min(z[0],Math.min(s[0],s[2])*1.5-r);z[1]=Math.min(z[1],Math.min(s[1],s[3])*1.5-r);z[2]=Math.max(z[2],Math.max(s[0],s[2])*1.5+r);z[3]=Math.max(z[3],Math.max(s[1],s[3])*1.5+r);}}DU.i=n;DU.sujo=1;}if(DU.sujo&&(now-DU.tx>(p>.95?160:innerWidth<900?70:40)||p>=1)){suFolhaSobe(DU.z);DU.z=null;DU.tx=now;DU.sujo=0;}
- /* o lápis acompanha o traço; nas pausas, sobe um pouco e vai para o começo do próximo */if(DU.ini&&p<1){let j=DU.k;while(j<K.length-1&&K[j][1]<p)j++;const s=S_[Math.min(n,S_.length-1)],a=n?S_[n-1]:null,t0=Math.max(a?a[6]:0,K[j][0]),u=s[6]>t0?Math.max(0,Math.min(1,(p-t0)/(s[6]-t0))):1,no=p>=K[j][0],px=duMix(s[0],s[2],no?u:0),py=duMix(s[1],s[3],no?u:0),f=1-Math.exp(-dt*(no?26:7)),l=SUF.lp,X=(px/800-.5)*.4,Z=(py/600-.5)*.3-.17,ap=K[j][3]==='e';
-  /* hora da borracha: o lápis sai para o lado e volta depois */duBorracha(ap?[X,Z]:null,ap?f:Math.min(1,dt*6));if(ap)duRepouso(Math.min(1,dt*7));else{
-  l.position.x+=(X-l.position.x)*f;l.position.z+=(Z-l.position.z)*f;l.position.y+=((no?.0114:.024)-l.position.y)*Math.min(1,dt*18);l.rotation.x+=(.42+.05*Math.sin(now*.0021)-l.rotation.x)*Math.min(1,dt*5);l.rotation.z+=(-.62+.06*Math.sin(now*.0033)-l.rotation.z)*Math.min(1,dt*5);}
-  /* som: um chiado curto e baixo por traço, só enquanto a mão corre */if(S.snd&&p>p0&&p-p0<.004){let q=DU.k;while(q<K.length&&K[q][0]<=p0)q++;for(let m=0;q<K.length&&K[q][0]<=p&&m<3;q++,m++){const d=Math.max(.05,Math.min(1.4,(K[q][1]-K[q][0])*(MUS.dur||DU.dur)));rkNoise(d,K[q][3]==='e'?950:K[q][3]==='c'?2300:3300,(K[q][3]==='e'?.02:K[q][3]==='c'?.011:.008)*(.75+.5*Math.random()));}}DU.k=j;}
- else if(p>=1){duRepouso(Math.min(1,dt*3));duBorracha(null,Math.min(1,dt*3));DU.fim+=dt;/* terminou: um tempo para olhar o retrato pronto e a exploração volta sozinha */if(DU.fim>6){duFecha();return;}}
- DU.p=p;}
-/* encerra: a música cai em pouco mais de um segundo e a câmera volta */
-function duFecha(){if(!DU.on||DU.sai)return;DU.sai=1;document.body.classList.add('duSai');clearTimeout(DU.tm);duCala();DU.de=duAgora();DU.ate=DU.volta||DU.de;DU.t0=performance.now();DU.ms=DU.volta?1000:60;}
-function duCala(){if(MUS.song!=='portrait'||MUS.state==='idle')return;const tok=MUS.token,b=MUS.bus;if(MUS.state!=='playing'||!AC||!b){trkStop();return;}const q=b.gain,t=AC.currentTime;q.cancelScheduledValues(t);q.setValueAtTime(q.value,t);q.linearRampToValueAtTime(0,t+1.2);const cala=()=>{q.cancelScheduledValues(AC.currentTime);q.setValueAtTime(MUS.vol,AC.currentTime+.12);};setTimeout(()=>{if(MUS.song==='portrait'&&MUS.token===tok)trkStop();cala();},1260);}
-function duLivre(){suFolhaTroca();cancelAnimationFrame(DU.raf);clearTimeout(DU.tm);DU.on=0;DU.ate=null;S.desLock=false;document.body.classList.remove('duOn','duSai');duRepouso(1);duBorracha(null,1);}
-/* saída para outro ambiente no meio da cena */
-function duLarga(){if(!DU.on)return;duCala();duLivre();}
+ if(DU.ini&&!DU.feito)duRisca(dt,now);
+ if(DU.feito){duRepouso(Math.min(1,dt*3));duBorracha(null,Math.min(1,dt*3));/* pronto: a cena fica até a música acabar; sem música, um tempo para olhar e a exploração volta */if(!DU.ini||dpToca_())DU.fim=0;else if((DU.fim+=dt)>(DU.som?1.5:6))duFecha();}}
+/* um quadro do desenho. O relógio é o da cena: um minuto do primeiro ao último traço */
+function duRisca(dt,now){DU.vel+=((DU.rap?Math.max(1,DU.dur*(1-DU.p0r)/3.6):1)-DU.vel)*Math.min(1,dt*3);const p0=DU.p,p=DU.p=Math.min(1,p0+dt*DU.vel/DU.dur),Q=DU.q||dsSegs(),S_=Q.s,K=Q.k;if(!DU.rap)DU.p0r=p;let n=DU.i;while(n<S_.length&&S_[n][6]<=p)n++;
+ if(n>DU.i){if(DU.q)dsPintaIm(SUF.x,DU.q,DU.i,n);else dsPinta(SUF.x,1200,DU.i,n);const z=DU.z||(DU.z=[1e9,1e9,-1e9,-1e9]);for(let i=DU.i;i<n;i++){const s=S_[i],r=s[4]*1.3+3;z[0]=Math.min(z[0],Math.min(s[0],s[2])*1.5-r);z[1]=Math.min(z[1],Math.min(s[1],s[3])*1.5-r);z[2]=Math.max(z[2],Math.max(s[0],s[2])*1.5+r);z[3]=Math.max(z[3],Math.max(s[1],s[3])*1.5+r);}DU.i=n;DU.sujo=1;}
+ const fu=DU.q&&p>.95;if((DU.sujo||fu)&&(now-DU.tx>(fu?120:innerWidth<900?70:40)||p>=1)){if(fu){/* o que faltou entra aos poucos */const a=Math.max(.95,DU.pf||0);dsFunde(SUF.x,DU.q,p>=1?1:(p-a)/(1-a));DU.pf=p;DU.z=null;}suFolhaSobe(DU.z);DU.z=null;DU.tx=now;DU.sujo=0;}
+ if(p>=1){DU.feito=1;DU.tr=null;document.body.classList.remove('duRisca');return;}
+ let j=DU.k;while(j<K.length-1&&K[j][1]<p)j++;const s=S_[Math.min(n,S_.length-1)],ap=K[j][3]==='e',an=j?K[j-1][3]==='e':false,l=SUF.lp;
+ if(DU.rap){/* adiantando: só o lápis, em gestos largos; a borracha fica na mesa */duBorracha(null,Math.min(1,dt*8));const[X,Z]=duNaFolha(s[0],s[1]),f=1-Math.exp(-dt*11);l.position.x+=(X-l.position.x)*f;l.position.z+=(Z-l.position.z)*f;l.position.y+=(.0125-l.position.y)*f;l.rotation.x+=(.42-l.rotation.x)*f;l.rotation.z+=(-.62-l.rotation.z)*f;}
+ else if(p<K[j][0]&&j&&ap!==an)duTroca((p-K[j-1][1])/(K[j][0]-K[j-1][1]),j,K,s);
+ else{DU.tr=null;const a=n?S_[n-1]:null,t0=Math.max(a?a[6]:0,K[j][0]),u=s[6]>t0?Math.max(0,Math.min(1,(p-t0)/(s[6]-t0))):1,no=p>=K[j][0],[X,Z]=duNaFolha(duMix(s[0],s[2],no?u:0),duMix(s[1],s[3],no?u:0)),f=1-Math.exp(-dt*(no?30:16));
+  if(ap){const b=duBF(X,Z),o=duLeB();for(const k in b)o[k]=duMix(o[k],b[k],Math.min(1,dt*32));duPoeB(o);duPoeL(DU_LR);}
+  else{duPoeB(DU_BM);l.position.x+=(X-l.position.x)*f;l.position.z+=(Z-l.position.z)*f;l.position.y+=((no?.0114:.0165)-l.position.y)*Math.min(1,dt*18);l.rotation.x+=(.42+.05*Math.sin(now*.0021)-l.rotation.x)*Math.min(1,dt*5);l.rotation.z+=(-.62+.06*Math.sin(now*.0033)-l.rotation.z)*Math.min(1,dt*5);}}
+ /* som: um chiado curto e baixo por traço, só enquanto a mão corre */if(S.snd&&!DU.rap&&p>p0){let q=DU.k;while(q<K.length&&K[q][0]<=p0)q++;for(let m=0;q<K.length&&K[q][0]<=p&&m<2;q++,m++){const d=Math.max(.05,Math.min(1.4,(K[q][1]-K[q][0])*DU.dur));rkNoise(d,K[q][3]==='e'?950:K[q][3]==='c'?2300:3300,(K[q][3]==='e'?.02:K[q][3]==='c'?.011:.008)*(.75+.5*Math.random()));}}DU.k=j;}
+/* encerra: a música vai para o final e a câmera volta com o desenho pronto */
+function duFecha(){if(!DU.on||DU.sai)return;DU.sai=1;DU.kf=0;document.body.classList.add('duSai');clearTimeout(DU.tm);dpFinal();DU.de=duAgora();DU.ate=DU.volta||DU.de;DU.t0=performance.now();DU.ms=DU.volta?1300:900;}
+function duLivre(){suFolhaTroca();cancelAnimationFrame(DU.raf);clearTimeout(DU.tm);DU.on=0;DU.ate=null;S.desLock=false;document.body.classList.remove('duOn','duSai','duRisca');duRepouso(1);duBorracha(null,1);}
+/* saída para outro ambiente no meio da cena: a música termina por lá */
+function duLarga(){if(!DU.on)return;dpFinal();duLivre();}
 window.addEventListener('keydown',e=>{if(DU.on&&e.key==='Escape'){duFecha();e.preventDefault();e.stopImmediatePropagation();}},true);

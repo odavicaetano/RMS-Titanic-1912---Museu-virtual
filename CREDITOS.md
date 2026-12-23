@@ -377,3 +377,5 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Pasta de desenhos e cofre verde (v134): homenagens ao filme "Titanic" (1997), com modelagem do museu, sem marca. Cofre, notas e moedas não são registro histórico da suíte, e as notas não reproduzem cédula real.
 - Relógio da lareira (v134): estilo francês de época, em mármore escuro e bronze dourado. Não reproduz peça documentada do navio.
 - Suíte (v134): saiu a porta fechada ao lado do banheiro, que na planta corresponde a um WC. As portas de seis almofadas pintadas seguem o tipo usado nas cabines; não achei fotografia da porta deste banheiro.
+- Música da cena do desenho (v138): continua sendo a versão de piano que o museu já tinha. A cena aceita uma gravação em `assets/audio/the-portrait.mp3`, que não acompanha o repositório: a gravação original do filme é obra protegida e só deve ser incluída com autorização ou licença, registrada aqui.
+- Jogos de mesa em repouso (v138): o dominó à vista na sala de fumo passou a ser o jogo completo, com 28 pedras, e as cartas da área aberta são as mesmas do vinte e um. É arrumação do museu, sem registro destas partidas a bordo.

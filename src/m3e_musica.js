@@ -133,7 +133,7 @@ function trkSilence(){if(!AC)return;const now=AC.currentTime;MUS.voices.forEach(
 function trkStop(){
  trkRestoreGain();MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;
  if(MUS.state!=='idle')trkSilence();
- MUS.state='idle';MUS.pos=0;MUS.hold=null;MUS.ix=0;MUS.ev=[];MUS.song=null;MUS.dur=0;trkUI();
+ MUS.state='idle';MUS.oculto=0;MUS.pos=0;MUS.hold=null;MUS.ix=0;MUS.ev=[];MUS.song=null;MUS.dur=0;trkUI();
 }
 function trkPause(){
  if(MUS.state!=='playing')return;
@@ -151,10 +151,12 @@ function trkResume(){
  trkTick(token);trkUI();
 }
 /* avança ou volta na faixa: o áudio, as teclas e os arcos leem o mesmo relógio (MUS.t0), então seguem juntos */
+/* salto com fusão: o que soa vai sumindo na saída antiga enquanto a música entra, já no ponto s, por uma saída nova */
+function trkFunde(s,d){if(MUS.state!=='playing'||!AC||!MUS.bus){trkSeek(s);return;}const a=MUS.bus,t=AC.currentTime,n=AC.createGain();a.gain.cancelScheduledValues(t);a.gain.setValueAtTime(a.gain.value,t);a.gain.linearRampToValueAtTime(0,t+d);setTimeout(()=>{try{a.disconnect();}catch(_){}},d*1000+400);n.gain.value=0;n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(MUS.vol,t+d*.8);n.connect(bus());MUS.bus=n;MUS.voices=[];PNO.voices=PNO.voices.filter(v=>!v.mus);trkSeek(s);}
 function trkSeek(s){if(MUS.state!=='playing'&&MUS.state!=='paused')return;s=Math.max(0,Math.min(MUS.dur-.05,s));MUS.token++;clearTimeout(MUS.tm);trkSilence();MUS.pos=s;MUS.hold=s;MUS.ix=MUS.ev.findIndex(e=>e[0]/1000>=s-.002);if(MUS.ix<0)MUS.ix=MUS.ev.length;if(MUS.state==='playing'){MUS.t0=AC.currentTime-s+.06;trkTick(MUS.token);}if(MUS.prog)MUS.prog();}
 /* outra faixa do mesmo repertório, no mesmo instrumento. Voltar no meio da música recomeça a atual */
 function trkStep(d){if(MUS.state==='idle'||MUS.state==='loading')return;if(d<0&&trkNow()>3){trkSeek(0);return;}const n=PSONGS.length,i=PSONGS.findIndex(s=>s.id===MUS.song),id=PSONGS[(i+d+n)%n].id,k=MUS.inst;if(k==='piano')PNO.songId=id;else if(FKI[k])FK.song=id;else STR.songId=id;trkPlay(id,k,{grp:MUS.grp});}
-async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound');return;}const busN=trkBus();if(!busN){trkMusicError('audio');return;}QT.mini?qtStop():qtPause();const unlock=AC.state==='running'?Promise.resolve():AC.resume().catch(()=>{});trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.name=trkSongName(id);trkUI();
+async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound');return;}const busN=trkBus();if(!busN){trkMusicError('audio');return;}if(!opt.cena)dpPara();QT.mini?qtStop():qtPause();const unlock=AC.state==='running'?Promise.resolve():AC.resume().catch(()=>{});trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.name=trkSongName(id);trkUI();
  let ev=null;try{ev=await trkEvents(id);}catch(e){console.warn('Partitura indisponível',e);}if(tok!==MUS.token)return;if(!ev){trkStop();trkMusicError('score');return;}await unlock;if(tok!==MUS.token)return;if(AC.state!=='running'){trkStop();trkMusicError('audio');return;}
  /* piano: eventos como estão; cordas: notas com duração por linha, juntas numa lista [s, nota, duração, papel] */
  let list;if(inst==='piano')list=ev.map(e=>[e[0],e[1],0,'p']);else{list=[];trkArrange(ev,inst).forEach(([role,l])=>l.forEach(n=>list.push([n[0],n[1],n[2],role,n[3]])));list.sort((a,b)=>a[0]-b[0]);}
@@ -288,7 +290,7 @@ function trkLocked(){return S.pianoLock||S.strLock;}
 setTimeout(()=>{const p=MUS.pn,q=()=>qtMini()?[qtNow(),QTEND]:[trkNow(),MUS.dur];musBar(p.querySelector('.bar'),q,s=>qtMini()?qtSeek(s):trkSeek(s),p.querySelector('.t0'),p.querySelector('.t1'));},0);
 /* o botão agora mora no menu lateral; nada a posicionar */
 function trkPlace(){const el=MUS.el;if(el){el.classList.toggle('playing',MUS.state==='playing');if(el.classList.contains('show'))musViolin();}}
-function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS.dismissed&&!trkLocked();el.classList.toggle('show',on);el.classList.toggle('paused',MUS.state==='paused');if(!on)musOpen(false);
+function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS.dismissed&&!MUS.oculto&&!trkLocked();el.classList.toggle('show',on);el.classList.toggle('paused',MUS.state==='paused');if(!on)musOpen(false);
  const play='<svg viewBox="0 0 24 24"><path d="M8 4v16l12-8z"/></svg>',pause='<svg viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
  MUS.pn.querySelector('.mt').textContent=MUS.name||'';MUS.pn.querySelector('.mi').textContent=(MUS.INST[MUS.inst]||'')+(MUS.state==='paused'?' · pausado':MUS.state==='loading'?' · carregando':'');
  MUS.pn.querySelector('[data-m="pp"]').innerHTML=MUS.state==='playing'?pause:play;MUS.pn.querySelector('[data-m="vol"]').value=Math.round(MUS.vol*100);
