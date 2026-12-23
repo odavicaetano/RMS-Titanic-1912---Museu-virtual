@@ -371,7 +371,8 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Escadaria de ré (v133): corrimãos acrescentados nas laterais dos patamares, no mesmo desenho dos lances. O traçado continua sendo reconstrução.
 - Portas (v133): batente pintado no tom da folha nos corredores e cabines brancas. As cores são aproximação.
 
-- Folha de The Portrait (v134): `assets/images/art/desenho-rose.jpg` é uma imagem provisória do próprio museu, uma passageira imaginária de 1912, vestida e recostada num divã. Não copia a pose nem o traço do desenho do filme. O arquivo pode ser trocado; quem trocar deve atualizar este crédito.
+- v135: rosas do vaso da suíte (pétalas, folhas e vaso com filete dourado) e uso da borracha na cena do desenho são modelagem e animação próprias do museu, sem fonte histórica para o arranjo.
+- Folha de The Portrait (v134): a imagem que acompanhou a v134 em `assets/images/art/desenho-rose.jpg` era provisória e do próprio museu, uma passageira imaginária de 1912, vestida e recostada num divã. Não copia a pose nem o traço do desenho do filme. O arquivo pode ser trocado; quem trocar deve atualizar este crédito. Depois da v134 o arquivo foi substituído pelo responsável do site; a imagem atual não é obra do museu, e a autoria e a autorização de uso ainda precisam ser registradas aqui.
 - Pasta de desenhos e cofre verde (v134): homenagens ao filme "Titanic" (1997), com modelagem do museu, sem marca. Cofre, notas e moedas não são registro histórico da suíte, e as notas não reproduzem cédula real.
 - Relógio da lareira (v134): estilo francês de época, em mármore escuro e bronze dourado. Não reproduz peça documentada do navio.
 - Suíte (v134): saiu a porta fechada ao lado do banheiro, que na planta corresponde a um WC. As portas de seis almofadas pintadas seguem o tipo usado nas cabines; não achei fotografia da porta deste banheiro.
