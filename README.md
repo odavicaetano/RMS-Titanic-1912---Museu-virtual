@@ -50,7 +50,7 @@ O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/
 - Funciona em HTTPS (GitHub Pages) ou em `localhost`; abrindo o arquivo direto (file://) o Service Worker não é registrado.
 - Cache-first: depois da primeira visita online, o museu abre sem internet. Ao publicar uma nova versão, altere `VERSION` no início de `sw.js`.
 
-## Referências históricas (revisão v126)
+## Referências históricas (revisão v127)
 Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e notas por peça em `CREDITOS.md`.
 
 | Assunto | Fonte | O que comprova | O que é interpretação |
@@ -61,3 +61,5 @@ Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e
 | Cozinha principal | [The Shipbuilder](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html) (lido em resumo); [History](https://www.history.com/articles/last-meal-on-titanic) | equipamentos e 19 fornos | posição, ferragens, alimentos |
 | Luminárias | [The Shipbuilder](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html) | restaurante e banho turco | todas as outras salas |
 | Correios e porão postal | [depoimento de Wheat](https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat01.php) | caminho pela escada da quadra | móveis, grade, porta |
+| Portas do comando e dos oficiais | sem fonte que descreva folha ou maçaneta; o conjunto vem do modelo 3D do navio | posição e desenho são os do modelo original | tudo o que se vê na porta: venezianas, chapa de latão, trinco |
+| Portas da cozinha e portas duplas | [Wikipedia, 2ª e 3ª classes](https://en.wikipedia.org/wiki/Second-_and_third-class_facilities_on_the_Titanic); [Wikipedia, 1ª classe](https://en.wikipedia.org/wiki/First-class_facilities_of_the_Titanic) | porta dupla entre a escada de ré e o salão da 2ª classe | vaivém com vigia e chapa de latão, cores e medidas |
