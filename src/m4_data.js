@@ -155,7 +155,10 @@ P.lemeMaq={g:'m',n:'Máquina do leme (popa)',en:'Steering gear room (stern)',tag
  t:'Na ponta da popa, sob o tombadilho, ficava o aparelho de governo do tipo Wilson-Pirrie, construído pela Harland & Wolff: dois conjuntos de máquinas a vapor verticais de três cilindros (um de reserva) moviam, por pinhões e engrenagens cônicas, um grande setor com molas preso à cana, na cabeça da madre do leme. A roda da ponte comandava as máquinas à distância pelo telemotor. Se as duas falhassem, o leme podia ser ligado aos cabrestantes por cabos de aço. Não era área de passageiros: a visita é pelo menu. Desenho e posição das peças são reconstrução.',
  alias:'maquina do leme aparelho de governo leme governo steering gear telemotor setor quadrante cana madre wilson pirrie'};
 const ORDER=Object.keys(P);ORDER.forEach((k,i)=>P[k].i=i+1);
-const TAGN={D:'Documentado',R:'Reconstrução visual',S:'Simplificação'};
+/* referências ao filme de 1997, separadas dos fatos históricos: levam etiqueta própria e ficam fora da lista de peças e da busca */
+P.colarFilme={g:'f',n:'Coração do Oceano (Heart of the Ocean)',en:'',tag:'F',a:[0,0,0],r:8,t:'O Coração do Oceano é uma joia fictícia criada para o filme Titanic (1997), de James Cameron. Sua concepção remete ao famoso diamante azul Hope. Embora seja um dos elementos mais icônicos do filme, não existe registro histórico de que esse colar estivesse a bordo do Titanic em 1912.'};
+P.z_suite.filme=['A pasta de desenhos de Jack Dawson','Inspirada no filme Titanic (1997), esta pasta representa os materiais artísticos de Jack Dawson, personagem fictício interpretado por Leonardo DiCaprio. Uma curiosidade é que o famoso retrato de Rose foi desenhado pelo próprio diretor James Cameron.'];
+const TAGN={D:'Documentado',R:'Reconstrução visual',S:'Simplificação',F:'Referência cinematográfica'};
 const CLSN={1:'1ª classe',2:'2ª classe',3:'3ª classe',t:'Tripulação e serviço'};
 // categorias do menu Explorar: [id, nome, curiosidade (fica atrás da luzinha), lugares e ações [rótulo, tipo, argumento, ficha], peças]
 // cada lugar e cada peça aparece uma vez só; vistas (navio, blueprint, corte, explodido, conveses), noite e apito já têm botão próprio na tela
