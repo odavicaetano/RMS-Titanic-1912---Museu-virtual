@@ -9,7 +9,7 @@ const fnMat=()=>_fnM||(_fnM=new T.MeshStandardMaterial({vertexColors:true,roughn
 function fnMerge(L){let nv=0,ni=0;L.forEach(q=>{nv+=q[0].attributes.position.count;ni+=q[0].index?q[0].index.count:q[0].attributes.position.count;});
  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=new Float32Array(nv*3),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),m=new T.Matrix4(),q4=new T.Quaternion(),e=new T.Euler(),one=V(1,1,1),c=new T.Color();let vo=0,io=0;
  L.forEach(q=>{const g=q[0].clone();m.compose(V(q[2]||0,q[3]||0,q[4]||0),q4.setFromEuler(e.set(q[5]||0,q[6]||0,q[7]||0)),one);g.applyMatrix4(m);const k=g.attributes.position.count;P.set(g.attributes.position.array.subarray(0,k*3),vo*3);N.set(g.attributes.normal.array.subarray(0,k*3),vo*3);c.setHex(q[1]);["r","g","b"].forEach(j=>c[j]=Math.pow(c[j],1.75));/* tom de madeira e couro sem o esbranquiçado da saída sRGB */
-  for(let i=0;i<k;i++){C[(vo+i)*3]=c.r;C[(vo+i)*3+1]=c.g;C[(vo+i)*3+2]=c.b;}const ix=g.index?g.index.array:null,n=ix?ix.length:k;for(let i=0;i<n;i++)I[io++]=vo+(ix?ix[i]:i);vo+=k;g.dispose();});
+  if(q[1]===null)/* cor já por vértice (alimentos) */C.set(g.attributes.color.array.subarray(0,k*3),vo*3);else for(let i=0;i<k;i++){C[(vo+i)*3]=c.r;C[(vo+i)*3+1]=c.g;C[(vo+i)*3+2]=c.b;}const ix=g.index?g.index.array:null,n=ix?ix.length:k;for(let i=0;i<n;i++)I[io++]=vo+(ix?ix[i]:i);vo+=k;g.dispose();});
  const o=new T.BufferGeometry();o.setAttribute('position',new T.BufferAttribute(P,3));o.setAttribute('normal',new T.BufferAttribute(N,3));o.setAttribute('color',new T.BufferAttribute(C,3));o.setIndex(new T.BufferAttribute(I,1));return o;}
 const fnB=(w,h,d)=>bx(w,h,d);
 const fnC=(a,b,l,s)=>FNG['c'+[a,b,l,s]]||(FNG['c'+[a,b,l,s]]=new T.CylinderGeometry(a,b,l,s||8));
@@ -59,15 +59,21 @@ function fnSlat(w,xs,tk,ft,bz,dz){const L=[],C=[[.232,.404],[.196,.44],[.137,.45
   if(end){/* braço com voluta na ponta */run([[-.24,.65],[-.12,.668],[.02,.664],[.12,.652],[.172,.618],[.176,.572],[.142,.552]],x,.05,.026,ft===bz?ft:tk);run([[.13,.645],[.15,.55],[.13,.44]],x,.032,.028,ft);}});
  if(w>1.2)L.push([fnB(w-.16,.03,.03),ft,0,.205,dz-.005]);return L;}
 function fnBenchGeo(w){return fnGet('bench'+w,()=>{const n=w>2.6?3:2;return fnSlat(w,Array.from({length:n},(_,k)=>-w/2+.08+(w-.16)*k/(n-1)),0x8d6236,0x6e4a28,0xb08a45,0);});}
+/* peças torneadas e pés recurvados das mesas: perfil de torno e voluta recortada em prancha, como na marcenaria de série por volta de 1910 */
+const fnTorn=(k,P,n)=>FNG['tn'+k]||(FNG['tn'+k]=new T.LatheGeometry(P.map(p=>new T.Vector2(p[0],p[1])),n||16));
+const fnLegT=()=>fnTorn('leg',[[0,0],[.017,0],[.021,.012],[.021,.03],[.014,.045],[.0165,.07],[.024,.2],[.0295,.36],[.031,.44],[.027,.5],[.02,.525],[.02,.535],[.033,.55],[.036,.565],[.033,.58],[.024,.595],[.024,.605],[.034,.615],[.034,.7]],14);
+const fnColT=h=>fnTorn('col'+h,[[0,0],[.058,0],[.07,.02],[.07,.05],[.05,.075],[.046,.09],[.06,.12],[.073,.17],[.07,.23],[.052,.29],[.04,.36],[.036,.44],[.038,.49],[.055,.5],[.06,.515],[.055,.53],[.04,.54],[.044,h-.03],[.085,h-.01],[.085,h]],20);
+function fnFoot(R,t){const k='ft'+[R,t];if(FNG[k])return FNG[k];const s=new T.Shape();s.moveTo(.03,.235);s.bezierCurveTo(R*.42,.235,R*.52,.1,R*.8,.055);s.bezierCurveTo(R*.9,.04,R,.055,R,.024);s.bezierCurveTo(R,.004,R*.97,0,R*.93,0);s.lineTo(R*.82,0);s.bezierCurveTo(R*.62,.03,R*.44,.075,.03,.09);
+ const g=new T.ExtrudeGeometry(s,{depth:t-.01,bevelEnabled:true,bevelThickness:.005,bevelSize:.005,bevelSegments:2,curveSegments:9});g.translate(0,.005,-(t-.01)/2);g.rotateY(-PI/2);g.deleteAttribute('uv');return FNG[k]=g;}
 /* mesas: tampo com moldura e quatro pernas torneadas; compridas, sobre cavaletes */
 function fnTableGeo(w,d,c){return fnGet('tab'+[w,d,c],()=>{const leg=c===0xfaf8f2||c===0x6e2f1c?FNW:fnDark(c,.72),L=[[fnB(w,.03,d),c,0,.765,0]];
  if(c===0xfaf8f2){/* toalha: caimento curto em volta do tampo */[[0,d/2,w,.012],[0,-d/2,w,.012]].forEach(q=>L.push([fnB(q[2],.17,q[3]),fnDark(c,.93),q[0],.69,q[1]]));[-1,1].forEach(s=>L.push([fnB(.012,.17,d),fnDark(c,.93),s*w/2,.69,0]));}
  else L.push([fnB(w-.04,.022,d-.04),fnDark(c,.8),0,.74,0],[fnB(w-.16,.07,d-.16),leg,0,.695,0]);
  if(w>2.4){const n=Math.max(2,Math.round(w/2.4)+1);for(let k=0;k<n;k++){const x=-w/2+.35+(w-.7)*k/(n-1);[-1,1].forEach(s=>L.push([fnB(.07,.7,.07),leg,x,.36,s*d*.28,s*-.09]));L.push([fnB(.08,.05,d*.8),leg,x,.72,0],[fnB(.08,.05,d*.78),leg,x,.03,0]);}L.push([fnB(w-.7,.07,.035),leg,0,.24,0]);}
- else if(w<1.1&&Math.abs(w-d)<.01)L.push([fnC(.05,.075,.62,12),leg,0,.42,0],[fnC(.09,.09,.04,12),leg,0,.13,0],...[0,1,2,3].map(i=>[fnB(.055,.05,.36),leg,Math.sin(i*PI/2+PI/4)*.2,.06,Math.cos(i*PI/2+PI/4)*.2,.16,i*PI/2+PI/4]));
- else [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>L.push([fnC(.034,.02,.7,10),leg,p[0]*(w/2-.09),.35,p[1]*(d/2-.09)],[fnC(.04,.04,.03,10),leg,p[0]*(w/2-.09),.56,p[1]*(d/2-.09)]));return L;});}
-function fnRoundGeo(r,c){return fnGet('round'+[r,c],()=>{const leg=c===0xe9e4d6?0xb79e6c:FNW,L=[[fnC(r,r,.026,24),c,0,.735,0],[fnC(r-.025,r-.04,.03,24),leg,0,.708,0],[fnC(.035,.06,.56,12),leg,0,.42,0],[fnC(.075,.05,.05,12),leg,0,.15,0]];
- [0,1,2].forEach(i=>{const a=i*PI*2/3;L.push([fnB(.045,.045,.3),leg,Math.sin(a)*.17,.07,Math.cos(a)*.17,.24,a]);});return L;});}
+ else if(w<1.1&&Math.abs(w-d)<.01)L.push([fnColT(.6),leg,0,.085,0],...[0,1,2,3].map(i=>[fnFoot(.38,.05),leg,0,0,0,0,i*PI/2+PI/4]),[fnC(.018,.03,.03,12),leg,0,.07,0],[fnB(w*.62,.03,.06),leg,0,.67,0],[fnB(.06,.03,w*.62),leg,0,.67,0]);
+ else [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>L.push([fnLegT(),leg,p[0]*(w/2-.09),0,p[1]*(d/2-.09)],[fnB(.07,.09,.07),leg,p[0]*(w/2-.09),.7,p[1]*(d/2-.09)]));return L;});}
+function fnRoundGeo(r,c){return fnGet('round'+[r,c],()=>{const leg=c===0xe9e4d6?0xb79e6c:FNW,L=[[fnC(r,r,.026,48),c,0,.735,0],[fnC(r-.025,r-.04,.03,48),leg,0,.708,0],[fnColT(.62),leg,0,.085,0],[fnC(.018,.03,.03,12),leg,0,.07,0]];
+ [0,1,2].forEach(i=>{const a=i*PI*2/3;L.push([fnFoot(Math.min(.36,Math.max(.27,r*.8)),.042),leg,0,0,0,0,a]);});return L;});}
 function armch(g,x,z,ry,c){fnPut(g,fnArmGeo(c),x,z,ry);}
 function sofa(g,x,z,ry,c,w){fnPut(g,fnSofaGeo(c,w||1.8),x,z,ry);}
 function chair(g,x,z,ry,c){fnPut(g,fnChairGeo(c),x,z,ry);}

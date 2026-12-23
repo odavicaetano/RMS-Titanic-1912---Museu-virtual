@@ -49,3 +49,15 @@ O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/
 - `manifest.json`, `sw.js` e a pasta `icons/` ficam na mesma pasta do `index.html`.
 - Funciona em HTTPS (GitHub Pages) ou em `localhost`; abrindo o arquivo direto (file://) o Service Worker não é registrado.
 - Cache-first: depois da primeira visita online, o museu abre sem internet. Ao publicar uma nova versão, altere `VERSION` no início de `sw.js`.
+
+## Referências históricas (revisão v126)
+Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e notas por peça em `CREDITOS.md`.
+
+| Assunto | Fonte | O que comprova | O que é interpretação |
+|---|---|---|---|
+| Entrada da 3ª classe na popa | [RMG, Olympic, 1911](https://rmg.co.uk/collections/objects/rmgc-object-20508); [relatório britânico](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) | portas vizinhas para a sala geral e a de fumar, no topo da escada | corrimão, folhas, cores |
+| Escadaria de ré | [Wikipedia](https://en.wikipedia.org/wiki/Grand_Staircase_of_the_Titanic); [Titanic Pages](https://www.titanicpages.com/grandstaircase) | segunda escadaria, cúpula própria, relógio mais simples | desenho da cúpula, pilastras, painéis |
+| Café Parisien | fotografia H1733 (Harland & Wolff); [Titanic Pages](https://www.titanicpages.com/cafeparisien); [RMG G10679, Olympic](https://rmg.co.uk/collections/objects/rmgc-object-20403) | treliças, vime, hera, portas com vigia | cores, medidas, louça |
+| Cozinha principal | [The Shipbuilder](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html) (lido em resumo); [History](https://www.history.com/articles/last-meal-on-titanic) | equipamentos e 19 fornos | posição, ferragens, alimentos |
+| Luminárias | [The Shipbuilder](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html) | restaurante e banho turco | todas as outras salas |
+| Correios e porão postal | [depoimento de Wheat](https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat01.php) | caminho pela escada da quadra | móveis, grade, porta |

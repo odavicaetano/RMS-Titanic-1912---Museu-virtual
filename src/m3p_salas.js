@@ -44,13 +44,11 @@ mkRoom('fumar2','Sala de fumar da 2ª classe (convés B)',11,2.9,9.5,oakT,linoT,
 enrich('fumar2',(g,s)=>{const w=11,h=2.9,d=9.5;rfTrim(g,s,w,h,d,{c:0x5a3a1e});rfCeil(g,w,h,d,4,3);});
 /* ---- Verandah Café / Palm Court (A), sala de bombordo ---- */
 const p3Chk=ctex(128,128,(c,w)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.fillStyle=(i+j)%2?'#2b2723':'#d9ccae';c.fillRect(i*w/4,j*w/4,w/4,w/4);}c.strokeStyle='rgba(60,50,40,.35)';for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*w/4,0);c.lineTo(i*w/4,w);c.moveTo(0,i*w/4);c.lineTo(w,i*w/4);c.stroke();}});
-mkRoom('palm','Verandah Café e Palm Court (convés A, bombordo)',9,3,7.6,trellisT,p3Chk,(g,w,d,h)=>{[[-2.7,-2],[-2.7,.3],[-2.7,2.4],[0,-1.9],[0,.9],[2.5,-2.2]].forEach(p=>{rtab(g,p[0],p[1],.4,0xe9e4d6);[[.78,0,-PI/2],[-.78,0,PI/2]].forEach(q=>armch(g,p[0]+q[0],p[1]+q[1],q[2],WICK));});
- [-3,0,3].forEach(x=>win(g,x,1.65,-d/2+.03,0,1.7,2.1,0xf4f1e6));[-2.4,0,2.4].forEach(z=>win(g,-w/2+.03,1.65,z,PI/2,1.6,2.1,0xf4f1e6));[[-4,-3.3],[-4,3.3],[3.9,-3.3],[3.9,3.3]].forEach(p=>palm(g,p[0],p[1]));
- /* hera subindo pelas treliças: folhas em instâncias */const n=520,lv=new T.InstancedMesh(new T.SphereGeometry(.06,5,4),M(0x3f6e34,{roughness:.8}),n),m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();let r=7;const rn=()=>(r=(r*16807)%2147483647)/2147483647;
- for(let i=0;i<n;i++){const k=i%5,y=rn(),t=(rn()-.5)*.55*(1.25-y);let x,z;if(k<3){x=[-1.5,1.5,-4.1][k]+t;z=-d/2+.06;}else{x=(k===3?1.6:-1.8)+t;z=d/2-.06;}e.set(rn()*3,rn()*3,rn()*3);m.compose(V(x,.25+y*2.6,z),q.setFromEuler(e),V(1,.35,.9));lv.setMatrixAt(i,m);}g.add(lv);
+mkRoom('palm','Verandah Café e Palm Court (convés A, bombordo)',9,3,7.6,cafWT,p3Chk,(g,w,d,h)=>{[[-2.7,-2],[-2.7,.3],[-2.7,2.4],[0,-1.9],[0,.9],[2.5,-2.2]].forEach(p=>{rtab(g,p[0],p[1],.4,0xe9e4d6);[[.78,0,-PI/2],[-.78,0,PI/2]].forEach(q=>armch(g,p[0]+q[0],p[1]+q[1],q[2],WICK));});
+ [[-4,-3.3],[-4,3.3],[3.9,-3.3],[3.9,3.3]].forEach(p=>palm(g,p[0],p[1]));g.userData.hera=cafPalm(g,w,d,h);
  lamp(-1.6,h-.3,0,g,.85,12);lamp(2.4,h-.3,0,g,.7,10);},[],'Titanic Verandah Cafe Palm Court');
 enrich('palm',(g,s)=>{crRevolve(g,s,4.5,0,.6,-1,0,'fumar',{tx:mahT,fl:rbtileT,c:0x5a2818});stCeil(g);rfTrim(g,s,9,3,7.6,{c:0xe9e4d2});});SETS.palm.spawn=[3.1,0,.6,PI/2];
-enrich('fumar',(g,s)=>crRevolve(g,s,-7,0,-3.7,1,0,'palm',{tx:trellisT,fl:p3Chk,c:0x5a2818}));
+enrich('fumar',(g,s)=>crRevolve(g,s,-7,0,-3.7,1,0,'palm',{tx:cafWT,fl:p3Chk,c:0x5a2818}));
 /* ---- suíte de luxo do convés B: sala e passeio privativo ---- */
 SETS.suite={n:'Suíte de luxo com passeio privativo (convés B)',ph:'Titanic B deck parlour suite private promenade',c:[0,1.2,1.6],r:11,spawn:[2.4,0,-1.2,PI/2+.5],surf:[[-3.4,3.4,-2.2,2.15,0],[-.4,.4,2,3.2,0],[-5.6,5.6,2.95,5.15,0]],build(g){const s=SETS.suite,L=[],h=2.65;s.doors=[];
  /* sala: painéis brancos com friso dourado, lareira elétrica, sofá, escrivaninha */
@@ -66,20 +64,8 @@ SETS.suite={n:'Suíte de luxo com passeio privativo (convés B)',ph:'Titanic B d
  stTulip(g,[[0,h-.02,-.2],[-3.4,h-.02,4],[3.4,h-.02,4]]);crLight(g,0,h-.55,-.2,.95,9);[-3.4,3.4].forEach(x=>crLight(g,x,h-.5,4.1,.7,9));addDoor(g,s,2.55,0,-2.55,0,1,'corredor');rfAdd(g,L,crM().wd);}};
 /* ---- cozinha da 1ª e da 2ª classes (D) ---- */
 const p3Til=ctex(128,128,(c,w)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=172+((i*5+j*3)%4)*5;c.fillStyle='rgb('+v+','+(v-5)+','+(v-16)+')';c.fillRect(i*w/4,j*w/4,w/4,w/4);}c.strokeStyle='#8d897c';c.lineWidth=2;for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*w/4,0);c.lineTo(i*w/4,w);c.moveTo(0,i*w/4);c.lineTo(w,i*w/4);c.stroke();}});
-mkRoom('cozinha','Cozinha da 1ª e da 2ª classes (convés D)',15,2.7,9.5,bhSteelT,p3Til,(g,w,d,h)=>{const L=[],ir=0x2c2e31,st=0x8d9296,br=0xb8924a,cu=0xb4653a,wd=0x9a7447,wt=0xe9e6dc;
- /* dois fogões compridos a carvão, com fornos dos dois lados, chapa, trilhos e coifa */
- [-1.7,1.7].forEach(z=>{L.push([fnB(6.4,.8,1.25),ir,-.6,.44,z],[fnB(6.5,.05,1.35),st,-.6,.87,z],[fnB(6.6,.035,.035),br,-.6,.82,z-.74],[fnB(6.6,.035,.035),br,-.6,.82,z+.74]);for(let i=0;i<7;i++)[-1,1].forEach(q=>{const x=-3.3+i*.9;L.push([fnB(.78,.5,.03),0x3b3e42,x,.42,z+q*.635],[fnB(.5,.02,.03),br,x,.58,z+q*.665]);});
-  L.push([fnB(6.2,.3,1.15),0xb9bdbd,-.6,2.28,z],[fnB(5.6,.28,.6),0xb9bdbd,-.6,2.56,z]);
-  for(let i=0;i<9;i++){const x=-3.4+i*.7,q=i%2?.28:-.3,r=.11+.05*((i*7)%3)/2,H=.12+.07*((i*5)%4)/3;L.push([fnC(r,r,H,18),i%3?cu:st,x,.895+H/2,z+q],[fnB(.24,.02,.03),i%3?0x7a4526:st,x+r+.1,.9+H*.75,z+q],[fnC(r+.008,r+.008,.012,18),fnDark(i%3?cu:st,.7),x,.9+H,z+q]);}});
- /* bancadas de madeira, cepo do açougueiro, pias e caldeirões a vapor */
- L.push([fnB(5.5,.07,.85),wd,-3.4,.88,-d/2+.5],[fnB(5.4,.04,.8),wt,-3.4,.3,-d/2+.5],[fnB(4.2,.07,.85),wd,4.2,.88,d/2-.5],[fnB(4.1,.04,.8),wt,4.2,.3,d/2-.5]);[[-6,-1],[-3.4,-1],[-.8,-1],[2.2,1],[4.2,1],[6.2,1]].forEach(q=>[-.32,.32].forEach(e=>L.push([fnB(.07,.86,.07),wt,q[0],.43,q[1]*(d/2-.5)+e])));
- L.push([fnC(.38,.4,.8,20),wd,4.6,.4,-2.9],[fnB(.24,.012,.09),st,4.6,.81,-2.9,0,.5],[fnB(.13,.02,.025),0x3a2113,4.78,.815,-3,0,.5]);
- [3.4,4.5,5.6].forEach(x=>{L.push([fnC(.42,.3,.75,22),cu,x-6.9,.75,d/2-.62],[fnC(.44,.44,.04,22),st,x-6.9,1.14,d/2-.62],[new T.SphereGeometry(.42,18,8,0,PI*2,0,PI/2),st,x-6.9,1.15,d/2-.62],[fnC(.025,.025,1.2,8),br,x-6.9,2,d/2-.2]);});
- for(let i=0;i<11;i++)L.push([fnC(.13,.13,.012+.05*(i%3),18),wt,-5.6+i*.42,.93+.02*(i%3),-d/2+.42+(i%2)*.2]);for(let i=0;i<6;i++)L.push([new T.SphereGeometry(.07,10,6),0xb98146,2.7+i*.3,.965,d/2-.5+(i%2)*.16]);
- /* prateleira de panelas de cobre na antepara */L.push([fnB(5.4,.03,.3),wd,-3.4,1.75,-d/2+.17]);for(let i=0;i<9;i++){const r=.09+.012*i;L.push([fnC(r,r,r*1.2,18),cu,-5.8+i*.6,1.77+r*.6,-d/2+.18]);}
- /* máquinas elétricas e forno do padeiro */L.push([fnB(1.6,1.9,1),0xc9c2b2,w/2-.62,.95,-2.1],[fnB(.03,.42,.7),ir,w/2-1.44,1.25,-2.1],[fnB(.03,.42,.7),ir,w/2-1.44,.65,-2.1],[fnB(.03,.03,.5),br,w/2-1.47,1.42,-2.1],[fnB(.03,.03,.5),br,w/2-1.47,.82,-2.1]);
- for(let x=-6.8;x<7.4;x+=1.25)L.push([fnB(.09,.1,d),0xdcd8cc,x,h-.05,0]);rfAdd(g,L,p3Mat());[[-4,0],[0,0],[4,0]].forEach(p=>lampCage(p[0],h-.1,p[1],g,.85,11));
- (SETS.cozinha.surf.blk=[]).push([-3.95,2.75,-2.45,-.95],[-3.95,2.75,.95,2.45],[-6.3,-.5,-4.75,-3.7],[1.9,6.5,3.7,4.75],[4.1,5.1,-3.4,-2.4],[-4.1,-.7,3.6,4.75],[5.8,7.5,-2.75,-1.45]);},[['W',0,'jantar'],['E',0,'jantar_2']],'Titanic galley kitchen');
+mkRoom('cozinha','Cozinha da 1ª e da 2ª classes (convés D)',15,2.7,9.5,bhSteelT,p3Til,(g,w,d,h)=>{czRoom(g,w,d,h);/* fogões, bancadas, pias, panelas e alimentos: m3zd_cozinha.js */[[-4,0],[0,0],[4,0]].forEach(p=>lampCage(p[0],h-.1,p[1],g,.85,11));
+ (SETS.cozinha.surf.blk=[]).push([-3.95,2.75,-2.45,-.95],[-3.95,2.75,.95,2.45],[-6.3,-.5,-4.75,-3.7],[1.9,6.5,3.7,4.75],[4.1,5.1,-3.4,-2.4],[-4.1,-.7,3.6,4.75],[5.8,7.5,-2.75,-1.45],[.05,2.6,-4.75,-3.75],[2.6,3.7,-4.75,-3.8],[-.35,1.45,3.75,4.75],[-6.9,-5,3.75,4.75],[-7.5,-6.65,-3.1,-1.6],[6.2,7.5,-4.4,-3.45]);},[['W',0,'jantar'],['E',0,'jantar_2']],'Titanic galley kitchen');
 /* ---- espaço aberto da 3ª classe (D, vante) ---- */
 /* sala, escotilhas e quarteto em m3t_quarteto.js; 20 x 16 m para caberem as duas escotilhas nas medidas reais */
 const htSteelT=ctex(8,8,(c,w)=>{c.fillStyle='#e9e6dc';c.fillRect(0,0,w,w);});
@@ -97,13 +83,13 @@ mkRoom('correio','Agência dos correios (convés G)',9,2.5,7,bhSteelT,pineT,(g,w
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const k=(i*7+j*13)%5;if(k)a(-W/2+(i+.5)*cw+((k%3)-1)*.02,1.5-m*.1+j*.2+.012+k*.011,.0,.17,k*.022,.2,[0xefe7d2,0xe3d8bd,0xf4efe2][k%3]);}a(0,.82,.2,W+.1,.05,.72,wd);[-1,1].forEach(q=>[-.05,.48].forEach(e=>a(q*(W/2-.05),.4,e,.07,.8,.07,dk)));};
  rack(-1.2,-d/2+.2,0,14,6);rack(-w/2+.2,.9,PI/2,11,6);
  /* mesa de triagem, malas postais de lona e carrinho */stab(g,1.2,.4,2.4,1,0x9a7447);for(let i=0;i<9;i++)L.push([fnB(.2,.02+.02*(i%3),.13),[0xefe7d2,0xdfd3b4,0xf4efe2][i%3],.3+i*.21,.79,.2+(i%3)*.2,0,i*.5]);
- [[3.6,-2.6,0],[3.1,-2.9,.6],[3.9,-1.9,1.2],[3.7,2.6,.3],[3.1,2.9,1],[2.4,2.8,.2],[3.8,1.8,.8],[2.9,2.2,.5]].forEach((p,i)=>{const H=.62+.12*(i%3);L.push([new T.LatheGeometry([[0,0],[.22,.01],[.27,.12],[.28,H*.55],[.2,H*.86],[.07,H*.93],[.11,H],[0,H]].map(q=>new T.Vector2(q[0],q[1])),12),i%3?sk:0x9c8b64,p[0],0,p[1],0,p[2]],[fnC(.075,.075,.03,10),0x5a4326,p[0],H*.93,p[1]]);});
+ [[3.6,-2.6,0],[3.1,-2.9,.6],[3.9,-1.9,1.2],[3.7,2.45,.3],[3.15,3,1],[4.1,1.85,.8]].forEach((p,i)=>sacAdd(L,p[0],p[1],.62+.12*(i%3),i,p[2]));
  for(let x=-4;x<4.5;x+=1)L.push([fnB(.09,.12,d),0xdcd8cc,x,h-.06,0]);/* balança de latão */L.push([fnB(.3,.05,.16),0x2a1a10,2.1,.81,.6],[fnC(.012,.012,.28,8),0xc9a24a,2.1,.96,.6]);
- rfAdd(g,L,p3Mat());lampCage(-2,h-.12,0,g,.85,10);lampCage(2.2,h-.12,0,g,.85,10);SETS.correio.surf.blk=[[-3.2,.8,-3.5,-2.2],[-4.5,-3.2,-.8,2.6],[2.6,4.5,-3.5,-1.5],[2.1,4.5,1.5,3.5]];},[],'Titanic mail room postal clerks');SETS.correio.spawn=[3.4,0,0,PI/2];
+ rfAdd(g,L,p3Mat());lampCage(-2,h-.12,0,g,.85,10);lampCage(2.2,h-.12,0,g,.85,10);SETS.correio.surf.blk=[[-3.2,.8,-3.5,-2.2],[-4.5,-3.2,-.8,2.6],[2.6,4.5,-3.5,-1.5],[1.82,4.5,1.12,3.5]];},[],'Titanic mail room postal clerks');SETS.correio.spawn=[3.4,0,0,PI/2];
 /* ---- câmaras frigoríficas (orlop, ré) ---- */
 mkRoom('frig','Câmaras frigoríficas (porão, ré)',9,2.3,6,bhSteelT,p3Til,(g,w,d,h)=>{const L=[],wh=0xdfe6e6,wd=0xa98a5e;/* serpentinas de salmoura no teto e nas paredes */for(let i=0;i<9;i++)L.push([new T.CylinderGeometry(.026,.026,w-.2,8),wh,0,h-.14,-d/2+.5+i*.62,0,0,PI/2]);for(let i=0;i<6;i++)L.push([new T.CylinderGeometry(.026,.026,w-.2,8),wh,0,.5+i*.24,-d/2+.08,0,0,PI/2]);
- /* trilho com ganchos e quartos de carne embalados em musselina */[-.6,.6].forEach(z=>{L.push([fnB(5.4,.05,.04),0x5a5e60,-1.4,h-.26,z]);for(let i=0;i<8;i++){const x=-3.8+i*.68;L.push([fnC(.008,.008,.16,6),0x8d9296,x,h-.36,z],[new T.LatheGeometry([[0,0],[.09,.03],[.15,.22],[.14,.5],[.08,.78],[.03,.9],[0,.92]].map(q=>new T.Vector2(q[0],q[1])),10),i%3?0xd8c9b4:0xb98a78,x,h-1.36,z]);}});
- /* prateleiras com caixotes de fruta e engradados */[.35,1.05,1.7].forEach(y=>L.push([fnB(.7,.05,4.6),wd,w/2-.4,y,0]));for(let j=0;j<3;j++)for(let i=0;i<6;i++){const y=[.375,1.075,1.725][j],z=-1.95+i*.78;L.push([fnB(.5,.24,.6),fnDark(wd,.8+.1*((i+j)%3)),w/2-.4,y+.12,z]);if(j<2)for(let k=0;k<6;k++)L.push([new T.SphereGeometry(.05,8,6),[0xc98a2a,0x8fae3f,0xb03a2a][(i+j)%3],w/2-.55+(k%3)*.13,y+.26,z-.12+((k/3)|0)*.2]);}
+ /* trilhos; as carnes e os caixotes com fruta vêm de m3zd_cozinha.js */[-.6,.6].forEach(z=>{L.push([fnB(5.4,.05,.04),0x5a5e60,-1.4,h-.26,z]);for(let i=0;i<6;i++)L.push([fnC(.006,.006,.22,6),0x5a5e60,-3.9+i,h-.13,z]);});czCold(g,w,d,h);
+ /* prateleiras com caixotes de fruta e engradados */[.35,1.05,1.7].forEach(y=>L.push([fnB(.7,.05,4.6),wd,w/2-.4,y,0]));
  [[2.2,-2.3],[1.4,-2.4],[2.1,2.3]].forEach((p,i)=>L.push([fnC(.26,.26,.7,16),0x8a6238,p[0],.35,p[1]],[fnC(.275,.275,.04,16),0x3a3d40,p[0],.18,p[1]],[fnC(.275,.275,.04,16),0x3a3d40,p[0],.54,p[1]]));rfAdd(g,L,p3Mat());lampCage(-1.5,h-.2,0,g,.75,9);lampCage(2.6,h-.2,0,g,.7,8);SETS.frig.surf.blk=[[3.6,4.5,-2.5,2.5],[1,2.6,-3,-1.9],[1.7,2.5,1.9,3]];},[],'Titanic refrigerated stores');SETS.frig.spawn=[2.6,0,0,PI/2];
 /* ---- dínamos principais: quatro conjuntos de 400 kW, máquina vertical de três cilindros acoplada direto ao dínamo ---- */
 mkRoom('dinamos','Sala dos dínamos principais (a ré da turbina)',15,6.2,12,bhSteelT,plateT,(g,w,d,h)=>{const L=[],gr=0x4d5b4e,st=0xa9adae,ir=0x2b2d30,br=0xb8924a,cu=0xa85a32,wt=0xd9d8d0;
@@ -121,7 +107,7 @@ Object.assign(DLBL,{corr2:'Corredor da 2ª classe',corr3:'Corredor da 3ª classe
 mkRoom('malas','Porão postal e de bagagens',10,2.5,7,bhSteelT,plateT,(g,w,d,h)=>{const L=[],C=[0x5a4028,0x3d4a3a,0x7a5230,0x4a2a22,0x2f3a4a,0x6b4426];/* baús empilhados nas duas laterais, presos por ripas */
  [-1,1].forEach(q=>{let n=q>0?3:0;for(let i=0;i<7;i++){const x=-4.1+i*1.15,W=.95-.12*(n%3),D=.55,H1=.5+.05*(n%2);p3Bag(L,x,q*(d/2-.45),0,W,H1,D,C[n%6]);p3Bag(L,x+.04*(n%3-1),q*(d/2-.45),.06*(n%3-1),W*.85,.4,D*.9,C[(n+2)%6],H1);if(n%2)p3Bag(L,x,q*(d/2-.45),-.08,W*.7,.22,D*.75,C[(n+4)%6],H1+.4);n++;}
   [.45,1.1].forEach(y=>L.push([fnB(8.2,.09,.03),0x9a7447,-.65,y,q*(d/2-.86)]));for(let i=0;i<5;i++)L.push([fnB(.07,1.35,.07),0x7a5a36,-4.7+i*2.03,.67,q*(d/2-.82)]);});
- for(let i=0;i<9;i++){const x=3.7+(i%2)*.65,z=-1.6+((i/2)|0)*.8,H=.66+.1*(i%3);L.push([new T.LatheGeometry([[0,0],[.24,.01],[.29,.12],[.3,H*.55],[.2,H*.86],[.07,H*.93],[.11,H],[0,H]].map(q=>new T.Vector2(q[0],q[1])),12),i%3?0xb7a47c:0x9c8b64,x,0,z,.08*(i%3-1),i,0],[fnC(.075,.075,.03,10),0x5a4326,x,H*.93,z]);}
+ for(let i=0;i<9;i++){const x=3.7+(i%2)*.65,z=-1.6+((i/2)|0)*.8,H=.66+.1*(i%3);sacAdd(L,x,z,H,i,i);}
  for(let x=-4.5;x<5;x+=1)L.push([fnB(.1,.14,d),0xdcd8cc,x,h-.07,0]);[-1.6,1.6].forEach(x=>L.push([fnC(.08,.08,h,14),0xe6e2d6,x,h/2,0]));rfAdd(g,L,p3Mat());lampCage(-2.6,h-.14,0,g,.8,10);lampCage(2.2,h-.14,0,g,.8,10);SETS.malas.surf.blk=[[-5,3.4,-3.5,-2.55],[-5,3.4,2.55,3.5],[3.3,5,-2,2],[-1.75,-1.45,-.15,.15],[1.45,1.75,-.15,.15]];},[],'Titanic baggage mail hold');SETS.malas.spawn=[2.7,0,.8,PI/2];SETS.malas.O=V(-400,-2600,0);
 /* aposentos do comandante e Marconi: visitados no próprio lugar, na casa dos oficiais, com as portas e o corredor de lá */
 if(GL)SETS.capitao.ship=SETS.radio.ship=true;

@@ -35,6 +35,8 @@ function insDomeAt(r){if(S.walk!=='ponte')return 0;let b=0;const p=V();INS.card.
 function insPick(p){if(S.walk!=='ponte')return null;/* entre os raios da roda também vale: o toque atravessa o vão e acertaria o convés atrás */{const c=root.worldToLocal(cam.position.clone());for(const w of [[75.711,30.42,.01],[70.91,30.425,.02],[-118.2,27.37,.01]]){const k=(w[0]-c.x)/(p.x-c.x);if(!(k>0&&k<=1.001)||Math.abs(w[0]-c.x)>3)continue;const y=c.y+(p.y-c.y)*k,z=c.z+(p.z-c.z)*k;if(Math.hypot(y-w[1],z-w[2])<.6){p.z=z;return 'helm';}}}const x=p.x,y=p.y,z=p.z,az=Math.abs(z);
  if(x<-116.9&&x>-119.1&&y>26.5&&y<28.4){if(az<.72)return x<-117.95?'helm':'comp';if(az>1.1&&az<2.1)return z>0?'dock':'tele';}
  if(az<.45&&y>29.7&&y<31.5&&((x>75.9&&x<76.75)||(x>71.25&&x<71.8)))return 'comp';if(az<.72&&y>29.7&&y<31.5&&x>70.6&&x<=71.25)return 'helm';return null;}
+/* raio do toque contra o plano de cada roda do leme, até 3 m: o timão responde sozinho */
+function insHelmRay(){const a=root.worldToLocal(ray.ray.origin.clone()),b=root.worldToLocal(ray.ray.at(1,new T.Vector3())).sub(a);for(const w of [[75.711,30.42,.01],[70.91,30.425,.02],[-118.2,27.37,.01]]){const t=(w[0]-a.x)/b.x;if(!(t>0&&t<3))continue;const y=a.y+b.y*t,z=a.z+b.z*t;if(Math.hypot(y-w[1],z-w[2])<.6)return {x:w[0],y,z};}return null;}
 function insTap(k,p){if(k==='helm'){insRud(p&&p.z<0?-5:5);}else if(k==='tele')insOrd(1);else if(k==='dock')insDock(1);else ac();insOpen(k);}
 function insRud(d){ac();nav.rud=d===0?0:Math.max(-35,Math.min(35,nav.rud+d));rudUI();tone(210,.05,'triangle',.03);}
 function insOrd(d){const o=Math.max(0,Math.min(8,tel.ord+d));if(o!==tel.ord)sendOrder(o);}

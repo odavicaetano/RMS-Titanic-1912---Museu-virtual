@@ -73,10 +73,13 @@ function stWin(g,x,y,z,ry,w,h){const a=G();a.position.set(x,y,z);a.rotation.y=ry
  acM(a,F,km(0xe9e2d0));
  const O=[[mqB(.1,ya-yb,.09),-R-.04,(ya+yb)/2,.03],[mqB(.1,ya-yb,.09),R+.04,(ya+yb)/2,.03],[new T.TorusGeometry(R+.04,.05,6,24,PI),0,ya,.03],[mqB(w+.32,.07,.17),0,yb-.03,.06],[mqB(w+.22,.12,.05),0,yb-.12,.03],[mqB(.13,.2,.13),0,ya+R+.05,.05]];acM(a,O,stOak());g.add(a);}
 /* piano de armário fechado (nível dos Botes), só forma */
-function stPiano(g,x,y,z,ry){const w=0x4a2b18,d=0x22150c,L=[[fnB(1.46,1.24,.36),w,0,.64,-.1],[fnB(1.52,.045,.44),w,0,1.28,-.08],[fnB(1.4,.1,.4),d,0,.05,-.08],[fnB(1.3,.05,.3),w,0,.7,.2],[fnB(1.2,.022,.13),0xf4efe0,0,.735,.27],[fnB(1.3,.035,.03),w,0,.72,.35],[fnB(1.06,.34,.012),fnDark(w,1.35),0,1.02,.085],[fnB(1.12,.4,.008),d,0,1.02,.083],[fnB(1.06,.42,.012),fnDark(w,1.3),0,.36,.085]];
- for(let i=0;i<51;i++)if(![2,6].includes(i%7))L.push([fnB(.011,.014,.08),0x17120e,-.588+i*.0231,.752,.25]);[-1,1].forEach(s=>L.push([fnB(.07,.78,.5),w,s*.69,.4,.1],[fnC(.035,.05,.62,12),w,s*.6,.36,.3],[fnC(.02,.026,.02,10),0xc9a24a,s*.42,1.2,.1,PI/2],[fnC(.008,.008,.12,6),0xc9a24a,s*.42,1.2,.15,PI/2],[fnC(.014,.012,.09,8),0xf4efe0,s*.42,1.26,.2]));
- L.push([fnB(.5,.24,.01),0xf4efe0,0,1.03,.115,-.16],[fnB(.62,.025,.05),w,0,.9,.115]);const o=fnPut(g,fnMerge(L),x,z,ry);o.position.y=y;
- const s=fnPut(g,fnGet('stq',()=>[[fnPad(.5,.08,.32,.03),0x2f4a78,0,.5,0],[fnB(.5,.06,.32),w,0,.44,0],...[[-1,-1],[1,-1],[-1,1],[1,1]].map(p=>[fnC(.022,.014,.42,8),w,p[0]*.2,.21,p[1]*.12])]),x+Math.sin(ry)*.75,z+Math.cos(ry)*.75,ry);s.position.y=y;}
+function stPiano(g0,x,y,z,ry){const g=G();g.position.set(x,y,z);g.rotation.y=ry;g0.add(g);const w=0x4a2b18,d=0x22150c,L=[[fnB(1.46,1.24,.36),w,0,.64,-.1],[fnB(1.52,.045,.44),w,0,1.28,-.08],[fnB(1.4,.1,.4),d,0,.05,-.08],[fnB(1.3,.05,.3),w,0,.7,.2],[fnB(1.3,.035,.03),w,0,.72,.35],[fnB(1.06,.34,.012),fnDark(w,1.35),0,1.02,.085],[fnB(1.12,.4,.008),d,0,1.02,.083],[fnB(1.06,.42,.012),fnDark(w,1.3),0,.36,.085]];
+ [-1,1].forEach(s=>L.push([fnB(.07,.78,.5),w,s*.69,.4,.1],[fnC(.035,.05,.62,12),w,s*.6,.36,.3],[fnC(.02,.026,.02,10),0xc9a24a,s*.42,1.2,.1,PI/2],[fnC(.008,.008,.12,6),0xc9a24a,s*.42,1.2,.15,PI/2],[fnC(.014,.012,.09,8),0xf4efe0,s*.42,1.26,.2]));
+ L.push([fnB(.5,.24,.01),0xf4efe0,0,1.03,.115,-.16],[fnB(.62,.025,.05),w,0,.9,.115]);fnPut(g,fnMerge(L),0,0,0);
+ /* 52 teclas brancas e 36 pretas, de lá a dó, no mesmo lugar e tamanho do teclado anterior */{const KW=1.2,KY=.735,ww=KW/52,wk=[],bk=[];let wi=0;for(let m=21;m<=108;m++){if([1,3,6,8,10].includes(m%12))bk.push([m,-KW/2+wi*ww]);else{wk.push([m,-KW/2+(wi+.5)*ww]);wi++;}}
+  const km_=(w_,h_,d_,c,r,K,by,bz)=>{const o=new T.InstancedMesh(new T.BoxGeometry(w_,h_,d_),new T.MeshStandardMaterial({color:c,roughness:r}),K.length),m4=new T.Matrix4();K.forEach((k,i)=>{m4.makeTranslation(k[1],by,bz);o.setMatrixAt(i,m4);});o.userData.pkey=K;o.userData.base=[by,bz];o.userData.pgrp=g;g.add(o);return o;};
+  g.userData.keys=[km_(ww*.94,.022,.13,0xf4efe0,.3,wk,KY,.27),km_(ww*.56,.016,.082,0x17120e,.25,bk,KY+.017,.25)];g.userData.mv=1;tqTap(g,()=>pianoEnter(g));}
+ const s=fnPut(g,fnGet('stq',()=>[[fnPad(.5,.08,.32,.03),0x2f4a78,0,.5,0],[fnB(.5,.06,.32),w,0,.44,0],...[[-1,-1],[1,-1],[-1,1],[1,1]].map(p=>[fnC(.022,.014,.42,8),w,p[0]*.2,.21,p[1]*.12])]),0,.75,0);}
 enrich('escadaria',(g,s)=>{const BLU=0x2b4470,H2=3.2,bl=s.surf.blk=s.surf.blk||[],O=[],GL_=[],P=[];
  /* piso do nível dos Botes: os mesmos ladrilhos de linóleo claro com losangos pretos */
  const tm=mT(tileW,1,1);tm.color=new T.Color(0x8f8574);tm.roughness=.85;const R4=[[-8,-5.5,-9,9],[4.5,8,-9,9],[-5.5,4.5,4.6,9],[-5.5,4.5,-9,-4.6],[1,4.5,2.6,4.6],[1,4.5,-4.6,-2.6]];
@@ -159,5 +162,5 @@ enrich('cabines',g=>{ac3(g,Object.assign({w:2.8,h:2.3,d:2.2,oz:12.5,step:.115,be
 enrich('jantar',g=>{ac3(g,Object.assign({w:12,h:2.5,d:8,oz:24,step:1.2,beam:1.2,kind:'steel',gaps:{E:[0],W:[0]},pipes:[[-3.6,.055,0xe8e4da],[-3.42,.03,0xb98a52],[3.6,.045,0xe8e4da]]},AC3W));
  [-3.6,-1.2,1.2,3.6].forEach(x=>{ac3Poster(g,x+.0,1.62,20.03,0);ac3Poster(g,x,1.62,27.97,PI);});
  const L=[];[[-3,1.25],[3,1.25],[-3,-1.25],[3,-1.25]].forEach(p=>L.push([fnC(.055,.055,2.5,14),0xe9e5da,p[0],1.25,24+p[1]],[fnC(.09,.1,.05,14),0xcfcabc,p[0],.025,24+p[1]],[fnC(.1,.06,.08,14),0xcfcabc,p[0],2.3,24+p[1]]));g.add(new T.Mesh(fnMerge(L),fnMat()));});
-enrich('geral3',g=>{ac3(g,Object.assign({w:11,h:2.6,d:9,step:.14,beam:1.1,dado:1.05,kind:'pine',gaps:{E:[-2]},pipes:[[-4.1,.05,0xe8e4da],[-3.94,.03,0xb98a52]]},AC3W));[-3.6,-1.2,1.2,3.6].forEach(x=>ac3Poster(g,x,1.68,-4.47,0));});
-enrich('fumar3',g=>ac3(g,{w:9,h:2.6,d:8,step:.16,beam:1.12,dado:1.05,kind:'oak',gaps:{E:[1.5]},trim:0x74502c,joint:0x4a3018,base:0x573a1e,ceil:0xf4f1ea,pipes:[[-3.6,.045,0xe8e4da]]}));
+enrich('geral3',g=>{ac3(g,Object.assign({w:11,h:2.6,d:9,step:.14,beam:1.1,dado:1.05,kind:'pine',gaps:{E:[-3.55]},pipes:[[-4.1,.05,0xe8e4da],[-3.94,.03,0xb98a52]]},AC3W));[-3.6,-1.2,1.2,3.6].forEach(x=>ac3Poster(g,x,1.68,-4.47,0));});
+enrich('fumar3',g=>ac3(g,{w:9,h:2.6,d:8,step:.16,beam:1.12,dado:1.05,kind:'oak',gaps:{E:[3.05]},trim:0x74502c,joint:0x4a3018,base:0x573a1e,ceil:0xf4f1ea,pipes:[[-3.6,.045,0xe8e4da]]}));

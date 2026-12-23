@@ -33,10 +33,10 @@ function lamp(x,y,z,g,i,d){if(!_lampG){_lampG=new T.LatheGeometry([[.025,.06],[.
  const f=G();f.position.set(x,y,z);g.add(f);const st=cyl(.007,.007,.52,mBrass,0,.32,0,f,null,6),ro=cyl(.055,.055,.014,mBrass,0,.58,0,f,null,14);cyl(.03,.035,.035,mBrass,0,.07,0,f,null,12);f.add(new T.Mesh(_lampG,_lampS));
  const l=new T.PointLight(0xffcf8e,(i||.7)*.8,d||14,1.5);l.position.set(x,y-.2,z);g.add(l);f.userData.pend={st,ro,l};LAMPS.push(f);}
 /* depois de montar a sala: a haste vai até o forro de verdade e a cúpula nunca encosta nele nem nas paredes, vaus ou móveis */
-function lampFit(g){const L=LAMPS.filter(f=>f.userData.pend&&f.parent===g);if(!L.length)return;g.updateMatrixWorld(true);const ms=[],rc=new T.Raycaster(),o=V(),d=V();g.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;let p=m;while(p&&p!==g){if(LAMPS.includes(p))return;p=p.parent;}ms.push(m);});
+function lampFit(g,id){const L=LAMPS.filter(f=>f.userData.pend&&f.parent===g);if(!L.length)return;g.updateMatrixWorld(true);const ms=[],rc=new T.Raycaster(),o=V(),d=V();g.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;let p=m;while(p&&p!==g){if(LAMPS.includes(p))return;p=p.parent;}ms.push(m);});
  const hit=(x,y,z,dx,dy,dz,far)=>{rc.set(g.localToWorld(o.set(x,y,z)),d.set(dx,dy,dz));rc.far=far;const h=rc.intersectObjects(ms,false)[0];return h?h.distance:0;};
  L.forEach(f=>{const p=f.position,u=f.userData.pend;for(let n=0;n<3;n++){let mx=0,mz=0;for(let k=0;k<8;k++){const a=k*PI/4,c=Math.cos(a),s=Math.sin(a),h=hit(p.x,p.y-.05,p.z,c,0,s,.3);if(h){mx-=c*(.31-h);mz-=s*(.31-h);}}if(!mx&&!mz)break;p.x+=mx;p.z+=mz;}
-  let H=hit(p.x,p.y-.02,p.z,0,1,0,3)-.02;if(H<=0)H=.587;if(H<.22){p.y-=.22-H;H=.22;}u.st.scale.y=(H-.07)/.52;u.st.position.y=(H+.07)/2;u.ro.position.y=H-.007;u.l.position.set(p.x,p.y-.2,p.z);});}
+  let H=hit(p.x,p.y-.02,p.z,0,1,0,3)-.02;if(H<=0)H=.587;if(H<.22){p.y-=.22-H;H=.22;}u.st.scale.y=(H-.07)/.52;u.st.position.y=(H+.07)/2;u.ro.position.y=H-.007;u.l.position.set(p.x,p.y-.2,p.z);lumSwap(f,id,H);});}
 /* tira os pendentes de um cenário encaixado no navio, que já tem luminárias de teto próprias */
 function lampStrip(g){for(let i=LAMPS.length-1;i>=0;i--){let p=LAMPS[i];while(p&&p!==g)p=p.parent;if(p){LAMPS[i].parent.remove(LAMPS[i]);LAMPS.splice(i,1);}}}
 /* luminária das áreas de serviço: base de latão no teto, bulbo à vista com o filamento aceso, globo de vidro claro e grade de arame.
@@ -396,10 +396,10 @@ cabines:{n:'Cabines das três classes',c:[0,1,6],r:24,spawn:[1.6,0,0,PI/2],build
  const c1=part(G(),'cab1');box(2.1,.22,1.55,M(0x6e2f1c),-1.3,.27,-1.2,c1);cabBedding(c1,-2.33,-.27,.38,-1.2,1.5,0xe9e3d2,2);
  [[-2.36,1.3],[-.26,.95]].forEach(([x,hh])=>{[-1,1].forEach(sd=>{cyl(.025,.025,hh,mBrass,x,hh/2,-1.2+sd*.76,c1,null,10);sph(.04,mBrass,x,hh+.02,-1.2+sd*.76,c1);});
   [hh-.06,hh*.55].forEach(y=>cyl(.016,.016,1.52,mBrass,x,y,-1.2,c1,'z',8));for(let i=-3;i<=3;i++)cyl(.01,.01,hh*.45,mBrass,x,hh*.55+hh*.22,-1.2+i*.19,c1,null,6);});
- /* sofá, mesa, guarda-roupa, lavatório, aquecedor e cortinas: módulo 3l */g.add(c1);ceilLamp(.1,2.6,.1,g,.75,9);
+ /* sofá, mesa, guarda-roupa, lavatório, aquecedor e cortinas: módulo 3l */g.add(c1);ceilLamp(.1,2.6,.1,g,.75,9,'tulipa');
  /* 2ª classe */
  room(3,2.4,2.6,pineT,linoT,g,0,7);const c2=part(G(),'cab2');[.45,1.35].forEach(y=>{box(2,.12,.82,M(0x6e2f1c),-.45,y,6.15,c2);cabBedding(c2,-1.4,.5,y+.06,6.15,.76,0x7a2c2c,1);});[-1.42,.52].forEach(x=>box(.06,1.7,.82,M(0x6e2f1c),x,.85,6.15,c2));
- g.add(c2);ceilLamp(.15,2.4,7.2,g,.5,6);
+ g.add(c2);ceilLamp(.15,2.4,7.2,g,.5,6,'opala');
  /* 3ª classe - cabine de quatro leitos (havia cabines de 2, 4 e 6 leitos; esta é uma configuração entre várias).
     Dois beliches de ferro em “L”: um na antepara norte (ao longo do comprimento) e outro na antepara oeste, deixando livres a área
     junto às portas (leste, para a sala geral; sul, para o corredor da tripulação) e o centro da cabine. Disposição aproximada. */

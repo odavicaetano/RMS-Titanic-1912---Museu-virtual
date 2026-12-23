@@ -10,7 +10,29 @@ R.debug.checkShaderErrors=/debug=1/.test(location.search);
    tudo e a tela congelava. Aqui a cena desenha sempre 7 luzes: entram as acesas mais próximas e, se faltar, luzes apagadas completam.
    As demais ficam fora do quadro pela camada, sem mexer no estado delas. */
 const LUZ={all:[],pad:[]};
-{const PL=T.PointLight;T.PointLight=class extends PL{constructor(...a){super(...a);LUZ.all.push(this);}};}
+/* lâmpadas de filamento: toda luz clara e quente do navio passa pelo mesmo tom de 1912 (perto de 2700 K, já compensado pela vista acostumada ao ambiente) */
+{const PL=T.PointLight;T.PointLight=class extends PL{constructor(...a){super(...a);const c=this.color;if(c.r>.98&&c.g>.7&&c.b>.4){c.g+=(.73-c.g)*.85;c.b+=(.41-c.b)*.85;this.intensity*=1.7;this.decay*=1.55;}LUZ.all.push(this);}};}
+/* SALA: os limites do ambiente visitado entram em todos os materiais. Perto dos cantos (parede com piso, parede com forro, pé dos móveis) a luz indireta diminui,
+   sem nenhuma luz nem textura a mais; o brilho próprio dos forros e paredes claras segue o tom das lâmpadas. a: centro x,z e meia largura x,z; b: piso, forro, força da sombra, força do tom */
+const RMB={a:new Float32Array(4),b:new Float32Array(4)};
+{const L=T.ShaderLib,C=T.ShaderChunk;[L.standard,L.physical].forEach(s=>{if(s&&s.uniforms){s.uniforms.rmA={value:RMB.a};s.uniforms.rmB={value:RMB.b};}});
+ C.lights_physical_pars_fragment='uniform vec4 rmA,rmB;\n'+C.lights_physical_pars_fragment;
+ C.aomap_fragment+=`
+#ifdef STANDARD
+if(rmB.w>.001){vec3 rmP=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz,rmN=abs((vec4(normal,0.)*viewMatrix).xyz);
+ vec2 rmH=rmA.zw-abs(rmP.xz-rmA.xy);float rmF=rmP.y-rmB.x,rmT=rmB.y-rmP.y;
+ vec2 rmW=exp(-max(rmH,0.)/.5)*smoothstep(-1.4,-.5,rmH)*(1.-rmN.xz);
+ float rmV=(exp(-max(rmF,0.)/.34)*smoothstep(-.6,-.1,rmF)*.42+exp(-max(rmT,0.)/.4)*smoothstep(-.6,-.1,rmT)*.34)*(1.-rmN.y);
+ float rmO=1.-rmB.z*(1.-(1.-.44*rmW.x)*(1.-.44*rmW.y)*(1.-rmV));
+ reflectedLight.indirectDiffuse*=rmO;reflectedLight.indirectSpecular*=rmO;reflectedLight.directDiffuse*=mix(1.,rmO,.6);
+ float rmE=max(totalEmissiveRadiance.r,max(totalEmissiveRadiance.g,totalEmissiveRadiance.b));
+ totalEmissiveRadiance*=mix(vec3(1.),vec3(1.,.8,.56)*rmO,rmB.w*(1.-smoothstep(.12,.45,rmE)));}
+#endif
+`;}
+/* chamada ao entrar: limites tirados do piso caminhável; o forro, por um raio a partir do ponto de chegada */
+function rmSet(s){const q=s&&s.surf;if(!q||!q.length){RMB.b[2]=0;return;}let a=1e9,b=-1e9,c=1e9,d=-1e9,y0=1e9;for(let i=0;i<q.length;i++){const r=q[i];if(!r||r.length<4)continue;a=Math.min(a,r[0]);b=Math.max(b,r[1]);c=Math.min(c,r[2]);d=Math.max(d,r[3]);y0=Math.min(y0,typeof r[4]==='number'?r[4]:0);}
+ const O=s.O||{x:0,y:0,z:0},w=s.spawn||[0,0,0];let h=3;if(s.g){s.g.updateMatrixWorld(true);const rc=new T.Raycaster(new T.Vector3(O.x+w[0],O.y+(w[3]!==undefined&&w[1]?w[1]:y0)+1.6,O.z+w[2]),new T.Vector3(0,1,0),0,14);rc.camera=cam;const H=rc.intersectObject(s.g,true).find(e=>e.object.isMesh&&e.face&&e.distance>.35);h=H?H.point.y-O.y:3;}
+ RMB.a.set([O.x+(a+b)/2,O.z+(c+d)/2,(b-a)/2+.35,(d-c)/2+.35]);RMB.b[0]=O.y+y0;RMB.b[1]=O.y+h;RMB.b[2]=1;}
 /* pixel fora do alcance de uma luz pontual: a conta do brilho é pulada (o resultado seria zero; a imagem não muda) */
 {const C=T.ShaderChunk,k='lights_fragment_begin',s=C[k],i=s.indexOf('NUM_POINT_LIGHTS > 0'),j=s.indexOf('RE_Direct( directLight',i);if(i>0&&j>0)C[k]=s.slice(0,j)+'if(directLight.visible) '+s.slice(j);}
 const _lzP=new T.Vector3(),_lzL=[];

@@ -16,7 +16,7 @@ function floorOver(g,w,d,x,z,tex,r){const t=tex.clone();t.needsUpdate=true;t.rep
 function tableware(g,places,opt){opt=opt||{};const m4=new T.Matrix4(),n=places.length;
  const pl=new T.InstancedMesh(new T.LatheGeometry([[0,-.006],[.07,-.006],[.084,0],[.118,.012],[.122,.013],[.116,.007],[.075,-.008],[0,-.008]].map(q=>new T.Vector2(q[0],q[1])),24),new T.MeshStandardMaterial({color:0xfbfaf4,roughness:.25,side:DS}),n);
  const rim=opt.rim?new T.InstancedMesh(new T.TorusGeometry(.1,.0035,4,24),new T.MeshStandardMaterial({color:0xc9a24a,metalness:.8,roughness:.3}),n):null;
- const gl=opt.glass?new T.InstancedMesh(new T.LatheGeometry([[0,0],[.03,0],[.004,.01],[.004,.08],[.035,.1],[.04,.16],[0,.16]].map(q=>new T.Vector2(q[0],q[1])),10),new T.MeshStandardMaterial({color:0xdfeaf0,transparent:true,opacity:.45,roughness:.05}),n):null;
+ const gl=opt.glass?new T.InstancedMesh(new T.LatheGeometry([[0,.001],[.031,0],[.032,.0025],[.012,.006],[.0045,.014],[.0038,.045],[.006,.052],[.0038,.059],[.0045,.074],[.018,.084],[.031,.1],[.0365,.125],[.0345,.162],[.0328,.162],[.0345,.126],[.029,.102],[.016,.088],[0,.084]].map(q=>new T.Vector2(q[0],q[1])),20),new T.MeshStandardMaterial({color:0xe9f1f4,transparent:true,opacity:.34,roughness:.04,metalness:.1,side:DS,depthWrite:false}),n):null;
  const cup=opt.cup?new T.InstancedMesh(leiMug(opt.enam),new T.MeshStandardMaterial({vertexColors:true,roughness:.32,side:DS}),n):null;
  /* sombra de contato do prato e do copo */const dk=r=>new T.CircleGeometry(r,22),sh=new T.InstancedMesh(mqMerge([[dk(.132),0,0,.006,-PI/2],[dk(gl?.04:.05),-.112,.0004,.146,-PI/2]]),new T.MeshBasicMaterial({color:0x1a120a,transparent:true,opacity:.24,depthWrite:false}),n);sh.raycast=()=>{};
  const up=new T.Vector3(0,1,0),ang=p=>{const a=p[2]||0,b=p[3]||0,f=Math.abs(a)>.5?[a-b,a+b]:[0,b];return Math.atan2(f[0],f[1]);};
@@ -344,14 +344,9 @@ enrich('lounge',(g,s)=>{const br=M(0xb8924a,{metalness:.8,roughness:.35}),bulb=g
  const ch=G();ch.position.set(0,h,0);cyl(.012,.012,.5,br,0,-.25,0,ch);lathe([[.0,0],[.18,-.05],[.26,-.25],[.2,-.45],[.08,-.55],[0,-.6]],br,0,-.5,0,ch,16);
  for(let k=0;k<2;k++){const R=.55-k*.22,n=12-k*4,y=-.85+k*.2;const ring=new T.Mesh(new T.TorusGeometry(R,.015,6,40),br);ring.rotation.x=PI/2;ring.position.y=y;ch.add(ring);for(let i=0;i<n;i++){const a=i/n*PI*2;sph(.045,bulb,R*Math.cos(a),y+.06,R*Math.sin(a),ch);}}
  const pl=new T.PointLight(0xffe0b0,1,26,1.5);pl.position.y=-1.4;ch.add(pl);g.add(ch);
- const st=G();st.position.set(-8.72,1.35,0);st.rotation.y=PI/2;const bz=M(0x6f5a3a,{metalness:.7,roughness:.4});
- cyl(.09,.1,.06,M(0x3a2a1c),0,.03,0,st,null,12);lathe([[0,0],[.07,0],[.09,.18],[.06,.32],[.05,.4],[0,.42]],bz,0,.06,0,st,12);sph(.04,bz,0,.52,0,st);cyl(.012,.012,.22,bz,.06,.38,.02,st).rotation.z=-.6;g.add(st);});
+ cafDiana(g,-8.72,1.352,0,PI/2);});
 /* ---- sala de leitura e escrita (convés A, estilo georgiano, branca): tinteiros, mata-borrões e papel de carta nas escrivaninhas ---- */
 enrich('leitura',(g,s)=>{const d=9;[-4,-1.5,1.5,4].forEach(x=>{const z=d/2-.8;pc(g,bx(.5,.01,.35),km(0x2f4a3a),x,.795,z);pc(g,bx(.21,.003,.28),km(0xf4efe0),x+.12,.802,z+.02);cyl(.03,.035,.05,M(0x1a1a22,{roughness:.2}),x-.35,.815,z-.1,g,null,10);cyl(.004,.004,.14,M(0xd8c8a0),x-.32,.86,z-.08,g).rotation.z=.4;});});
-/* ---- Café Parisien (convés B): trepadeiras subindo pela treliça ---- */
-enrich('cafe',(g,s)=>{const w=13,d=5,h=2.9;const lv=new T.InstancedMesh(new T.SphereGeometry(.06,5,4),M(0x3f6e34,{roughness:.8}),360),m4=new T.Matrix4();let k=0;
- for(let x=-w/2+.6;x<w/2-.4&&k<360;x+=1.3){if(Math.abs(Math.abs(x)-3)<.8)continue;for(let i=0;i<30&&k<360;i++){const y=.3+i*.085,zz=-d/2+.05+Math.random()*.03;m4.makeTranslation(x+Math.sin(i*.9)*.18,y,zz);lv.setMatrixAt(k++,m4);}}
- lv.count=k;g.add(lv);});
 /* ---- cabines das três classes: coletes salva-vidas de cortiça guardados na cabine, vigias, cortinas dos beliches da 2ª classe,
    tapete e campainha do camareiro na 1ª. Posições aproximadas. ---- */
 enrich('cabines',g=>{const lb=(x,y,z,ry,n)=>{for(let i=0;i<n;i++){const a=G();a.position.set(x+Math.sin(ry)*i*.06,y+i*.07,z+Math.cos(ry)*i*.06);a.rotation.y=ry;pc(a,bx(.5,.06,.34),km(0xefe9d8),0,0,0);for(let j=-1;j<=1;j++)pc(a,bx(.012,.064,.34),km(0xb9b2a0),j*.16,0,0);g.add(a);}};
@@ -411,9 +406,9 @@ function pianoUp(g,x,z,ry){const a=G();a.position.set(x,0,z);a.rotation.y=ry||0;
  const bl=[1,3,6,8,10],ww=KW/52,wk=[],bk=[];let wi=0;for(let m=21;m<=108;m++){const isB=bl.includes(m%12);if(isB)bk.push([m,-KW/2+wi*ww]);else{wk.push([m,-KW/2+(wi+.5)*ww]);wi++;}}
  const wm=new T.InstancedMesh(new T.BoxGeometry(ww*.93,.022,.15),new T.MeshStandardMaterial({color:0xf4efe2,roughness:.28}),wk.length),bm=new T.InstancedMesh(new T.BoxGeometry(ww*.56,.024,.092),new T.MeshStandardMaterial({color:0x14110e,roughness:.22}),bk.length),m4=new T.Matrix4();
  wk.forEach((k,i)=>{m4.makeTranslation(k[1],KY,.235);wm.setMatrixAt(i,m4);});bk.forEach((k,i)=>{m4.makeTranslation(k[1],KY+.021,.19);bm.setMatrixAt(i,m4);});
- wm.userData.pkey=wk;bm.userData.pkey=bk;wm.userData.base=[KY,.235];bm.userData.base=[KY+.021,.19];a.add(wm,bm);part(a,'piano3');g.add(a);a.userData.keys=[wm,bm];wm.userData.pgrp=a;bm.userData.pgrp=a;return a;}
+ wm.userData.pkey=wk;bm.userData.pkey=bk;wm.userData.base=[KY,.235];bm.userData.base=[KY+.021,.19];a.add(wm,bm);part(a,'piano3');g.add(a);a.userData.keys=[wm,bm];wm.userData.pgrp=a;bm.userData.pgrp=a;tqTap(a,()=>pianoEnter(a));return a;}
 /* tecla tocada: afunda 8 mm e volta; o som é sintetizado na hora */
-function pianoHit(o,id,lk,silent){const L=o.userData.pkey;if(!L||id===undefined||!L[id])return false;if(!silent)pianoNote(L[id][0]);if(!lk&&!S.pianoLock){PNO.last=o.userData.pgrp;pianoUI('invite');}const ex=PNO.press.find(p=>p.o===o&&p.i===id);if(ex){ex.t=Math.min(ex.t,.02);}else PNO.press.push({o:o,i:id,t:0});if(!PNO.raf){PNO.lt=performance.now();PNO.raf=requestAnimationFrame(pianoAnim);}return true;}
+function pianoHit(o,id,lk,silent){const L=o.userData.pkey;if(!L||id===undefined||!L[id])return false;if(!lk&&!S.pianoLock){pianoEnter(o.userData.pgrp);return true;}if(!silent)pianoNote(L[id][0]);if(!lk&&!S.pianoLock){PNO.last=o.userData.pgrp;pianoUI('invite');}const ex=PNO.press.find(p=>p.o===o&&p.i===id);if(ex){ex.t=Math.min(ex.t,.02);}else PNO.press.push({o:o,i:id,t:0});if(!PNO.raf){PNO.lt=performance.now();PNO.raf=requestAnimationFrame(pianoAnim);}return true;}
 /* tecla: desce rápido (feltro), fica no fundo enquanto a nota soa e volta com um pequeno repique amortecido; tempo real (não depende do fps) */
 function pianoAnim(){const m4=new T.Matrix4(),now=performance.now(),dt=Math.min(.05,(now-(PNO.lt||now))/1000);PNO.lt=now;PNO.press=PNO.press.filter(p=>{p.t+=dt;const b=p.o.userData.base,x=p.o.userData.pkey[p.i][1],t=p.t;let d;
  if(t<.03){const k=t/.03;d=1-(1-k)*(1-k);}else if(t<.17)d=1;else{const r=t-.17;d=Math.exp(-r*26)*Math.cos(r*30);}

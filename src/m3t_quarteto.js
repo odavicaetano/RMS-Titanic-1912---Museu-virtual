@@ -98,7 +98,7 @@ function qtStop(){if(QT.state==='idle'&&!QT.show)return;QT.fr=null;qtCut(.38);QT
 function qtSeek(p){const on=QT.state==='play';if(on){QT.pos=qtNow();qtCut();QT.state='pause';}QT.pos=Math.max(0,Math.min(QTEND-.05,p));if(on)qtPlay();else{if(QT.state==='idle'&&QT.pos)QT.state='pause';qtUI();}}
 /* o toque num instrumento leva a câmera até o quarteto: enquadramento fechado, com os quatro instrumentos na tela */
 function qtOpen(){if(S.visit!=='aberto3'||S.strLock||!QT.g)return;sitOff(true);if(typeof waitArm==='function')waitArm();if(!S.fp){const s=SETS.aberto3;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;S.fp=true;applyLook();}
- QT.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT};QT.fr={};QT.show=true;QT.mini=false;trkUI();qtFrame(950);if(QT.state==='play')qtUI();else qtPlay();}
+ QT.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT};QT.fr={};QT.show=true;QT.mini=false;trkUI();qtFrame(950);qtUI();}
 function qtFrame(ms){const O=SETS.aberto3.O,a=Math.max(.3,cam.aspect),d=Math.min(3.65,Math.max(2.9,3.6/a)),f=QT.fr;f.p=V(O.x-1.36-(a<.8?.2:0),O.y,O.z+7.2-d);f.a=innerWidth+':'+innerHeight;f.t=performance.now()+ms+120;F.fovT=Math.max(38,Math.min(103,Math.atan(2.2/(d*a))*360/PI));strGlide({p:f.p,yaw:PI,pitch:-.2},ms);}
 /* andar com o menu aberto vale como "Sair e escutar" */
 function qtWalk(){const f=QT.fr;if(performance.now()<f.t)return;if(f.a!==innerWidth+':'+innerHeight){qtFrame(300);return;}if(Math.hypot(F.p.x-f.p.x,F.p.z-f.p.z)>.12)qtLeave(true,true);}
@@ -111,7 +111,7 @@ function qtUI(msg){const b=QT.ui,on=QT.show&&S.visit==='aberto3'&&!S.strLock,pl=
 /* o mesmo indicador compacto do piano e das cordas, agora também para o quarteto */
 const qtMini=()=>!!QT.mini&&QT.state!=='idle'&&MUS.state==='idle'&&!trkLocked();
 {const tu=trkUI,mp=MUS.prog;trkUI=()=>{tu();if(!qtMini())return;const e=MUS.el,p=MUS.pn,pl=QT.state!=='pause';e.classList.add('show');e.classList.toggle('playing',pl);e.classList.toggle('paused',!pl);p.querySelector('.mt').textContent='An Irish Party in Third Class';p.querySelector('.mi').textContent='Quarteto'+(QT.state==='pause'?' · pausado':QT.state==='load'?' · carregando':'');p.querySelector('[data-m="pp"]').innerHTML=pl?'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 4v16l12-8z"/></svg>';MUS.prog();};
- MUS.prog=()=>{if(!qtMini())return mp();const t=qtNow(),u=t/QTEND,p=MUS.pn;MUS.el.querySelector('.ring circle').style.strokeDashoffset=2*Math.PI*22.5*(1-u);p.querySelector('.bar i').style.width=(u*100).toFixed(1)+'%';p.querySelector('.t0').textContent=plTime(t);p.querySelector('.t1').textContent='-'+plTime(QTEND-t);};}
+ MUS.prog=()=>{if(!qtMini())return mp();const t=qtNow(),u=t/QTEND,p=MUS.pn;MUS.line(Math.min(1,u),Math.max(0,QTEND-t));p.querySelector('.bar i').style.width=(u*100).toFixed(1)+'%';p.querySelector('.t0').textContent=plTime(t);p.querySelector('.t1').textContent='-'+plTime(QTEND-t);};}
 function qtBack(){musOpen(false);if(S.visit==='aberto3')return qtOpen();fadeDo(()=>{visit('aberto3');setTimeout(qtOpen,80);});}
 function qtProg(){if(QT.mini)MUS.prog();if(QT.drag)return;const p=qtNow(),b=QT.ui;b.querySelector('input').value=Math.round(p/QTEND*1000);b.querySelector('.t').textContent=plTime(p)+' / '+plTime(QTEND);}
 
