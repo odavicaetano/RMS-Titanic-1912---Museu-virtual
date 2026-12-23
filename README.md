@@ -50,7 +50,7 @@ O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/
 - Funciona em HTTPS (GitHub Pages) ou em `localhost`; abrindo o arquivo direto (file://) o Service Worker não é registrado.
 - Cache-first: depois da primeira visita online, o museu abre sem internet. Ao publicar uma nova versão, altere `VERSION` no início de `sw.js`.
 
-## Referências históricas (revisão v127)
+## Referências históricas (revisão v128)
 Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e notas por peça em `CREDITOS.md`.
 
 | Assunto | Fonte | O que comprova | O que é interpretação |
@@ -63,3 +63,10 @@ Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e
 | Correios e porão postal | [depoimento de Wheat](https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat01.php) | caminho pela escada da quadra | móveis, grade, porta |
 | Portas do comando e dos oficiais | sem fonte que descreva folha ou maçaneta; o conjunto vem do modelo 3D do navio | posição e desenho são os do modelo original | tudo o que se vê na porta: venezianas, chapa de latão, trinco |
 | Portas da cozinha e portas duplas | [Wikipedia, 2ª e 3ª classes](https://en.wikipedia.org/wiki/Second-_and_third-class_facilities_on_the_Titanic); [Wikipedia, 1ª classe](https://en.wikipedia.org/wiki/First-class_facilities_of_the_Titanic) | porta dupla entre a escada de ré e o salão da 2ª classe | vaivém com vigia e chapa de latão, cores e medidas |
+| Quadra de squash | [Titanic Pages](https://www.titanicpages.com/squashcourt); [Squash and The Titanic](https://www.oocities.org/squashcourts/TITANIC.HTM); [Encyclopedia Titanica](https://encyclopedia-titanica.org/community/threads/the-squash-court.17588/page-2) | conveses G e F, galeria atrás dos jogadores, medida aproximada | linhas, tábua de falta, consoles, banco, luminárias, portas |
+| Relógios da sala de cartas | [The Electrician](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheElectrician.html); [Titanicology](https://www.titanicology.com/Titanica/Chronology03-28-2023.pdf); [Science Museum](https://collection.sciencemuseumgroup.org.uk/objects/co847) | dois relógios-mestres Magneta e 48 comandados | caixa, pêndulo, sons |
+| Turcos dos botes | [The Shipbuilder](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-08-WorkingArrangements.html); [TRMA](https://trmaarchive.com/db/db-01/db_06.html) | turco Welin acionado por manivela e parafuso | relação entre as rodas; braço parado |
+| Corredores dos oficiais | [Titanic Pages](https://www.titanicpages.com/officersquarters) | janelas nas cabines | corredores mantidos sem janelas |
+| Tapeçaria da recepção | nenhuma fotografia a bordo encontrada | havia uma tapeçaria de Aubusson | todo o desenho mostrado |
+| Ginásio | [We Love Cycling](https://www.welovecycling.com/wide/2016/08/31/cycling-popular-first-class-gyms-titanic-early-cruise-liners) | mostrador com dois ponteiros, 440 jardas | movimento por cliques |
+| Sala de fumar da 2ª classe | [RMG, Olympic](https://www.rmg.co.uk/collections/objects/rmgc-object-20502) | carvalho, couro verde, linóleo | cinzeiros de pé, castelo de cartas |

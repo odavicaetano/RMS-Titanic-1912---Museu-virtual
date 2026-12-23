@@ -39,10 +39,9 @@ const tqInGym=()=>S.walk==='ponte'&&F.p.x>17.9&&F.p.x<31&&F.p.z>2.7&&F.p.z<8.5&&
 
 /* ---- ginásio: os aparelhos estão em m3s_maquinas.js ---- */
 
-/* ---- quadra: a bola vai à parede da frente, quica no piso e volta ---- */
-function tqSquash(g,R,w,d){const bl=new T.Mesh(new T.SphereGeometry(.024,12,10),km(0x1c1a18)),B=V(w/2-.7,.024,-1.7);bl.position.copy(B);g.add(bl);const P=[[B,V(-w/2+.06,1.55,-.5),.62,1.1],[V(-w/2+.06,1.55,-.5),V(-.6,.024,.4),.5,.18],[V(-.6,.024,.4),V(1.6,.024,-.7),.52,.95],[V(1.6,.024,-.7),V(2.9,.024,-1.35),.38,.36],[V(2.9,.024,-1.35),B,.7,0]],T_=P.reduce((s,p)=>s+p[2],0);
- const go=()=>{if(!tqRun('bola',T_,t=>{let u=t;for(const p of P){if(u<=p[2]||p===P[P.length-1]){const k=Math.min(1,u/p[2]);bl.position.lerpVectors(p[0],p[1],k);bl.position.y+=4*p[3]*k*(1-k)*(p===P[0]?.35:1);break;}u-=p[2];}},()=>bl.position.copy(B)))return;tqSnd([['n',.05,1900,.22],['t',420,.05,'triangle',.1]]);let a=0;P.slice(0,4).forEach((p,i)=>{a+=p[2];tqSnd([['n',.045,i?900:1500,i?.12/i:.3,a],['t',i?230:340,.05,'triangle',i?.07/i:.13,a]]);});};
- tqTap(bl,go);tqSpot(g,B.x,.06,B.z,.3,.14,.3,go);[0,2].forEach((i,n)=>{const q=[R[i],R[i+1]],c=q[1],r=G();r.position.set(c[2],.09,c[4]);const m=new T.Mesh(fnMerge(q.map(p=>[p[0],p[1],p[2]-c[2],p[3]-.09,p[4]-c[4],p[5]||0,p[6]||0,p[7]||0])),fnMat());r.add(m);g.add(r);tqTap(r,()=>{tqRun('raq'+n,1.2,t=>{r.rotation.x=.16*tqSwing(t,13,3.4);},()=>r.rotation.set(0,0,0));go();});});}
+/* ---- quadra: a bola e as raquetes encostadas na parede começam o jogo (m3zi_squash.js) ---- */
+function tqSquash(g,R,w,d){const bl=new T.Mesh(new T.SphereGeometry(.024,12,10),km(0x1c1a18)),B=V(w/2-.7,.024,-1.7);bl.position.copy(B);g.add(bl);SQH.hide=[bl];const go=()=>sqhGo();
+ tqTap(bl,go);tqSpot(g,B.x,.08,B.z,.34,.18,.34,go);tqSpot(g,w/2-.1,.4,-2.3,.2,.8,.66,go);[0,2].forEach((i,n)=>{const q=[R[i],R[i+1]],c=q[1],r=G();r.position.set(c[2],.09,c[4]);const cd=[];/* cordas */for(let j=-5;j<=5;j++){const o=j*.0175,l=2*Math.sqrt(.0106-o*o);cd.push([fnB(.0014,l,.0014),0xe9e0c6,0,q[0][3]-.09,o],[fnB(.0014,.0014,l),0xe9e0c6,0,q[0][3]-.09+o,0]);}const m=new T.Mesh(fnMerge(q.map(p=>[p[0],p[1],p[2]-c[2],p[3]-.09,p[4]-c[4],p[5]||0,p[6]||0,p[7]||0]).concat(cd)),fnMat());r.add(m);g.add(r);tqTap(r,()=>{tqRun('raq'+n,1.2,t=>{r.rotation.x=.16*tqSwing(t,13,3.4);},()=>r.rotation.set(0,0,0));go();});if(!n)SQH.hide.push(r);});}
 
 /* ---- piscina: a única entrada na água é a escada de mármore ---- */
 const TQP={O:null,in:0,v:0,st:0};

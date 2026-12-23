@@ -15,6 +15,13 @@ const blueT=ctex(64,64,(c,w,h)=>{c.fillStyle='#2c4f7a';c.fillRect(0,0,w,h);c.fil
 /* 3ª classe: cor lisa (o detalhe vem da geometria, no módulo 3i) */
 const pine3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#e3dfd3';c.fillRect(0,0,w,h);}),oak3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#7d5630';c.fillRect(0,0,w,h);}),salm3T=ctex(8,8,(c,w,h)=>{c.fillStyle='#b9806c';c.fillRect(0,0,w,h);});
 const redFlT=ctex(32,32,(c,w,h)=>{c.fillStyle='#7c4638';c.fillRect(0,0,w,h);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,0,w,1);});
+/* hora do museu nos vidros e nas cúpulas: cada material registrado aqui acompanha S.nf (0 dia, 1 noite), esteja a sala carregada ou não */
+const LZW=[];let _lzN=-1;const _lzC=new T.Color();
+function lzMat(m,d,n){m.userData.lz={d,n};LZW.push(m);_lzSet(m,Math.max(0,_lzN));/* cópia deste material (peças do navio) também segue a hora */m.clone=()=>lzMat(Object.getPrototypeOf(m).clone.call(m),d,n);return m;}
+function _lzSet(m,k){const L=m.userData.lz;m.color.setHex(L.d[0]).lerp(_lzC.setHex(L.n[0]),k);m.emissive.setHex(L.d[1]).lerp(_lzC.setHex(L.n[1]),k);m.emissiveIntensity=L.d[2]+(L.n[2]-L.d[2])*k;}
+function lzStep(nf){if(typeof _seaV!=='undefined'&&_seaV)_seaV.userData.tick(nf);if(Math.abs(nf-_lzN)<.002&&nf!==0&&nf!==1||nf===_lzN)return;_lzN=nf;LZW.forEach(m=>_lzSet(m,nf));}
+/* vitral de chumbo: de dia deixa passar claridade; de noite o vidro fica escuro e só devolve um pouco da luz da sala */
+let _leadM=null;const leadMat=()=>_leadM||(_leadM=lzMat(new T.MeshStandardMaterial({map:leadT,emissiveMap:leadT,roughness:.35}),[0xffffff,0xfff0c0,.66],[0x3a4458,0x2a3a5c,.16]));
 const leadT=ctex(64,96,(c,w,h)=>{c.fillStyle='#f2e6b8';c.fillRect(0,0,w,h);c.strokeStyle='#3a3a3a';for(let i=-96;i<160;i+=12){c.beginPath();c.moveTo(i,0);c.lineTo(i+96,96);c.stroke();c.beginPath();c.moveTo(i+96,0);c.lineTo(i,96);c.stroke();}c.lineWidth=4;c.strokeRect(0,0,w,h);});
 const grilleT=ctex(64,96,(c,w,h)=>{c.fillStyle='#2a1c10';c.fillRect(0,0,w,h);c.strokeStyle='#caa25a';for(let x=4;x<w;x+=8){c.beginPath();c.moveTo(x,6);c.lineTo(x,h-6);c.stroke();}c.lineWidth=3;c.strokeRect(2,2,w-4,h-4);});
 const clockT=ctex(256,128,(c,w,h)=>{c.fillStyle='#7a4c24';c.fillRect(0,0,w,h);c.strokeStyle='#3d2410';c.lineWidth=5;c.strokeRect(4,4,w-8,h-8);c.fillStyle='#5a3618';[[60,70],[196,70]].forEach(p=>{c.beginPath();c.ellipse(p[0],p[1],22,42,0,0,7);c.fill();c.beginPath();c.arc(p[0],22,11,0,7);c.fill();});c.fillStyle='#caa25a';c.beginPath();c.arc(128,58,30,0,7);c.fill();c.fillStyle='#f6f1e0';c.beginPath();c.arc(128,58,25,0,7);c.fill();c.strokeStyle='#111';c.lineWidth=2;c.beginPath();c.moveTo(128,58);c.lineTo(128,39);c.moveTo(128,58);c.lineTo(141,63);c.stroke();});
@@ -210,7 +217,7 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
  const f=new T.Mesh(new T.ShapeGeometry(fs_),mT(tileW,1,1));f.material.color=new T.Color(0x958b79);f.material.roughness=.85;f.rotation.x=-PI/2;g.add(f);
  wall(18,6.3,mT(oakH,12,3),8,3.15,0,-PI/2,g);wall(18,6.3,mT(oakH,12,3),-8,3.15,0,PI/2,g);wall(16,6.3,mT(oakH,10,3),0,3.15,9,PI,g);wall(16,6.3,mT(oakH,10,3),0,3.15,-9,0,g);
  const cs=new T.Shape();cs.moveTo(-8,-9);cs.lineTo(8,-9);cs.lineTo(8,9);cs.lineTo(-8,9);cs.lineTo(-8,-9);const hp=new T.Path();hp.absarc(-1,0,4,0,PI*2,true);cs.holes.push(hp);const ce=new T.Mesh(new T.ShapeGeometry(cs,32),M(0xbfae8c,{side:T.BackSide}));ce.rotation.x=-PI/2;ce.position.y=6.3;g.add(ce);
- const dm=part(new T.Mesh(new T.SphereGeometry(4,32,12,0,PI*2,0,PI/2),new T.MeshStandardMaterial({map:tx(domeT,2,1),side:DS,emissive:0xfff0c8,emissiveMap:tx(domeT,2,1),emissiveIntensity:.45})),'cupula');dm.scale.y=.55;dm.position.set(-1,6.3,0);g.add(dm);
+ const dm=part(new T.Mesh(new T.SphereGeometry(4,32,12,0,PI*2,0,PI/2),lzMat(new T.MeshStandardMaterial({map:tx(domeT,2,1),side:DS,emissiveMap:tx(domeT,2,1)}),[0xffffff,0xfff0c8,.45],[0xb8a88c,0xffb868,.24])),'cupula');dm.scale.y=.55;dm.position.set(-1,6.3,0);g.add(dm);
 
  for(let i=0;i<9;i++){const h=(i+1)*.178;
   if(i<4){/* degrau curvo: perfil em planta extrudado para cima, com bisel arredondando o focinho */const hw=ST_HW[i],x0=1-i*.5,xb=x0-.5-.02,sh=new T.Shape(),N=28;sh.moveTo(xb,-hw);for(let k=0;k<=N;k++){const th=-PI/2+PI*k/N;sh.lineTo(x0-ST_C+(ST_BOW[i]+ST_C)*Math.cos(th),hw*Math.sin(th));}sh.lineTo(xb,hw);sh.lineTo(xb,-hw);
@@ -227,7 +234,7 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
   cg.traverse(o=>{if(o.isMesh)part(o,'relogio');});g.add(cg);}
 
  const NW=[[1,0,2.5],[1,0,-2.5],[1.25,0,0]];
- balustrade([[1.25,0,0,-3.5,1.6,0],[1,0,2.5,-3.5,1.6,2.5],[1,0,-2.5,-3.5,1.6,-2.5],[-3.5,1.6,2.72,1,3.2,2.72],[-3.5,1.6,-2.72,1,3.2,-2.72],[-5.5,3.2,4.6,1,3.2,4.6],[-5.5,3.2,-4.6,1,3.2,-4.6],[4.5,3.2,-2.6,4.5,3.2,2.6],[1,3.2,2.6,4.5,3.2,2.6],[1,3.2,-2.6,4.5,3.2,-2.6],/* lado de fora dos lances de cima e do patamar, sobre a viga lateral */[-3.5,1.6,4.46,1,3.2,4.46],[-3.5,1.6,-4.46,1,3.2,-4.46],[-5.42,1.6,4.46,-3.5,1.6,4.46],[-5.42,1.6,-4.46,-3.5,1.6,-4.46]],g,oakS,NW.concat([[1,3.2,4.46],[1,3.2,-4.46],[-5.42,1.6,4.46],[-5.42,1.6,-4.46]]));
+ balustrade([[1.25,0,0,-3.5,1.6,0],[1,0,2.5,-3.5,1.6,2.5],[1,0,-2.5,-3.5,1.6,-2.5],[-3.5,1.6,2.72,1,3.2,2.72],[-3.5,1.6,-2.72,1,3.2,-2.72],[-5.5,3.2,4.6,1,3.2,4.6],[-5.5,3.2,-4.6,1,3.2,-4.6],/* mesmo eixo do lance de cima: um pilar só em cada canto */[4.5,3.2,-2.72,4.5,3.2,2.72],[1,3.2,2.72,4.5,3.2,2.72],[1,3.2,-2.72,4.5,3.2,-2.72],/* lado de fora dos lances de cima e do patamar, sobre a viga lateral */[-3.5,1.6,4.46,1,3.2,4.46],[-3.5,1.6,-4.46,1,3.2,-4.46],[-5.42,1.6,4.46,-3.5,1.6,4.46],[-5.42,1.6,-4.46,-3.5,1.6,-4.46]],g,oakS,NW.concat([[1,3.2,4.46],[1,3.2,-4.46],[-5.42,1.6,4.46],[-5.42,1.6,-4.46]]));
  /* pilar quadrado de carvalho com almofadas entalhadas (escuras) e friso dourado, como na foto do Olympic: base, fuste, capitel e tampo */
  if(SETS.escadaria&&SETS.escadaria.surf){const sf=SETS.escadaria.surf,bl=sf.blk=sf.blk||[];if(!bl.some(b=>b[0]===-3.55))bl.push([-3.55,1.5,-.12,.12]);}
  const oakD=M(0x3a2414,{roughness:.6}),gild=new T.MeshStandardMaterial({color:0xb8913c,metalness:.8,roughness:.35});
@@ -410,10 +417,10 @@ jantar:{n:'Salões de jantar das três classes',c:[0,1.2,12],r:38,spawn:[5.5,0,0
  const tabs=(list,w,d,col)=>fnTables(list,g,w,d,col);
  /* 1ª: jacobino branco, mesas pequenas, cadeiras de couro verde, vitrais */
  room(14,3.1,10,whiteT,blueT,g,0,0);part(g.children[g.children.length-5],'jan1');const t1=[],c1=[];for(let x=-5;x<=5;x+=2.5)for(let z=-3.4;z<=3.4;z+=2.27){t1.push([x,z]);c1.push([x-.72,z,0,PI/2],[x+.72,z,0,-PI/2],[x,z-.72,-1],[x,z+.72,1]);}tabs(t1,1.05,1.05,0xfaf8f2);chairs(c1,g,0x2f5a3a);
- [-4.5,-1.5,1.5,4.5].forEach(x=>[-4.96,4.96].forEach(z=>{const w=new T.Mesh(new T.PlaneGeometry(1.3,1.8),new T.MeshStandardMaterial({map:leadT,emissive:0xfff0c0,emissiveMap:leadT,emissiveIntensity:.7}));w.position.set(x,1.7,z);w.rotation.y=z>0?PI:0;g.add(w);}));
+ [-4.5,-1.5,1.5,4.5].forEach(x=>[-4.96,4.96].forEach(z=>{const w=new T.Mesh(new T.PlaneGeometry(1.3,1.8),leadMat());w.position.set(x,1.7,z);w.rotation.y=z>0?PI:0;g.add(w);}));
  [[-3.7,-1.1],[-3.7,1.1],[3.7,-1.1],[3.7,1.1],[0,-1.1],[0,1.1]].forEach(p=>lathe([[.16,0],[.16,.3],[.1,.4],[.1,2.8],[.17,2.95],[.17,3.1]],mWhite,p[0],0,p[1],g,12));lamp(0,2.8,0,g,1,22);lamp(-5,2.8,0,g,.5,12);lamp(5,2.8,0,g,.5,12);
  /* 2ª: painéis de carvalho, mesas longas, cadeiras giratórias fixas */
- room(12,2.8,8,oakT,linoT,g,0,13);const t2=[],c2=[];[-2.4,0,2.4].forEach(z=>{t2.push([0,13+z]);for(let x=-4;x<=4;x+=.8){c2.push([x,13+z-.65,-1],[x,13+z+.65,1]);}});tabs(t2,9,.8,0xfaf8f2);chairs(c2,g,0x8a2a2a);/* encostado à parede, ao lado da porta da escadaria de ré, sem fechar a passagem */box(.6,1.2,1.5,M(0x4a2c12),-5.64,.6,10.4,g);lamp(0,2.5,13,g,.9,18);
+ room(12,2.8,8,oakT,linoT,g,0,13);const t2=[],c2=[];[-2.4,0,2.4].forEach(z=>{t2.push([0,13+z]);for(let x=-4;x<=4;x+=.8){c2.push([x,13+z-.65,-1],[x,13+z+.65,1]);}});tabs(t2,9,.8,0xfaf8f2);chairs(c2,g,0x8a2a2a);/* encostado à parede, ao lado da porta da escadaria de ré, sem fechar a passagem */pnoPut(g,-5.66,10.4,PI/2);lamp(0,2.5,13,g,.9,18);
  /* 3ª: esmalte branco, mesas longas, cadeiras de madeira */
  room(12,2.5,8,pine3T,redFlT,g,0,24);const t3=[],c3=[];[-2.5,0,2.5].forEach(z=>{t3.push([0,24+z]);for(let x=-4.4;x<=4.4;x+=.62){c3.push([x,24+z-.55,-1],[x,24+z+.55,1]);}});tabs(t3,9.6,.7,0xcfae7c);chairs(c3,g,0x9a7447);
  [-3.6,0,3.6].forEach(x=>lampCage(x,2.327,24,g,.75,11));},

@@ -132,15 +132,18 @@ function rcParallaxView(){
  catch(err){p.visible=false;console.warn('Parallax da recepção indisponível',err);}
  finally{R.setRenderTarget(prev);R.autoClear=auto;R.shadowMap.autoUpdate=shadow;}
 }
-/* tapeçaria (os temas exatos não estão documentados com segurança: paisagem pastoril genérica, no estilo das tapeçarias francesas da época) */
-function rcTapestry(){return ctex(512,360,(c,W,H)=>{c.fillStyle='#6a4a2a';c.fillRect(0,0,W,H);c.fillStyle='#b99a62';c.fillRect(14,14,W-28,H-28);
- const sk=c.createLinearGradient(0,24,0,H*.55);sk.addColorStop(0,'#c9c4a4');sk.addColorStop(1,'#e2d5ae');c.fillStyle=sk;c.fillRect(28,28,W-56,H*.5);
- c.fillStyle='#8c8a5a';c.beginPath();c.moveTo(28,H*.5);for(let x=28;x<=W-28;x+=16)c.lineTo(x,H*.42+Math.sin(x*.025)*14);c.lineTo(W-28,H-28);c.lineTo(28,H-28);c.fill();
- c.fillStyle='#6f7448';c.fillRect(28,H*.62,W-56,H*.38-28);
- [[90,.42,46],[150,.38,58],[400,.4,52],[450,.44,40]].forEach(([x,y,r])=>{c.fillStyle='#4f3a22';c.fillRect(x-5,H*y,10,H*.28);c.fillStyle='#4d5a32';c.beginPath();c.arc(x,H*y,r,0,PI*2);c.fill();c.fillStyle='#5f6c3c';c.beginPath();c.arc(x-r*.3,H*y-r*.3,r*.6,0,PI*2);c.fill();});
- [[230,'#7a3a2e'],[290,'#3e4f6a']].forEach(([x,col])=>{c.fillStyle=col;c.beginPath();c.moveTo(x-16,H*.82);c.lineTo(x+16,H*.82);c.lineTo(x+8,H*.6);c.lineTo(x-8,H*.6);c.fill();c.fillStyle='#d8b894';c.beginPath();c.arc(x,H*.56,8,0,PI*2);c.fill();});
- for(let i=0;i<5;i++){c.fillStyle='#e8e0cc';c.beginPath();c.ellipse(320+i*22,H*.84+(i%2)*6,10,6,0,0,PI*2);c.fill();}
- c.strokeStyle='#7a5a32';c.lineWidth=3;for(let i=0;i<2;i++)c.strokeRect(20+i*6,20+i*6,W-40-i*12,H-40-i*12);});}
+/* tapeçaria: um painel de Aubusson na parede da recepção é citado em descrições do salão, mas não há foto dele a bordo. O desenho é estilizado e novo:
+   verdura com árvores, clareira e dois cervos, barra de folhagem e a trama visível do tecido, em cores baixas de lã */
+function rcTapestry(){return ctex(1024,836,(c,W,H)=>{let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,leaf=(x,y,s,a,k)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=k;c.beginPath();c.moveTo(-s,0);c.quadraticCurveTo(0,-s*.55,s,0);c.quadraticCurveTo(0,s*.55,-s,0);c.fill();c.restore();},pick_=q=>q[r()*q.length|0];
+ c.fillStyle='#4a3620';c.fillRect(0,0,W,H);const B=92,sk=c.createLinearGradient(0,B,0,H*.6);sk.addColorStop(0,'#b9b190');sk.addColorStop(1,'#cbbf98');c.fillStyle=sk;c.fillRect(B,B,W-2*B,H-2*B);c.save();c.beginPath();c.rect(B,B,W-2*B,H-2*B);c.clip();
+ [['#9aa184',.44,16],['#848c66',.5,22],['#6f774c',.58,20]].forEach(([k,y,a],j)=>{c.fillStyle=k;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=12)c.lineTo(x,H*y+Math.sin(x*.008+j*2)*a+Math.sin(x*.031+j)*a*.3);c.lineTo(W,H);c.fill();});
+ for(let i=0;i<900;i++){const y=H*(.6+r()*.3);leaf(r()*W,y,5+r()*7,r()*3,pick_(['#5d6640','#7d8353','#8a8658','#4f5a3a']));}
+ [[215,.68,1.15],[330,.6,.7],[820,.7,1.25],[700,.58,.62],[560,.55,.45]].forEach(([x,y,s])=>{c.strokeStyle='#4b3a26';c.lineWidth=20*s;c.lineCap='round';c.beginPath();c.moveTo(x,H*y+30*s);c.quadraticCurveTo(x+14*s,H*y-90*s,x-6*s,H*y-190*s);c.stroke();c.lineWidth=8*s;[[-1,-110],[1,-140]].forEach(q=>{c.beginPath();c.moveTo(x+4*s,H*y+q[1]*s+30*s);c.quadraticCurveTo(x+q[0]*40*s,H*y+q[1]*s,x+q[0]*66*s,H*y+(q[1]-46)*s);c.stroke();});
+  for(let i=0;i<520;i++){const a=r()*6.28,d=Math.sqrt(r())*122*s,px=x+Math.cos(a)*d*1.05,py=H*y-215*s+Math.sin(a)*d*.8;leaf(px,py,(7+r()*8)*s,r()*3.1,pick_(['#3f4a30','#4f5c38','#66703f','#828250','#39452f']));}});
+ /* dois cervos na clareira */[[470,.735,1,'#8b6a44'],[590,.755,-.85,'#77593a']].forEach(([x,y,s,k])=>{c.save();c.translate(x,H*y);c.scale(s,Math.abs(s));c.fillStyle=c.strokeStyle=k;c.beginPath();c.ellipse(0,0,44,20,0,0,7);c.fill();c.beginPath();c.moveTo(30,-8);c.lineTo(58,-52);c.lineTo(70,-46);c.lineTo(46,8);c.fill();c.beginPath();c.ellipse(72,-54,17,8,.25,0,7);c.fill();c.lineWidth=5;[[-34,10,-38,56],[-22,12,-18,56],[24,12,20,56],[34,8,40,54]].forEach(q=>{c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[2],q[3]);c.stroke();});if(s>0){c.strokeStyle='#5b452c';c.lineWidth=3;[-1,1].forEach(q=>{c.beginPath();c.moveTo(64,-60);c.quadraticCurveTo(62+q*18,-84,58+q*10,-104);c.moveTo(64+q*8,-78);c.lineTo(66+q*20,-92);c.stroke();});}c.restore();});c.restore();
+ /* barra: fundo escuro, festão de folhas e flores */c.strokeStyle='#a98a52';c.lineWidth=5;c.strokeRect(B,B,W-2*B,H-2*B);c.strokeRect(22,22,W-44,H-44);const bd=(x,y)=>{for(let i=0;i<7;i++)leaf(x+(r()-.5)*44,y+(r()-.5)*44,8+r()*7,r()*3.1,pick_(['#66703f','#828250','#8d7a48','#525c38']));if(r()>.55){const k=pick_(['#8c4a3a','#a98a52','#5c6a7c','#b7a06c']);for(let i=0;i<5;i++){c.fillStyle=k;c.beginPath();c.arc(x+Math.cos(i*1.257)*8,y+Math.sin(i*1.257)*8,6.5,0,7);c.fill();}c.fillStyle='#d2bf86';c.beginPath();c.arc(x,y,4.5,0,7);c.fill();}};
+ for(let x=57;x<W-40;x+=36){bd(x,57);bd(x,H-57);}for(let y=93;y<H-80;y+=36){bd(57,y);bd(W-57,y);}
+ /* trama da lã */for(let y=0;y<H;y+=3){c.fillStyle=y%6?'rgba(30,20,10,.1)':'rgba(255,240,205,.07)';c.fillRect(0,y,W,1.3);}for(let x=0;x<W;x+=5){c.fillStyle='rgba(30,20,10,.055)';c.fillRect(x,0,1.4,H);}for(let i=0;i<2600;i++){c.fillStyle=i%2?'rgba(40,28,14,.1)':'rgba(240,224,186,.09)';c.fillRect(r()*W,r()*H,8+r()*22,1.6);}c.fillStyle='rgba(120,96,58,.14)';c.fillRect(0,0,W,H);});}
 /* candelabro de bronze dourado com 21 lâmpadas, sobre pedestal no pé da escadaria (desenho aproximado) */
 function rcCandelabra(g,x,z){const a=G();a.position.set(x,0,z);g.add(a);const gold=M(0xc9a24a,{metalness:.8,roughness:.3}),bulb=new T.MeshStandardMaterial({color:0xfff6dc,emissive:0xffe0a8,emissiveIntensity:1.1});
  lathe([[.24,0],[.24,.08],[.18,.12],[.15,.2],[.15,.82],[.2,.88],[.22,.95],[0,.95]],km(0x6e4220),0,0,0,a,16);
@@ -222,11 +225,8 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-4.9,-3.55],[-4.9,3.55],[2.6,-2.3],[2.6,2.3]].forEach(p=>colm(g,p[0],p[1],h,0xeeeae0));
  /* candelabro de 21 lâmpadas no pé da escadaria */
  rcCandelabra(g,R.foot+.15,-R.cw-.35);
- /* tapeçaria em frente à escada: painel de Aubusson adaptado da série "Chasses de Guise" (as Caçadas de Maximiliano, cartões de Bernard van Orley, c. 1530).
-    Qual mês da série foi adaptado não está documentado; mostramos a foto do painel de setembro (Louvre, OA 7320, domínio público) como representativo.
-    Enquanto a foto carrega (ou se falhar) fica a tapeçaria desenhada. */
- {const tm=new T.MeshStandardMaterial({map:rcTapestry(),roughness:.95}),t=new T.Mesh(new T.PlaneGeometry(2.3,1.875),tm);t.position.set(w/2-.095,1.75,-1.9);t.rotation.y=-PI/2;g.add(t);
-  new T.TextureLoader().load('assets/images/art/chasses-maximilien-setembro.jpg',tx=>{tx.encoding=T.sRGBEncoding;tx.anisotropy=4;tm.map=tx;tm.needsUpdate=true;});
+ /* tapeçaria em frente à escada (desenho estilizado, sem fotografia) */
+ {const tm=new T.MeshStandardMaterial({map:rcTapestry(),roughness:1}),t=new T.Mesh(new T.PlaneGeometry(2.3,1.875),tm);t.position.set(w/2-.095,1.75,-1.9);t.rotation.y=-PI/2;g.add(t);
   pc(g,bx(.05,1.98,2.42),km(0x5a3a1c),w/2-.06,1.75,-1.9);
   pc(g,bx(.05,.06,2.5),km(0xc9a24a),w/2-.05,2.72,-1.9);}
  /* sem placas explicativas no cenário (curadoria v73): a transição e o que não foi reconstruído ficam na ficha e nos créditos */

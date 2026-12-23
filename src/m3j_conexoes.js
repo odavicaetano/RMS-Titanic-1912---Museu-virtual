@@ -16,7 +16,7 @@ SETS.escada2={n:'Escadaria da 2ª classe (convés E ao convés dos Botes)',ph:'T
   stTulip(g,[[-1.7,y+H-.13,1.35],[1.7,y+H-.13,1.35]]);
   /* rodapé, friso e cornija em volta do patamar, abertos nas portas; o mesmo acabamento da escadaria principal, sem os dourados */
   {const T1=(x0,z0,x1,z1,n)=>{crTrimLine(TL,x0,z0,x1,z1,y,H-.12,n,OD);TL.push([fnB(Math.hypot(x1-x0,z1-z0),.05,.045),OK,(x0+x1)/2+n[0]*.022,y+.98,(z0+z1)/2+n[1]*.022,0,Math.atan2(n[0],n[1]),0]);};
-   if(k<4){T1(hx,.05,hx,.75,[-1,0]);T1(hx,1.95,hx,zf,[-1,0]);}else T1(hx,.05,hx,zf,[-1,0]);T1(-hx,.05,-hx,.54,[1,0]);T1(-hx,1.76,-hx,zf,[1,0]);if(k===N-1){T1(-hx,zf,-.6,zf,[0,-1]);T1(.6,zf,hx,zf,[0,-1]);}else T1(-hx,zf,hx,zf,[0,-1]);[-1,1].forEach(s=>T1(s*(w+.1),0,s*hx,0,[0,1]));}
+   if(k<4){T1(hx,.05,hx,.75,[-1,0]);T1(hx,1.95,hx,zf,[-1,0]);}else T1(hx,.05,hx,zf,[-1,0]);T1(-hx,.05,-hx,.54,[1,0]);T1(-hx,1.76,-hx,zf,[1,0]);if(k===N-1){T1(-hx,zf,-.6,zf,[0,-1]);T1(.6,zf,hx,zf,[0,-1]);}else T1(-hx,zf,hx,zf,[0,-1]);[-1,1].forEach(s=>T1(s*(w+.1),0,s*hx,0,[0,1]));/* a cornija corre inteira junto ao forro, por cima do elevador e das portas; só rodapé e friso param nos vãos */{const C=(l,x,z,r)=>TL.push([fnB(l,.09,.04),OD,x,y+H-.17,z,0,r,0]);C(1.24,-hx+.02,1.15,PI/2);if(k<4)C(1.22,hx-.02,1.35,PI/2);if(k===N-1)C(1.22,0,zf-.02,0);}}
   if(k===N-1)continue;
   /* dois lances de dez degraus e o patamar do meio */
   const n=10,rs=H/2/n,rn=-zm/n;for(let i=0;i<n;i++){const z1=-(i+.5)*rn,y1=y+rs*(i+1),z2=zm+(i+.5)*rn,y2=y+H/2+rs*(i+1);
