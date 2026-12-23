@@ -10549,7 +10549,7 @@ function ptStep(dt){if(!PTG.g)return;if(PTG.bp!==!!S.bp){/* no Blueprint, as mes
   if(near&&keys.w&&Math.abs(dx)<1.3&&Math.sin(F.yaw)*dx>.0&&Math.abs(Math.sin(F.yaw))>.6){const m=Math.abs(q.z1-q.z0)/2-.22;if(Math.abs(dz)>m&&Math.abs(dz)<4){const z=F.p.z-Math.sign(dz)*2.4*dt,y=navMove(F.p.x,F.p.z,F.p.y,F.p.x,z);if(y!==null)F.p.z=z;}}});}
 /* ================= ANDAR AQUI, IR ATÉ LÁ E ENQUADRAR =================
    Andar aqui: toque num piso externo do navio. Só valem pisos que a malha de navegação alcança a partir dos conveses conhecidos; paredes, chaminés, tetos
-   sem acesso, mar e obstáculos ficam de fora. Por fora, o visitante aparece no ponto escolhido; já a pé, caminha até ele pelo caminho livre.
+   sem acesso, mar e obstáculos ficam de fora. Só existe na vista de fora: o visitante aparece no ponto escolhido. Em primeira pessoa não há bonequinho nem menu.
    Enquadrar: mostra no navio, por fora, onde a peça ou o ambiente fica. Nunca entra nele. */
 const ADR={reach:null,go:null,mk:null,el:null,cur:null,ring:null,hp:null,ht:0,hx:0,hy:0,box:null};
 /* camadas da malha alcançáveis a pé pelos conveses externos */
@@ -10558,7 +10558,8 @@ function adrReach(){const d=NAV.d;if(ADR.reach||!d)return ADR.reach;const r=new 
 /* ponto do navio → lugar livre para ficar em pé ali (ou bem ao lado), ou null */
 function adrSpot(lp){const d=NAV.d,r=adrReach();if(!r)return null;const c0=navCell(lp.x,lp.z),n0=navLayer(c0,lp.y,.26);if(n0<0||!r[n0])return null;let b=null,bd=9;
  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const c=c0+i*d.nz+j;if(c<0||c>=d.nx*d.nz)continue;const n=navLayer(c,lp.y,.45);if(n<0||!r[n]||d.e[n]!==15||!navOpen(c,d.y[n]/100))continue;const x=d.x0+(Math.floor(c/d.nz)+.5)*d.h,z=d.z0+(c%d.nz+.5)*d.h,q=Math.hypot(x-lp.x,z-lp.z);if(q<bd){bd=q;b=[x,d.y[n]/100,z];}}return b;}
-const adrOut=()=>S.mode==='navio'&&!S.bp&&S.ex<.04&&!S.visit&&!S.gavea&&!S.lad&&!S.pianoLock&&!S.strLock&&S.tab!=='sink'&&S.tab!=='flood'&&!S.zen&&(!S.walk||S.walk==='ponte');
+/* só com a câmera de longe: em primeira pessoa o visitante já anda, e o cursor e o toque ficam normais */
+const adrOut=()=>!S.fp&&S.mode==='navio'&&!S.bp&&S.ex<.04&&!S.visit&&!S.gavea&&!S.lad&&!S.pianoLock&&!S.strLock&&S.tab!=='sink'&&S.tab!=='flood'&&!S.zen&&(!S.walk||S.walk==='ponte');
 function adrAt(x,y){if(!adrOut()||!NAV.d)return null;const h=zoomHit(x,y);if(!h)return null;const lp=root.worldToLocal(h.clone()),p=adrSpot(lp);return p?{lp,p}:null;}
 
 /* ---- menu junto ao ponto tocado ---- */
