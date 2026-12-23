@@ -24,14 +24,14 @@ function p3Corr(id,name,ph,o){const {L:len,w,h}=o,a=len/2,s=SETS[id]={n:name,ph,
 /* mala de viagem e baú, simples e leves */
 /* a luz de preenchimento acompanha a cor da peça: o preto continua preto e a madeira escura não fica acinzentada */
 let _p3M=null;function p3Mat(){if(_p3M)return _p3M;_p3M=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0x474440,side:DS});_p3M.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor;');};return _p3M;}
-function p3Bag(L,x,z,ry,w,h,d,c,y){const m=(px,py,pz,W,H,D,k)=>{const q=Math.cos(ry),r=Math.sin(ry);L.push([fnB(W,H,D),k,x+px*q+pz*r,(y||0)+py,z-px*r+pz*q,0,ry,0]);},e=fnDark(c,.6),b=0xb08d4a;m(0,h/2,0,w,h,d,c);m(0,h*.68,0,w+.012,.014,d+.012,e);[-.3,.3].forEach(k=>m(k*w,h/2,0,.045,h+.014,d+.014,e));m(0,h*.68,d/2+.01,.06,.05,.012,b);[-1,1].forEach(k=>m(k*(w/2+.012),h*.5,0,.02,.03,d*.3,e));m(0,h+.02,0,w*.22,.018,.03,e);}
+function p3Bag(L,x,z,ry,w,h,d,c,y){npAt(L,npBag(w,h,d,c),x,y||0,z,ry);}
 DLBL.volta='Corredor';
 p3Corr('corr2','Corredor da 2ª classe (convés E, boreste)','Titanic second class corridor stateroom',{L:18,w:1.9,h:2.4,tx:whiteT,fl:carpetB,doors:[[-6,-1],[-2,-1],[2,-1],[6,-1],[-4,1],[0,1],[4,1]],
  ends:{E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'travE',{w:1.3,h:2.1,fl:linoT}),W:(g,s,x)=>addDoor(g,s,x,0,0,1,0,'escAr2')}});
 p3Corr('corr3','Corredor da 3ª classe (convés E, ré)','Titanic third class corridor cabin',{L:18,w:2,h:2.4,tx:pine3T,fl:redFlT,c:0xe6e2d6,st3:1,doors:[[-6,-1],[-2,-1],[2,-1],[6,-1],[-4,1],[0,1],[4,1]],
- ends:{E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'tripulacao',{w:1.3,h:2.1,tx:pine3T,fl:redFlT}),W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'w:caldeiras:popaE',{w:1.3,h:2.1,tx:pine3T,fl:redFlT,st:1})},extra(g,L){p3Bag(L,7.9,.74,0,.62,.4,.24,0x6b4426);}});
+ ends:{E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'tripulacao',{w:1.3,h:2.1,tx:pine3T,fl:redFlT}),W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'w:caldeiras:popaE',{w:1.3,h:2.1,tx:pine3T,fl:redFlT,st:1})}});
 p3Corr('corr3v','Corredor da 3ª classe (vante)','Titanic third class corridor cabin',{L:13,w:2,h:2.4,tx:pine3T,fl:linoT,c:0xe6e2d6,st3:1,spawn:[-5,0,0,-PI/2],doors:[[-3.4,-1],[.4,-1],[4.2,-1],[-1.5,1],[2.3,1]],
- ends:{W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'travF',{w:1.3,h:2.1,fl:linoT})},extra(g,L){p3Bag(L,6.02,-.4,PI/2,.8,.46,.42,0x4a3524);p3Bag(L,6.05,-.4,PI/2,.55,.3,.3,0x7a5230,.46);}});
+ ends:{W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'travF',{w:1.3,h:2.1,fl:linoT})},extra(g,L){p3Bag(L,6.02,-.4,PI/2,.8,.46,.42,0x4a3524);npCase(g,6.02,-.4,-PI/2,.55,.3,.3,0x7a5230,{y:.462,k:1,mx:1.5});}});
 DSTY.corr3=DSTY.corr3v={t:doorPineT,f:0xd8d4c6,m:0};DSTY.corr2={t:doorT,f:0xd8d2c2,m:0};
 /* ---- escadaria de ré da 2ª classe: do convés B ao E (seguia até o G) ---- */
 crStack('escAr2','Escadaria de ré da 2ª classe (conveses B a E)','Titanic second class aft staircase',4,2.6,{dado:1,tc:SCK,ri:SCD,spawn:[3.2,5.2,.5,PI/2],tx:[whiteT,whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT,linoT],gaps:[0,1,2,3].map(()=>[['E',.5]]),doors(g,s,H,X){
@@ -87,7 +87,7 @@ mkRoom('aberto3','Espaço aberto da 3ª classe (convés D, vante)',20,2.6,16,htS
 enrich('aberto3',(g,s)=>{crPass(g,s,-10,0,0,1,0,'travF',{w:1.3,h:2.1,tx:pine3T,fl:linoT,st:-1});});SETS.aberto3.spawn=[-8.6,0,0,-PI/2];
 /* ---- cabine de oficial (convés dos Botes): cama de mogno com gavetas, sofá, lavatório e escrivaninha ---- */
 mkRoom('oficial','Cabine de oficial (convés dos Botes)',3.4,2.3,2.8,whiteT,linoT,(g,w,d,h)=>{const L=[],m=0x5e2a18;L.push([fnB(.86,.52,1.95),m,-1.25,.26,-.38],[fnPad(.8,.16,1.88,.03),0xf2efe6,-1.25,.6,-.38],[fnPad(.5,.1,.34,.04),0xffffff,-1.25,.72,-1.1],[fnB(.82,.03,1.2),0x24395a,-1.25,.69,.0],[fnB(.03,.34,1.95),m,-.83,.6,-.38],[fnB(.86,.75,.05),m,-1.25,.4,.62]);[-.8,.05].forEach(z=>L.push([fnB(.02,.3,.8),fnDark(m,1.2),-.81,.24,z],[new T.SphereGeometry(.015,8,6),0xc9a24a,-.795,.24,z]));
- /* quepe, sextante na caixa e livros */L.push([fnC(.13,.12,.05,18),0x141821,.52,.83,-1.14],[fnC(.15,.13,.03,18),0x141821,.52,.87,-1.14],[fnB(.16,.012,.1),0x0c0d10,.52,.81,-1.0,.25],[fnB(.26,.14,.26),m,1.05,.861,-1.16],[fnB(.03,.025,.012),0xc9a24a,1.05,.88,-1.025]);
+ /* quepe, sextante na caixa e livros */npAt(L,npHat('quepe',0x141821),.52,.785,-1.14,.3);L.push([fnB(.001,.001,.001),0x0c0d10,.52,.79,-1.14,.25],[fnB(.26,.14,.26),m,1.05,.861,-1.16],[fnB(.03,.025,.012),0xc9a24a,1.05,.88,-1.025]);
  for(let i=0;i<6;i++)L.push([fnB(.035,.2-.02*(i%3),.15),[0x5a1f22,0x24395a,0x2f4a3a,0x6b4a2a][i%4],.3+i*.042,1.52,-1.3]);L.push([fnB(.7,.025,.18),m,.5,1.41,-1.3]);rfAdd(g,L,fnMat());stab(g,.75,-1.05,1.15,.55,MAHc);chair(g,.75,-.45,PI,0x24472f);sofa(g,.75,1.02,PI,0x24472f,1.5);
  lamp(.2,h-.25,0,g,.75,8);},[],'Titanic officers quarters cabin');
 enrich('oficial',(g,s)=>{addDoor(g,s,1.7,0,.1,-1,0,'w:ponte:ofic');rfTrim(g,s,3.4,2.3,2.8);stCeil(g);rfPut(g,rfWash(.55,.42),-.45,-1.18);});SETS.oficial.spawn=[1.1,0,.1,PI/2];

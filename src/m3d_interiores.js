@@ -175,7 +175,7 @@ let _rcCb=null;function rcCabBack(g,x,y,z,ry,w){if(!_rcCb)_rcCb=new T.MeshBasicM
  const p=new T.Mesh(new T.PlaneGeometry(w||1,2.2),_rcCb);p.position.set(x,y,z);p.rotation.y=ry;p.userData.noEdge=true;g.add(p);return p;}
 function rcLiftGate(g,s,x,z){rcGateMat();
  const fr=km(0xe9e4d6);pc(g,bx(.08,2.3,.08),fr,x+.05,1.15,z-.47);pc(g,bx(.08,2.3,.08),fr,x+.05,1.15,z+.47);pc(g,bx(.08,.1,1.02),fr,x+.05,2.32,z);
- pc(g,bx(.02,2.2,.86),km(0x2b241c),x+.01,1.1,z);const p=new T.Mesh(new T.PlaneGeometry(.86,2.2),_rcGr);rcCabBack(g,x+.028,1.1,z,PI/2,.86);p.position.set(x+.066,1.1,z);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);lgPan(p,g,0xe0dac8);
+ pc(g,bx(.02,2.2,.86),km(0x2b241c),x+.01,1.1,z);const p=new T.Mesh(new T.PlaneGeometry(.86,2.2),_rcGr);rcCabBack(g,x+.028,1.1,z,PI/2,.86);p.position.set(x+.066,1.1,z);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);npGate(g,p,.86,2.2,0xe9e4d6);
  (s.doors=s.doors||[]).push({p:[x,0,z],n:[1,0],t:'lift'});}
 SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic reception room D deck',c:[-1,1.6,0],r:22,spawn:[7,0,0,PI/2],build(g){
  const w=18,d=12,h=3.1,R=RC;room(w,h,d,whiteT,carpetP,g,0,0);

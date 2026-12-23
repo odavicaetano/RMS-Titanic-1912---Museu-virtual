@@ -10,9 +10,9 @@ const stPlas=()=>stPlas.m||(stPlas.m=new T.MeshStandardMaterial({color:0xd6cdb8,
 const stBead=()=>stBead.m||(stBead.m=new T.MeshStandardMaterial({color:0xfff6e2,emissive:0xffdf9e,emissiveIntensity:.72,roughness:.18}));
 const acM=(g,L,m)=>{const o=new T.Mesh(mqMerge(L),m);g.add(o);return o;};
 /* luminária de teto: aro dourado, fios de contas de cristal formando a taça e remate */
-let _stL=null;function stFixGeo(){if(_stL)return _stL;const A=[[mqC(.24,.2,.05,24),0,-.025,0],[new T.TorusGeometry(.235,.018,6,28),0,-.055,0,PI/2],[new T.TorusGeometry(.13,.01,6,20),0,-.215,0,PI/2],[new T.SphereGeometry(.028,8,6),0,-.3,0]],B=[[new T.SphereGeometry(.09,12,8),0,-.1,0]];
- const bd=new T.OctahedronGeometry(.0165);for(let i=0;i<18;i++){const a=i/18*2*PI;for(let k=0;k<7;k++){const t=k/6,r=.225*Math.cos(t*1.32)+.012;B.push([bd,Math.cos(a)*r,-.075-.19*Math.sin(t*1.45),Math.sin(a)*r]);}}
- for(let i=0;i<12;i++){const a=i/12*2*PI;B.push([mqC(.006,.011,.05,5),Math.cos(a)*.235,-.095,Math.sin(a)*.235]);}return _stL=[mqMerge(A),mqMerge(B)];}
+let _stL=null;function stFixGeo(){if(_stL)return _stL;const A=[[mqC(.085,.11,.022,24),0,-.011,0],[mqC(.05,.05,.03,16),0,-.03,0],[mqC(.17,.195,.022,32),0,-.05,0],[new T.TorusGeometry(.195,.011,8,36),0,-.064,0,PI/2],[new T.TorusGeometry(.092,.005,6,24),0,-.205,0,PI/2],[new T.SphereGeometry(.015,10,8),0,-.262,0],[mqC(.005,.012,.02,8),0,-.246,0]],B=[[new T.SphereGeometry(.07,14,8),0,-.105,0]];
+ for(let i=0;i<20;i++){const a=i/20*2*PI;A.push([mqC(.003,.012,.024,6),Math.cos(a)*.196,-.044,Math.sin(a)*.196]);}
+ const bd=new T.OctahedronGeometry(.0125);for(let k=0;k<9;k++){const t=k/8,r=.187*Math.cos(t*1.42)+.006,n=Math.max(7,Math.round(24*Math.cos(t*1.3)));for(let i=0;i<n;i++){const a=(i+(k%2)*.5)/n*2*PI;B.push([bd,Math.cos(a)*r,-.078-.165*Math.sin(t*1.5),Math.sin(a)*r]);}}return _stL=[mqMerge(A),mqMerge(B)];}
 function stFix(g,list){const q=stFixGeo();[[q[0],stGilt()],[q[1],stBead()]].forEach(([ge,m])=>{const im=new T.InstancedMesh(ge,m,list.length),x=new T.Matrix4();list.forEach((p,i)=>im.setMatrixAt(i,x.makeTranslation(p[0],p[1],p[2])));g.add(im);});}
 /* cúpula da Grande Escadaria, seguindo as duas fotos de referência do proprietário do museu: vidro branco leitoso, 32 varetas de ferro (grossas e finas
    alternadas), anel intermediário de volutas pretas, cubo com grega acobreada, guirlandas douradas em leque e, junto ao aro, cartelas retangulares e ovais.
@@ -152,9 +152,10 @@ enrich('cabines',g=>{ac3(g,Object.assign({w:2.8,h:2.3,d:2.2,oz:12.5,step:.115,be
  const lt=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n||20);
  fnPut(c,fnGet('c3x',()=>[[fnB(.36,.5,.1),0xe9e5da,-.4,1.08,13.545],[fnB(.38,.03,.12),0xcfcabc,-.4,1.345,13.54],[lt([[0,.0],[.05,.0],[.13,.07],[.155,.1],[.165,.1],[.165,.085],[.06,-.02],[0,-.02]],22),0xf4f2ea,-.4,.72,13.4],[fnB(.05,.05,.26),0xd8d4c8,-.4,.66,13.47],[fnC(.012,.012,.09,8),0xb8863a,-.4,.9,13.46,PI/2],[fnC(.01,.01,.04,8),0xb8863a,-.4,.885,13.42],[fnC(.016,.016,.5,8),0xe9e5da,-.4,.42,13.5],[lt([[0,0],[.1,0],[.12,.22],[.125,.22],[.115,.21],[.09,.01],[0,.01]],18),0xb9bdb8,-.4,.0,13.42],
   [fnB(.32,.42,.02),0x7a5230,-.4,1.64,13.585],[fnB(.26,.36,.006),0xc7d6da,-.4,1.64,13.572],
-  /* régua de ganchos na parede de leste */[fnB(.02,.09,.62),0xb48a58,1.385,1.72,11.98],...[-.24,-.08,.08,.24].flatMap(o=>[[fnC(.007,.007,.06,6),0x8a8c8c,1.355,1.72,11.98+o,0,0,PI/2],[new T.SphereGeometry(.012,8,6),0x8a8c8c,1.325,1.72,11.98+o]])]),0,0,0);
+  /* régua de ganchos na parede de leste */...npRack([],1.394,1.74,12.86,-PI/2,1.0,[{hat:'boina',c:0x4c4a40,tilt:.1},{coat:{t:'paleto',c:0x4a4034,s:2}},{hat:'palheta',c:0xd9c48e,tilt:-.12}],{wd:0xb48a58,mt:0x8a8c8c})]),0,0,0);
+ /* a torneira do lavatório: a água vem do reservatório que o camareiro enchia à mão */const lvT=tqSpot(g,-.4,.86,13.42,.4,.34,.3,()=>npTap(lvT.parent,[[-.4,.868,.712,13.42,.0062]],'lavc3'));
  /* malas de viagem no piso, sob os leitos */
- fnPut(c,fnGet('mala',()=>[[fnPad(.56,.18,.34,.02),0x6b4526,0,.1,0],[fnB(.565,.012,.345),0x3c2614,0,.12,0],[fnB(.03,.185,.345),0x3c2614,-.16,.1,0],[fnB(.03,.185,.345),0x3c2614,.16,.1,0],[fnB(.05,.03,.012),0xb8923e,-.16,.12,.176],[fnB(.05,.03,.012),0xb8923e,.16,.12,.176],[new T.TorusGeometry(.05,.009,6,12,PI),0x3c2614,0,.13,.175]]),.35,11.85,.06);fnPut(c,FNG.mala,-1.0,12.75,PI/2+.08);
+ fnPut(c,fnGet('mala',()=>npAt([],npBag(.56,.18,.34,0x6b4526),0,.01,0)),.35,11.85,.06);fnPut(c,FNG.mala,-1.0,12.75,PI/2+.08);
  g.add(c);});
 {const s=SETS.cabines.surf;(s.blk=s.blk||[]).push([-.6,-.2,13.15,13.6]);}
 enrich('jantar',g=>{ac3(g,Object.assign({w:12,h:2.5,d:8,oz:24,step:1.2,beam:1.2,kind:'steel',gaps:{E:[0],W:[0]},pipes:[[-3.6,.055,0xe8e4da],[-3.42,.03,0xb98a52],[3.6,.045,0xe8e4da]]},AC3W));
