@@ -58,9 +58,9 @@ function embDoor(g,s,x,y,z,nx,nz,o){o=Object.assign({w:1.63,h:1.99,p:.7,hw:3,bow
  (s.emb=s.emb||[]).push(R);return R;}
 function embTap(R){R.want=R.want?0:1;ac();[[92,.5,'sawtooth',.018],[61,.6,'triangle',.05],[240,.07,'square',.012]].forEach((q,i)=>tone(q[0],q[1],q[2],q[3],i*.06));}
 /* portas da sala atual: a grade abre primeiro, as folhas do casco depois; ao fechar, a ordem se inverte */
-function embStep(dt,time){const s=S.visit&&SETS[S.visit],L=s&&s.g&&s.emb;EMB.k=0;if(!L)return;EMB.uT.value=time%3600;EMB.uN.value=S.night?1:0;EMB.uV.value=Math.max(0,sim.kn)*.5144;
+function embStep(dt,time){const s=S.visit&&SETS[S.visit],L=s&&s.g&&s.emb;EMB.k=0;if(!L)return;EMB.uT.value=time%3600;EMB.uN.value=S.nf;EMB.uV.value=Math.max(0,sim.kn)*.5144;
  for(const R of L){const go=(v,t,r)=>v<t?Math.min(t,v+dt*r):Math.max(t,v-dt*r),e=v=>v*v*(3-2*v);if(R.want){if(R.gl.length)R.b=go(R.b,1,1.3);if(!R.gl.length||R.b>.55)R.a=go(R.a,1,.75);}else{R.a=go(R.a,0,.9);if(R.a<.45)R.b=go(R.b,0,1.3);}
-  R.lv.forEach(q=>q[0].rotation.y=q[1]*e(R.a)*1.5);R.gl.forEach(q=>q[0].rotation.y=q[1]*e(R.b)*1.75);const on=R.a>.004;if(R.sea.visible!==on)R.sea.visible=R.lum.visible=on;if(on){R.sea.getWorldPosition(R.m.uniforms.uO.value);R.m.uniforms.uO.value.y=s.O.y+R.y;R.lum.material.opacity=e(R.a)*(S.night?.03:.42);const r=Math.hypot(F.p.x-s.O.x-R.x,F.p.z-s.O.z-R.z);EMB.k=Math.max(EMB.k,e(R.a)/(1+r*.35));}}}
+  R.lv.forEach(q=>q[0].rotation.y=q[1]*e(R.a)*1.5);R.gl.forEach(q=>q[0].rotation.y=q[1]*e(R.b)*1.75);const on=R.a>.004;if(R.sea.visible!==on)R.sea.visible=R.lum.visible=on;if(on){R.sea.getWorldPosition(R.m.uniforms.uO.value);R.m.uniforms.uO.value.y=s.O.y+R.y;R.lum.material.opacity=e(R.a)*(.42-.39*S.nf);const r=Math.hypot(F.p.x-s.O.x-R.x,F.p.z-s.O.z-R.z);EMB.k=Math.max(EMB.k,e(R.a)/(1+r*.35));}}}
 /* passagem transversal do convés E: x para a proa, z para boreste */
 const EMX={a:1.37,Z:13.1,h:2.5,c:3.2,cz:3.4};
 function embPass(id){const v=id==='travF';return g=>{const s=SETS[id],{a,Z,h,c,cz}=EMX,L=[],D=[];s.doors=[];s.emb=[];
