@@ -2,6 +2,20 @@
 (function(){
 'use strict';
 const catalog={
+"Sequência":["Rally","Peloteo","Sraith"],
+"Melhor":["Best","Mejor","Is fearr"],
+"Dois quiques. Toque para sacar de novo":["Two bounces. Tap to serve again","Dos botes. Toca para sacar de nuevo","Dhá phreab. Tapáil chun freastal arís"],
+"Bola na tábua. Toque para sacar de novo":["Ball on the board. Tap to serve again","Bola en la chapa. Toca para sacar de nuevo","Liathróid ar an gclár. Tapáil chun freastal arís"],
+"Girar com o aparelho":["Turn with the device","Girar con el dispositivo","Cas leis an ngléas"],
+"Olhar":["View","Mirada","Amharc"],
+"Escada da quadra de squash (conveses E, F e G)":["Squash court stairs (E, F and G Decks)","Escalera de la cancha de squash (cubiertas E, F y G)","Staighre na cúirte scuaise (deiceanna E, F agus G)"],
+"Escada secundária da 1ª classe (conveses D e E)":["Secondary first-class stairs (D and E Decks)","Escalera secundaria de primera clase (cubiertas D y E)","Staighre tánaisteach den chéad ghrád (deiceanna D agus E)"],
+"Escada para o convés E":["Stairs to E Deck","Escalera a la cubierta E","Staighre go deic E"],
+"Corredor da 1ª classe (convés D, vante, boreste)":["First-class corridor (D Deck, forward, starboard)","Pasillo de primera clase (cubierta D, proa, estribor)","Pasáiste den chéad ghrád (deic D, chun tosaigh, deasbhord)"],
+"Corredor da 1ª classe (convés E, vante, boreste)":["First-class corridor (E Deck, forward, starboard)","Pasillo de primera clase (cubierta E, proa, estribor)","Pasáiste den chéad ghrád (deic E, chun tosaigh, deasbhord)"],
+"Corredor do convés D (vante)":["D Deck corridor (forward)","Pasillo de la cubierta D (proa)","Pasáiste dheic D (chun tosaigh)"],
+"Corredor do convés E (vante)":["E Deck corridor (forward)","Pasillo de la cubierta E (proa)","Pasáiste dheic E (chun tosaigh)"],
+"Quadra de squash (conveses G e F)":["Squash court (G and F Decks)","Cancha de squash (cubiertas G y F)","Cúirt scuaise (deiceanna G agus F)"],
 "Mova a raquete e toque para sacar":["Move the racket and tap to serve","Mueve la raqueta y toca para sacar","Bog an raicéad agus tapáil chun freastal"],
 "Camarotes de 1ª classe (B)":["First class staterooms (B)","Camarotes de 1ª clase (B)","Cábáin den chéad aicme (B)"],
 "Camarotes de 1ª classe (C)":["First class staterooms (C)","Camarotes de 1ª clase (C)","Cábáin den chéad aicme (C)"],

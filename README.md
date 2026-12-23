@@ -27,6 +27,14 @@ CREDITOS.md                     autoria, licenças e fontes
 ## Editar
 Altere os arquivos em `src/` e rode, na raiz do projeto, `node src/build.mjs` (Node 18 ou mais novo). O script gera o `index.html` da raiz e confere a sintaxe dos scripts. Ao publicar, altere `VERSION` em `sw.js`.
 
+## Portas
+
+Toda porta que liga dois ambientes está em `DOORS` ([src/m3zc_portas.js](src/m3zc_portas.js)), uma única ficha por par de ambientes. As duas faces leem a mesma ficha, então o modelo não muda ao abrir, atravessar ou voltar. Regras para novas portas:
+
+- cadastre o par em `DOORS`; não escolha modelo, cor ou maçaneta dentro da sala. Um par sem ficha gera aviso no console;
+- defina o destino na construção da porta, nunca depois;
+- rode `__ship.dkExame()` no console: `erros` precisa vir vazio. O exame confere se os dois lados existem e usam a mesma ficha.
+
 ## Navegação nos conveses
 A caminhada em primeira pessoa pelos conveses usa `assets/models/conves_nav.js`: uma grade de 25 cm com os pisos, os degraus (até 47 cm) e os obstáculos medidos no próprio modelo do navio. Ela só é carregada quando o visitante começa a caminhar. Para regerá-la depois de mudar o modelo:
 1. Abra o museu em `localhost` e, no console do navegador, exporte para um arquivo `tris.bin` os triângulos visíveis de `__ship.root` em coordenadas locais do navio (9 floats por triângulo).
@@ -50,7 +58,7 @@ O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/
 - Funciona em HTTPS (GitHub Pages) ou em `localhost`; abrindo o arquivo direto (file://) o Service Worker não é registrado.
 - Cache-first: depois da primeira visita online, o museu abre sem internet. Ao publicar uma nova versão, altere `VERSION` no início de `sw.js`.
 
-## Referências históricas (revisão v128)
+## Referências históricas (revisão v129)
 Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e notas por peça em `CREDITOS.md`.
 
 | Assunto | Fonte | O que comprova | O que é interpretação |
@@ -63,7 +71,8 @@ Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e
 | Correios e porão postal | [depoimento de Wheat](https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat01.php) | caminho pela escada da quadra | móveis, grade, porta |
 | Portas do comando e dos oficiais | sem fonte que descreva folha ou maçaneta; o conjunto vem do modelo 3D do navio | posição e desenho são os do modelo original | tudo o que se vê na porta: venezianas, chapa de latão, trinco |
 | Portas da cozinha e portas duplas | [Wikipedia, 2ª e 3ª classes](https://en.wikipedia.org/wiki/Second-_and_third-class_facilities_on_the_Titanic); [Wikipedia, 1ª classe](https://en.wikipedia.org/wiki/First-class_facilities_of_the_Titanic) | porta dupla entre a escada de ré e o salão da 2ª classe | vaivém com vigia e chapa de latão, cores e medidas |
-| Quadra de squash | [Titanic Pages](https://www.titanicpages.com/squashcourt); [Squash and The Titanic](https://www.oocities.org/squashcourts/TITANIC.HTM); [Encyclopedia Titanica](https://encyclopedia-titanica.org/community/threads/the-squash-court.17588/page-2) | conveses G e F, galeria atrás dos jogadores, medida aproximada | linhas, tábua de falta, consoles, banco, luminárias, portas |
+| Quadra de squash | [The Shipbuilder](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html); [Wheat, inquérito britânico](https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat02.php); [Squash and The Titanic](https://www.oocities.org/squashcourts/TITANIC.HTM); [IU-38, p. 6](https://squashplayer.co.uk/pdfs/IU-38.pdf#page=6) | 30 x 20 pés, dois conveses de altura, galeria na extremidade, escada do E ao G a boreste, porta à esquerda na parede do fundo | corredores D e E, forma das escadas, ferragens e banco da galeria, tábua de falta, quadros de saque, luminárias |
+| Trajeto do convés D ao G | [Wheat](https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat01.php); [Wikipedia](https://en.wikipedia.org/wiki/First-class_facilities_of_the_Titanic); trajeto indicado para o projeto | trecho do E ao G no depoimento; escada vinda do D em fonte secundária | posição exata junto às cabines E-5 e E-201; plantas não conferidas |
 | Relógios da sala de cartas | [The Electrician](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheElectrician.html); [Titanicology](https://www.titanicology.com/Titanica/Chronology03-28-2023.pdf); [Science Museum](https://collection.sciencemuseumgroup.org.uk/objects/co847) | dois relógios-mestres Magneta e 48 comandados | caixa, pêndulo, sons |
 | Turcos dos botes | [The Shipbuilder](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-08-WorkingArrangements.html); [TRMA](https://trmaarchive.com/db/db-01/db_06.html) | turco Welin acionado por manivela e parafuso | relação entre as rodas; braço parado |
 | Corredores dos oficiais | [Titanic Pages](https://www.titanicpages.com/officersquarters) | janelas nas cabines | corredores mantidos sem janelas |

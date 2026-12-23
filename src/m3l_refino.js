@@ -57,14 +57,13 @@ enrich('cabines',(g,s)=>{/* 1ª classe */
 enrich('capitao',(g,s)=>{const w=8,d=4.2,h=2.6;rfTrim(g,s,w,h,d,{skip:'W'});stCeil(g);rfCurtains(g,[[-2.23,1.8,-d/2,0],[1.875,1.73,-d/2,0]],.62,1.17,0x2f4a3a,{pw:.24,ch:1.32});
  const k=rfPut(g,rfDesk(),-1.6,-1.35);k.position.y=0;rfPut(g,rfWardrobe(1.1,1.95,.5),3.3,1.83,PI);rfPut(g,rfWash(.8,.45),1.45,1.86,PI);
  /* guarnição do vão entre a sala e o quarto */const c=RFW,L=[[fnB(.16,2.58,.07),c,.6,1.29,.5],[fnB(.13,.15,2.6),c,.6,.075,-.8],[fnB(.14,.03,2.6),c,.6,.165,-.8],[fnB(.2,.1,2.6),c,.6,2.55,-.8]];rfAdd(g,L);});
-enrich('corredor',(g,s)=>{const w=26,h=2.5,d=1.9,ds=[];for(let x=-11;x<=11;x+=2.75)ds.push(x);rfTrim(g,s,w,h,d,{extra:{N:ds.filter(x=>Math.abs(x)>.1),S:ds}});rfCeil(g,w,h,d,10,1);
- /* guarnição das portas fechadas das cabines */const L=[];ds.forEach(x=>[-1,1].forEach(k=>{if(k<0&&Math.abs(x)<.1)return;const z=k*(d/2-.02);[-1,1].forEach(q=>L.push([fnB(.085,2.06,.04),RFW,x+q*.467,1.03,z]));L.push([fnB(1.06,.1,.05),RFW,x,2.09,z]);}));rfAdd(g,L);});
+enrich('corredor',(g,s)=>{const w=26,h=2.5,d=1.9,ds=[];for(let x=-11;x<=11;x+=2.75)ds.push(x);rfTrim(g,s,w,h,d,{extra:{N:ds.filter(x=>Math.abs(x)>.1&&Math.abs(x-5.5)>.1),S:ds}});rfCeil(g,w,h,d,10,1);
+ /* guarnição das portas fechadas das cabines */const L=[];ds.forEach(x=>[-1,1].forEach(k=>{if(k<0&&(Math.abs(x)<.1||Math.abs(x-5.5)<.1))return;const z=k*(d/2-.017);/* mesma guarnição das que abrem */[-1,1].forEach(q=>L.push([fnB(.1,2.15,.035),DKB,x+q*.51,1.075,z]));L.push([fnB(1.16,.1,.035),DKB,x,2.2,z]);}));rfAdd(g,L);});
 enrich('leitura',(g,s)=>{const w=12,h=3.4,d=9;rfTrim(g,s,w,h,d);rfCeil(g,w,h,d,4,3);rfCurtains(g,[-4,-1.5,1.5,4].map(x=>[x,2,d/2,PI]),1.2,2,0xa8566a,{pw:.34});rfCurtains(g,[[-w/2,2,0,PI/2]],3.2,2.4,0xa8566a,{pw:.5});});
 enrich('lounge',(g,s)=>{const w=18,h=3.7,d=14;rfTrim(g,s,w,h,d,{c:0x7a4c28});rfCeil(g,w,h,d,6,4);const W=[-5,-1,3,7];rfCurtains(g,W.map(x=>[x,2,-d/2,0]).concat(W.map(x=>[x,2,d/2,PI])),1.6,2.2,0x3a6a4a,{pw:.4});});
 enrich('fumar',(g,s)=>{const w=14,h=3.5,d=12;rfTrim(g,s,w,h,d,{c:0x5a2818});rfCeil(g,w,h,d,5,4);});
 enrich('restaurante',(g,s)=>{const w=14,h=3.2,d=12;rfTrim(g,s,w,h,d,{c:0x8a5a32});rfCurtains(g,[-4,0,4].map(x=>[x,1.9,-d/2,0]),1.5,2,0xa8566a,{pw:.4});});
 enrich('biblioteca',(g,s)=>{const w=12,h=3,d=9;rfTrim(g,s,w,h,d,{c:0xb08a58});rfCeil(g,w,h,d,4,3);const W=[-3.5,0,3.5];rfCurtains(g,W.map(x=>[x,1.8,-d/2,0]).concat(W.map(x=>[x,1.8,d/2,PI])),1.2,1.7,0x7d8a5e,{pw:.38});});
 enrich('cafe',g=>stCeil(g));
-/* quadra de squash: balaústres e corrimão da galeria, raquetes e bola junto à parede */
-enrich('squash',g=>{stCeil(g);const w=9.2,d=6.1,x=w/2-1.6,L=[[fnB(.1,.05,d),0x5a3a1e,x,3.67,0]];for(let i=1;i<14;i++)L.push([fnB(.075,.8,.02),0x6b4526,x,3.2,-d/2+d*i/14]);
- [[-.12,.1],[.16,-.12]].forEach(q=>L.push([new T.TorusGeometry(.105,.009,6,20),0xb08048,w/2-.06,.62,-2.3+q[0],0,PI/2,0],[fnC(.011,.015,.42,8),0x5a3018,w/2-.06,.3,-2.3+q[0]]));tqSquash(g,L.splice(-4),w,d);rfAdd(g,L,fnMat());});
+/* quadra de squash: raquetes e bola junto à parede do fundo; o resto está em m3zi_squash.js */
+enrich('squash',g=>{stCeil(g);tqSquash(g,9.2);});

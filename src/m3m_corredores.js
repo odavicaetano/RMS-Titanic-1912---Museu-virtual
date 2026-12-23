@@ -6,7 +6,7 @@
    - escadaria de ré: conveses A, B e C, com a recepção do restaurante e do Café Parisien no B;
    - convés C: os dois corredores que ligam a escadaria de vante à de ré;
    - escadaria de vante abaixo do convés D: lance estreito até o E e o F, com a piscina de um lado e os banhos turcos do outro;
-   - escada própria da quadra de squash, do convés D ao G, passando pela galeria no F;
+   - escada para a quadra de squash: do corredor do convés D ao E e, dali, pela galeria do F até o G;
    - escada larga de Scotland Road (E) para o salão de jantar da 3ª classe (F).
    x aponta para a proa e z para boreste. As medidas do convés A saíram da planta (escala pelo comprimento do lounge); as outras são aproximadas. */
 const CRW=0xf0ede4,CROK=0x7a4c28,CROD=0x54331a,/* carvalho das escadarias: tom fechado, como na principal */SCK=0x5a3317,SCD=0x331b0c,SCP=0x693c1e;
@@ -45,8 +45,8 @@ function crSide(g,L,tx,c,x0,z0,x1,z1,y,h,n,gaps){crWall(g,tx,x0,z0,x1,z1,y,h,n);
  (gaps||[]).forEach(q=>L.push([fnB(q[1]*2,.09,.04),c,x0+ux*q[0]+n[0]*.02,y+h-.05,z0+uz*q[0]+n[1]*.02,0,Math.atan2(n[0],n[1]),0]));}
 const crLight=(g,x,y,z,i,d)=>{const l=new T.PointLight(0xffdcae,i,d,1.5);l.position.set(x,y,z);g.add(l);};
 /* portas de camarote fechadas, em série: [x, y, z, rotação] */
-function crCabDoors(g,L,list){const m=crM().dm||(crM().dm=new T.MeshStandardMaterial({map:doorT,roughness:.55})),im=new T.InstancedMesh(new T.PlaneGeometry(.8,1.98),m,list.length),x4=new T.Matrix4();list.forEach((q,i)=>{im.setMatrixAt(i,x4.makeRotationY(q[3]).setPosition(q[0]+Math.sin(q[3])*.012,q[1]+.99,q[2]+Math.cos(q[3])*.012));
-  const n=Math.cos(q[3]);[-1,1].forEach(k=>L.push([fnB(.07,2.05,.03),CRW,q[0]+k*.435,q[1]+1.025,q[2]+n*.015]));L.push([fnB(.96,.08,.035),CRW,q[0],q[1]+2.05,q[2]+n*.017],[new T.SphereGeometry(.022,8,6),0xc9a24a,q[0]+n*.33,q[1]+.98,q[2]+n*.045]);});g.add(im);}
+function crCabDoors(g,L,list){dkSerie(g,'seis',DKW1,list);list.forEach(q=>{
+  const n=Math.cos(q[3]);[-1,1].forEach(k=>L.push([fnB(.1,2.1,.035),CRW,q[0]+k*.5,q[1]+1.05,q[2]+n*.017]));L.push([fnB(1.1,.1,.035),CRW,q[0],q[1]+2.14,q[2]+n*.017],[fnC(.04,.045,.012,14),0xc9a24a,q[0]+n*.37,q[1]+1.045,q[2]+n*.031,PI/2],[fnC(.012,.012,.05,8),0xc9a24a,q[0]+n*.37,q[1]+1.045,q[2]+n*.055,PI/2],[new T.SphereGeometry(.03,10,8),0xc9a24a,q[0]+n*.37,q[1]+1.045,q[2]+n*.09]);});}
 
 /* ---- convés A, boreste: da entrada de vante ao lounge (22,4 m na planta) ---- */
 mkRoom('corrA','Corredor do convés A (boreste)',22.4,2.7,1.7,whiteT,carpetP,(g,w,d,h)=>{const s=SETS.corrA;crRevolve(g,s,-w/2,0,0,1,0,'lounge',{tx:oakT,fl:carpetG,c:CROK});crPass(g,s,w/2,0,0,-1,0,'escadaria',{tx:oakT,fl:linoT,c:CROK,w:1.36,h:2.3});
@@ -122,12 +122,15 @@ function crStack(id,name,ph,N,H,o){const X=4.5,Z=1.5,xa=-1.2,xb=2.4,zi=-.3,n=14,
  /* no andar de cima o vão da escada fica atrás do guarda-corpo */}
 /* escadaria de vante abaixo da recepção: conveses D, E e F */
 crStack('escEF','Escadaria de vante da 1ª classe (conveses D, E e F)','Titanic forward staircase F deck',3,2.5,{gold:1,dado:1,tc:SCK,ri:SCD,spawn:[-3.4,2.5,.5,-PI/2],tx:[whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT],gaps:[[['W',.6],['E',.6]],[['W',.6]],[['W',.5,.85],['E',.5,.85]]],doors(g,s,H,X,Z){
- addDoor(g,s,X,0,.6,-1,0,'piscina');addDoor(g,s,-X,0,.6,1,0,'turco');addDoor(g,s,-X,H,.6,1,0,'tripulacao');crPass(g,s,-X,H*2,.5,1,0,'recepcao',{fl:carpetP});crPass(g,s,X,H*2,.5,-1,0,'escSq',{fl:linoT,L:5});
+ addDoor(g,s,X,0,.6,-1,0,'piscina');addDoor(g,s,-X,0,.6,1,0,'turco');addDoor(g,s,-X,H,.6,1,0,'tripulacao');crPass(g,s,-X,H*2,.5,1,0,'recepcao',{fl:carpetP});crPass(g,s,X,H*2,.5,-1,0,'corrD',{fl:carpetP,L:9});
  /* elevadores: param no convés E */const L=[],x=-2.1,y=H,z=Z-.03;[-.57,.57].forEach(q=>L.push([fnB(.08,2.3,.1),SCD,x+q,y+1.15,z]));L.push([fnB(1.22,.12,.1),SCD,x,y+2.3,z],[fnB(1.06,2.2,.02),0x1a1410,x,y+1.1,z]);rfAdd(g,L,crM().ok);const p=new T.Mesh(new T.PlaneGeometry(1.04,2.2),rcGateMat());rcCabBack(g,x,y+1.1,z-.03,PI,1.04);p.position.set(x,y+1.1,z-.06);p.rotation.y=PI;p.userData.door='lift';g.add(p);npGate(g,p,1.04,2.2,0x4a2c14,npWood());s.doors.push({p:[x,y,Z],n:[0,-1],t:'lift'});}});
-/* escada da quadra de squash: conveses D, E, F (galeria) e G (piso da quadra) */
-crStack('escSq','Escada da quadra de squash (conveses D a G)','Titanic squash racquet court',4,2.5,{dado:1,tc:SCK,ri:SCD,spawn:[-3.4,7.5,.5,-PI/2],tx:[whiteT,whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT,linoT],gaps:[[['W',.5],['E',.78,.56],['E',-.86,.56]],[['W',.5]],[],[['W',.5,.85]]],doors(g,s,H,X){
+/* descida para a quadra, a boreste, em dois lances que não ficam um sobre o outro: do corredor do convés D ao E, e, mais adiante no corredor do E, a escada que
+   passa pelo F (galeria) e termina no G (piso da quadra). Joseph Wheat fala da escada do E para baixo; o trecho do D segue o trajeto indicado para o projeto e fonte secundária. As medidas e o
+   acabamento dos lances são reconstrução. Os corredores corrD e corrE estão em m3p_salas.js */
+crStack('escDE','Escada secundária da 1ª classe (conveses D e E)','Titanic first class staircase E deck',2,2.5,{dado:1,tc:SCK,ri:SCD,spawn:[-3.4,2.5,.5,-PI/2],tx:[whiteT,whiteT],fl:[linoT,linoT],gaps:[[['W',.5,.85]],[['W',.5,.85]]],doors(g,s,H,X){crPass(g,s,-X,0,.5,1,0,'corrE',{fl:linoT});crPass(g,s,-X,H,.5,1,0,'corrD',{fl:carpetP});}});
+crStack('escSq','Escada da quadra de squash (conveses E, F e G)','Titanic squash racquet court',3,2.5,{dado:1,tc:SCK,ri:SCD,spawn:[-3.4,5,.5,-PI/2],tx:[whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT],gaps:[[['W',.5],['E',.78,.56],['E',-.86,.56]],[['W',.5]],[['W',.5,.85]]],doors(g,s,H,X){
  /* Joseph Wheat (inquérito britânico, 10900 a 10916): a mesma escada segue até os correios e o depósito de bagagens no convés G, e a descida para o órlope fica atrás dela */
- addDoor(g,s,-X,0,.5,1,0,'squash');addDoor(g,s,X,0,.78,-1,0,'correio');crPass(g,s,X,0,-.86,-1,0,'malas',{fl:linoT,w:1.0,h:2.1,dn:1});addDoor(g,s,-X,H,.5,1,0,'squash');crPass(g,s,-X,H*3,.5,1,0,'escEF',{fl:linoT});}});
+ addDoor(g,s,-X,0,.5,1,0,'squash');addDoor(g,s,X,0,.78,-1,0,'correio');crPass(g,s,X,0,-.86,-1,0,'malas',{fl:linoT,w:1.0,h:2.1,dn:1});addDoor(g,s,-X,H,.5,1,0,'squash');crPass(g,s,-X,H*2,.5,1,0,'corrE',{fl:linoT});}});
 
 /* ---- escada larga de Scotland Road (convés E) para o salão de jantar da 3ª classe (convés F) ---- */
 SETS.esc3={n:'Escada da 3ª classe (Scotland Road ao salão de jantar)',ph:'Titanic third class dining saloon stairs',c:[0,2,0],r:10,spawn:[0,2.6,3,0],surf:[[-3.1,3.1,2.18,3.58,2.6],[-3.1,3.1,-4.4,-1.6,0],Object.assign([-3,3,-1.65,2.2,p=>2.6/14*Math.max(1,Math.min(14,Math.floor((p.z+1.6)/3.8*14)+1))],{up:1})],build(g){const s=SETS.esc3,H=2.6,X=3.3,L=[],GR=[],pt=0xe6e2d6,n=14,z0=-1.6,z1=2.2;s.doors=[];
@@ -140,13 +143,13 @@ SETS.esc3={n:'Escada da 3ª classe (Scotland Road ao salão de jantar)',ph:'Tita
  grilleRun(g,GR,null,.05,.93);
  stTulip(g,[[-1.6,H+2.38,1.9],[1.6,H+2.38,1.9],[-1.6,H-.12,-3.6],[1.6,H-.12,-3.6]]);crLight(g,0,H+1.95,2.2,.7,10);crLight(g,0,H-.6,-3.6,.6,8);addDoor(g,s,0,H,3.9,0,-1,'tripulacao');addDoor(g,s,0,0,-4.7,0,1,'jantar');rfAdd(g,L,crM().ok);}};
 SETS.esc3.surf.blk=[[-1.14,-.96,-1.6,2.2],[.96,1.14,-1.6,2.2]];DSTY.esc3={t:doorPineT,f:0xd8d4c6,m:0};DSTY.escSq={t:doorT,f:0x8a6a48,m:0};
-['corrA','escRe','corrC','escEF','escSq','esc3'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-1800,0);});
-Object.assign(DLBL,{corrA:'Corredor do convés A',escRe:'Escadaria de ré',corrC:'Corredores do convés C',escEF:'Escadaria de vante (conveses D, E e F)',escSq:'Escada da quadra de squash',correio:'Agência dos correios',malas:'Porão postal e de bagagens (órlope)',esc3:'Escada para o salão da 3ª classe','w:ponte:re_b':'Passeio do convés A','w:caldeiras:entrada3':'Entrada da 3ª classe (popa)','w:caldeiras:entG3':'Entrada da 3ª classe (popa)','w:caldeiras:entF3':'Entrada da 3ª classe (popa)'});
+['corrA','escRe','corrC','escEF','escSq','esc3','escDE'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-1800,0);});
+Object.assign(DLBL,{corrA:'Corredor do convés A',escRe:'Escadaria de ré',corrC:'Corredores do convés C',escEF:'Escadaria de vante (conveses D, E e F)',escSq:'Escada da quadra de squash',escDE:'Escada para o convés E',corrD:'Corredor do convés D (vante)',corrE:'Corredor do convés E (vante)',correio:'Agência dos correios',malas:'Porão postal e de bagagens (órlope)',esc3:'Escada para o salão da 3ª classe','w:ponte:re_b':'Passeio do convés A','w:caldeiras:entrada3':'Entrada da 3ª classe (popa)','w:caldeiras:entG3':'Entrada da 3ª classe (popa)','w:caldeiras:entF3':'Entrada da 3ª classe (popa)'});
 /* recepção: arco para o vestíbulo atrás da escadaria (dali saem o lance para o convés E e a passagem de vante) e topo de boreste para o convés C */
 enrich('recepcao',(g,s)=>{crPass(g,s,-9,0,-4.55,1,0,'escEF',{fl:linoT,w:1.3});s.doors.filter(d=>d.t==='escadaria'&&d.p[2]>0).forEach(d=>d.t='corrC');});
-/* quadra: porta no piso (convés G) e na galeria (convés F) */
-enrich('squash',(g,s)=>{addDoor(g,s,4.6,0,2.25,-1,0,'escSq');addDoor(g,s,4.6,2.76,-1.5,-1,0,'escSq');});
-SETS.squash.surf.push([3.35,4.28,-2.7,2.7,2.76]);
+/* quadra: porta no piso (convés G), do lado esquerdo da parede do fundo para quem está dentro da quadra, e na galeria (convés F) */
+enrich('squash',(g,s)=>{addDoor(g,s,4.6,0,-2.25,-1,0,'escSq');addDoor(g,s,SQG.x,SQG.y,1.7,-1,0,'escSq');});
+SETS.squash.surf.push([4.95,SQG.x-.32,-2.73,2.73,SQG.y]);
 /* lounge: portas giratórias dos dois corredores (chamada na montagem da sala, antes dos rodapés) */
 function crLounge(g){const s=SETS.lounge;crRevolve(g,s,9,0,3,-1,0,'corrA',{fl:carpetP,c:CROK});crRevolve(g,s,-9,0,-4.5,1,0,'escRe',{fl:carpetP,c:CROK});}
 LIFT.forEach(q=>{if(q[0]==='C'){q[1]='Convés C - corredores da 1ª classe';q[2]='corrC';}if(q[0]==='E'){q[1]='Convés E - escada para a piscina e os banhos (F)';q[2]='escEF';}});

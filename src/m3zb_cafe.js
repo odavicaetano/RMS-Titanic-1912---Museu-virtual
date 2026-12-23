@@ -47,14 +47,14 @@ const cafInst=(g,ge,m,P)=>{const im=new T.InstancedMesh(ge,m,P.length),x=new T.M
 /* lâmpada à vista: soquete de latão e bulbo de vidro (como na foto), presa ao centro da rosácea */
 function cafBulbs(g,P){const A=[],B=[];P.forEach(p=>{A.push([fnC(.045,.055,.016,16),0xc9a24a,p[0],p[1]-.008,p[2]],[fnC(.018,.03,.03,12),0xc9a24a,p[0],p[1]-.03,p[2]],[fnC(.016,.018,.05,12),0xb8924a,p[0],p[1]-.068,p[2]]);B.push([p[0],p[2],0,p[1]-.13]);});rfAdd(g,A,crM().wd);
  cafInst(g,fnTorn('cafb',[[.013,.045],[.016,.034],[.03,.018],[.041,-.004],[.041,-.02],[.033,-.037],[.018,-.048],[0,-.051]],16),stBead(),B);}
-/* folha de porta com vigia redonda; kind 1: treliça branca do lado do café; 0: mogno do lado do restaurante (as duas aparecem na foto) */
-function cafLeaf(kind){const wh=kind===2;if(wh)kind=0;const s=new T.Shape(),h=new T.Path(),R=.2,cy=1.42;s.moveTo(-.45,0);s.lineTo(.45,0);s.lineTo(.45,2.08);s.lineTo(-.45,2.08);s.closePath();h.absarc(0,cy,R,0,PI*2,true);s.holes.push(h);const o=G(),c=kind||wh?CAFW:0x5e2c18,L=[[new T.ExtrudeGeometry(s,{depth:.036,bevelEnabled:false,curveSegments:30}),c,0,0,-.018]];
- [1,-1].forEach(f=>{const q=[];q.push([cafArc(R+.02,.02,PI*2,36),kind?c:fnDark(c,.8),0,cy,.02]);if(kind){q.push(...cafFrame(.9,2.08,c,.075,.03).map(e=>{e[3]+=1.04;return e;}),[cafArc(R+.12,.012,PI*2,36),c,0,cy,.03]);for(let i=0;i<16;i++){const a=i*PI/8;q.push([fnB(.1,.014,.012),c,Math.cos(a)*(R+.07),cy+Math.sin(a)*(R+.07),.028,0,0,a]);}
+/* folha de porta com vigia redonda, uma só peça com duas faces. 1: treliça branca, do lado do café; 0: mogno, do lado do restaurante (as duas aparecem
+   na foto); 2: a mesma folha branca, sem treliça, do lado da escadaria. ka: face da frente; kb: a de trás */
+function cafLeaf(ka,kb){const s=new T.Shape(),h=new T.Path(),R=.2,cy=1.42;s.moveTo(-.45,0);s.lineTo(.45,0);s.lineTo(.45,2.08);s.lineTo(-.45,2.08);s.closePath();h.absarc(0,cy,R,0,PI*2,true);s.holes.push(h);const o=G(),e=new T.ExtrudeGeometry(s,{depth:.018,bevelEnabled:false,curveSegments:30}),col=k=>k?CAFW:0x5e2c18,L=[[e,col(ka),0,0,0],[e,col(kb),0,0,-.018]];
+ [1,-1].forEach(f=>{let kind=f>0?ka:kb;const wh=kind===2,c=col(kind),q=[];if(wh)kind=0;q.push([cafArc(R+.02,.02,PI*2,36),kind?c:fnDark(c,.8),0,cy,.02]);if(kind){q.push(...cafFrame(.9,2.08,c,.075,.03).map(e=>{e[3]+=1.04;return e;}),[cafArc(R+.12,.012,PI*2,36),c,0,cy,.03]);for(let i=0;i<16;i++){const a=i*PI/8;q.push([fnB(.1,.014,.012),c,Math.cos(a)*(R+.07),cy+Math.sin(a)*(R+.07),.028,0,0,a]);}
    q.push(...cafDiam(.75,.86,.13,c,.018,.024).map(e=>{e[3]+=.53;return e;}),[fnB(.75,.05,.03),c,0,1.0,.032]);for(let i=0;i<6;i++)q.push([fnB(.013,.2,.012),c,-.31+i*.124,1.9,.026]);q.push([fnB(.75,.014,.012),c,0,1.88,.032]);}
   else q.push(...cafFrame(.62,.72,fnDark(c,wh?.94:1.25),.03,.02).map(e=>{e[3]+=.56;e[4]+=.012;return e;}),[fnB(.62,.09,.016),fnDark(c,wh?.94:1.12),0,1.96,.02],[cafArc(R-.006,.009,PI*2,32),0xb8924a,0,cy,.03]);
   npAt(L,q,0,0,0,f>0?0:PI);npAt(L,[[fnB(.045,.17,.008),0xb8924a,.37,1.02,.022],[fnC(.008,.01,.045,10),0xc9a24a,.37,1.045,.045,PI/2],[new T.SphereGeometry(.0225,16,10),0xc9a24a,.37,1.045,.075]],0,0,0,0);});
  rfAdd(o,L,crM().wd);const gl=new T.Mesh(new T.CircleGeometry(R,30),crM().glass);gl.position.y=cy;o.add(gl);return o;}
-function cafDoor(s,t,kind){const d=(s.doors||[]).find(q=>q.t===t&&q.leaf);if(!d)return;const hp=d.leaf;hp.children.slice().forEach(o=>{if(!(o.geometry&&o.geometry.type==='CylinderGeometry'&&o.position.x<.02))hp.remove(o);});const l=cafLeaf(kind);l.position.set(.455,.005,0);hp.add(l);l.traverse(o=>{if(o.isMesh)o.userData.door=t;});}
 /* janelas do restaurante vistas do café, em corpo saliente de quinas chanfradas: caixilho em quadros, vidro escuro e cortinas do outro lado */
 function cafBay(g,L,x,z,w){const D=.26,ca=.42,fw=w-2*ca*Math.cos(.62),h=1.3,y=1.62,seg=[[0,D,0,fw]];[-1,1].forEach(s=>seg.push([s*(fw/2+ca*Math.cos(.62)/2),D/2,s*.62,ca]));
  seg.forEach(q=>{const [u,d,ry,sw]=q,P=[[fnB(sw,.95,.02),CAFW,0,.475,-.01],[fnB(sw,.16,.02),CAFW,0,2.36,-.01],[fnB(sw+.02,.05,.07),CAFW,0,.955,.02],...cafDiam(sw-.06,.52,.13,CAFW,.018,.008).map(e=>{e[3]+=.38;return e;}),[fnB(sw,.05,.03),CAFW,0,.09,.012],[fnB(sw,.035,.026),CAFW,0,.67,.012]];
@@ -103,8 +103,7 @@ function cafRoom(g,w,d,h){const L=[],C=[],zi=-d/2,yt=2.56;
  cafHera(g,[[.94,zi+.05],[2.5,zi+.05],[-2.13,zi+.05]]);}
 /* toque na hera: as folhas estremecem e voltam */
 function cafHera(g,sp){const lv=g.userData.hera;if(!lv)return;const go=()=>{if(tqRun('hera',2.6,t=>{const k=Math.exp(-t*1.1);lv.position.x=.01*Math.sin(t*13)*k;lv.position.z=.007*Math.sin(t*17+1)*k;},()=>lv.position.set(0,0,0)))tqSnd([['n',1.5,3600,.05],['n',1,2700,.04,.3],['n',.7,4200,.03,.8]]);};tqTap(lv,go);sp.forEach(p=>tqSpot(g,p[0],1.35,p[1],.42,2.3,.06,go));}
-enrich('cafe',(g,s)=>{cafDoor(s,'restaurante',1);dtShade(g,s,{w:13,h:2.9,d:5},CAF.in.map(q=>[q[0],-1.22,.8,.8]).concat(CAF.out.map(q=>[q[0],1.3,.8,.8]),[[-4.05,.08,.7,.7]]));});
-enrich('restaurante',(g,s)=>cafDoor(s,'cafe',0));
+enrich('cafe',(g,s)=>{dtShade(g,s,{w:13,h:2.9,d:5},CAF.in.map(q=>[q[0],-1.22,.8,.8]).concat(CAF.out.map(q=>[q[0],1.3,.8,.8]),[[-4.05,.08,.7,.7]]));});
 /* ---- Verandah Café e Palm Court: treliça verde sobre parede clara, janelas altas em arco e hera; identidade própria, diferente do Café Parisien ---- */
 function cafPalm(g,w,d,h){const L=[],gn=0x93a878,PH=2.35,di=v=>cafFrame(v,PH,gn,.035).concat(cafDiam(v-.06,PH-.06,.19,gn,.024)),y=.2+PH/2;
  [-3,0,3].forEach(x=>winArch(g,x,1.62,-d/2+.03,0,1.7,2.1));[-2.4,0,2.4].forEach(z=>winArch(g,-w/2+.03,1.62,z,PI/2,1.6,2.1));
