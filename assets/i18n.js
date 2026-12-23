@@ -2,6 +2,17 @@
 (function(){
 'use strict';
 const catalog={
+"Blackjack (21)":["Blackjack (21)","Blackjack (21)","Blackjack (21)"],
+"Seus pontos":["Your points","Tus puntos","Do phointí"],
+"Vitórias":["Wins","Victorias","Buanna"],
+"Comprar cartas":["Draw cards","Pedir cartas","Tarraing cártaí"],
+"Chamar 21":["Call 21","Cantar 21","Glaoigh 21"],
+"Encerra a sua mão e passa a vez, mesmo abaixo de 21":["Ends your hand and passes the turn, even below 21","Cierra tu mano y pasa el turno, incluso por debajo de 21","Críochnaíonn sé do lámh agus téann an seal ar aghaidh, fiú faoi bhun 21"],
+"Sem apostas. O ás vale 1 ou 11. Chamar 21 encerra a sua mão, mesmo abaixo de 21.":["No betting. The ace counts as 1 or 11. Calling 21 ends your hand, even below 21.","Sin apuestas. El as vale 1 u 11. Cantar 21 cierra tu mano, incluso por debajo de 21.","Gan gealltóireacht. Is fiú 1 nó 11 an t-aon. Críochnaíonn glao 21 do lámh, fiú faoi bhun 21."],
+"Parede":["Wall","Pared","Balla"],
+"Partida até":["Game to","Partida a","Cluiche go"],
+"Você fechou a partida! Toque para jogar outra":["You won the game! Tap to play another","¡Ganaste la partida! Toca para jugar otra","Bhuaigh tú an cluiche! Tapáil chun ceann eile a imirt"],
+"A parede fechou a partida. Toque para jogar outra":["The wall won the game. Tap to play another","La pared ganó la partida. Toca para jugar otra","Bhuaigh an balla an cluiche. Tapáil chun ceann eile a imirt"],
 "Sequência":["Rally","Peloteo","Sraith"],
 "Melhor":["Best","Mejor","Is fearr"],
 "Dois quiques. Toque para sacar de novo":["Two bounces. Tap to serve again","Dos botes. Toca para sacar de nuevo","Dhá phreab. Tapáil chun freastal arís"],
