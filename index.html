@@ -7231,41 +7231,45 @@ const CATS=[
 /* palavras do dia a dia que levam às peças e aos lugares (busca): cada linha é [termos, ids]; vale também para inglês, espanhol e irlandês */
 const SINON=[
 [['embarque','embarcar','entrada','entrar','porta do casco','portalo','prancha','gangway','boarding','embarkation','embarque de pasajeros','mar','porta para o mar'],['z_embD','z_embE','z_embF']],
-[['ponta','ponta do navio','ponta da proa','bico','bico do navio','frente','frente do navio','parte da frente','nariz','dianteira','front','front of the ship','punta','delante','rei do mundo','jack e rose'],['proa']],
+[['ponta','ponta do navio','ponta da proa','bico','bico do navio','frente','frente do navio','parte da frente','nariz','dianteira','front','front of the ship','punta','delante','rei do mundo'],['proa']],
+[['jack e rose'],['proa','z_suite']],
 [['traseira','traseira do navio','fundos','parte de tras','atras','tras','rabo','back','back of the ship','rear','stern','trasera','deireadh'],['popa','helice','leme']],
+[['hora','horas','que horas sao','time','hour'],['relogio','relogioN','z_esc2a']],
+[['botes salva vidas','resgate','salvamento','socorro','rescue','convés dos botes'],['>Convés dos Botes|walk|ponte:botes','bote','foguetes']],
+[['carvao','coal','carbon','caldeira','caldeiras','vapor','steam','boiler'],['salaCald','carvao','caldeira','fornalha']],
+[['turbina','turbine'],['turbina','rotor','salaMaq']],
 [['motor','motores','sala de maquinas','sala das maquinas','casa das maquinas','engine room','engine','engines','machinery','inneall'],['salaMaq','maquina','turbina','helice']],
 [['bombeiro','bombeiros','fogueiro','fogueiros','firefighter','fireman','stoker','bombero','fogonero'],['alojFog','tunelFog','salaCald','caldeira']],
-[['fogo','forno','fornos','fogueira','fire','furnace','horno','fuego'],['fornalha','caldeira','salaCald']],
-[['volante','direcao','roda do leme','timon','wheel','steering wheel','steering'],['timao','lemeMaq','leme']],
-[['helice','helices','propeller','screw','ventilador do navio','rotor de popa'],['helice']],
+[['fogo','forno','fornos','fogueira','fire','furnace','horno','fuego'],['salaCald','fornalha','caldeira','chamine']],
+[['helice','helices','propeller','screw','ventilador do navio','rotor de popa'],['helice','popa','eixo']],
 [['cabine do capitao','capitao','comandante','edward smith','captain','capitan','captaen'],['z_cap','ponte']],
 [['cabine de comando','painel','cockpit','bridge','puente','droichead'],['ponte']],
-[['bote','botes','barco','barcos','barquinho','lancha','salva vidas','lifeboat','boats','colete'],['bote']],
+[['bote','botes','barco','barcos','barquinho','lancha','salva vidas','lifeboat','boats','colete'],['>Convés dos Botes|walk|ponte:botes','bote']],
 [['radio','telegrafo sem fio','telegrafista','sos','cqd','wireless','marconi','antenista'],['z_radio','chaveMorse','transmissor','antena']],
 [['fone','headphones','auriculares','fone de ouvido'],['fones']],
 [['escada','escadas','escadaria','staircase','stairs','escalera','staighre'],['z_esc_b','z_esc2a','z_ent2','tunelFog']],
 [['anjo','anjinho','cupido','cherub','angel'],['querubim']],
-[['relogio','clock','reloj','clog'],['relogio','relogioN']],
+[['relogio','clock','reloj','clog'],['relogio','relogioN','z_esc2a']],
 [['academia','musculacao','exercicio','gym','gimnasio'],['z_gin']],
 [['piscina','nadar','natacao','pool','swim'],['z_pisc']],
+[['banheira','banheiro','bathtub','bathroom'],['z_suite','z_turco','z_pisc']],
 [['sauna','spa','hammam','banho','banhos','bath','bano'],['z_turco','z_pisc']],
-[['quarto','quartos','dormitorio','cama','suite','camarote','cabine','cabin','bedroom','habitacion','camarote'],['cab1','cab2','cab3','z_suite']],
+[['quarto','quartos','dormitorio','cama','leito','dormir','camarote','cabine','cabin','bedroom','habitacion','camarote'],['cab1','cab2','cab3','z_suite']],
 [['restaurante','comida','comer','jantar','almoco','refeicao','food','dining','comedor'],['z_rest','z_jan1','z_jan2','z_jan3','refeitorio']],
-[['cozinha','fogao','kitchen','cocina'],['refeitorio','z_coz']],
+[['cozinha','fogao','panela','cozinheiro','kitchen','cocina'],['z_coz','refeitorio']],
 [['bar','cafe','coffee','cafeteria'],['z_cafe','z_palm','z_fumar']],
 [['fumar','cigarro','charuto','smoking','smoke'],['z_fumar','z_fum3','z_fum2']],
 [['livro','livros','biblioteca','library','books','leitura','ler'],['z_bib2','z_leitura']],
 [['pobre','pobres','imigrante','imigrantes','steerage','terceira','terceira classe'],['popa3','cab3','z_geral3','z_jan3']],
 [['rico','ricos','luxo','luxuoso','primeira','primeira classe','first class'],['z_suite','cab1','z_lounge','z_esc_b']],
 [['segunda','segunda classe','second class'],['cab2','z_jan2','z_bib2','z_ent2']],
-[['musica','musicos','banda','orquestra','violino','violoncelo','violin','cello','musicians'],['z_recep','z_ab3']],
 [['carro','automovel','car','coche'],['renault','porao2']],
-[['bagagem','mala','malas','carga','porao','deposito','luggage','cargo','equipaje'],['porao2','z_bag','z_carga']],
-[['carta','cartas','correio','correios','mail','post office','correo'],['z_correio','z_bag']],
+[['bagagem','bagagens','carga','porao','deposito','luggage','cargo'],['z_bag','porao2','z_carga']],
+[['carta','cartas','carteiro','correspondencia','selo','correio','correios','mail','post office','correo'],['z_correio','z_bag']],
 [['mapa','mapas','map','chart'],['cartas']],
 [['navio','titanic','navio inteiro','ship','casco','barco','barca'],['casco']],
-[['vigia','vigias','cesto','luneta','binoculo','binoculos','olheiro','crow','crows nest','lookout'],['gavea','mastro']],
-[['chamine','chamines','fumaca','funnel','smokestack','chimenea'],['chamine','chamine4','dutos']],
+[['vigia','vigias','cesto','olheiro','crow','crows nest','lookout'],['gavea','mastro']],
+[['chamine','chamines','fumaca','funnel','smokestack','chimenea'],['chamine','chamine4','salaCald','dutos']],
 [['buzina','apito','horn','whistle','sirene','bocina'],['apito']],
 [['campainha','sino','bell','campana'],['sino']],
 [['ancora','ancoras','anchor','ancla','ancaire'],['ancora','molinete','corrente']],
@@ -7276,7 +7280,7 @@ const SINON=[
 [['luz','luzes','gerador','eletricidade','energia','electricity','generator'],['dinamo']],
 [['fogos','rojao','foguete','foguetes','flare','rocket'],['foguetes']],
 [['corredor','passagem','corridor','hallway'],['z_corr','z_scot']],
-[['jogar','quadra','tenis','bola','tennis'],['z_squash']],
+[['tenis','bola','jogar bola','tennis'],['z_squash']],
 [['cadeira','cadeiras','espreguicadeira','deck chair','silla'],['cadeiras']],
 [['geladeira','frigorifico','gelo','fridge'],['z_frig']]
 ];
@@ -7330,6 +7334,39 @@ const SK=[[-2,'23h38','Noite sem lua, mar parado, cerca de 22 nós (41 km/h). Se
 [171,'no fundo','A proa bate a dezenas de km/h e enterra a roda de proa cerca de 18 m no sedimento; continua reconhecível. A popa, muito mais danificada, tem os conveses desabados uns sobre os outros. As duas ficam a cerca de 600 m uma da outra, voltadas em sentidos opostos, a 3.800 m de profundidade e a cerca de 21 km da posição transmitida no pedido de socorro. Entre elas, um campo de destroços com as cinco caldeiras de face simples, carvão, louça e objetos pessoais. Os destroços foram localizados em 1º de setembro de 1985 pela expedição de Robert Ballard e Jean-Louis Michel.']];
 const SKF=[[0,0,0],[10,.6,.5],[45,2,1.2],[65,3,1.8],[95,4.5,2.6],[125,6.5,3.6],[145,9,5],[155,12.5,7],[157.8,19.5,9.6]];
 const SKB=[[157.8,19.5,9.6],[158.5,28,20],[159.3,40,75],[175,40,75]],SKS=[[157.8,19.5,0],[158.4,5,12.5],[158.9,20,13],[159.5,60,16],[159.9,80,24],[160.3,86,60],[161.2,88,160],[175,88,160]];
+
+/* ================= BUSCA: OBJETOS E PALAVRAS DO DIA A DIA =================
+   Princípio do museu: a pesquisa ajuda a encontrar lugares; a exploração revela as experiências. Por isso os resultados trazem só o nome do ambiente,
+   sem dizer o que há nele, e escolher um resultado apenas leva a pessoa até lá.
+   Todo objeto interativo novo entra aqui, com buscaReg(tipo, destino) ao lado da peça ou direto na lista:
+   w: palavras (PT/EN/ES/GA), sem precisar de acento, plural nem de erro de digitação, que a busca já trata; em: destinos.
+   Destino: id de ficha ('z_gin'), '@sala' para um ambiente sem ficha própria ou '>Nome|ação|argumento' para um percurso a pé. */
+const BUSCA_OBJ={
+ piano:{w:['piano','pianó','upright piano','piano de armario','grand piano','pianista','tocar piano'],em:['z_esc_b','z_jan2','z_geral3']},
+ partitura:{w:['partitura','partituras','sheet music','score'],em:['z_esc_b','z_recep','z_jan2','z_geral3']},
+ musica:{w:['musica','musicas','music','cancao','ceol'],em:['z_recep','z_esc_b','z_ab3','z_jan2','z_geral3']},
+ violino:{w:['violino','violin','fiddle','rabeca','violines','veidhlín','veidhlíní'],em:['z_recep','z_ab3']},
+ orquestra:{w:['orquestra','banda','musicos','quarteto','orchestra','band','musicians','orquesta'],em:['z_recep','z_ab3']},
+ cello:{w:['violoncelo','cello','violoncello','violonchelo','dordveidhil'],em:['z_recep']},
+ sanfona:{w:['sanfona','acordeao','gaita de fole','accordion','acordeon'],em:['z_ab3']},
+ domino:{w:['domino','dominoes','dúradáin'],em:['z_fum3','z_fum2']},
+ baralho:{w:['baralho','cartas de baralho','jogo de cartas','jogar cartas','playing cards','deck of cards','card game','baraja','naipes','blackjack','black jack','vinte e um','21','veintiuno','twenty one','cártaí imeartha'],em:['z_ab3','z_fum3','z_fum2']},
+ damas:{w:['damas','dama','jogo de damas','tabuleiro','checkers','draughts','táiplis'],em:['z_geral3']},
+ jogos:{w:['jogo','jogos','jogo de mesa','jogos de mesa','game','board games','juego','cluiche'],em:['z_ab3','z_fum3','z_geral3','z_fum2','z_squash']},
+ squash:{w:['raquete','raqueta','racket','racquet','bola de squash','quadra'],em:['z_squash']},
+ academia:{w:['bicicleta','bike','bicicleta ergometrica','remo','remador','camelo','camelo eletrico','cavalo eletrico','saco de pancada','boxe','haltere','musculacao','malhar','bicycle','rowing machine','punching bag'],em:['z_gin']},
+ luneta:{w:['luneta','telescopio','binoculo','monoculo','telescope','spyglass','binoculars','catalejo','teileascóp'],em:['z_oficiais','z_cap']},
+ timao:{w:['timao','volante','direcao','roda do leme','manche','steering','steering wheel','helm','wheel','timon'],em:['z_ponte','ponteAtrac','lemeMaq']},
+ bussola:{w:['bussola','compasso nautico','compass','brujula','compás'],em:['z_ponte','bussolaPadrao','ponteAtrac']},
+ velocidade:{w:['freio','frear','marcha','cambio','acelerar','acelerador','alavanca','brake','throttle','gear'],em:['z_ponte','salaMaq']},
+ calcado:{w:['sapato','bota','botina','calcado','shoe','boot','zapato','bróg'],em:['@corrC','@corr2','@corr3','@corr3v']},
+ mala:{w:['mala','malas','bau','maleta','valise','suitcase','trunk','baggage','equipaje','maleta de viagem'],em:['z_bag','z_suite','@corr3','@corr3v','z_embE','z_embF']},
+ brinquedo:{w:['brinquedo','boneca','piao','crianca','toy','doll','juguete'],em:['z_geral3','@corr3','@esc3']},
+ sextante:{w:['sextante','sextant'],em:['z_oficiais']},
+ cha:{w:['xicara','cha','bule','tea','cup of tea'],em:['z_cafe','z_palm','z_suite']},
+ suite:{w:['suite','rose','jack','desenho','retrato','lapis','caderno de desenho','colar','joia','coracao do oceano','diva','millionaire suite','b52','b 52','b52 54 56','drawing','portrait','necklace','heart of the ocean','sketch'],em:['z_suite']}
+};
+function buscaReg(tipo,em,w){const o=BUSCA_OBJ[tipo]||(BUSCA_OBJ[tipo]={w:[],em:[]});[].concat(em).forEach(k=>{if(!o.em.includes(k))o.em.push(k);});(w||[]).forEach(k=>o.w.push(k));BIX=null;return o;}
 /* ===== MÓDULO 5 - estado, modos, câmera, interface, simuladores ===== */
 /* zonas (ambientes) por convés */
 {const byDeck={};ZD.forEach(z=>{(byDeck[z[1]]=byDeck[z[1]]||[]).push(z);});
@@ -8025,9 +8062,11 @@ function topicos(t,sm){const q=window.TitanicI18n?.tr(t)||t,s=frases(q);if(s.len
  return '<ul class="tpc'+(sm?' sm':'')+'" data-i18n-skip="1">'+s.map(x=>{const m=x.match(/^([^:.,;]{3,30}): (.+)$/);return '<li>'+(m?'<b>'+esc(m[1])+':</b> '+esc(m[2]):esc(x.charAt(0).toUpperCase()+x.slice(1)))+'</li>';}).join('')+'</ul>';}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-/* Instrumentos e passatempos existentes nos ambientes 3D (PT/EN/ES/GA): a busca responde só com o nome dos ambientes, sem dizer o que há em cada um */
-const INSTRUMENT_ROOMS=[[["z_geral3","z_esc_b"],["piano","pianos","pianó","upright piano","piano de armário","grand piano"]],[["z_recep","z_ab3"],["violino","violinos","violin","violins","fiddle","violín","violines","veidhlín","veidhlíní"]],[["z_recep"],["violoncelo","violoncelos","cello","cellos","violoncello","violonchelo","violonchelos","dordveidhil"]],[["z_fum3","z_fum2"],["dominó","dominós","domino","dominoes","dúradáin"]],[["z_ab3","z_fum3","z_fum2"],["baralho","baralhos","cartas de baralho","playing cards","deck of cards","baraja","naipes","blackjack","black jack","vinte e um","21","veintiuno","twenty one","cártaí imeartha"]],[["z_geral3"],["damas","jogo de damas","checkers","draughts","táiplis"]]];
-function instrumentRooms(n){const f=t=>[...new Set(INSTRUMENT_ROOMS.filter(q=>q[1].some(t)).flatMap(q=>q[0]))],e=f(a=>norm(a)===n),L=e.length?e:n.length>2?f(a=>norm(a).startsWith(n)):[];L.exato=e.length>0;return L;}
+/* objetos do BUSCA_OBJ (m4b_busca.js): v = 1 palavra igual ou no plural; menos para começo de palavra e erro de digitação. Só os destinos do melhor grupo */
+function objBusca(Q){const q=Q.join(' '),R=[];let v=0;Object.values(BUSCA_OBJ).forEach(o=>{let b=0;o.w.forEach(w=>{const t=toks(w),k=t.join(' ');let s=0;if(k===q)s=1;else if(t.length===Q.length&&t.every((x,i)=>semS(x)===semS(Q[i])))s=.98;else if(q.length>3&&k.startsWith(q))s=.8;else if(q.length>4&&k.length>4&&lev(q,k,1)<=1)s=.76;else if(q.length>7&&k.length>7&&lev(q,k,2)<=2)s=.7;if(s>b)b=s;});if(b>=.7){R.push([b,o.em]);v=Math.max(v,b);}});
+ const L=[];R.filter(r=>r[0]>=(v>.9?.98:v)).forEach(r=>r[1].forEach(k=>{if(!L.includes(k))L.push(k);}));return{v,L};}
+/* destino escrito como '@sala' ou '>Nome|ação|argumento' vira uma linha de percurso, com o nome oficial do ambiente */
+const _bxD={};const destino=k=>_bxD[k]||(_bxD[k]=k[0]==='@'?{a:[SETS[k.slice(1)].n,'visit',k.slice(1)]}:k[0]==='>'?{a:k.slice(1).split('|')}:{id:k});
 function dial(id,cap){let s='<figure'+(id==='dp'?' class="tint"':'')+'><svg viewBox="0 0 120 120"'+(id==='dp'?' id="dpSvg" role="slider" aria-label="Alavanca do telégrafo da ponte" aria-valuemin="0" aria-valuemax="8" tabindex="0"':'')+'><circle cx="60" cy="60" r="56" fill="#caa25a"/><circle cx="60" cy="60" r="50" fill="#f4f0e2"/>';
  for(let i=0;i<9;i++){const a=(-90+(i-4)*32)*PI/180,a0=a-16*PI/180;s+='<line x1="'+(60+22*Math.cos(a0)).toFixed(1)+'" y1="'+(60+22*Math.sin(a0)).toFixed(1)+'" x2="'+(60+50*Math.cos(a0)).toFixed(1)+'" y2="'+(60+50*Math.sin(a0)).toFixed(1)+'" stroke="#333" stroke-width=".7"/><text x="'+(60+38*Math.cos(a)).toFixed(1)+'" y="'+(62+38*Math.sin(a)).toFixed(1)+'" font-size="5.2" font-weight="700" text-anchor="middle" fill="'+(i<4?'#8a1a12':i>4?'#123a5a':'#111')+'" font-family="Arial">'+['TODA','MEIA','DEV.','M.DEV','PARAR','M.DEV','DEV.','MEIA','TODA'][i]+'</text>';}
  s+='<text x="30" y="92" font-size="5.5" fill="#8a1a12" font-family="Arial" font-weight="700" text-anchor="middle">À RÉ</text><text x="90" y="92" font-size="5.5" fill="#123a5a" font-family="Arial" font-weight="700" text-anchor="middle">AVANTE</text><g id="'+id+'b" style="transition:transform .5s;transform-origin:60px 60px"><rect x="58.6" y="14" width="2.8" height="46" fill="#b0301c"/></g><g id="'+id+'a" style="transition:transform .5s;transform-origin:60px 60px"><rect x="59.2" y="20" width="1.6" height="40" fill="#111"/><circle cx="60" cy="18" r="3.4" fill="#3a2414"/></g><circle cx="60" cy="60" r="5" fill="#caa25a"/></svg><figcaption>'+cap+'</figcaption></figure>';return s;}
@@ -8038,7 +8077,7 @@ const luz=(id,nm)=>'<button class="qz" data-ficha="'+id+'" aria-label="'+(window
 function qRow(id){const p=P[id],nm=tr_(p.n),w=canWalk(id);return '<div class="qrow"><button class="qn" '+(w?'data-go="'+id+'" data-room="1"':'data-ficha="'+id+'"')+'><b class="qi'+(w?' w':'')+'">'+ic(w?'walk':'target')+'</b><span>'+nm+'</span></button>'+(w?luz(id,nm):'')+'</div>';}
 function aRow(a){const nm=tr_(a[0]),k=actIc(a[1],a[2],a[0])||'target',w=k==='walk';return '<div class="qrow"><button class="qn" data-a="'+a[1]+'" data-v="'+(a[2]||'')+'"><b class="qi'+(w?' w':'')+'">'+ic(k)+'</b><span>'+nm+'</span></button>'+(a[3]&&P[a[3]]?luz(a[3],nm):'')+'</div>';}
 /* ---- busca: aceita erro de digitação, plural, palavras do dia a dia e outros idiomas ---- */
-const STOPW=new Set('de da do das dos a o as os e em no na nos nas um uma ao com para pra por que the of in to an and el la los las del y un una an na ar navio titanic ship barco'.split(' '));
+const STOPW=new Set('de da do das dos a o as os e em no na nos nas um uma ao com para pra por que the of in to an and el la los las del y un una an na ar navio titanic ship barco onde fica ficam ficava esta estao quero queria ver ir ate chegar tem tinha havia qual quais lugar local where is are how find donde esta estan'.split(' '));
 const toks=s=>{const a=norm(s).replace(/(\d)(?:ª|a|st|nd|rd)\b/g,'$1').replace(/\b(primeira|segunda|terceira) classe/g,(m,o)=>({primeira:1,segunda:2,terceira:3})[o]+' classe').replace(/[^a-z0-9]+/g,' ').split(' ').filter(Boolean),b=a.filter(w=>!STOPW.has(w));return b.length?b:a;};
 /* distância de edição com troca de letras vizinhas; para cedo quando passa do limite */
 function lev(a,b,mx){const n=a.length,m=b.length;if(Math.abs(n-m)>mx)return 9;let p2=null,p=[...Array(m+1).keys()];for(let i=1;i<=n;i++){const c=[i];let lo=i;for(let j=1;j<=m;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c[j]=v;if(v<lo)lo=v;}if(lo>mx)return 9;p2=p;p=c;}return p[m];}
@@ -8046,17 +8085,17 @@ const semS=w=>w.length>3?w.replace(/(oes|aes)$/,'ao').replace(/s$/,''):w;
 /* 1 = palavra igual; menos para começo de palavra, plural, trecho e erro de digitação */
 function wScore(q,w){if(q===w)return 1;if(semS(q)===semS(w))return .96;if(q.length>1&&w.startsWith(q))return .88;if(q.length>3&&w.includes(q))return .6;if(q.length<4||w.length<4)return 0;const mx=q.length>7?2:1,d=Math.min(lev(q,w,mx),lev(semS(q),semS(w),mx));if(d<=mx)return (d===1?.78:.62)-.03*Math.abs(q.length-w.length);
  if(w.length>q.length&&q.length>4&&lev(q,w.slice(0,q.length),1)<=1)return .55;return 0;}
-let BIX=null;function buscaIdx(){const loc=window.TitanicI18n?.locale||document.documentElement.lang;if(BIX&&BIX.loc===loc)return BIX;const tr=s=>window.TitanicI18n?.tr(s)||s,syn={};SINON.forEach(([t,ids])=>ids.forEach((id,k)=>t.forEach(x=>(syn[id]=syn[id]||[]).push([toks(x),k]))));
- const L=ORDER.filter(id=>id!=='piano3').map(id=>{const p=P[id];return{id,nome:toks(tr(p.n)+' '+p.n+' '+(p.en||'')),alias:toks(p.alias||''),syn:syn[id]||[],desc:toks(p.t||''),tit:norm(tr(p.n)),w:canWalk(id)};});
+let BIX=null;function buscaIdx(){const loc=window.TitanicI18n?.locale||document.documentElement.lang;if(BIX&&BIX.loc===loc)return BIX;const dst=[],tr=s=>window.TitanicI18n?.tr(s)||s,syn={};SINON.forEach(([t,ids])=>ids.forEach((id,k)=>t.forEach(x=>(syn[id]=syn[id]||[]).push([toks(x),k]))));
+ SINON.forEach(([t,ids])=>ids.forEach(id=>{if(/^[@>]/.test(id)&&!dst.includes(id))dst.push(id);}));const L=ORDER.filter(id=>id!=='piano3').map(id=>{const p=P[id];return{id,nome:toks(tr(p.n)+' '+p.n+' '+(p.en||'')),alias:toks(p.alias||''),syn:syn[id]||[],desc:toks(p.t||''),tit:norm(tr(p.n)),w:canWalk(id)};});
  BUSCA_X.forEach(a=>L.push({a,nome:toks(tr(a[0])+' '+a[0]),alias:toks(a[3]),syn:[],desc:[],tit:norm(tr(a[0])),w:false}));CATS.forEach(c=>c[3].forEach(a=>{if(!a[3]&&a[1]!=='tab')L.push({a,nome:toks(tr(a[0])+' '+a[0]),alias:[],syn:[],desc:[],tit:norm(tr(a[0])),w:true});}));
- BIX=L;BIX.loc=loc;return L;}
-function buscar(txt,solto){const Q=toks(txt),full=norm(txt).trim();if(!Q.length||full.length<2)return[];const inst=instrumentRooms(full);if(inst.exato)return inst.map(id=>({id}));
+ dst.forEach(k=>{const a=destino(k).a,e=L.find(q=>q.a&&q.a[1]===a[1]&&q.a[2]===a[2]);if(e)e.syn=syn[k];else L.push({a,nome:toks(tr(a[0])+' '+a[0]),alias:[],syn:syn[k],desc:[],tit:norm(tr(a[0])),w:true});});BIX=L;BIX.loc=loc;return L;}
+function buscar(txt,solto){const Q=toks(txt),full=norm(txt).trim();if(!Q.length||full.length<2)return[];const ob=objBusca(Q);if(ob.v>.9)return ob.L.map(destino);
  const best=(q,L,k)=>{let b=0;for(const w of L){const s=wScore(q,w);if(solto&&s<.85)continue;if(s>b){b=s;if(b===1)break;}}return b*k;};
- const R=buscaIdx().map(e=>{let sum=0,hit=0;Q.forEach(q=>{let s=Math.max(best(q,e.nome,1),best(q,e.alias,e.a?1:.86));if(s<.3&&q.length>3&&e.desc.some(w=>w===q||semS(w)===semS(q)))s=.3;if(s>0)hit++;sum+=s;});let sc=hit===Q.length?sum/Q.length*100:hit&&(solto||Q.length>2)?sum/Q.length*55:0;if(e.a&&e.alias.length&&hit===Q.length&&sum===Q.length)sc=106;if(Q.length>1&&sc<60&&Q.some(q=>q.length>2&&e.nome[0]===q))sc=60;
+ const R=buscaIdx().map(e=>{let sum=0,hit=0,ex=Q.every(q=>Math.max(best(q,e.nome,1),best(q,e.alias,1))>=.85);Q.forEach(q=>{let s=Math.max(best(q,e.nome,1),best(q,e.alias,e.a?1:.86));if(s<.3&&q.length>3&&e.desc.some(w=>w===q||semS(w)===semS(q)))s=.3;if(s>0)hit++;sum+=s;});let sc=hit===Q.length?sum/Q.length*100:hit&&(solto||Q.length>2)?sum/Q.length*55:0;if(e.a&&e.alias.length&&hit===Q.length&&sum===Q.length)sc=106;if(Q.length>1&&sc<60&&Q.some(q=>q.length>2&&e.nome[0]===q))sc=60;
   /* expressão popular: todas as palavras digitadas precisam caber no mesmo sinônimo; a ordem dos ids na lista diz qual é o melhor destino */
-  for(const [t,k] of e.syn){let s=0,n=0;Q.forEach(q=>{const b=best(q,t,1);if(b){n++;s+=b;}});if(solto&&n)s*=.6;if((n===Q.length||(solto&&n))&&t.length<=Q.length+2){const v=s/Q.length*(t.length===Q.length?104:78)-k*6;if(v>sc)sc=v;}}
-  if(e.tit===full)sc+=18;else if(e.tit.startsWith(full))sc+=6;if(inst.includes(e.id))sc=Math.max(sc,125-inst.indexOf(e.id));if(sc&&e.w)sc+=3;return{e,sc};}).filter(r=>r.sc>18).sort((a,b)=>b.sc-a.sc);
- if(!R.length&&!solto&&Q.length>1)return buscar(txt,true);const top=R.length?R[0].sc:0,ja=new Set();return R.filter(r=>{if(r.sc<(top>90?top*.7:top>70?top*.5:0)||ja.has(r.e.tit))return false;ja.add(r.e.tit);return true;}).slice(0,14).map(r=>r.e);}
+  for(const [t,k] of e.syn){let s=0,n=0;Q.forEach(q=>{const b=best(q,t,1);if(b){n++;s+=b;}});if(n===Q.length&&s/n>=.85&&t.length<=Q.length+2)ex=true;if(solto&&n)s*=.6;if((n===Q.length||(solto&&n))&&t.length<=Q.length+2){const v=s/Q.length*(t.length===Q.length?104:78)-k*6;if(v>sc)sc=v;}}
+  if(e.tit===full)sc+=18;else if(e.tit.startsWith(full))sc+=6;if(sc&&e.w)sc+=3;return{e,sc,ex};}).filter(r=>r.sc>18).concat(ob.L.map((k,i)=>({e:destino(k),sc:ob.v*110-i,ex:ob.v>=.8}))).sort((a,b)=>b.sc-a.sc);
+ if(!solto&&Q.length>1&&(!R.length||R[0].sc<70)){for(let n=Q.length-1;n>0;n--)for(let i=0;i+n<=Q.length;i++){const o=objBusca(Q.slice(i,i+n));if(o.v>.9)return o.L.map(destino);}if(!R.length)return buscar(txt,true);}/* com um acerto de verdade na lista, as palavras só parecidas saem */const cx=R.some(r=>r.ex&&r.sc>=80),top=R.length?R[0].sc:0,ja=new Set();return R.filter(r=>{const k=r.e.id?norm(P[r.e.id].n):norm(r.e.a[0]);if((cx&&!r.ex)||r.sc<(top>90?top*.7:top>70?top*.5:0)||ja.has(k))return false;ja.add(k);return true;}).slice(0,14).map(r=>r.e);}
 function renderTab(){const t=S.tab;let h='';
  if(t==='ficha'){const id=S.sel[0],p=P[id];if(!p){pDyn.innerHTML='<p class="note">Toque numa peça ou escolha um item em Explorar.</p>';return;}
   h='<div class="ficha"><div class="hd"><div class="num">'+p.i+'</div><div><h3>'+(S.pick?S.pick.n.map(t=>'<span>'+esc(t)+'</span>').join(' · '):esc(p.n))+'</h3>'+(S.pick?'<div class="en"><span>'+esc(p.n)+'</span></div>':p.en?'<div class="en">'+esc(p.en)+'</div>':'')+'</div></div><div class="tags"><span class="tg '+p.tag+'">'+TAGN[p.tag]+'</span>'+(p.cls?'<span class="tg c'+p.cls+'">'+CLSN[p.cls]+'</span>':'')+(p.deck?'<span class="tg">'+DECKS.find(d=>d[0]===p.deck)[1]+'</span>':'')+(p.g==='s'?'<span class="tg R">Cenário reconstruído</span>':'')+'</div>'+(S.pick&&S.pick.z&&P[S.pick.z]?'<p class="txt"><span>Por trás deste trecho, pela planta do museu:</span> <b>'+esc(P[S.pick.z].n)+'</b></p>':'')+(p.t?topicos(p.t):'')+'<div class="row">';if(S.pick&&S.pick.z&&P[S.pick.z]&&P[S.pick.z].set)h+='<button class="btn walkAction" data-go="'+S.pick.z+'" data-room="1">'+ic('walk')+'<span>Ir até lá</span></button>';
