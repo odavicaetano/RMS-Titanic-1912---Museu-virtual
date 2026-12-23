@@ -116,7 +116,7 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  else if(S.gavea){w.innerHTML='Gávea do mastro de proa';w.classList.add('show');}
  else if(S.walk){S.where=S.walk==='ponte'?navZone(F.p.x,F.p.y,F.p.z):null;w.innerHTML=(S.walk==='ponte'?S.where:S.walk==='maquinas'?'Casa de máquinas':(typeof calZone==='function'?calZone():'Salas de caldeiras'));w.classList.add('show');}else w.classList.remove('show');
  if(kelvinHere())kelvinButton(w);
- if(S.fp){/* ao ar livre a vista alcança centenas de metros: plano próximo um pouco mais longe, para sobrar precisão de profundidade */cam.near=S.walk==='ponte'&&!S.visit?.12:.07;cam.updateProjectionMatrix();}if(S.tab==='sink'&&sk.bow)sinkApply();}
+ if(S.fp){/* ao ar livre a vista alcança centenas de metros: plano próximo um pouco mais longe, para sobrar precisão de profundidade */cam.near=S.pianoLock&&PNO.corte?PNO.corte:S.walk==='ponte'&&!S.visit?.12:.07;cam.updateProjectionMatrix();}if(S.tab==='sink'&&sk.bow)sinkApply();}
 
 /* ================= CÂMERA ================= */
 const C={t:V(45,24,0),th:1.27,ph:1.47,r:400};let tween=null;
