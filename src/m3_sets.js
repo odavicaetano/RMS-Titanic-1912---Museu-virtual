@@ -1,6 +1,12 @@
 /* ===== MÓDULO 3 - ambientes internos visitáveis (reconstruções), montados sob demanda ===== */
 const tx=(t,rx,ry)=>{const c=t.clone();c.repeat.set(rx,ry);c.needsUpdate=true;return c;};
-function panelTex(base,dark,hi){return ctex(128,128,(c,w,h)=>{c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<14;i++){c.fillStyle='rgba(0,0,0,'+(Math.random()*.03)+')';c.fillRect(Math.random()*w,0,1+Math.random()*2,h);}c.strokeStyle=dark;c.lineWidth=3;c.strokeRect(10,8,w-20,h-34);c.strokeStyle=hi;c.lineWidth=1;c.strokeRect(15,13,w-30,h-44);c.strokeStyle=dark;c.strokeRect(10,h-20,w-20,12);c.fillStyle=dark;c.fillRect(0,0,2,h);});}
+/* almofadado das paredes: o mesmo desenho e as mesmas cores da primeira versão, agora em definição quatro vezes maior, com molduras de perfil (sombra em cima e à esquerda,
+   luz embaixo e à direita), almofada rebaixada e veio discreto. Serve às paredes de todas as salas que já usavam estes painéis */
+function panelTex(base,dark,hi){return ctex(512,512,(c,w,h)=>{const px=(a,k)=>{const n=parseInt(a.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+k+')';};c.fillStyle=base;c.fillRect(0,0,w,h);
+ const lum=parseInt(base.slice(1,3),16),wood=lum<0xd0;for(let i=0;i<(wood?230:60);i++){const x=Math.random()*w,q=Math.random()*6-3;c.strokeStyle=px(Math.random()<.6?dark:hi,(wood?.05:.018)*(.4+Math.random()));c.lineWidth=.6+Math.random()*1.6;c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+q,h*.3,x-q,h*.7,x,h);c.stroke();}
+ const edge=(x,y,W,H,t,a,b,k)=>{/* chanfro de quatro faces */const f=(p,s,z)=>{c.fillStyle=px(s,z);c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fill();};f([[x,y],[x+W,y],[x+W-t,y+t],[x+t,y+t]],a,k);f([[x,y],[x+t,y+t],[x+t,y+H-t],[x,y+H]],a,k*.8);f([[x+W,y],[x+W,y+H],[x+W-t,y+H-t],[x+W-t,y+t]],b,k*.9);f([[x,y+H],[x+t,y+H-t],[x+W-t,y+H-t],[x+W,y+H]],b,k);};
+ const pan=(x,y,W,H,s)=>{edge(x,y,W,H,5*s,hi,dark,.55);edge(x+5*s,y+5*s,W-10*s,H-10*s,7*s,dark,hi,.62);c.strokeStyle=px(dark,.55);c.lineWidth=1.6;c.strokeRect(x+12*s,y+12*s,W-24*s,H-24*s);c.fillStyle=px(dark,.055);c.fillRect(x+12*s,y+12*s,W-24*s,H-24*s);if(s===1)edge(x+30,y+30,W-60,H-60,9,hi,dark,.2);};
+ pan(38,30,w-76,h-132,1);pan(38,h-82,w-76,52,.8);c.fillStyle=px(dark,.6);c.fillRect(0,0,2.5,h);c.fillStyle=px(hi,.5);c.fillRect(2.5,0,2,h);});}
 const oakT=panelTex('#8a5a2e','#4a2c12','#b98a55'),mahT=panelTex('#6e2f1c','#32130a','#9a5a3a'),whiteT=panelTex('#e2dbc9','#b3aa94','#f3eee0'),pineT=panelTex('#dcd7c8','#bdb7a6','#e8e4d8');
 const tileT=ctex(64,64,(c,w,h)=>{c.fillStyle='#e6dcc3';c.fillRect(0,0,w,h);c.fillStyle='#1d1b18';c.beginPath();c.moveTo(32,22);c.lineTo(42,32);c.lineTo(32,42);c.lineTo(22,32);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.strokeRect(0,0,w,h);});
 const carpetT=ctex(64,64,(c,w,h)=>{c.fillStyle='#7a1f28';c.fillRect(0,0,w,h);c.strokeStyle='#b88a3a';c.lineWidth=2;c.beginPath();c.arc(32,32,14,0,7);c.stroke();c.fillStyle='#b88a3a';c.fillRect(0,0,4,4);c.fillRect(60,60,4,4);});
@@ -274,7 +280,7 @@ radio:{n:'Estação Marconi - sala de operação, sala silenciosa e camarote',c:
  wall(2.6,H,qm(2.6,H),3.1,H/2,-D/2,0,g);wall(2.6,H,qm(2.6,H),3.1,H/2,D/2,PI,g);wall(D,H,qm(D,H),4.4,H/2,0,-PI/2,g);
  /* divisórias com vão de porta (z de .55 a 1.25), batentes e porta aberta encostada */
  [-1.8,1.8].forEach(x=>{const seg=(z0,z1,y0,y1)=>box(.08,y1-y0,z1-z0,pw,x,(y0+y1)/2,(z0+z1)/2,g);seg(-D/2,.55,0,H);seg(1.25,D/2,0,H);seg(.55,1.25,2.02,H);
-  [.55,1.25].forEach(z=>box(.12,2.05,.05,wd,x,1.02,z,g));box(.12,.06,.76,wd,x,2.05,.9,g);box(.04,2,.68,wdD,x+(x<0?-.075:.075),1,.2,g);});
+  [.55,1.25].forEach(z=>box(.12,2.05,.05,wd,x,1.02,z,g));box(.12,.06,.76,wd,x,2.05,.9,g);/* folha de quatro almofadas, aberta e encostada na divisória */{const q=x+(x<0?-.075:.075),L=[[fnB(.036,2,.68),0x55301a,q,1,.2]];[-1,1].forEach(f=>{[[1.45,.92],[.52,.76]].forEach(p=>[-.155,.155].forEach(o=>L.push([fnB(.008,p[1],.22),0x6a3d22,q+f*.019,p[0],.2+o],[fnB(.01,p[1]-.09,.13),0x5c341c,q+f*.022,p[0],.2+o])));L.push([fnC(.02,.024,.012,18),0xb48f4c,q+f*.025,1.0,-.08,0,0,PI/2],[new T.SphereGeometry(.024,16,12),0xb48f4c,q+f*.055,1.0,-.08]);});[.25,1.0,1.75].forEach(y=>L.push([fnC(.008,.008,.09,10),0xb48f4c,q,y,.545]));rfAdd(g,L,fnMat());}});
  /* lado silencioso da divisória leste: forro acolchoado */
  [[-D/2,.55],[1.25,D/2]].forEach(([z0,z1])=>wall(z1-z0,H,qm(z1-z0,H),1.845,H/2,(z0+z1)/2,PI/2,g));
  /* rodapés e eletrodutos na sala de operação */

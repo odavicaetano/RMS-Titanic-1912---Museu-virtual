@@ -42,7 +42,7 @@ enrich('cabines',(g,s)=>{/* 1ª classe */
  const L=[];[.45,1.35].forEach(y=>{[-1.16,.3].forEach((x,i)=>L.push([rfCloth(i?.36:.6,.8,i?1:-1,0),0x2f4a6a,x,y+.52,6.59]));L.push([fnC(.011,.011,1.98,8),0xc9a24a,-.45,y+.93,6.59,0,0,PI/2],[fnB(1.2,.14,.022),0x7a4526,-.45,y+.12,6.575]);});
  /* escadinha do leito de cima */[.0,.3].forEach(x=>L.push([fnB(.035,1.42,.03),0x7a4526,x+.1,.72,6.63,-.05]));for(let i=0;i<4;i++)L.push([fnB(.3,.025,.05),0x7a4526,.25,.28+i*.3,6.645-i*.014]);rfAdd(b,L,fnMat());
  rfCurtains(b,[[-.3,1.6,8.3,PI]],.42,.5,0x2f4a6a,{pw:.22,ch:.74});g.add(b);});
-enrich('capitao',(g,s)=>{const w=8,d=4.2,h=2.6;rfTrim(g,s,w,h,d,{skip:'W'});stCeil(g);rfCurtains(g,[[-2,1.6,-d/2,0]],.9,.9,0x2f4a3a,{pw:.28,ch:1.12});rfCurtains(g,[[2.6,1.6,-d/2,0]],.7,.7,0x2f4a3a,{pw:.24,ch:.92});
+enrich('capitao',(g,s)=>{const w=8,d=4.2,h=2.6;rfTrim(g,s,w,h,d,{skip:'W'});stCeil(g);rfCurtains(g,[[-2.23,1.8,-d/2,0],[1.875,1.73,-d/2,0]],.62,1.17,0x2f4a3a,{pw:.24,ch:1.32});
  const k=rfPut(g,rfDesk(),-1.6,-1.35);k.position.y=0;rfPut(g,rfWardrobe(1.1,1.95,.5),3.3,1.83,PI);rfPut(g,rfWash(.8,.45),1.45,1.86,PI);
  /* guarnição do vão entre a sala e o quarto */const c=RFW,L=[[fnB(.16,2.58,.07),c,.6,1.29,.5],[fnB(.13,.15,2.6),c,.6,.075,-.8],[fnB(.14,.03,2.6),c,.6,.165,-.8],[fnB(.2,.1,2.6),c,.6,2.55,-.8]];rfAdd(g,L);});
 enrich('corredor',(g,s)=>{const w=26,h=2.5,d=1.9,ds=[];for(let x=-11;x<=11;x+=2.75)ds.push(x);rfTrim(g,s,w,h,d,{extra:{N:ds.filter(x=>Math.abs(x)>.1),S:ds}});rfCeil(g,w,h,d,10,1);

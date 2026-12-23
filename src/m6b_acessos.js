@@ -140,8 +140,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  /* o mesmo jogo de peças, para o lado de dentro das salas (sem os planos de corte do navio) */
  A.mk={EW,EH,ES,wood:wood(-1,'i'),brass:brass(-1),fr:memo('fw'),m:null,mats(){return this.m||(this.m=[mWd,mBr].map(q=>{const n=q.clone();n.clippingPlanes=null;return n;}));}};
  A.fn=V6;})();
-{const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[66.2,y,-5.1],-PI/2],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-4.1],PI],ofc:[[43.2,y,-5.3],-PI/2],ofic:[[58.6,y,-5.3],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5]});
-  (Wp.doors=Wp.doors||[]).push({p:[40.75,y,-5.31],n:[1,0],t:'escadaria',as:'w:ponte:ofc'},{p:[58.6,y,-4.05],n:[0,-1],t:'oficial',as:'w:ponte:ofic'});}
+{const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[65.7,y,-4.7],-PI/2+.3],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-2.75],PI],ofc:[[43.2,y,-3.95],-PI/2],ofic:[[58.6,y,-3.95],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5]});
+  (Wp.doors=Wp.doors||[]).push({p:[40.75,y,-3.95],n:[1,0],t:'escadaria',as:'w:ponte:ofc'},{p:[58.6,y,-5.2],n:[0,1],t:'oficial',as:'w:ponte:ofic'});}
 /* troca entre o passeio do convés e o dos ambientes internos, no mesmo ponto do navio: um piscar curto cobre a mudança de luz */
 function accSwap(to){const A=CMD.acc;if(A.sw)return;A.sw=1;fadeDo(()=>{A.sw=0;if((to==='ponte'?'caldeiras':'ponte')!==S.walk||S.visit)return;const p=F.p.clone(),y=F.yaw,pt=F.pitch;F.fovT=fpFov('deck');
  /* setMode encerra o passeio anterior; posição e olhar são repostos em seguida */
