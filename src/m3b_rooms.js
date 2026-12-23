@@ -178,7 +178,7 @@ function holeWall(g,x,y,z,ry,hw,h0,h1){const p=new T.Vector3(),im=new T.Matrix4(
    d: 'w' porta do convés, 'c' porta de cabine; sg -1: dobradiça à direita de quem está na sala e folha que abre para dentro dela */
 const XDOOR={'w:ponte:esc_b':{d:'w'},'w:ponte:esc_e':{d:'w'},'w:ponte:esc2':{d:'w'},'w:ponte:re_b':{d:'w'},'w:ponte:ofc':{d:'c'},'w:ponte:ofic':{d:'c',sg:-1}};
 function addDoor(g,s,x,y,z,nx,nz,target,cut){const xd=!DOOR_PLAIN&&GL&&XDOOR[target],mk=xd&&(xd.d==='w'?CMD.acc&&CMD.acc.mk:CMD.dLeaf)||null,sid=(k=>k==='jantar'&&z>8&&z<20?'jantar_2':k)(Object.keys(SETS).find(k=>SETS[k]===s)),fk=dkFicha(sid,target),dbl=!mk&&fk.du,tow=!mk&&fk.ca,liso=!mk&&fk.k==='lisa',hw=mk?(xd.d==='w'?.46:.42):dbl?.72:.48,hh=mk?(xd.d==='w'?1.92:2.06):2.13,sg=mk&&xd.sg||1;
- const ry=Math.atan2(nx,nz),/* tudo o que se vê da porta vem da ficha do par de ambientes, igual dos dois lados */st={f:mk?(DSTY[sid]||{f:0x6e4a2a}).f:fk.f,m:mk?0:fk.m},open=!DOOR_PLAIN&&(cut||holeWall(g,x,y,z,ry,hw,0,hh));
+ const ry=Math.atan2(nx,nz),/* tudo o que se vê da porta vem da ficha do par de ambientes, igual dos dois lados */st={f:mk?(DSTY[sid]||{f:0x6e4a2a}).f:fk.f1,m:mk?0:fk.m},open=!DOOR_PLAIN&&(cut||holeWall(g,x,y,z,ry,hw,0,hh));
  const dg=G();dg.position.set(x,y,z);dg.rotation.y=ry;dg.userData.door=target;g.add(dg);const fr=new T.MeshStandardMaterial({color:st.f,roughness:.5,metalness:st.m});
  const tag=o=>{o.userData.door=target;return o;};
  /* guarnição (moldura) do lado da sala */

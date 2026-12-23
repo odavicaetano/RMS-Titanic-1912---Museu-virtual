@@ -3,7 +3,7 @@
    mesma ficha: modelo, cor da folha, cor e metal da guarnição, sala para a qual a folha abre (e, com ela, o lado das dobradiças e da maçaneta).
    Causa do defeito antigo: cada sala montava a sua porta com a cor e o batente da própria sala e com a maçaneta sempre à direita.
    Nenhuma sala escolhe mais nada; addDoor (m3b_rooms.js) só diz onde fica o vão. Par fora do cadastro aparece no exame dkExame() e no console.
-   [modelo, folha, guarnição, abre para, metal da guarnição, dobradiças do outro lado]
+   [modelo, folha, guarnição, abre para, metal da guarnição, dobradiças do outro lado, {sala: [folha, guarnição]} quando uma face é de outra madeira]
    Modelos (interpretação no estilo de cada área, salvo as do Café Parisien, que vêm da fotografia H1733): seis: seis almofadas em relevo (1ª classe);
    quatro: quatro almofadas (2ª classe e serviço); vidro: vidro fosco em cima, almofadas embaixo; vigia: vaivém de serviço com vigia redonda e chapa
    de latão; pinho: lisa de quadro simples (3ª); aco: chapa com cantoneiras e rebites (tripulação e máquinas); lisa: folha lisa rente à parede
@@ -27,7 +27,7 @@ const DOORS={
 const dkSala=(k,o)=>/^cabines/.test(k)?'cabines':k==='corr3v'&&/^cabines/.test(o||'')?'corr3':/^corr[DE]$/.test(k)&&/^cabines/.test(o||'')?'corredor':k==='jantar_2'||/^jantar/.test(k)&&(o==='escada2'||o==='escAr2')?'jantar_2':/^jantar/.test(k)?'jantar':k;
 const dkFalta=new Set();
 function dkFicha(sid,t){const a=dkSala(sid,t),b=dkSala(t,sid),k=[a,b].sort().join('|');let r=DOORS[k];if(!r){r=['quatro',DKW1,DKB,a<b?a:b];if(!dkFalta.has(k)){dkFalta.add(k);if(!/^(w:ponte)|\|w:ponte/.test(k))console.warn('Porta fora do cadastro: '+k);}}
- const du=/^dupla/.test(r[0]);return {id:k,k:du?(r[0]==='dupla4'?'quatro':'vigia'):r[0],c:r[1],f:r[2],m:r[4]||0,du,/* a folha vem para dentro da sala de quem olha? */ca:r[3]===a,vai:!r[3],esp:r[5]?-1:1};}
+ const du=/^dupla/.test(r[0]);const pt=r[6]||{},pa=pt[a]||[r[1],r[2]],pb=pt[b]||[r[1],r[2]];return {id:k,c1:pa[0],c2:pb[0],f1:pa[1],k:du?(r[0]==='dupla4'?'quatro':'vigia'):r[0],c:r[1],f:r[2],m:r[4]||0,du,/* a folha vem para dentro da sala de quem olha? */ca:r[3]===a,vai:!r[3],esp:r[5]?-1:1};}
 const DKR={seis:[[.15,.86,2],[1.17,1.7,2],[1.77,1.97,2]],quatro:[[.15,.9,2],[1.17,1.97,2]],vidro:[[.15,.9,2]],pinho:[[.17,.92,2],[1.17,1.95,2]],vigia:[[.36,.92,1]],aco:[],lisa:[],ent3:[]};
 let _dkG=null;function dkGeo(k,ca,cb,W=.9){return fnGet('dk'+[k,ca,cb,W],()=>{const L=[],H=2.08,R=W<.8?DKR[k].map(r=>[r[0],r[1],1]):DKR[k],br=0xb8924a;
  if(k==='vigia'){const s=new T.Shape(),h=new T.Path();s.moveTo(-W/2,0);s.lineTo(W/2,0);s.lineTo(W/2,H);s.lineTo(-W/2,H);s.closePath();h.absarc(0,1.52,.15,0,PI*2,true);s.holes.push(h);const e=new T.ExtrudeGeometry(s,{depth:.021,bevelEnabled:false,curveSegments:26});[[ca,.0005],[cb,-.0215]].forEach(q=>L.push([e,q[0],0,0,q[1]]));}
@@ -40,7 +40,7 @@ let _dkG=null;function dkGeo(k,ca,cb,W=.9){return fnGet('dk'+[k,ca,cb,W],()=>{co
     for(let i=0;i<n;i++){const x=-W/2+st+w/2+i*(w+.08);[[0,h/2-.007,w,.014],[0,-h/2+.007,w,.014],[-w/2+.007,0,.014,h],[w/2-.007,0,.014,h]].forEach(q=>Q.push([fnB(q[2],q[3],.02),fnDark(c,.93),x+q[0],ym+q[1],.0105]));if(r[3]){[-1,1].forEach(s=>Q.push([fnB(.018,h,.018),c,x+s*w/6,ym,.011]));[-1,1].forEach(s=>Q.push([fnB(w,.018,.018),c,x,ym+s*h/6,.011]));}else{Q.push([fnB(w,h,.006),d,x,ym,.005]);if(k!=='pinho')Q.push([fnPad(w-.05,.011,h-.05,.006),c,x,ym,.0125,PI/2]);}}});S(W-2*st,H-y0,0,(H+y0)/2);}
   npAt(L,Q,0,0,0,f>0?0:PI);});return L;});}
 function dkLeaf(sid,t,W){const o=G(),q=dkFicha(sid,t),k=q.k;if(k==='cafe'){const f=s=>s==='cafe'?1:s==='restaurante'?0:2;return cafLeaf(f(sid),f(t));}
- o.add(new T.Mesh(dkGeo(k,q.c,q.c,W),fnMat()));const gl=k==='vidro'?new T.PlaneGeometry(.68,.76):k==='vigia'?new T.CircleGeometry(.15,28):null;if(gl){const m=new T.Mesh(gl,k==='vigia'?crM().glass:_dkG||(_dkG=new T.MeshStandardMaterial({color:0xb9b59c,emissive:0x3a2f1c,roughness:.42,metalness:.05,side:DS})));m.position.y=k==='vigia'?1.52:1.56;o.add(m);}return o;}
+ o.add(new T.Mesh(dkGeo(k,q.c1,q.c2,W),fnMat()));const gl=k==='vidro'?new T.PlaneGeometry(.68,.76):k==='vigia'?new T.CircleGeometry(.15,28):null;if(gl){const m=new T.Mesh(gl,k==='vigia'?crM().glass:_dkG||(_dkG=new T.MeshStandardMaterial({color:0xb9b59c,emissive:0x3a2f1c,roughness:.42,metalness:.05,side:DS})));m.position.y=k==='vigia'?1.52:1.56;o.add(m);}return o;}
 /* a mesma porta vista do lado do navio (casa de máquinas, entrada da popa): só a folha, porque o vão e a guarnição já fazem parte daquele cenário.
    x, y, z: meio da soleira, no plano em que a folha fecha; nx, nz: para onde olha quem está desse lado */
 function dkNavio(par,x,y,z,nx,nz,sid,t){const q=dkFicha(sid,t),u=(q.ca?-1:1)*q.esp,g=G(),hp=G();g.position.set(x,y,z);g.rotation.y=Math.atan2(nx,nz);par.add(g);hp.position.set(-.45*u,0,0);g.add(hp);const l=dkLeaf(sid,t);l.position.set(.45*u,.005,0);l.scale.x=u;hp.add(l);if(q.k!=='ent3')[1,-1].forEach(s=>knob(hp,.45*u,1.045,0,0,s,.37*u*s,.0225));g.userData.folha=1;(CMD.dkN=CMD.dkN||[]).push(g);return {leaf:hp,a:0,sg:q.esp,dk:[q.k,1,q.c,q.f,q.m,q.ca?1:0]};}

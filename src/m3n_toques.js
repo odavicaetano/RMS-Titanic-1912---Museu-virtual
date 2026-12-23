@@ -108,7 +108,7 @@ function tqValve(o,ax,k,id){tqTap(o,()=>{const a0=o.rotation[ax];if(tqRun('volan
 /* ---- piso livre: colunas, divisórias e móveis grandes barram o passo (a câmera não entra neles) ----
    Calculado uma vez, quando a sala é montada. Cadeiras e poltronas ficam de fora: são baixas e fechariam a passagem entre as mesas.
    Nada é barrado junto às portas nem no ponto de chegada, para ninguém ficar preso. */
-const TQ_BLK=/^(capitao|escadaria|lounge|leitura|fumar|cafe|restaurante|biblioteca|geral3|fumar3|recepcao|cabines_[123]|jantar_[123]|tripulacao|fumar2|palm|suite|oficial)$/;
+const TQ_BLK=/^(capitao|escadaria|lounge|leitura|fumar|cafe|restaurante|biblioteca|geral3|fumar3|recepcao|cabines_[123]|jantar_[123]|tripulacao|fumar2|palm|suite|suiteq1|suiteq2|oficial)$/;
 function tqBlocks(id,s,g){if(!TQ_BLK.test(id))return;g.updateMatrixWorld(true);const B=s.surf.blk||(s.surf.blk=[]),b=new T.Box3(),z=new T.Vector3(),m=new T.Matrix4(),keep=[[s.spawn[0],s.spawn[2]]];(s.doors||[]).forEach(d=>[-1.1,-.55,0,.55,1.1].forEach(t=>keep.push([d.p[0]+d.n[0]*t,d.p[2]+d.n[d.n.length-1]*t])));
  const put=(ge,mx,f)=>{if(!ge.boundingBox)ge.computeBoundingBox();b.copy(ge.boundingBox).applyMatrix4(mx);b.min.sub(s.O);b.max.sub(s.O);b.getSize(z);const col=!f&&z.y>1.9&&z.x<.85&&z.z<.85&&Math.max(z.x,z.z)>.1,div=!f&&id==='capitao'&&z.y>1.9&&Math.min(z.x,z.z)<.3&&z.x<3&&z.z<3&&Math.abs((b.min.x+b.max.x)/2)<3;if(!f&&!col&&!div)return;
   const k=col||div?.16:/^gr/.test(ge.name)?.14:.05,q=[b.min.x-k,b.max.x+k,b.min.z-k,b.max.z+k,b.min.y-.7,b.max.y];if(keep.some(p=>p[0]>q[0]-.12&&p[0]<q[1]+.12&&p[1]>q[2]-.12&&p[1]<q[3]+.12))return;if(B.length<160)B.push(q);};
