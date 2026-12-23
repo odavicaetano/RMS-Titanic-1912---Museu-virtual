@@ -6,16 +6,8 @@ enrich('escadaria',(g,s)=>{if(DOOR_PLAIN)return;const O=[];[[0,2.93],[3.2,6.29]]
    [[y0+.24,y0+.9],[y0+1.1,y1-.24]].forEach(([a,b])=>{const h=b-a,m=(a+b)/2;O.push([mqB(1.06,.04,.03),X+.03,a+.02,z+o+k*.012],[mqB(1.06,.04,.03),X+.03,b-.02,z+o+k*.012],[mqB(.04,h,.03),X-.48,m,z+o+k*.012],[mqB(.04,h,.03),X+.54,m,z+o+k*.012],[mqB(.86,h-.2,.02),X+.03,m,z+o+k*.008]);});});});
  acM(g,O,stOak());s.surf.blk.push([6.45,8.1,-3.9,-3.35],[6.45,8.1,3.35,3.9]);});
 
-/* ---- piano de armário do salão de jantar da 2ª classe: caixa, tampa do teclado, teclas, estante, pedais e banco (antes era só um volume liso) ---- */
-function pnoPut(g,x,z,ry){const w=0x4a2612,d=0x341808,e=0x5c3018,br=0xb8924a,L=[],P=(q,X,Y,Z,rx)=>L.push([q,e,X,Y,Z,rx||0]);
- L.push([fnB(1.4,1.16,.3),w,0,.6,-.13],[fnB(1.52,.035,.42),d,0,1.205,-.07],[fnB(1.48,.02,.38),w,0,1.18,-.07]);[-1,1].forEach(s=>{L.push([fnB(.05,1.18,.4),d,s*.715,.59,-.08],[fnB(.06,.15,.33),d,s*.71,.735,.17],[fnB(.075,.075,.5),d,s*.7,.04,.06]);
-  [[.034,.034,.05,.1],[.024,.03,.42,.34],[.036,.026,.05,.58],[.044,.044,.05,.635]].forEach(q=>L.push([fnC(q[0],q[1],q[2],16),d,s*.7,q[3],.28]));});
- L.push([fnB(1.46,.055,.36),d,0,.655,.17],[fnB(1.36,.022,.15),0xf0e9d6,0,.694,.255],[fnB(1.36,.012,.022),0x7a1f1c,0,.698,.17],[fnB(1.38,.03,.02),d,0,.695,.342]);for(let i=1;i<52;i++)L.push([fnB(.0016,.0232,.15),0x6a6252,-.68+i*1.36/52,.694,.255]);
- for(let i=0;i<51;i++)if(![1,4].includes((i+5)%7))L.push([fnB(.012,.016,.09),0x15110f,-.68+(i+1)*1.36/52,.712,.222]);
- P(fnB(1.37,.15,.02),0,.785,.125,-.18);L.push([fnB(1.2,.022,.07),d,0,.885,.055]);[[.55,.27,1.02,.035],[1.3,.44,.36,.03]].forEach(([a,b,y,q],i)=>{(i?[0]:[-.36,.36]).forEach(X=>{L.push([fnB(a,b,.016),e,X,y,q]);[[a,.018,0,b/2],[a,.018,0,-b/2],[.018,b,a/2,0],[.018,b,-a/2,0]].forEach(k=>L.push([fnB(k[0],k[1],.028),d,X+k[2],y+k[3],q+.006]));});});
- L.push([fnB(.42,.24,.012),d,0,1.0,.075,-.22],[fnB(.24,.17,.004),0xece4cd,0,1.0,.088,-.22]);[-.07,.07].forEach(X=>L.push([fnB(.035,.012,.11),br,X,.07,.13],[fnC(.018,.018,.012,12),br,X,.07,.19]));
- const o=rfAdd(g,L,fnMat());o.position.set(x,0,z);o.rotation.y=ry;const n=rfAdd(g,[[fnC(.17,.175,.05,30),0x24472f,0,.5,0],[fnC(.18,.18,.03,30),d,0,.465,0],[fnC(.03,.036,.34,16),d,0,.29,0],[fnC(.06,.05,.06,16),d,0,.14,0],...[0,1,2].map(i=>[fnB(.05,.05,.24),d,Math.sin(i*PI*2/3)*.12,.07,Math.cos(i*PI*2/3)*.12,.32,i*PI*2/3,0])],fnMat());
- n.position.set(x+Math.sin(ry)*.72,0,z+Math.cos(ry)*.72);tqTap(o,()=>{const c=[[262,330,392,523],[220,262,330,440],[175,262,349,440],[196,247,349,392]][pnoPut.n=((pnoPut.n||0)+1)%4];tqSnd(c.flatMap((f,i)=>[['t',f,1.5,'triangle',.05,i*.19],['t',f*2,.7,'sine',.018,i*.19]]));});return o;}
+/* ---- piano de armário do salão de jantar da 2ª classe: agora também se toca (m3zj_pianos.js). A banqueta redonda é a que já estava ali ---- */
+function pnoPut(g,x,z,ry){const d=0x341808,o=pnCase(g,x,0,z,ry,{k:'K',c:0x4e2812}),n=rfAdd(o,[[fnC(.17,.175,.05,30),0x24472f,0,.5,0],[fnC(.18,.18,.03,30),d,0,.465,0],[fnC(.03,.036,.34,16),d,0,.29,0],[fnC(.06,.05,.06,16),d,0,.14,0],...[0,1,2].map(i=>[fnB(.05,.05,.24),d,Math.sin(i*PI*2/3)*.12,.07,Math.cos(i*PI*2/3)*.12,.32,i*PI*2/3,0])],fnMat());n.position.z=.72;dtShade(g,null,null,[[x,z,.72,1.62,0,64],[x+.72,z,.4,.4,0,32]]);return o;}
 
 /* ---- sala de fumar da 2ª classe: castelo de cartas ----
    Quinze cartas do próprio baralho do museu. O toque tira o apoio: as cartas caem de cima para baixo, batem e ficam espalhadas. Ele volta a ficar

@@ -72,14 +72,8 @@ function stWin(g,x,y,z,ry,w,h){const a=G();a.position.set(x,y,z);a.rotation.y=ry
  const F=[[mqB(.022,ya-yb,.03),-R/3,(ya+yb)/2,.02],[mqB(.022,ya-yb,.03),R/3,(ya+yb)/2,.02],[mqB(w,.022,.03),0,ya,.02],[mqB(w,.022,.03),0,yb+(ya-yb)/2,.02],[new T.TorusGeometry(R*.5,.012,5,16,PI),0,ya,.02]];[PI/4,PI/2,PI*3/4].forEach(t=>F.push(mqR(V(R*.5*Math.cos(t),ya+R*.5*Math.sin(t),.02),V(R*Math.cos(t),ya+R*Math.sin(t),.02),.011,5)));
  acM(a,F,km(0xe9e2d0));
  const O=[[mqB(.1,ya-yb,.09),-R-.04,(ya+yb)/2,.03],[mqB(.1,ya-yb,.09),R+.04,(ya+yb)/2,.03],[new T.TorusGeometry(R+.04,.05,6,24,PI),0,ya,.03],[mqB(w+.32,.07,.17),0,yb-.03,.06],[mqB(w+.22,.12,.05),0,yb-.12,.03],[mqB(.13,.2,.13),0,ya+R+.05,.05]];acM(a,O,stOak());g.add(a);}
-/* piano de armário fechado (nível dos Botes), só forma */
-function stPiano(g0,x,y,z,ry){const g=G();g.position.set(x,y,z);g.rotation.y=ry;g0.add(g);const w=0x4a2b18,d=0x22150c,L=[[fnB(1.46,1.24,.36),w,0,.64,-.1],[fnB(1.52,.045,.44),w,0,1.28,-.08],[fnB(1.4,.1,.4),d,0,.05,-.08],[fnB(1.3,.05,.3),w,0,.7,.2],[fnB(1.3,.035,.03),w,0,.72,.35],[fnB(1.06,.34,.012),fnDark(w,1.35),0,1.02,.085],[fnB(1.12,.4,.008),d,0,1.02,.083],[fnB(1.06,.42,.012),fnDark(w,1.3),0,.36,.085]];
- [-1,1].forEach(s=>L.push([fnB(.07,.78,.5),w,s*.69,.4,.1],[fnC(.035,.05,.62,12),w,s*.6,.36,.3],[fnC(.02,.026,.02,10),0xc9a24a,s*.42,1.2,.1,PI/2],[fnC(.008,.008,.12,6),0xc9a24a,s*.42,1.2,.15,PI/2],[fnC(.014,.012,.09,8),0xf4efe0,s*.42,1.26,.2]));
- L.push([fnB(.5,.24,.01),0xf4efe0,0,1.03,.115,-.16],[fnB(.62,.025,.05),w,0,.9,.115]);fnPut(g,fnMerge(L),0,0,0);
- /* 52 teclas brancas e 36 pretas, de lá a dó, no mesmo lugar e tamanho do teclado anterior */{const KW=1.2,KY=.735,ww=KW/52,wk=[],bk=[];let wi=0;for(let m=21;m<=108;m++){if([1,3,6,8,10].includes(m%12))bk.push([m,-KW/2+wi*ww]);else{wk.push([m,-KW/2+(wi+.5)*ww]);wi++;}}
-  const km_=(w_,h_,d_,c,r,K,by,bz)=>{const o=new T.InstancedMesh(new T.BoxGeometry(w_,h_,d_),new T.MeshStandardMaterial({color:c,roughness:r}),K.length),m4=new T.Matrix4();K.forEach((k,i)=>{m4.makeTranslation(k[1],by,bz);o.setMatrixAt(i,m4);});o.userData.pkey=K;o.userData.base=[by,bz];o.userData.pgrp=g;g.add(o);return o;};
-  g.userData.keys=[km_(ww*.94,.022,.13,0xf4efe0,.3,wk,KY,.27),km_(ww*.56,.016,.082,0x17120e,.25,bk,KY+.017,.25)];g.userData.mv=1;tqTap(g,()=>pianoEnter(g));}
- const s=fnPut(g,fnGet('stq',()=>[[fnPad(.5,.08,.32,.03),0x2f4a78,0,.5,0],[fnB(.5,.06,.32),w,0,.44,0],...[[-1,-1],[1,-1],[-1,1],[1,1]].map(p=>[fnC(.022,.014,.42,8),w,p[0]*.2,.21,p[1]*.12])]),0,.75,0);}
+/* piano do nível dos Botes: móvel "art case" e banqueta no tecido azul das poltronas (m3zj_pianos.js) */
+function stPiano(g,x,y,z,ry){pnBench(pnCase(g,x,y,z,ry,{k:'R',c:0x5a3419}),.76,0x5a3419,0x2b4470);dtShade(g,null,null,[[x,z-.02,1.62,.72,y,64,1],[x,z-.76,.68,.42,y,40,1]]);}
 enrich('escadaria',(g,s)=>{const BLU=0x2b4470,H2=3.2,bl=s.surf.blk=s.surf.blk||[],O=[],GL_=[],P=[];
  /* piso do nível dos Botes: os mesmos ladrilhos de linóleo claro com losangos pretos */
  const tm=mT(tileW,1,1);tm.color=new T.Color(0x8f8574);tm.roughness=.85;const R4=[[-8,-5.5,-9,9],[4.5,8,-9,9],[-5.5,4.5,4.6,9],[-5.5,4.5,-9,-4.6],[1,4.5,2.6,4.6],[1,4.5,-4.6,-2.6]];

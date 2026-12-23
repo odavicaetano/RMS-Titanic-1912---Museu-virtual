@@ -146,10 +146,8 @@ enrich('escRe',g=>{const {H,X,Z}=CRE,o=0x4e2a12,d=0x3c1f0c,L=[],Q=[],w=0xf4f1ea,
 enrich('escRe',g=>{const {H,xe}=CRE,y=H+H/2+1.5;clkAdd(g,xe-.104,y,0,-PI/2,.23,'escRe');tqSpot(g,xe-.12,y,0,.08,.56,.56,()=>tqClock());});
 enrich('suite',g=>clkAdd(g,-3.42,1.48,0,PI/2,.07,'suite'));
 /* passagens de embarque: mangueira e mala de um passageiro, que abre */
-function msCase(g,x,z,ry,c,id){const o=G(),d=G(),br=0xb8924a;o.position.set(x,0,z);o.rotation.y=ry;o.userData.mv=1;g.add(o);d.position.set(0,.15,-.2);o.add(d);o.add(new T.Mesh(fnMerge([[fnB(.62,.015,.4),c,0,.008,0],[fnB(.62,.15,.015),c,0,.075,.193],[fnB(.62,.15,.015),c,0,.075,-.193],[fnB(.015,.15,.4),c,.303,.075,0],[fnB(.015,.15,.4),c,-.303,.075,0],[fnPad(.27,.1,.34,.03),0xe9e4d6,-.15,.075,0],[fnPad(.26,.1,.16,.03),0x4a5a6e,.15,.075,-.09],[fnPad(.26,.09,.16,.03),0x7d3440,.15,.07,.09],[fnB(.05,.05,.012),br,-.2,.13,.205],[fnB(.05,.05,.012),br,.2,.13,.205],[new T.TorusGeometry(.055,.01,6,14,PI),0x2a1a10,0,.09,.205,PI/2]]),fnMat()));
- d.add(new T.Mesh(fnMerge([[fnB(.63,.05,.41),c,0,.025,.2],[fnB(.03,.056,.414),0x2a1a10,-.2,.025,.2],[fnB(.03,.056,.414),0x2a1a10,.2,.025,.2],[fnB(.58,.004,.36),0xc9b58a,0,-.002,.2]]),fnMat()));tqTap(o,()=>{if(tqRun('mala_'+id,4.2,t=>{d.rotation.x=-1.75*tqUpDn(t,.6,2.7,.6);},()=>d.rotation.x=0))tqSnd([['n',.04,2300,.12],['n',.04,2100,.12,.12],['n',.3,520,.04,.2],['n',.1,340,.18,3.85]]);});}
-enrich('travE',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);msCase(g,-1.1,-6,PI/2,0x6b4426,'tE');});
-enrich('travF',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);msCase(g,1.1,-6,-PI/2,0x4a3a2a,'tF');});
+enrich('travE',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,-1.1,-6,PI/2,.62,.22,.4,0x6b4426,{k:1});});
+enrich('travF',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,1.1,-6,-PI/2,.6,.24,.38,0x4a3a2a,{k:2});});
 enrich('corrA',g=>dtHose(g,0,-.8,0));
 enrich('escEF',g=>{for(let k=0;k<3;k++)dtHose(g,3.4,1.45,PI).position.y=k*2.5+1.6;});
 /* escada da quadra: raquete encostada na parede e bola de borracha, no nível da quadra */

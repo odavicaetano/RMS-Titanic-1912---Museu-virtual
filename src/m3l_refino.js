@@ -15,7 +15,10 @@ function rfCurtains(g,list,w,h,col,o){o=o||{};const pw=o.pw||.36,ch=o.ch||h+.22,
   L.push([fnC(.013,.013,w+pw*2+.02,8),br,0,top+.02,.075,0,0,PI/2]);[-1,1].forEach(s=>L.push([new T.SphereGeometry(.026,8,6),br,s*(w/2+pw+.02),top+.02,.075]));if(!o.short)L.push([rfCloth(w+pw*2-.2,.24,1,0),fnDark(col,.9),0,top-.1,.11]);return L;});
  list.forEach(q=>{const m=new T.Mesh(G0,fnMat());m.position.set(q[0],q[1],q[2]);m.rotation.y=q[3]||0;g.add(m);});}
 /* rodapé e cornija nas quatro paredes, interrompidos nas portas (lidas da própria sala); skip: paredes sem friso; extra: portas fechadas {N,S,E,W} */
-function rfTrim(g,s,w,h,d,o){o=o||{};const ox=o.ox||0,oz=o.oz||0,c=o.c||RFW,L=[],gp={N:[],S:[],E:[],W:[]};(s.doors||[]).forEach(q=>{const x=q.p[0]-ox,z=q.p[2]-oz;if(!q.n||Math.abs(x)>w/2+.1||Math.abs(z)>d/2+.1)return;const put=(a,v)=>q.wide?a.push(v-.35,v+.35):a.push(v);if(q.n[1]>.5)put(gp.N,x);else if(q.n[1]<-.5)put(gp.S,x);else if(q.n[0]<-.5)put(gp.E,z);else put(gp.W,z);});
+/* o rodapé espera a sala inteira ficar pronta (rfTrimFim, no fim de toda montagem): assim toda porta, mesmo a acrescentada depois por outro módulo, abre o seu vão no rodapé */
+function rfTrim(...a){(a[0].userData.trim=a[0].userData.trim||[]).push(a);}
+function rfTrimFim(g){(g.userData.trim||[]).forEach(a=>rfTrimDo(...a));delete g.userData.trim;}
+function rfTrimDo(g,s,w,h,d,o){o=o||{};const ox=o.ox||0,oz=o.oz||0,c=o.c||RFW,L=[],gp={N:[],S:[],E:[],W:[]};(s.doors||[]).forEach(q=>{const x=q.p[0]-ox,z=q.p[2]-oz;if(!q.n||Math.abs(x)>w/2+.1||Math.abs(z)>d/2+.1)return;const put=(a,v)=>q.wide?a.push(v-.35,v+.35):a.push(v);if(q.n[1]>.5)put(gp.N,x);else if(q.n[1]<-.5)put(gp.S,x);else if(q.n[0]<-.5)put(gp.E,z);else put(gp.W,z);});
  Object.keys(o.extra||{}).forEach(k=>gp[k].push(...o.extra[k]));
  ['N','S','E','W'].forEach(k=>{if((o.skip||'').includes(k))return;const ew=k==='E'||k==='W',len=ew?d:w,sg=(k==='E'||k==='S')?-1:1,off=ew?w/2:d/2,put=(a,b,y,hh,dp,col)=>{if(b-a<.03)return;const u=(a+b)/2,q=ew?[ox-sg*(off-dp/2),y,oz+u,0,PI/2]:[ox+u,y,oz-sg*(off-dp/2)];L.push([fnB(+(b-a).toFixed(3),hh,dp),col,...q]);};
   let a=-len/2;gp[k].slice().sort((p,q)=>p-q).concat([99]).forEach(q=>{const b=Math.min(len/2,q-.58);put(a,b,.075,.15,.022,c);put(a,b,.16,.02,.034,c);a=Math.max(a,q+.58);});
