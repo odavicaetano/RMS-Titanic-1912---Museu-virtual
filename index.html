@@ -7551,7 +7551,7 @@ function duAbre(){if(DU.on||S.visit!=='suite'||S.pianoLock||S.strLock||NG.g||LUN
 /* ---- a música da cena ----
    Se existir o arquivo DP_ARQ, a cena usa essa gravação; sem ele, toca a versão de piano que o museu já tem. A gravação passa por duas saídas (A e B), para uma poder entrar
    enquanto a outra some. O final toca fora da cena também, em qualquer ambiente */
-const DP_ARQ='assets/audio/the-portrait.mp3',DP_FIM=20,DP_FUSAO=3;
+const DP_ARQ='assets/audio/ship/the-portrait.mp3',DP_FIM=20,DP_FUSAO=3;
 const DP={st:0,url:null,L:null,a:0,on:0,cauda:0};
 function dpBusca(){if(DP.st)return;DP.st=1;fetch(DP_ARQ,{cache:'no-cache'}).then(r=>{if(!r.ok||!/audio|octet/.test(r.headers.get('content-type')||'audio'))throw new Error('HTTP '+r.status);return r.blob();}).then(b=>{DP.url=URL.createObjectURL(b);DP.st=2;}).catch(()=>{DP.st=3;});}
 /* no toque do visitante: prepara as duas saídas, que o navegador só libera dentro de um gesto */
