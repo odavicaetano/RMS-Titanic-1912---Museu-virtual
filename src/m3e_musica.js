@@ -333,7 +333,7 @@ function trkPickSong(id){if(id!=='livre'&&!PSONGS.some(s=>s.id===id))return;
  #pnoUI.music.show{display:grid;grid-template-columns:minmax(0,1fr)}
  #pnoUI.music[data-view="arco"]{width:min(94vw,432px)}
  #pnoUI.music [hidden]{display:none!important}
- #pnoUI .music-bg{position:absolute;top:0;bottom:0;left:0;right:0;z-index:-1;transform-origin:50% 100%;background:rgba(16,24,39,.97);border:1px solid var(--rule);box-shadow:0 9px 26px #060c1640;border-radius:25px;pointer-events:none}
+ #pnoUI .music-bg{position:absolute;top:0;bottom:0;left:0;right:0;z-index:-1;transform-origin:50% 100%;background:rgba(27,36,39,.95);border:1px solid var(--rule);box-shadow:0 9px 26px #060c1640;border-radius:25px;pointer-events:none}
  #pnoUI.music button{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;border:1px solid var(--rule);border-radius:999px;background:#ffffff09;color:var(--paper);font:inherit;padding:0 12px;min-height:40px;transition:background .2s,color .2s,transform .2s}
  #pnoUI.music button:focus:not(:focus-visible){outline:none}
  #pnoUI.music button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
@@ -517,7 +517,13 @@ function musicPanel(kind,sel){
   }
  }
 }
-function trkPlayerProg(){
+/* instrumentos: a mesma cápsula dos minigames no centro do alto, sem placar: tempo, total, tocar ou pausar e sair. Os botões repetem os do painel de baixo,
+   que guarda a escolha da música e os modos próprios de cada instrumento */
+function insHud(){let e=MUS.hud;const u=PNO.ui,on=trkLocked()&&!S.zen&&u&&u.classList.contains('music')&&u.dataset.view!=='arco';if(!e){if(!on)return;gmStyle();const st=document.createElement('style');st.textContent='#insP{position:fixed;inset:0;z-index:41;pointer-events:none;visibility:hidden;transition:visibility 0s .4s}#insP.in{visibility:visible;transition:none}#insP .gmN{opacity:0;transition:opacity .3s}#insP.in .gmN{opacity:1}#insP .gmC b{font-size:22px;line-height:1.3}body.insOn #pnoUI.music .pl-play,body.insOn #pnoUI.music .pl-x,body.insOn #pnoUI.music .pl-t0,body.insOn #pnoUI.music .pl-t1{display:none}body.insOn #pnoUI.music .music-line{grid-template-columns:minmax(0,1fr)}body.insOn #pnoUI.music .pl-prog{grid-template-columns:auto minmax(0,1fr)}';document.head.appendChild(st);
+  e=MUS.hud=document.createElement('div');e.id='insP';e.innerHTML=gmBar('',{pausa:1});document.body.appendChild(e);['pointerdown','pointerup'].forEach(k=>e.addEventListener(k,q=>q.stopPropagation()));e.addEventListener('click',q=>{const b=q.target.closest('button');if(!b)return;q.stopPropagation();const o=PNO.ui.querySelector(b.dataset.g==='x'?'.pl-x':'[data-pl="toggle"]');if(o)o.click();});}
+ if(e.classList.contains('in')!==!!on){void e.offsetWidth;e.classList.toggle('in',!!on);document.body.classList.toggle('insOn',!!on);}if(!on)return;
+ const v=u.dataset.view,a=u.querySelector('[data-pl="toggle"]'),mine=MUS.song===u.dataset.song&&(v==='piano'?MUS.inst==='piano':MUS.inst!=='piano')&&MUS.state!=='idle',d=mine&&MUS.dur||0,t=mine?trkNow():0,livre=a&&a.disabled;gmSet(e,{nome:v==='piano'?'Piano':v==='folk'?'Música da 3ª classe':'Violinos e violoncelo',me:livre?null:['Tempo',plTime(t)],op:livre?null:['Total',d?plTime(d):'-:--'],calmo:true,prog:d?t/d:0,toca:mine&&MUS.state!=='paused'});e.querySelector('[data-g="pp"]').hidden=!!livre;}
+function trkPlayerProg(){insHud();
  const u=PNO.ui;
  if(!u||!trkLocked()||!u.classList.contains('music'))return;
  const b=u.querySelector('.pl-bar i');if(!b)return;

@@ -8,9 +8,9 @@
    quatro: quatro almofadas (2ª classe e serviço); vidro: vidro fosco em cima, almofadas embaixo; vigia: vaivém de serviço com vigia redonda e chapa
    de latão; pinho: lisa de quadro simples (3ª); aco: chapa com cantoneiras e rebites (tripulação e máquinas); lisa: folha lisa rente à parede
    (quadra de squash); duplaN: duas folhas estreitas. */
-const DKW1=0xf0ede4,DKP=0xe6e2d6,DKPF=0xd8d4c6,DKO=0x7a4a26,DKOF=0x6a4220,DKG=0xc2beb0,DKGF=0x7c7a70,DKB=0x6e4a2a;
+const DKW1=0xf0ede4,DKP=0xe6e2d6,DKPF=0xd8d4c6,DKO=0x7a4a26,DKOF=0x6a4220,DKG=0xc2beb0,DKGF=0x7c7a70,DKB=0x6e4a2a,/* batente pintado, no tom da folha: corredores e cabines brancas */DKBW=0xe2dccb;
 const DOORS={
- 'cabines|corredor':['seis',DKW1,DKB,'cabines'],'corredor|escadaria':['seis',DKW1,DKB,'corredor'],'corredor|suite':['seis',DKW1,DKB,'suite'],
+ 'cabines|corredor':['seis',DKW1,DKBW,'cabines'],'corredor|escadaria':['seis',DKW1,DKB,'corredor',0,0,{corredor:[DKW1,DKBW]}],'corredor|suite':['seis',DKW1,DKBW,'suite'],
  'corrA|leitura':['seis',DKW1,0xe6e1d2,'leitura'],'jantar|recepcao':['seis',DKW1,0xe6e1d2,'jantar'],
  'escRe|fumar':['vidro',0x6e4626,0x54281a,'fumar'],'cafe|escRe':['cafe',0xefe9d8,0xe9e4d2,'escRe'],'cafe|restaurante':['cafe',0xefe9d8,0xe9e4d2,'cafe'],'escRe|restaurante':['seis',0x7a4a28,0x6e4426,'restaurante'],
  'escEF|turco':['vidro',0x6b4426,0x5e3a20,'turco'],'escEF|piscina':['quatro',0xe9e6dc,DKB,'piscina'],

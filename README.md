@@ -43,9 +43,10 @@ O conjunto fica em [src/m3zl_suite.js](src/m3zl_suite.js) (sala, dois quartos, d
 
 - **Base histórica:** sala com painéis folheados, colunetas, forro em caixotões, lareira elétrica e estofado de medalhões, pela fotografia H1589 da Harland & Wolff; ordem dos cômodos pela planta: sala, quartos com vestíbulo, banheiro, WC e passeio privativo.
 - **Interpretação:** cores, tapetes, móveis e louças dos quartos e banheiros, medidas, divã. O passeio tem 12 m no museu e 15 m no navio. Não foram construídos o quarto da criadagem e o interior dos WCs; as portas deles e a saída própria do segundo quarto ficam fechadas. A porta em diagonal da planta foi feita reta.
-- **Homenagem ao cinema, não história:** a folha sobre a mesa e o colar lembram o filme de 1997. O retrato é um desenho original de uma mulher de 1912 que não existiu, e o colar tem desenho próprio. Nenhuma imagem do filme é usada.
+- **Homenagem ao cinema, não história:** a sala (mogno avermelhado, talha dourada, estofado oliva e ouro), o primeiro quarto (damasco vermelho e cama de dossel), a folha e o colar lembram o filme de 1997. Tudo é modelagem do museu; nenhuma imagem, desenho ou cenário do filme é usado. O retrato é um desenho original de uma mulher de 1912 que não existiu. O segundo quarto segue o estilo claro e dourado das cabines da Harland & Wolff.
+- **Colar:** modelo "Heart of the Ocean", de Martin Wörister, CC BY-NC-ND 4.0. A geometria e a textura são as do autor; não as altere. A licença não permite uso comercial.
 
-O desenho não tem relógio próprio: o progresso é a posição de "The Portrait" no player comum dividida pela duração. Pausar, avançar ou voltar a música move os traços junto, e o último traço fecha com a última nota. Com o som desligado, ele corre em silêncio no mesmo tempo.
+A cena The Portrait acontece dentro da sala, sem painel, botão ou texto. A câmera vai para trás da poltrona, e o progresso do desenho é a posição da música dividida pela duração: o último traço fecha com a última nota. Com o som desligado, ele corre em silêncio no mesmo tempo. Qualquer comando de andar encerra (também a tecla Esc); a música some aos poucos e a câmera volta. Não acrescente controles sobre essa cena.
 
 ## Busca
 A pesquisa ajuda o visitante a encontrar lugares; a exploração permite descobrir experiências. Por isso o resultado mostra só o nome do ambiente, sem avisar que ali há um jogo, uma música ou uma surpresa.
@@ -56,7 +57,10 @@ Ao criar um objeto interativo, registre as palavras do dia a dia em [src/m4b_bus
 As luzes externas da noite (janelas, lâmpadas do passeio, halos) ficam em [src/m3ze_lumin.js](src/m3ze_lumin.js) e seguem `S.nf`, que vai de 0 (dia) a 1 (noite). Um elemento novo que brilha à noite deve ler esse valor; não crie outra transição.
 
 ## Jogos de mesa
-Damas, dominó e vinte-e-um usam o mesmo painel de placar, em `src/m3v_jogos.js`. Um jogo novo entra por `ngTable` e reaproveita esse painel.
+Damas, dominó, vinte e um, squash, bicicleta e instrumentos usam o mesmo painel, em `src/m3v_jogos.js` (`gmStyle`, `gmSet`): nome no alto à esquerda, placar no centro exato da tela, reiniciar e fechar dentro dele. Um jogo de mesa novo entra por `ngTable`; nenhum jogo deve criar painel próprio.
+
+## Referências no museu
+A lista que o visitante vê fica em `REFS`, em `src/m5_app.js`, no menu Sobre. Acrescente ali todo recurso de terceiros, com título, autor, endereço e licença. O que não foi confirmado recebe "a verificar".
 
 ## Navegação nos conveses
 A caminhada em primeira pessoa pelos conveses usa `assets/models/conves_nav.js`: uma grade de 25 cm com os pisos, os degraus (até 47 cm) e os obstáculos medidos no próprio modelo do navio. Ela só é carregada quando o visitante começa a caminhar. Para regerá-la depois de mudar o modelo:
@@ -81,7 +85,7 @@ O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/
 - Funciona em HTTPS (GitHub Pages) ou em `localhost`; abrindo o arquivo direto (file://) o Service Worker não é registrado.
 - Cache-first: depois da primeira visita online, o museu abre sem internet. Ao publicar uma nova versão, altere `VERSION` no início de `sw.js`.
 
-## Referências históricas (revisão v132)
+## Referências históricas (revisão v133)
 Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e notas por peça em `CREDITOS.md`.
 
 | Assunto | Fonte | O que comprova | O que é interpretação |

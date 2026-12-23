@@ -33,7 +33,7 @@ function embDoor(g,s,x,y,z,nx,nz,o){o=Object.assign({w:1.63,h:1.99,p:.7,hw:3,bow
  const tag=m=>{m.userData.heatToggle=()=>embTap(R);return m;};
  /* vão entre o forro da sala e o casco: laterais, teto e soleira de aço */
  [-1,1].forEach(q=>L.push([fnB(.05,o.h+.05,o.p),o.wc,q*(hw+.025),o.h/2,zs/2],[fnB(.1,o.h,.07),st,q*(hw-.05),o.h/2,zs+.03],[fnB(.13,o.h+.06,.045),o.k,q*(hw+.055),(o.h+.06)/2,.018]));
- L.push([fnB(o.w+.1,.05,o.p),o.wc,0,o.h+.02,zs/2],[fnB(o.w,.1,.07),st,0,o.h-.05,zs+.03],[fnB(o.w+.24,.13,.05),o.k,0,o.h+.1,.02],[fnB(o.w,.03,o.p),0x6d6b63,0,-.004,zs/2],[fnB(o.w,.07,.09),st,0,.035,zs+.02]);
+ L.push([fnB(o.w+.1,.05,o.p-.006),o.wc,0,o.h+.02,zs/2-.003],[fnB(o.w,.1,.07),st,0,o.h-.05,zs+.03],[fnB(o.w+.24,.17,.05),o.k,0,o.h+.08,.02],[fnB(o.w,.03,o.p),0x6d6b63,0,-.004,zs/2],[fnB(o.w,.07,.09),st,0,.035,zs+.02]);
  for(let i=0;i<9;i++)L.push([fnB(.02,.006,o.p-.1),0x85837a,-hw+.12+i*(o.w-.24)/8,.014,zs/2]);
  tag(rfAdd(d,L,p3Mat()));
  /* folhas do casco: chapa com reforços, dobradiças e grampos de aperto na borda */

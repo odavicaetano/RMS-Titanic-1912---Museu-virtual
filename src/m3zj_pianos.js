@@ -11,7 +11,9 @@ function pnFrame(L,x,y,z,w,h,c,m,l){const a=.026;L.push([fnB(w,h,.008),c,x,y,z],
  /* filete embutido, com cantos cortados */const i=.026,k=.018,W=w/2-i,H=h/2-i,P=[[-W+k,H],[W-k,H],[W,H-k],[W,-H+k],[W-k,-H],[-W+k,-H],[-W,-H+k],[-W,H-k]];P.forEach((p,j)=>{const q=P[(j+1)%8],dx=q[0]-p[0],dy=q[1]-p[1];L.push([fnB(Math.hypot(dx,dy)+.001,.0022,.001),l,x+(p[0]+q[0])/2,y+(p[1]+q[1])/2,z+.0046,0,0,Math.atan2(dy,dx)]);});}
 /* folha entalhada: gota abaulada com nervura */
 const pnLeaf=()=>npMemo('pnleaf',()=>{const R=[];for(let i=0;i<=8;i++){const u=i/8,r=.5*Math.pow(Math.sin(PI*Math.min(.985,.06+u*.92)),.8);R.push(Array.from({length:10},(_,j)=>{const a=j/10*2*PI;return[Math.cos(a)*r*.42,u,Math.max(0,Math.sin(a))*r*.3*(1-.35*Math.abs(Math.cos(a)))+.02];}));}return npSkin(R);});
-function pnLf(L,c,x,y,z,s,rz){const g=pnLeaf().clone();g.scale(s,s,s);L.push([g,c,x,y,z,0,0,rz]);}
+/* folha leve, para salas com centenas delas: mesma silhueta, um quinto dos triângulos. PNF.leve liga e desliga durante a montagem */
+const PNF={leve:0},pnLeve=()=>npMemo('pnleve',()=>{const R=[];for(let i=0;i<=4;i++){const u=i/4,r=.5*Math.pow(Math.sin(PI*Math.min(.985,.06+u*.92)),.8);R.push([[1,0],[.5,.8],[-.5,.8],[-1,0]].map(q=>[q[0]*r*.42,u,q[1]*r*.3+.02]));}return npSkin(R);});
+function pnLf(L,c,x,y,z,s,rz){const g=(PNF.leve?pnLeve():pnLeaf()).clone();g.scale(s,s,s);L.push([g,c,x,y,z,0,0,rz]);}
 /* festão: ramo em arco com folhas dos dois lados e um botão no centro */
 function pnSwag(L,c,x,y,z,w,d){const P=t=>[x+(t-.5)*w,y-d*Math.sin(PI*t)];L.push([npTube([0,.25,.5,.75,1].map(t=>[...P(t),z+.004]),.0032,18,6),c]);for(let i=1;i<12;i++){const t=i/12,p=P(t),an=Math.atan2(-d*PI*Math.cos(PI*t),w),q=t<.5?-1:1;[-1,1].forEach(s=>pnLf(L,c,p[0],p[1],z,.03,(q>0?an-PI/2:an+PI/2)+s*.62));}[0,1].forEach(t=>{const p=P(t);L.push([new T.SphereGeometry(.0095,12,8),c,p[0],p[1],z+.004]);for(let i=0;i<6;i++)pnLf(L,c,p[0],p[1],z,.02,i*PI/3);});}
 /* perna em espiral ("barley twist"): seção trilobada que gira ao subir, entre bases torneadas */

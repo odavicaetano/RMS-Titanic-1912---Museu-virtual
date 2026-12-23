@@ -41,7 +41,7 @@ function fireMat(seed){if(!_fireU)_fireU={t:{value:0}};const m=new T.ShaderMater
   'float i=clamp(1.-d-(q-.45)*1.1*y-y*.55,0.,1.);i*=smoothstep(0.,.08,y);i=pow(i,1.4);'+
   'vec3 c=mix(vec3(.75,.12,.02),vec3(1.,.55,.12),smoothstep(.05,.45,i));c=mix(c,vec3(1.,.92,.6),smoothstep(.55,.95,i));'+
   'gl_FragColor=vec4(c*i*1.6,i*heat);}'});_fireMats.push(m);return m;}
-function firep(g,x,z,ry,kind,over){kind=kind||'eletrica';const a=G();a.position.set(x,0,z);a.rotation.y=ry;const mm=km(0xe9e6de);pc(a,bx(1.9,1.25,.3),mm,0,.62,0);pc(a,bx(2.1,.1,.42),mm,0,1.3,0);
+function firep(g,x,z,ry,kind,over,cor){kind=kind||'eletrica';const a=G();a.position.set(x,0,z);a.rotation.y=ry;const mm=km(cor||0xe9e6de);pc(a,bx(1.9,1.25,.3),mm,0,.62,0);pc(a,bx(2.1,.1,.42),mm,0,1.3,0);
  /* boca da lareira: fundo de ferro escuro, laterais e lareira (soleira) de mármore escuro */
  pc(a,bx(1,.8,.1),km(0x1a1512),0,.42,.12);pc(a,bx(.08,.8,.22),km(0x2a2420),-.52,.42,.22);pc(a,bx(.08,.8,.22),km(0x2a2420),.52,.42,.22);pc(a,bx(1.3,.04,.5),km(0x3a3430),0,.02,.36);
  const iron=M(0x1c1a18,{metalness:.6,roughness:.5});
@@ -68,7 +68,7 @@ function firep(g,x,z,ry,kind,over){kind=kind||'eletrica';const a=G();a.position.
  const setHeat=on=>{const tt=performance.now()/1000;updateHeat(tt);fromHeat=heat;changedAt=tt;lit=on;if(flames&&on)flames.visible=true;};
  const toggleHeat=()=>setHeat(!lit);
  /* marca somente as peças do aparelho, não o quadro nem objetos próximos; sem pistas na interface */
- a.traverse(o=>{if(o.isMesh)o.userData.heatToggle=toggleHeat;});
+ a.traverse(o=>{if(o.isMesh){o.userData.heatToggle=toggleHeat;o.userData.heatSet=on=>{if(on!==lit)setHeat(on);};}});
  setHeat(false);
  const hook=new T.Mesh(new T.PlaneGeometry(.01,.01),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hook.position.set(0,.5,.3);hook.frustumCulled=false;a.add(hook);
  hook.onBeforeRender=()=>{if(lit||heat>0)updateHeat(performance.now()/1000);};
@@ -191,7 +191,7 @@ function addDoor(g,s,x,y,z,nx,nz,target,cut){const xd=!DOOR_PLAIN&&GL&&XDOOR[tar
  /* maçaneta no meio da travessa da fechadura, sobre o montante; a de vaivém só tem a chapa de empurrar, e a lisa e as do café já trazem a sua ferragem */const vv=/^(vigia|lisa|cafe|ent3)$/.test(fk.k);if(!vv)knob(hp,.455*u,1.045,0,0,1,.37*u,.0225);if(open&&!vv)knob(hp,.455*u,1.045,0,0,-1,-.37*u,.0225);
  const hm=new T.MeshStandardMaterial({color:st.m||liso?0x5c5a52:0xb08d4a,metalness:.7,roughness:.35});/* o eixo da dobradiça aparece do lado para onde a folha abre */if(tow)[.22,1.04,1.86].forEach(hy=>{const c=new T.Mesh(new T.CylinderGeometry(.011,.011,.1,8),hm);c.position.set(-.005*u,hy,.024);hp.add(c);});}
  
- if(open){/* rebaixo do batente: fecha a folga em volta da folha, que antes mostrava o fundo preto */if(!mk||xd.d==='c'){const z=sg<0||tow?-.058:.002;[[-hw+.018,hh/2,.05,hh],[hw-.018,hh/2,.05,hh],[0,hh-.03,hw*2-.09,.07]].forEach(q=>{const b=tag(new T.Mesh(bx(q[2],q[3],.018),fr));b.position.set(q[0],q[1],z);dg.add(b);});}const sl=new T.Mesh(bx(hw*2,.014,.17),fr);sl.position.set(0,.007,-.08);dg.add(sl);}
+ if(open){/* rebaixo do batente: fecha a folga em volta da folha, que antes mostrava o fundo preto */if(!mk||xd.d==='c'){const z=sg<0||tow?-.058:.002;[[-hw+.018,hh/2,.05,hh],[hw-.018,hh/2,.05,hh],[0,hh-.02,hw*2,.09]/* sobe até por trás da guarnição e vai de canto a canto: não sobra fresta de parede no alto */].forEach((q,i)=>{const b=tag(new T.Mesh(bx(q[2],q[3],.018),fr));b.position.set(q[0],q[1],i>1?z-.002:z);dg.add(b);});}const sl=new T.Mesh(bx(hw*2,.014,.17),fr);sl.position.set(0,.007,-.08);dg.add(sl);}
  let rec={p:[x,y,z],n:[nx,nz],t:target};
  if(open){/* batentes na espessura da parede e trecho curto de corredor, pouco iluminado */
   [[-hw-.01,hh/2,.02,hh],[hw+.01,hh/2,.02,hh]].forEach(q=>{const b=new T.Mesh(bx(q[2],q[3],.156),fr);b.position.set(q[0],q[1],-.082);dg.add(b);});{const b=new T.Mesh(bx(hw*2+.04,.02,.156),fr);b.position.set(0,hh+.01,-.082);dg.add(b);}
