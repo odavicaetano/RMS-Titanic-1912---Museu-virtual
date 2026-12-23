@@ -120,6 +120,12 @@ function kelvinInit(){
    [[frame,paint,'M_super_kelvinFrame'],[tread,wear,'M_super_kelvinTreads']].forEach(([ix,mat,nm])=>{if(!ix.length)return;const gs=new T.BufferGeometry();for(const k in G.attributes)gs.setAttribute(k,G.attributes[k]);gs.setIndex(ix);
     const st=new T.Mesh(gs,mat);st.name=nm;st.position.copy(big.position);st.quaternion.copy(big.quaternion);st.scale.copy(big.scale);st.userData=Object.assign({},big.userData,{real:mat});big.parent.add(st);});
    G.setIndex(keep);}}}catch(e){console.warn('kelvin frame',e);}
+ /* fundo da plataforma: no modelo, o piso é uma chapa sem espessura e a base de madeira da bitácula termina na mesma altura dela (32,419 m). Vistas de baixo, as duas
+    disputavam os mesmos pixels: a madeira aparecia através do branco e piscava com a câmera. Um forro opaco, com espessura, fecha o fundo por dentro do quadro */
+ try{const M=group.parent.matrixWorld.clone().invert(),w=group.getObjectByName('M_super_kelvinFrame');if(w){const b=new T.Mesh(new T.BoxGeometry(1.83,.045,1.82),w.material);b.position.set(7.545,floor.y-.055,.01);b.name='M_super_kelvinForro';b.userData=Object.assign({},w.userData);group.parent.add(b);b.updateMatrixWorld(true);w.parent.attach(b);
+  /* a face de baixo do pedestal, que ninguém vê, sai da malha */
+  const a=V(),c=V(),d=V();group.traverse(o=>{if(!o.isMesh||o===b||o===w||!o.geometry.index)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const m=new T.Matrix4().multiplyMatrices(M,o.matrixWorld),q=g.boundingBox.clone().applyMatrix4(m),s=q.getSize(V());if(s.x>.7||s.z>.8||q.min.x<7||q.max.x>8.6||Math.abs(q.min.y-floor.y)>.004)return;
+   const I=g.index;let n=0;for(let i=0;i<I.count;i+=3){a.fromBufferAttribute(g.attributes.position,I.getX(i)).applyMatrix4(m);c.fromBufferAttribute(g.attributes.position,I.getX(i+1)).applyMatrix4(m);d.fromBufferAttribute(g.attributes.position,I.getX(i+2)).applyMatrix4(m);if(Math.max(a.y,c.y,d.y)<q.min.y+.003){I.setX(i+1,I.getX(i));I.setX(i+2,I.getX(i));n++;}}if(n)I.needsUpdate=true;});}}catch(e){console.warn('kelvin forro',e);}
  P.bussolaPadrao.av.set(floor.x,floor.y+1,0);
 }
 function kelvinHeight(x,f){

@@ -156,7 +156,7 @@ let _knobM=null;function knob(g,x,y,z,nx,nz,u,off){if(!_knobM)_knobM=new T.MeshS
  const r=new T.Mesh(new T.CylinderGeometry(.04,.045,.012,20),_knobM);r.rotation.x=PI/2;r.position.z=.006;a.add(r);const st=new T.Mesh(new T.CylinderGeometry(.012,.012,.05,10),_knobM);st.rotation.x=PI/2;st.position.z=.035;a.add(st);
  const b=new T.Mesh(new T.SphereGeometry(.032,14,10),_knobM);b.position.z=.068;a.add(b);return a;}
 /* porta de passagem com folha de verdade: vão aberto na parede, batente com espessura, guarnição, três dobradiças,
-   maçaneta dos dois lados e plaquinha de latão; a folha gira para fora da sala ao se aproximar e a travessia só acontece com ela aberta.
+   maçaneta dos dois lados e plaquinha de latão; a folha só abre com toque ou clique (regra em m3zc_portas.js) e a travessia só acontece com ela aberta.
    Atrás do vão, um trecho curto e escuro de corredor, para a porta não abrir para o vazio. Estilo por área: 1ª/2ª classe folha almofadada
    creme e guarnição de mogno; 3ª classe pinho pintado de branco; tripulação chapa de aço pintada. */
 const doorPineT=ctex(64,128,(c,w,h)=>{c.fillStyle='#efede6';c.fillRect(0,0,w,h);c.strokeStyle='#c9c5b8';c.lineWidth=2;[[11,9,42,47],[11,72,42,46]].forEach(q=>{c.fillStyle='#e4e1d6';c.fillRect(...q);c.strokeRect(...q);});});
@@ -202,7 +202,7 @@ function addDoor(g,s,x,y,z,nx,nz,target,cut){const xd=!DOOR_PLAIN&&GL&&XDOOR[tar
     const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);dg.add(new T.Mesh(ge,vm));};
   const hs=hw+.02,ht=hh+.02;strip(z=>[[-hs,0,z],[-hs,2.4,z]]);strip(z=>[[hs,2.4,z],[hs,0,z]]);strip(z=>[[-hs,.002,z],[hs,.002,z]]);strip(z=>[[hs,ht,z],[-hs,ht,z]]);
   {const w=new T.Mesh(new T.PlaneGeometry(dbl?1.6:1.2,2.4),new T.MeshBasicMaterial({color:0x000000}));w.position.set(0,1.2,z0-D);dg.add(w);}
-  rec.leaf=hp;rec.a=0;if(!mk)rec.dk=[fk.k,fk.du?2:1,fk.c,fk.f,fk.m,fk.vai?2:tow?1:0];if(sg<0){rec.sg=-1;rec.op=1.5;}else if(tow){/* vem na direção de quem chega: começa a abrir antes */rec.op=1.75;if(dbl)rec.sg=-1;}if(!mk&&!dbl&&fk.esp<0)rec.sg=-1;dg.traverse(o=>{if(o.isMesh)o.userData.door=target;});}
+  rec.leaf=hp;rec.a=0;if(!mk)rec.dk=[fk.k,fk.du?2:1,fk.c,fk.f,fk.m,fk.vai?2:tow?1:0];if(sg<0)rec.sg=-1;else if(tow&&dbl)rec.sg=-1;if(!mk&&!dbl&&fk.esp<0)rec.sg=-1;dg.traverse(o=>{if(o.isMesh)o.userData.door=target;});}
  if(target)(s.doors=s.doors||[]).push(rec);}
 function mkRoom(id,name,w,h,d,wt,ft,fn,doors,ph){SETS[id]={n:name,ph:ph,c:[0,h*.35,0],r:Math.max(w,d)*1.5,spawn:[w/2-1.3,0,0,PI/2],surf:[[-w/2+.35,w/2-.35,-d/2+.35,d/2-.35,0]],build(g){room(w,h,d,wt,ft,g,0,0,true);fn(g,w,d,h);const s=SETS[id];doors.forEach(q=>{const o=q[1];if(q[0]==='E')addDoor(g,s,w/2,0,o,-1,0,q[2]);else if(q[0]==='W')addDoor(g,s,-w/2,0,o,1,0,q[2]);else if(q[0]==='N')addDoor(g,s,o,0,-d/2,0,1,q[2]);else addDoor(g,s,o,0,d/2,0,-1,q[2]);});}};}
 const GRN=0x2f5a3a,RED=0x7a2a2a,WICK=0xc9b182,MAHc=0x6e2f1c;

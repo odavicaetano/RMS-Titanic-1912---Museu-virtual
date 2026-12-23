@@ -4,6 +4,7 @@
    Nenhuma fonte consultada descreve o fecho desse vão: a dobradiça é uma solução plausível, e a abertura automática por proximidade é uma
    comodidade do museu, não um mecanismo de 1912. As demais grades (bordas, turcos, castelo e tombadilho) são guarda-corpos fixos ou seções
    desmontáveis de serviço e não se movem; as escadas da proa têm a boca livre no modelo e nas plantas, por isso não ganham portão. */
+/* Sistema separado das portas: a proximidade vale só para os portões desta lista. Portas ficam em m3zc_portas.js e abrem apenas por toque. */
 const PTG={L:[],g:null};
 (function(){if(!GL)return;let me=null;root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),M4=new T.Matrix4(),v=V(0,0,0);
  root.traverse(o=>{if(o.isMesh&&o.name==='M_super_76'&&o.parent&&o.parent.name==='G_super')me=o;});if(!me)return;

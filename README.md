@@ -33,6 +33,9 @@ Toda porta que liga dois ambientes está em `DOORS` ([src/m3zc_portas.js](src/m3
 
 - cadastre o par em `DOORS`; não escolha modelo, cor ou maçaneta dentro da sala. Um par sem ficha gera aviso no console;
 - defina o destino na construção da porta, nunca depois;
+- toda porta abre só com toque ou clique, e começa fechada ao entrar no ambiente. A decisão está em `dkToca`, `dkAlvo` e `dkBarra` (`src/m3zc_portas.js`); não crie outra regra de abertura dentro de uma sala;
+- a abertura por proximidade é exclusiva dos pequenos portões das grades externas do convés dos Botes, no módulo separado [src/m6g_portoes.js](src/m6g_portoes.js);
+- rode `node tools/testar-portas.mjs`: ele falha se uma porta voltar a abrir por aproximação ou se os dois sistemas se misturarem;
 - rode `__ship.dkExame()` no console: `erros` precisa vir vazio. O exame confere se os dois lados existem e usam a mesma ficha.
 
 ## Navegação nos conveses

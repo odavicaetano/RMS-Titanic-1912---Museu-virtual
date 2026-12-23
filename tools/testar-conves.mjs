@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const source=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const env={window:{},atob,PI:Math.PI,nav:{h:0},F:{p:{set(x,y,z){Object.assign(this,{x,y,z});}}}};
+/* as portas do navio têm teste próprio (testar-portas.mjs); aqui todas contam como abertas */
+const env={dkBarra:()=>false,window:{},atob,PI:Math.PI,nav:{h:0},F:{p:{set(x,y,z){Object.assign(this,{x,y,z});}}}};
 const {navLoad,navMove,navSpawn,kelvinPlatform,KELVIN,shipHeading,bearing,fullDegrees,quadrant}=
  runInNewContext(['assets/models/conves_nav.js','src/m3c_nav.js','src/m3h_bussola.js'].map(source).join('\n')+
  '\n({navLoad,navMove,navSpawn,kelvinPlatform,KELVIN,shipHeading,bearing,fullDegrees,quadrant})',env);

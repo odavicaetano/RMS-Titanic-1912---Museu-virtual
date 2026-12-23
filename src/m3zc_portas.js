@@ -43,9 +43,28 @@ function dkLeaf(sid,t,W){const o=G(),q=dkFicha(sid,t),k=q.k;if(k==='cafe'){const
  o.add(new T.Mesh(dkGeo(k,q.c,q.c,W),fnMat()));const gl=k==='vidro'?new T.PlaneGeometry(.68,.76):k==='vigia'?new T.CircleGeometry(.15,28):null;if(gl){const m=new T.Mesh(gl,k==='vigia'?crM().glass:_dkG||(_dkG=new T.MeshStandardMaterial({color:0xb9b59c,emissive:0x3a2f1c,roughness:.42,metalness:.05,side:DS})));m.position.y=k==='vigia'?1.52:1.56;o.add(m);}return o;}
 /* a mesma porta vista do lado do navio (casa de máquinas, entrada da popa): só a folha, porque o vão e a guarnição já fazem parte daquele cenário.
    x, y, z: meio da soleira, no plano em que a folha fecha; nx, nz: para onde olha quem está desse lado */
-function dkNavio(par,x,y,z,nx,nz,sid,t){const q=dkFicha(sid,t),u=(q.ca?-1:1)*q.esp,g=G(),hp=G();g.position.set(x,y,z);g.rotation.y=Math.atan2(nx,nz);par.add(g);hp.position.set(-.45*u,0,0);g.add(hp);const l=dkLeaf(sid,t);l.position.set(.45*u,.005,0);l.scale.x=u;hp.add(l);if(q.k!=='ent3')[1,-1].forEach(s=>knob(hp,.45*u,1.045,0,0,s,.37*u*s,.0225));g.userData.folha=1;(CMD.dkN=CMD.dkN||[]).push(g);return {leaf:hp,a:0,sg:q.esp,op:q.ca?1.75:.95,dk:[q.k,1,q.c,q.f,q.m,q.ca?1:0]};}
+function dkNavio(par,x,y,z,nx,nz,sid,t){const q=dkFicha(sid,t),u=(q.ca?-1:1)*q.esp,g=G(),hp=G();g.position.set(x,y,z);g.rotation.y=Math.atan2(nx,nz);par.add(g);hp.position.set(-.45*u,0,0);g.add(hp);const l=dkLeaf(sid,t);l.position.set(.45*u,.005,0);l.scale.x=u;hp.add(l);if(q.k!=='ent3')[1,-1].forEach(s=>knob(hp,.45*u,1.045,0,0,s,.37*u*s,.0225));g.userData.folha=1;(CMD.dkN=CMD.dkN||[]).push(g);return {leaf:hp,a:0,sg:q.esp,dk:[q.k,1,q.c,q.f,q.m,q.ca?1:0]};}
 /* portas fechadas em série, sem visita atrás (corredores): a mesma folha das que abrem, instanciada. [x, y, z, rotação] */
 function dkSerie(g,k,c,list){const im=new T.InstancedMesh(dkGeo(k,c,c),fnMat(),list.length),x4=new T.Matrix4();list.forEach((q,i)=>im.setMatrixAt(i,x4.makeRotationY(q[3]).setPosition(q[0]+Math.sin(q[3])*.004,q[1]+.005,q[2]+Math.cos(q[3])*.004)));g.add(im);return im;}
+/* ================= ABERTURA DAS PORTAS =================
+   Toda porta do navio (salas, cabines, casas do convés, alojamento, túnel) só abre com toque ou clique: chegar perto nunca abre. As funções abaixo são o único lugar que
+   decide isso. Os pequenos portões das grades externas do convés dos Botes NÃO passam por aqui: abrem por proximidade, no módulo deles (m6g_portoes.js). */
+/* pedido do visitante; r: distância até a porta na hora do toque */
+function dkToca(d,r){d.want=1;d.fecha=0;d.wr=Math.max(5,(r||0)+1.5);}
+/* alvo da folha: 1 aberta, 0 fechada. A distância só serve para fechar, nunca para abrir */
+function dkAlvo(d,r,dy,now){if(d.want&&(dy>1.2||r>(d.wr||5)||(d.fecha&&now>d.fecha)))d.want=d.fecha=0;return d.want?1:0;}
+/* ao entrar num ambiente, tudo começa fechado */
+function dkZera(L){(L||[]).forEach(d=>{if(!d.leaf)return;d.want=d.on=d.fecha=0;d.a=0;if(!d.rev){d.leaf.rotation.y=0;if(d.leaf.userData.par)d.leaf.userData.par.rotation.y=0;}});}
+function dkZeraNavio(){CMD.doors.forEach(d=>{if(!d.h)return;d.a=0;d.force=false;d.fecha=0;d.h.rotation.y=0;});[CMD.aloj,CMD.holdDoor].forEach(d=>{if(d){d.want=0;d.a=0;}});}
+/* quem atravessou uma porta aberta chega com a mesma porta ainda aberta às costas; ela se fecha em seguida, sozinha */
+function dkChega(){const s=S.visit?SETS[S.visit]:WALK[S.walk],O=S.visit?s.O:Z0,t=performance.now()+1100;let b=null,m=2.4;if(!s)return;(s.doors||[]).forEach(d=>{if(!d.leaf||d.rev||Math.abs(O.y+d.p[1]-F.p.y)>1.2)return;const r=Math.hypot(F.p.x-O.x-d.p[0],F.p.z-O.z-d.p[2]);if(r<m){m=r;b=d;}});
+ if(b){b.a=1;b.want=1;b.wr=5;b.fecha=t;return;}if(S.walk==='ponte'&&!S.visit){CMD.doors.forEach(d=>{const r=Math.hypot(F.p.x-d.c.x,F.p.z-d.c.z);if(d.h&&Math.abs(d.c.y-F.p.y)<1.5&&r<m){m=r;b=d;}});if(b){b.a=b.open;b.h.rotation.y=b.a;b.force=true;b.fecha=t;}}}
+/* porta do navio aberta o bastante para passar */
+const dkLivre=d=>!d.h||Math.abs(d.a)>.6*Math.abs(d.open);
+/* colisão: folha fechada barra o passo pelos dois lados; recuar é sempre permitido */
+function dkBarra(x0,z0,x1,z1,y){for(const d of CMD.doors){if(!d.h||Math.abs(d.c.y-y)>1.3||dkLivre(d))continue;const n=d.n,a=(x0-d.c.x)*n[0]+(z0-d.c.z)*n[1],b=(x1-d.c.x)*n[0]+(z1-d.c.z)*n[1],l=Math.abs((x1-d.c.x)*n[1]-(z1-d.c.z)*n[0]);if(l<.5&&Math.abs(a)<1.2&&(a*b<0||Math.abs(b)<.24&&Math.abs(b)<Math.abs(a)))return true;}return false;}
+/* a porta do navio que fica diante de uma passagem do convés (a passagem só vale com ela aberta) */
+function dkFrente(d){if(d.fd===undefined){let m=1.4;d.fd=null;CMD.doors.forEach(q=>{const r=Math.hypot(q.c.x-d.p[0],q.c.z-d.p[2]);if(q.h&&Math.abs(q.c.y-d.p[1])<1&&r<m){m=r;d.fd=q;}});}return d.fd;}
 /* exame: monta todas as salas e confere, porta a porta, se os dois lados descrevem o mesmo objeto. Usado nos testes antes de publicar */
 function dkExame(){const M={},E=[];Object.keys(SETS).forEach(id=>{const s=SETS[id];if(s.ship||!s.build||/^(cabines|jantar)$/.test(id))return;buildSet(id);(s.doors||[]).forEach(d=>{if(d.t==='lift'||/^w:/.test(d.t)&&!DOORS[[id,d.t].sort().join('|')])return;const k=[dkSala(id,d.t),dkSala(d.t,id)].sort().join('|'),v=d.rev?'giro':d.leaf?'folha':'vao';(M[k]=M[k]||[]).push({id,v,q:d.dk||null});});});
  Object.keys(WALK).forEach(w=>(WALK[w].doors||[]).forEach(d=>{const k=[d.as||w,d.t].sort().join('|');if(DOORS[k])(M[k]=M[k]||[]).push({id:w,v:d.leaf||d.folha?'folha':'vao',q:d.dk||null});}));
