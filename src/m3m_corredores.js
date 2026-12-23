@@ -141,7 +141,7 @@ SETS.esc3={n:'Escada da 3ª classe (Scotland Road ao salão de jantar)',ph:'Tita
  stTulip(g,[[-1.6,H+2.38,1.9],[1.6,H+2.38,1.9],[-1.6,H-.12,-3.6],[1.6,H-.12,-3.6]]);crLight(g,0,H+1.95,2.2,.7,10);crLight(g,0,H-.6,-3.6,.6,8);addDoor(g,s,0,H,3.9,0,-1,'tripulacao');addDoor(g,s,0,0,-4.7,0,1,'jantar');rfAdd(g,L,crM().ok);}};
 SETS.esc3.surf.blk=[[-1.14,-.96,-1.6,2.2],[.96,1.14,-1.6,2.2]];DSTY.esc3={t:doorPineT,f:0xd8d4c6,m:0};DSTY.escSq={t:doorT,f:0x8a6a48,m:0};
 ['corrA','escRe','corrC','escEF','escSq','esc3'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-1800,0);});
-Object.assign(DLBL,{corrA:'Corredor do convés A',escRe:'Escadaria de ré',corrC:'Corredores do convés C',escEF:'Escadaria de vante (conveses D, E e F)',escSq:'Escada da quadra de squash',esc3:'Escada para o salão da 3ª classe','w:ponte:re_b':'Passeio do convés A','w:caldeiras:entrada3':'Entrada da 3ª classe (popa)'});
+Object.assign(DLBL,{corrA:'Corredor do convés A',escRe:'Escadaria de ré',corrC:'Corredores do convés C',escEF:'Escadaria de vante (conveses D, E e F)',escSq:'Escada da quadra de squash',esc3:'Escada para o salão da 3ª classe','w:ponte:re_b':'Passeio do convés A','w:caldeiras:entrada3':'Entrada da 3ª classe (popa)','w:caldeiras:entG3':'Entrada da 3ª classe (popa)','w:caldeiras:entF3':'Entrada da 3ª classe (popa)'});
 /* recepção: arco para o vestíbulo atrás da escadaria (dali saem o lance para o convés E e a passagem de vante) e topo de boreste para o convés C */
 enrich('recepcao',(g,s)=>{crPass(g,s,-9,0,-4.55,1,0,'escEF',{fl:linoT,w:1.3});s.doors.filter(d=>d.t==='escadaria'&&d.p[2]>0).forEach(d=>d.t='corrC');});
 /* quadra: porta no piso (convés G) e na galeria (convés F) */

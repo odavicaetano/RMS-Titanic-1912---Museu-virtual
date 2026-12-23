@@ -973,7 +973,7 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
   /* pia de ferro esmaltado com escorredor, duas torneiras e louça lavada */
   put('pi',()=>{const x=103.35,z=-1.32,L=[[fnB(.62,.05,.62),WH,x-.02,CY+.84,z-.0]];L.length=0;[[0,-.27,.62,.05],[0,.27,.62,.05]].forEach(q=>L.push([fnB(q[2],.26,q[3]),WH,x+q[0],CY+.75,z+q[1]]));[-.285,.285].forEach(o=>L.push([fnB(.05,.26,.54),WH,x+o,CY+.75,z]));L.push([fnB(.6,.03,.56),0xdcd8cc,x,CY+.635,z]);
    [[-.25,-.22],[.25,-.22],[-.25,.22],[.25,.22]].forEach(p=>L.push([fnC(.025,.025,.62,8),IRN,x+p[0],CY+.31,z+p[1]]));L.push([fnB(.5,.03,.55),WD,x+.57,CY+.86,z,0,0,.06]);for(let i=0;i<5;i++)L.push([fnB(.5,.012,.02),WK,x+.57,CY+.882,z-.2+i*.1,0,0,.06]);
-   [-.1,.1].forEach(o=>L.push([fnC(.014,.014,.2,8),CU,x+o,CY+.98,z-.27],[fnC(.012,.012,.14,8),CU,x+o,CY+1.06,z-.21,PI/2],[fnB(.07,.012,.014),CU,x+o,CY+1.09,z-.27]));L.push([fnC(.018,.018,.55,8),IRN,x,CY+.34,z]);
+   [-.1,.1].forEach(o=>L.push(...npAt([],leiPil2(.12,.14,CU),x+o,CY+.88,z-.27),...npAt([],leiHand(CU),x+o,CY+1.05,z-.27)));L.push([fnC(.018,.018,.55,8),IRN,x,CY+.34,z]);
    for(let i=0;i<4;i++)L.push([lt([[0,0],[.075,0],[.115,.02],[.12,.022],[.11,.02],[0,.006]],18),WH,x+.45+i*.07,CY+.99,z-.05,0,0,1.3]);return L;});
   /* prateleiras na parede de vante, dos dois lados do vão, com pratos empilhados, canecas penduradas e vasilhas; conchas penduradas na barra */
   put('pr',()=>{const L=[];[-1,1].forEach(s=>{[1.35,1.72].forEach(y=>{L.push([fnB(.26,.028,1.0),WK,GX1-.14,CY+y,s*1.12]);[-.42,.42].forEach(o=>L.push([fnB(.2,.16,.02),WK,GX1-.1,CY+y-.09,s*1.12+o]));});
@@ -1283,6 +1283,8 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
  const sy=CY+.05;W.surf.push(ramp,[WX1-1.0,WX1+.02,-WZ-.4,WZ+.4,yD],[XH1+.2,XH0-.05,-11.5,11.5,({x,z})=>Math.abs(z)<hh(x)-.4?sy:NaN],[XW-.5,XW+.3,2.05,2.95,sy],[XW-.5,XW+.3,-2.95,-2.05,sy],[XH1-10.65,XH1-.35,.35,8.65,sy],[XH1-8.65,XH1-.35,-7.65,-.35,sy],[XS1+.5,XS0-.3,-8,8,({x,z})=>Math.abs(z)<hw(x)-.4?sy:NaN]);
  W.surf.blk.push([WX1-.1,WX0+.05,-WZ-.1,-WZ+.1,sy-.6,sy+2],[WX1-.1,WX0+.05,WZ-.1,WZ+.1,sy-.6,sy+2],[WX1-.12,WX1+.02,-WZ-.05,WZ+.05,sy-.6,sy+2],[RX-3.7,RX+3.7,-3.7,3.7],[RX+3.85,RX+5.35,-2.75,-1.45],[RX+3.85,RX+5.35,1.45,2.75],[RX+6.3,RX+7.0,-.4,.4]);
  (W.doors=W.doors||[]).push({p:[WX1-1.0,yD,0],n:[1,0],t:'corr3',as:'w:caldeiras:popaE'});W.spots.popaE=[[WX1-.45,yD,0],-PI/2];
+ /* cada sala tem o seu vão no vestíbulo: a geral a boreste, a de fumar a bombordo; o visitante sai e volta pelo mesmo */
+ [['geral3','entG3',2.5],['fumar3','entF3',-2.5]].forEach(q=>{W.doors.push({p:[XW-.35,sy,q[2]],n:[1,0],t:q[0],as:'w:caldeiras:'+q[1]});W.spots[q[1]]=[[XW+1.15,sy,q[2]],-PI/2];});
  W.spots.entrada3=[[-99.2,sy,-2.6],PI/2-.35];W.spots.lemeMaq=[[RX+7.1,sy,-2.6],PI/2+.45];})();
 /* ---- escada do mastro: descida da gávea ao convés C e subida de volta ----
    A câmera segue o eixo inclinado do mastro (medido no modelo); um toque durante o trajeto acelera. */

@@ -191,11 +191,10 @@ function clockDraw(){const c=CLK.ctx,w=256,d=new Date(),sec=d.getSeconds()+d.get
 
 const oakH=panelTex('#5e381a','#2e1a0a','#7a4f28'),tileW=ctex(64,64,(c,w,h)=>{c.fillStyle='#f0ece2';c.fillRect(0,0,w,h);c.fillStyle='#161412';c.beginPath();c.moveTo(32,18);c.lineTo(46,32);c.lineTo(32,46);c.lineTo(18,32);c.fill();c.strokeStyle='rgba(60,50,40,.22)';c.strokeRect(0,0,w,h);});
 /* roupa de cama: o leito vai de x0 a x1 (cabeceira em x0), largura W centrada em z, topo do estrado em y; cores da coberta e do lençol */
-function cabBedding(p,x0,x1,y,z,W,cov,np){const L=x1-x0,cx=(x0+x1)/2,sheet=M(0xf6f3ea,{roughness:.95}),cm=M(cov,{roughness:.92});
- box(L-.02,.17,W-.02,M(0xefebe0,{roughness:.95}),cx,y+.085,z,p);
- const cs=L*.68;box(cs,.035,W+.03,cm,x1-cs/2,y+.185,z,p);[-1,1].forEach(sd=>box(cs,.2,.02,cm,x1-cs/2,y+.09,z+sd*(W/2+.012),p));box(.02,.2,W+.03,cm,x1+.012,y+.09,z,p);
- box(.16,.04,W+.03,sheet,x1-cs+.08,y+.2,z,p);
- for(let i=0;i<(np||1);i++){const q=new T.Mesh(fnPad(.4,.15,W/(np||1)-.07,.06),sheet);q.rotation.z=.08;q.position.set(x0+.25,y+.245,z+(np>1?(i-.5)*W/2:0));p.add(q);tqPillow(q);}
+function cabBedding(p,x0,x1,y,z,W,cov,np){const L=x1-x0,cx=(x0+x1)/2,sheet=M(0xf6f3ea,{roughness:.95,side:DS});
+ const o={l:L-.03,W:W-.04,h:.17,mc:0xefebe0,cc:cov,fc:0xf6f3ea,xb:L/2-L*.68,drop:.15,np:np||1,ph:.15,pl:.4,pc:0xf6f3ea,s:x0+y,solo:1};
+ const bd=new T.Mesh(fnMerge(leiSet(o)),fnMat());bd.position.set(cx,y,z);p.add(bd);
+ leiPils(o).forEach(q=>{const a=G(),m=new T.Mesh(q[0],sheet);a.position.set(cx+q[2],y+q[3],z+q[4]);a.rotation.set(0,q[6],q[7]);a.add(m);p.add(a);tqPillow(m);});
  const sh=new T.Mesh(new T.PlaneGeometry(L+.25,W+.25),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));sh.rotation.x=-PI/2;sh.position.set(cx,.004,z);p.add(sh);}
 const SETS={
 escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,PI/2+.1],build(g){
@@ -222,7 +221,7 @@ escadaria:{n:'Grande Escadaria (1ª classe)',c:[-1,3.4,0],r:26,spawn:[5.4,0,1.2,
   cg.traverse(o=>{if(o.isMesh)part(o,'relogio');});g.add(cg);}
 
  const NW=[[1,0,2.5],[1,0,-2.5],[1.25,0,0]];
- balustrade([[1.25,0,0,-3.5,1.6,0],[1,0,2.5,-3.5,1.6,2.5],[1,0,-2.5,-3.5,1.6,-2.5],[-3.5,1.6,2.72,1,3.2,2.72],[-3.5,1.6,-2.72,1,3.2,-2.72],[-5.5,3.2,4.6,1,3.2,4.6],[-5.5,3.2,-4.6,1,3.2,-4.6],[4.5,3.2,-2.6,4.5,3.2,2.6],[1,3.2,2.6,4.5,3.2,2.6],[1,3.2,-2.6,4.5,3.2,-2.6]],g,oakS,NW);
+ balustrade([[1.25,0,0,-3.5,1.6,0],[1,0,2.5,-3.5,1.6,2.5],[1,0,-2.5,-3.5,1.6,-2.5],[-3.5,1.6,2.72,1,3.2,2.72],[-3.5,1.6,-2.72,1,3.2,-2.72],[-5.5,3.2,4.6,1,3.2,4.6],[-5.5,3.2,-4.6,1,3.2,-4.6],[4.5,3.2,-2.6,4.5,3.2,2.6],[1,3.2,2.6,4.5,3.2,2.6],[1,3.2,-2.6,4.5,3.2,-2.6],/* lado de fora dos lances de cima e do patamar, sobre a viga lateral */[-3.5,1.6,4.46,1,3.2,4.46],[-3.5,1.6,-4.46,1,3.2,-4.46],[-5.42,1.6,4.46,-3.5,1.6,4.46],[-5.42,1.6,-4.46,-3.5,1.6,-4.46]],g,oakS,NW.concat([[1,3.2,4.46],[1,3.2,-4.46],[-5.42,1.6,4.46],[-5.42,1.6,-4.46]]));
  /* pilar quadrado de carvalho com almofadas entalhadas (escuras) e friso dourado, como na foto do Olympic: base, fuste, capitel e tampo */
  if(SETS.escadaria&&SETS.escadaria.surf){const sf=SETS.escadaria.surf,bl=sf.blk=sf.blk||[];if(!bl.some(b=>b[0]===-3.55))bl.push([-3.55,1.5,-.12,.12]);}
  const oakD=M(0x3a2414,{roughness:.6}),gild=new T.MeshStandardMaterial({color:0xb8913c,metalness:.8,roughness:.35});
@@ -379,8 +378,8 @@ radio:{n:'Estação Marconi - sala de operação, sala silenciosa e camarote',c:
  [2.15,2.25].forEach(y=>cyl(.011,.011,2.5,cond,3.08,y,-D/2+.02,t,'x',10));}
  lamp(3.1,H-.05,0,g,.5,7);
  /* ---- camarote dos operadores: beliche, lavatório com espelho, armário, cadeira e uniformes no cabide ---- */
- [.35,1.3].forEach(y=>{box(1.9,.16,.75,M(0xf2efe6),-3.1,y+.12,-1.07,g);box(1.95,.1,.8,wd,-3.1,y,-1.07,g);box(1.95,.18,.03,wd,-3.1,y+.12,-.68,g);});[-4.08,-2.12].forEach(x=>box(.06,1.6,.8,wd,x,.8,-1.07,g));
- [.5,1.45].forEach(y=>box(.45,.1,.3,M(0xffffff),-3.85,y+.25,-1.15,g));box(.5,.85,.45,wd,-3.95,.42,.9,g);box(.52,.03,.47,marb,-3.95,.86,.9,g);cyl(.13,.1,.08,M(0xffffff),-3.95,.92,.9,g);box(.03,.45,.35,M(0xbcd0d8,{metalness:.9,roughness:.1}),-4.17,1.4,.9,g);
+ [.35,1.3].forEach(y=>{{const m=new T.Mesh(fnMerge(leiSet({l:1.86,W:.7,h:.14,mc:0xefebe0,cc:0x46536a,fc:0xf2efe6,xb:-.3,drop:.11,pc:0xf6f3ea,s:y})),fnMat());m.position.set(-3.1,y+.05,-1.07);g.add(m);}box(1.95,.1,.8,wd,-3.1,y,-1.07,g);box(1.95,.18,.03,wd,-3.1,y+.12,-.68,g);});[-4.08,-2.12].forEach(x=>box(.06,1.6,.8,wd,x,.8,-1.07,g));
+ box(.5,.85,.45,wd,-3.95,.42,.9,g);box(.52,.03,.47,marb,-3.95,.86,.9,g);cyl(.13,.1,.08,M(0xffffff),-3.95,.92,.9,g);box(.03,.45,.35,M(0xbcd0d8,{metalness:.9,roughness:.1}),-4.17,1.4,.9,g);
  box(.55,1.9,.5,mT(mahT,1,1),-2.4,.95,1.2,g);box(.4,.45,.4,wd,-3.1,.22,.6,g);sitAdd(g,-3.1,0,.6,PI,.42,.45);box(.4,.4,.04,wd,-3.1,.62,.78,g);
  rfAdd(g,npRack([],-3.3,1.8,D/2-.004,PI,.86,[{coat:{t:'farda',c:0x1e2433,s:2}},{hat:'quepe',c:0x171c28,tilt:.08}]),p3Mat());
  lamp(-3,H-.05,.2,g,.45,6);},

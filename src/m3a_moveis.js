@@ -72,9 +72,14 @@ function armch(g,x,z,ry,c){fnPut(g,fnArmGeo(c),x,z,ry);}
 function sofa(g,x,z,ry,c,w){fnPut(g,fnSofaGeo(c,w||1.8),x,z,ry);}
 function chair(g,x,z,ry,c){fnPut(g,fnChairGeo(c),x,z,ry);}
 function rtab(g,x,z,r,c){fnPut(g,fnRoundGeo(r,c),x,z,0);}
-function stab(g,x,z,w,d,c,ry){return fnPut(g,fnTableGeo(w,d,c),x,z,ry);}
+/* veio fino no tampo das mesas de madeira sem toalha: um só desenho para todas, na cor de cada mesa */
+let _fnV=null;const _fnVM={};function fnVeio(c){if(_fnVM[c])return _fnVM[c];if(!_fnV)_fnV=ctex(512,512,(q,w)=>{q.fillStyle='#e9e4dc';q.fillRect(0,0,w,w);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let b=0;b<4;b++){const y0=b*128;q.fillStyle='rgba('+(r()<.5?'70,40,20':'255,244,225')+','+(.05+r()*.09)+')';q.fillRect(0,y0,w,128);for(let i=0;i<46;i++){const y=y0+3+r()*122,a=1+r()*3.2,f=1+Math.floor(r()*2),p=r()*6.28;q.strokeStyle='rgba(62,34,16,'+(.04+r()*.11)+')';q.lineWidth=.5+r()*1.3;q.beginPath();for(let x=0;x<=w;x+=16){const v=Math.min(y0+126,Math.max(y0+2,y+Math.sin(x/w*6.283*f+p)*a));x?q.lineTo(x,v):q.moveTo(x,v);}q.stroke();}for(let i=0;i<60;i++){q.fillStyle='rgba(50,26,12,'+(.08+r()*.14)+')';q.fillRect(r()*w,y0+r()*126,6+r()*26,.8);}q.fillStyle='rgba(40,20,10,.5)';q.fillRect(0,y0,w,1.4);}});
+ const k=new T.Color(c);['r','g','b'].forEach(j=>k[j]=Math.min(1,Math.pow(k[j],1.75)*1.22));return _fnVM[c]=new T.MeshStandardMaterial({map:_fnV,color:k,roughness:.58});}
+const _fnVG={};function fnVeioGeo(w,d){const k=w+','+d;if(_fnVG[k])return _fnVG[k];const g=new T.PlaneGeometry(w-.006,d-.006).rotateX(-PI/2).translate(0,.7805,0),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/1.1,u.getY(i)*d/.62);return _fnVG[k]=g;}
+const fnVeioOk=c=>c===0x9a6a3a||c===0x7a5a3a||c===0xcfae7c;
+function stab(g,x,z,w,d,c,ry){if(fnVeioOk(c))fnPut(g,fnVeioGeo(w,d),x,z,ry).material=fnVeio(c);return fnPut(g,fnTableGeo(w,d,c),x,z,ry);}
 function bench(g,x,z,w,ry){fnPut(g,fnBenchGeo(w),x,z,ry);}
 /* salões de jantar: uma instância por cadeira, uma chamada de desenho por salão. Giro: [x,z,k,a] com k = ±1 (encosto em ±z) ou a = ângulo */
 function chairs(list,g,col){const geo=col===0x8a2a2a?fnSwivelGeo(col):col===0x2f5a3a?fnArmDineGeo(col):fnChairGeo(col),im=new T.InstancedMesh(geo,fnMat(),list.length),m=new T.Matrix4(),q=new T.Quaternion(),up=V(0,1,0),one=V(1,1,1);
  list.forEach((p,i)=>{const a=p[3]!==undefined?p[3]:p[2]>0?PI:0;m.compose(V(p[0],0,p[1]),q.setFromAxisAngle(up,a),one);im.setMatrixAt(i,m);});g.add(im);}
-function fnTables(list,g,w,d,c){const im=new T.InstancedMesh(fnTableGeo(w,d,c),fnMat(),list.length),m=new T.Matrix4();list.forEach((p,i)=>{m.makeTranslation(p[0],0,p[1]);im.setMatrixAt(i,m);});g.add(im);}
+function fnTables(list,g,w,d,c){const im=new T.InstancedMesh(fnTableGeo(w,d,c),fnMat(),list.length),m=new T.Matrix4();list.forEach((p,i)=>{m.makeTranslation(p[0],0,p[1]);im.setMatrixAt(i,m);});g.add(im);if(fnVeioOk(c)){const v=new T.InstancedMesh(fnVeioGeo(w,d),fnVeio(c),list.length);list.forEach((p,i)=>{m.makeTranslation(p[0],0,p[1]);v.setMatrixAt(i,m);});g.add(v);}}

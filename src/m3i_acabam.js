@@ -130,9 +130,7 @@ const AC3W={trim:0xf0ede4,joint:0xcfcabc,base:0xc4beae,ceil:0xf4f1ea};
 const ac3Bunk=()=>fnGet('bk3',()=>{const I=0xe2ded4,Lh=.95,W=.36,L=[];[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>L.push([fnC(.019,.021,1.74,10),I,p[0]*Lh,.87,p[1]*W],[new T.SphereGeometry(.03,10,8),I,p[0]*Lh,1.76,p[1]*W],[fnC(.03,.034,.03,10),I,p[0]*Lh,.015,p[1]*W]));
  [.32,1.2].forEach((y,j)=>{[-W,W].forEach(z=>L.push([fnB(2*Lh,.045,.008),I,0,y,z],[fnB(2*Lh,.008,.035),I,0,y-.02,z-Math.sign(z)*.014]));[-Lh,Lh].forEach(x=>{L.push([fnB(.008,.045,2*W),I,x,y,0],[fnC(.013,.013,2*W,8),I,x,y+.4,0,PI/2]);for(let i=-2;i<=2;i++)L.push([fnC(.0075,.0075,.4,6),I,x,y+.2,i*.12]);});
   /* estrado: arames cruzados */for(let i=-4;i<=4;i++)L.push([fnB(2*Lh-.02,.005,.007),0x9a9c9e,0,y-.005,i*.078]);for(let i=-8;i<=8;i++)L.push([fnB(.007,.005,2*W-.02),0x9a9c9e,i*.11,y,0]);
-  /* colchão estofado, com costura em volta */L.push([fnPad(1.84,.13,.67,.045),0xd8cfb6,0,y+.07,0],[fnB(1.845,.01,.675),0xb3a888,0,y+.075,0]);for(let i=-3;i<=3;i++)L.push([fnB(1.8,.004,.012),0x8794a8,0,y+.128,i*.09]);
-  L.push([fnPad(.36,.13,.54,.055),0xf1ede2,-Lh+.25,y+.2,0,0,0,.07]);
-  /* cobertor estendido com a dobra do lado da cabeceira, caindo um pouco nas laterais */L.push([fnPad(1.22,.05,.7,.02),0x74634f,.3,y+.15,0],[fnPad(.16,.062,.705,.022),0x8b7a64,-.27,y+.153,0]);[-1,1].forEach(k=>L.push([fnB(1.2,.12,.012),fnDark(0x74634f,.93),.3,y+.095,k*.349]));[.72,.8].forEach(x=>L.push([fnB(.03,.004,.7),0xa8977c,x,y+.174,0]));
+  /* colchão, travesseiro e cobertor (módulo 3y) */npAt(L,leiSet({l:1.83,W:.65,h:.13,cc:j?0x6b5f52:0x74634f,xb:-.3,drop:.1,st:0x8794a8,bd:0xa8977c,g:.011,fl:.002,s:j*2.2}),0,y+.003,0);
   /* tábua de proteção do leito, do lado aberto */L.push([fnB(.95,.17,.018),0xb48a58,.05,y+.17,W+.012],[fnC(.006,.006,.03,6),0x6a6a68,-.4,y+.17,W+.02,PI/2],[fnC(.006,.006,.03,6),0x6a6a68,.5,y+.17,W+.02,PI/2]);});return L;});
 /* cartazes de navios e portos da White Star, tema citado para a sala geral: três desenhos originais do museu, no estilo litográfico da época, numa textura só */
 const ac3Post=()=>ac3Post.m||(ac3Post.m=new T.MeshStandardMaterial({roughness:.78,map:ctex(1152,256,(c,w,h)=>{const W=384,sky=(a,b,y)=>{const q=c.createLinearGradient(0,0,0,y);q.addColorStop(0,a);q.addColorStop(1,b);return q;},tx=(t,x,y,f,col,sp)=>{c.font=f;c.fillStyle=col;c.textAlign='center';try{c.letterSpacing=(sp||0)+'px';}catch(e){}c.fillText(t,x,y);},
@@ -150,10 +148,10 @@ enrich('cabines',g=>{ac3(g,Object.assign({w:2.8,h:2.3,d:2.2,oz:12.5,step:.115,be
  const c=G();[[.43,11.81,0],[-1.0,12.6,PI/2]].forEach(q=>fnPut(c,ac3Bunk(),q[0],q[1],q[2]));
  /* lavatório de parede com reservatório de cobre esmaltado enchido à mão, espelho, régua de ganchos com casaco e boné, malas sob os leitos */
  const lt=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n||20);
- fnPut(c,fnGet('c3x',()=>[[fnB(.36,.5,.1),0xe9e5da,-.4,1.08,13.545],[fnB(.38,.03,.12),0xcfcabc,-.4,1.345,13.54],[lt([[0,.0],[.05,.0],[.13,.07],[.155,.1],[.165,.1],[.165,.085],[.06,-.02],[0,-.02]],22),0xf4f2ea,-.4,.72,13.4],[fnB(.05,.05,.26),0xd8d4c8,-.4,.66,13.47],[fnC(.012,.012,.09,8),0xb8863a,-.4,.9,13.46,PI/2],[fnC(.01,.01,.04,8),0xb8863a,-.4,.885,13.42],[fnC(.016,.016,.5,8),0xe9e5da,-.4,.42,13.5],[lt([[0,0],[.1,0],[.12,.22],[.125,.22],[.115,.21],[.09,.01],[0,.01]],18),0xb9bdb8,-.4,.0,13.42],
+ fnPut(c,fnGet('c3x',()=>[[fnB(.36,.5,.1),0xe9e5da,-.4,1.08,13.545],[fnB(.38,.03,.12),0xcfcabc,-.4,1.345,13.54],[lt([[0,.0],[.05,.0],[.13,.07],[.155,.1],[.165,.1],[.165,.085],[.06,-.02],[0,-.02]],22),0xf4f2ea,-.4,.72,13.4],[fnB(.05,.05,.26),0xd8d4c8,-.4,.66,13.47],...npAt([],leiBib(.095,.034),-.4,.902,13.495,PI),[fnC(.016,.016,.5,8),0xe9e5da,-.4,.42,13.5],[lt([[0,0],[.1,0],[.12,.22],[.125,.22],[.115,.21],[.09,.01],[0,.01]],18),0xb9bdb8,-.4,.0,13.42],
   [fnB(.32,.42,.02),0x7a5230,-.4,1.64,13.585],[fnB(.26,.36,.006),0xc7d6da,-.4,1.64,13.572],
   /* régua de ganchos na parede de leste */...npRack([],1.394,1.74,12.86,-PI/2,1.0,[{hat:'boina',c:0x4c4a40,tilt:.1},{coat:{t:'paleto',c:0x4a4034,s:2}},{hat:'palheta',c:0xd9c48e,tilt:-.12}],{wd:0xb48a58,mt:0x8a8c8c})]),0,0,0);
- /* a torneira do lavatório: a água vem do reservatório que o camareiro enchia à mão */const lvT=tqSpot(g,-.4,.86,13.42,.4,.34,.3,()=>npTap(lvT.parent,[[-.4,.868,.712,13.42,.0062]],'lavc3'));
+ /* a torneira do lavatório: a água vem do reservatório que o camareiro enchia à mão */const lvT=tqSpot(g,-.4,.86,13.42,.4,.34,.3,()=>npTap(lvT.parent,[[-.4,.868,.708,13.4,.0062]],'lavc3',{turn:leiTurn(lvT.parent,-.4,.949,13.4475)}));leiCross(g,-.4,.949,13.4475);
  /* malas de viagem no piso, sob os leitos */
  fnPut(c,fnGet('mala',()=>npAt([],npBag(.56,.18,.34,0x6b4526),0,.01,0)),.35,11.85,.06);fnPut(c,FNG.mala,-1.0,12.75,PI/2+.08);
  g.add(c);});
@@ -161,5 +159,5 @@ enrich('cabines',g=>{ac3(g,Object.assign({w:2.8,h:2.3,d:2.2,oz:12.5,step:.115,be
 enrich('jantar',g=>{ac3(g,Object.assign({w:12,h:2.5,d:8,oz:24,step:1.2,beam:1.2,kind:'steel',gaps:{E:[0],W:[0]},pipes:[[-3.6,.055,0xe8e4da],[-3.42,.03,0xb98a52],[3.6,.045,0xe8e4da]]},AC3W));
  [-3.6,-1.2,1.2,3.6].forEach(x=>{ac3Poster(g,x+.0,1.62,20.03,0);ac3Poster(g,x,1.62,27.97,PI);});
  const L=[];[[-3,1.25],[3,1.25],[-3,-1.25],[3,-1.25]].forEach(p=>L.push([fnC(.055,.055,2.5,14),0xe9e5da,p[0],1.25,24+p[1]],[fnC(.09,.1,.05,14),0xcfcabc,p[0],.025,24+p[1]],[fnC(.1,.06,.08,14),0xcfcabc,p[0],2.3,24+p[1]]));g.add(new T.Mesh(fnMerge(L),fnMat()));});
-enrich('geral3',g=>{ac3(g,Object.assign({w:11,h:2.6,d:9,step:.14,beam:1.1,dado:1.05,kind:'pine',gaps:{E:[-2,2]},pipes:[[-4.1,.05,0xe8e4da],[-3.94,.03,0xb98a52]]},AC3W));[-3.6,-1.2,1.2,3.6].forEach(x=>ac3Poster(g,x,1.68,-4.47,0));});
-enrich('fumar3',g=>ac3(g,{w:9,h:2.6,d:8,step:.16,beam:1.12,dado:1.05,kind:'oak',gaps:{E:[0,2.4]},trim:0x74502c,joint:0x4a3018,base:0x573a1e,ceil:0xf4f1ea,pipes:[[-3.6,.045,0xe8e4da]]}));
+enrich('geral3',g=>{ac3(g,Object.assign({w:11,h:2.6,d:9,step:.14,beam:1.1,dado:1.05,kind:'pine',gaps:{E:[-2]},pipes:[[-4.1,.05,0xe8e4da],[-3.94,.03,0xb98a52]]},AC3W));[-3.6,-1.2,1.2,3.6].forEach(x=>ac3Poster(g,x,1.68,-4.47,0));});
+enrich('fumar3',g=>ac3(g,{w:9,h:2.6,d:8,step:.16,beam:1.12,dado:1.05,kind:'oak',gaps:{E:[1.5]},trim:0x74502c,joint:0x4a3018,base:0x573a1e,ceil:0xf4f1ea,pipes:[[-3.6,.045,0xe8e4da]]}));
