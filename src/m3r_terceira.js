@@ -1,14 +1,10 @@
 
 /* ================= 3ª CLASSE: SALÕES E MÚSICA DOS PASSAGEIROS =================
    Refino do espaço aberto (D), da sala geral, da sala de fumar e do salão de jantar: forro claro, tábuas, sombra de contato e objetos do dia a dia.
-   No banco do espaço aberto, um violino (o mesmo modelo do conjunto da recepção) e uma sanfona de botões tocam sozinhos, juntos ou separados, com o
-   mesmo reprodutor das cordas. O som da sanfona é sintetizado na hora. Instrumentos, objetos e arranjos são reconstrução (ver CREDITOS.md). */
+   No banco do espaço aberto, um violino (o mesmo modelo do conjunto da recepção) toca sozinho ou com a sanfona de botões, com o mesmo reprodutor das
+   cordas; um toque na sanfona dá só uns acordes. O quarteto fica em m3t_quarteto.js. O som da sanfona é sintetizado na hora. Instrumentos, objetos e arranjos são reconstrução (ver CREDITOS.md). */
 const FKI={rab3:'Violino',sf3:'Sanfona',duo3:'Violino e sanfona'};
 Object.assign(MUS.INST,FKI);
-/* jiga tradicional, de domínio público: [nota, tempos, baixo] em colcheias; as duas partes repetem */
-PSONGS.push((()=>{const N={D:62,E:64,F:66,G:67,A:69,B:71,c:72,d:74,e:76,f:78,g:79,a:81,b:83},A='dcBGGDGGBGBdcBcAAEAAcAcedcBGGDGGBGBdcBcBcAdcBGGG',B='dcgdgBgdgdgbagfdfAdffdfagfeggdggcggBggcBcAdcBGGG',
- bass={A:'GGGGAAAAGGGGCDGG',B:'GGGGDDDDCGCGCDGG'},bs={G:43,A:45,C:48,D:50},out=[];const part=(s,b,rep)=>{for(let r=0;r<rep;r++){const q=[];for(const ch of s)q.push([N[ch],1,0]);/* anacruse de duas notas */let u=-2;q.forEach(k=>{if(u>=0&&u%3===0&&b[u/3])k[2]=bs[b[u/3]];u+=k[1];out.push(k);});}};part(A,bass.A,2);part(B,bass.B,2);part(A,bass.A,1);
- return {id:'irish',name:'The Irish Washerwoman',year:1800,yl:'trad.',folk:1,beat:.19,notes:out};})());
 /* junta por material as muitas peças de um instrumento */
 function fkMerge(src){src.updateMatrixWorld(true);const by=new Map(),g=G();src.traverse(o=>{if(!o.isMesh)return;let q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);(by.get(o.material)||by.set(o.material,[]).get(o.material)).push([q,o.matrixWorld.determinant()<0]);});
  by.forEach((L,m)=>{let n=0;L.forEach(q=>n+=q[0].attributes.position.count);const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let k=0;L.forEach(([q,neg])=>{const c=q.attributes.position.count,p=q.attributes.position.array,r=q.attributes.normal.array,u=q.attributes.uv&&q.attributes.uv.array;
@@ -25,13 +21,13 @@ function fkAccordion(){const g=G(),wd=0x6a3a1c,dk=0x3a2012,go=0xd0a850,br=0xc09a
  const F=[],n=14,st=.0125;for(let i=0;i<n;i++){const o=i%2;F.push([fnB(st*.92,H-.018-(o?.024:0),D-.012-(o?.024:0)),o?0x5a1518:0x9c2a2c,st*(i+.5),H/2,0]);if(!o)[-1,1].forEach(a=>[-1,1].forEach(b=>F.push([fnB(st*.98,.012,.012),br,st*(i+.5),H/2+a*(H/2-.012),b*(D/2-.0085)])));}
  const l=rfAdd(g,A,p3Mat()),f=rfAdd(g,F,p3Mat()),r=rfAdd(g,B,p3Mat());const bt=new T.InstancedMesh(new T.CylinderGeometry(.0085,.0085,.012,14),new T.MeshStandardMaterial({color:0xf3ecdc,roughness:.25,emissive:0x3a3630}),10),m=new T.Matrix4(),set=(i,p)=>{m.makeRotationX(PI/2);m.setPosition((i%2?.009:-.009),.035+i*.02,D/2+.025-p*.007);bt.setMatrixAt(i,m);bt.instanceMatrix.needsUpdate=true;};for(let i=0;i<10;i++)set(i,0);r.add(bt);
  const L0=n*st;g.userData={mv:1};return {g,set,open(k){const w=L0*k;f.scale.x=k;f.position.x=-w/2;l.position.x=-w/2-.036;r.position.x=w/2+.036;}};}
-function fkBuild(g){const v=fkMerge(strInstrument({kL:1,kW:1,rib:.031,arch:.0155,neck:.13,fb:.27,chin:true,bridgeH:.033})),b=fkMerge(strBow(.75)),a=fkAccordion(),m=new T.Matrix4(),y=.468;
- const q0=new T.Quaternion().setFromRotationMatrix(m.makeBasis(V(0,0,1),V(1,0,0),V(0,1,0))),q1=new T.Quaternion().setFromEuler(new T.Euler(-.1,.12,.5,'ZXY'));
- FK={g,v,b,a,q0,q1,p0:V(-3.0,y-v.userData.backZ,-2.36),p1:V(-3.02,1.02,-2.24),bp0:V(-3.38,y+.024,-2.215),bq0:new T.Quaternion().setFromEuler(new T.Euler(0,.05,0)),a0:V(-2.08,y,-2.33),a1:V(-2.02,.68,-2.24),kv:0,ka:0,s:.3,dir:1,vs:0,roll:0,rt:0,op:.62,od:1,pr:new Float32Array(10),t:0,rest:false,inst:'duo3',song:'irish'};
- [v,b,a.g].forEach(o=>g.add(o));fkPose();tqSpot(g,-2.98,.62,-2.3,.8,.34,.42,()=>folkEnter('rab3'));tqSpot(g,-2.08,.62,-2.3,.42,.36,.36,()=>folkEnter('sf3'));}
+function fkBuild(g){const v=fkMerge(strInstrument({kL:1,kW:1,rib:.031,arch:.0155,neck:.13,fb:.27,chin:true,bridgeH:.033})),b=fkMerge(strBow(.75)),a=fkAccordion(),y=.468;
+ const q1=new T.Quaternion().setFromEuler(new T.Euler(-.1,.12,.5,'ZXY'));
+ const rest=qtLean(v,-3.0,-.05);rest.p.z-=2.4;FK={g,v,b,a,q0:rest.q,q1,p0:rest.p,p1:V(-3.02,1.02,-2.24),bp0:V(-3.38,y+.024,-2.215),bq0:new T.Quaternion().setFromEuler(new T.Euler(0,.05,0)),a0:V(-2.08,y,-2.33),a1:V(-2.02,.68,-2.24),kv:0,ka:0,s:.3,dir:1,vs:0,roll:0,rt:0,op:.62,od:1,pr:new Float32Array(10),t:0,rest:false,inst:'rab3',song:'nearer',c:V(-2.55+g.position.x,.86,-2.3+g.position.z)};
+ [v,b,a.g].forEach(o=>g.add(o));fkPose();tqSpot(g,-3.02,.72,-2.42,.56,.6,.5,()=>folkEnter('rab3'));tqSpot(g,-2.08,.62,-2.3,.42,.36,.36,()=>sfTap());}
 const _fq=new T.Quaternion(),_fq2=new T.Quaternion(),_fv=new T.Vector3(),_fY=new T.Vector3(0,1,0);
 function fkPose(){const f=FK,e=f.kv*f.kv*(3-2*f.kv),h=f.ka*f.ka*(3-2*f.ka),w=f.t;
- f.v.position.lerpVectors(f.p0,f.p1,e);f.v.position.y+=e*.012*Math.sin(w*1.3);f.v.quaternion.copy(f.q0).slerp(f.q1,e);_fq.setFromAxisAngle(_fv.set(0,0,1),e*(.035*Math.sin(w*2.1)+.02*(f.s-.38)));f.v.quaternion.premultiply(_fq);
+ f.v.position.lerpVectors(f.p0,f.p1,e);f.v.position.y+=e*.012*Math.sin(w*1.3)+.05*Math.sin(PI*e);f.v.quaternion.copy(f.q0).slerp(f.q1,e);_fq.setFromAxisAngle(_fv.set(0,0,1),e*(.035*Math.sin(w*2.1)+.02*(f.s-.38)));f.v.quaternion.premultiply(_fq);
  /* arco: a crina fica sobre a corda, perpendicular a ela, entre o cavalete e o espelho */const B=f.v.userData.br,k=Math.max(0,Math.min(1,(f.kv-.45)/.55)),c=k*k*(3-2*k);_fq.setFromAxisAngle(_fY,f.roll);_fv.set(-f.s,0,.0235+(1-c)*.12).applyQuaternion(_fq);_fv.x+=f.roll*-.03;_fv.y+=B.y+.034;_fv.z+=B.z;_fv.applyQuaternion(f.v.quaternion).add(f.v.position);
  _fq2.setFromEuler(new T.Euler(PI/2,0,0));_fq.multiply(_fq2).premultiply(f.v.quaternion);f.b.position.lerpVectors(f.bp0,_fv,e);f.b.quaternion.copy(f.bq0).slerp(_fq,e);
  f.a.g.position.lerpVectors(f.a0,f.a1,h);f.a.g.position.y+=h*.01*Math.sin(w*1.1+1);f.a.g.rotation.set(-.16*h,-.1*h,h*.05*Math.sin(w*1.4));f.a.open(.62+(f.op-.62)*h);}
@@ -52,10 +48,10 @@ function sfNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const bs=role
  lp.type='lowpass';lp.frequency.value=bs?1500:3600;lp.Q.value=.4;pk.type='peaking';pk.frequency.value=bs?320:1150;pk.Q.value=.8;pk.gain.value=4;lp.connect(pk);pk.connect(g);g.connect(dest);try{const s=a.createGain();s.gain.value=.22;g.connect(s);s.connect(strRoom(dest));}catch(_){}
  [['sawtooth',-5,.5],['square',6,.26],['sawtooth',12*100+3,bs?.2:.1]].forEach(q=>{const o=a.createOscillator(),k=a.createGain();o.type=q[0];o.frequency.value=f;o.detune.value=q[1];k.gain.value=q[2];o.connect(k);k.connect(lp);o.start(t);o.stop(end+.02);});MUS.voices.push({g,end:end+.02,role});}
 /* abre o reprodutor diante do banco; vindo de um instrumento, ele já começa a tocar */
-function folkEnter(k){if(S.strLock||S.visit!=='aberto3'||!FK)return;sitOff(true);waitArm();if(S.pianoLock)pianoExit(false,true);const mine=MUS.state!=='idle'&&FKI[MUS.inst];if(MUS.state!=='idle'&&!mine)trkStop();
+function folkEnter(k){if(S.strLock||S.visit!=='aberto3'||!FK)return;qtStop();sitOff(true);waitArm();if(S.pianoLock)pianoExit(false,true);const mine=MUS.state!=='idle'&&FKI[MUS.inst];if(MUS.state!=='idle'&&!mine)trkStop();
  STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;STR.folk=true;STR.songR=STR.songId;STR.songId=mine?MUS.song:FK.song;if(mine)FK.inst=MUS.inst;
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();const s=SETS.aberto3;if(!S.fp){F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
- S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();const v=STR.view={center:s.O.clone().add(V(-2.55,.86,-2.3)),yaw:.12,pitch:-.2,hw:.95,r0:1.55,r1:2.15};strLens(v);v.size=innerWidth+':'+innerHeight;F.fovT=v.fov;strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);strUI();trkUI();
+ S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();const v=STR.view={center:s.O.clone().add(FK.c),yaw:.12,pitch:-.2,hw:.95,r0:1.55,r1:2.15};strLens(v);v.size=innerWidth+':'+innerHeight;F.fovT=v.fov;strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);strUI();trkUI();
  if(k&&!mine){FK.inst=k;strPlay();}else if(k&&k!==MUS.inst&&MUS.inst!=='duo3')folkPick('duo3');}
 /* troca de instrumento sem voltar ao começo da música */
 function folkPick(k){if(!FKI[k]||!FK)return;const was=MUS.state==='playing'&&FKI[MUS.inst],at=was?trkNow()*1000:0;if(!was&&MUS.state!=='idle')trkStop();FK.inst=k;if(was)trkPlay(STR.songId,k,{from:at});strUI();}
@@ -70,9 +66,6 @@ let _fkC=null;const fkCeil=(g,w,d,y,oz)=>{const o=new T.Mesh(new T.PlaneGeometry
 function fkMug(L,x,y,z,c,k){L.push([fnC(.04,.037,.085,16),c||0xe8ebea,x,y+.043,z],[fnC(.0365,.0365,.004,16),k||0x3a2010,x,y+.083,z],[fnC(.0415,.0415,.006,16),0x2f4a6a,x,y+.085,z],[new T.TorusGeometry(.024,.0045,6,12,PI),0x2f4a6a,x+.038,y+.045,z,0,0,-PI/2]);}
 function fkBook(L,x,y,z,ry,c){L.push([fnB(.13,.004,.19),c,x,y+.002,z,0,ry],[fnB(.124,.022,.182),0xe9e0c8,x,y+.015,z,0,ry],[fnB(.13,.004,.19),c,x,y+.028,z,0,ry]);}
 const FKC={cap(L,x,y,z,c){L.push([fnC(.115,.105,.045,20),c,x,y+.022,z],[new T.SphereGeometry(.013,8,6),fnDark(c,.7),x,y+.05,z],[fnB(.13,.01,.07),fnDark(c,.8),x,y+.008,z+.11,.12]);}};
-enrich('aberto3',g=>{ac3(g,Object.assign({w:15,h:2.6,d:12,step:.15,beam:99,dado:1.05,kind:'pine',gaps:{W:[0]},pipes:[]},AC3W));fkCeil(g,15,12,2.574);fkBuild(g);
- /* no piso, o boné virado com umas moedas e o estojo do violino aberto */const L=[];L.push([new T.LatheGeometry([[0,.014],[.085,.014],[.112,.05],[.119,.05],[.096,0],[0,0]].map(q=>new T.Vector2(q[0],q[1])),24),0x5a5850,-3.3,0,-1.98],[fnB(.13,.008,.06),0x3e3c36,-3.3,.045,-1.845,.15]);[[.03,.0],[-.04,.02],[.0,-.035],[.05,.04]].forEach((q,i)=>L.push([fnC(.013,.013,.003,12),i%2?0xb5793a:0xc9ccce,-3.3+q[0],.017+.003*i,-1.98+q[1]]));
- const cx=-1.55,cz=-1.98;L.push([fnB(.78,.084,.25),0x231c18,cx,.042,cz,0,.08],[fnB(.5,.012,.05),0x5a1c22,cx-.05,.09,cz,0,.08],[fnB(.74,.004,.21),0x7a2a30,cx,.093,cz,0,.08],[fnB(.79,.25,.02),0x231c18,cx+.01,.2,cz-.135,-.25,.08],[fnB(.74,.21,.006),0x7a2a30,cx+.01,.2,cz-.122,-.25,.08],[fnB(.09,.02,.012),0xb8923e,cx,.06,cz+.13,0,.08]);rfAdd(g,L,p3Mat());dtQuads(g,[[[-3.48,.007,-2.16],[-3.12,.007,-2.16],[-3.12,.007,-1.8],[-3.48,.007,-1.8]],[[cx-.5,.007,cz-.22],[cx+.5,.007,cz-.22],[cx+.5,.007,cz+.22],[cx-.5,.007,cz+.22]]],dtMs()[0]);});
 ['travE','travF'].forEach(id=>enrich(id,g=>{fkCeil(g,EMX.a*2,EMX.Z*2,EMX.h-.004);if(id==='travF'){const w=EMX.c-EMX.a,q=G();q.position.x=EMX.a+w/2;fkCeil(q,w,EMX.cz*2,EMX.h-.004);g.add(q);}}));
 enrich('geral3',(g,s)=>{const L=[],y=.781,h=2.6;fkCeil(g,11,9,h-.026);
  /* mesa 1: damas em andamento; mesa 2: costura; mesa 3: cartas para casa; mesa 4: chá e livros */

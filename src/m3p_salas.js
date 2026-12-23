@@ -81,13 +81,10 @@ mkRoom('cozinha','Cozinha da 1ª e da 2ª classes (convés D)',15,2.7,9.5,bhStee
  for(let x=-6.8;x<7.4;x+=1.25)L.push([fnB(.09,.1,d),0xdcd8cc,x,h-.05,0]);rfAdd(g,L,p3Mat());[[-4,0],[0,0],[4,0]].forEach(p=>lampCage(p[0],h-.1,p[1],g,.85,11));
  (SETS.cozinha.surf.blk=[]).push([-3.95,2.75,-2.45,-.95],[-3.95,2.75,.95,2.45],[-6.3,-.5,-4.75,-3.7],[1.9,6.5,3.7,4.75],[4.1,5.1,-3.4,-2.4],[-4.1,-.7,3.6,4.75],[5.8,7.5,-2.75,-1.45]);},[['W',0,'jantar'],['E',0,'jantar_2']],'Titanic galley kitchen');
 /* ---- espaço aberto da 3ª classe (D, vante) ---- */
-mkRoom('aberto3','Espaço aberto da 3ª classe (convés D, vante)',15,2.6,12,pine3T,linoT,(g,w,d,h)=>{const L=[],pt=0xe6e2d6;[-1,1].forEach(q=>{[-4.6,0,4.6].forEach(x=>bench(g,x,q*(d/2-.4),3,q<0?0:PI));});[[-2.6,-2.4],[2.6,-2.4]].forEach(p=>bench(g,p[0],p[1],1.9,0));stab(g,5.6,-3.4,1.5,.7,0x9a6a3a);bench(g,5.6,-4.05,1.5,0);
- [-5,0,5].forEach(x=>[-2.9,2.9].forEach(z=>L.push([fnC(.075,.085,h,14),pt,x,h/2,z],[fnC(.13,.15,.05,14),pt,x,.025,z],[fnC(.15,.1,.09,14),pt,x,h-.16,z])));for(let x=-w/2+.6;x<w/2;x+=1.2)L.push([fnB(.1,.14,d),0xe9e6db,x,h-.07,0]);
- [[-d/2+.14,.05,0xe8e4da],[-d/2+.3,.034,0xb98a55],[d/2-.14,.05,0xe8e4da]].forEach(q=>L.push([new T.CylinderGeometry(q[1],q[1],w-.1,10),q[2],0,h-.21,q[0],0,0,PI/2]));
- /* bagagem de mão; o violino e a sanfona dos passageiros estão em m3r_terceira.js */
- p3Bag(L,6.7,2.2,PI/2,.85,.5,.45,0x5a4028);p3Bag(L,6.72,2.2,PI/2,.6,.36,.2,0x7a5230,.5);p3Bag(L,6.75,3.3,PI/2,.7,.42,.26,0x3d4a3a);p3Bag(L,-6.9,-3.6,PI/2,.66,.4,.24,0x6b4426);
- rfAdd(g,L,p3Mat());[[-4.6,0],[0,0],[4.6,0]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.85,12));SETS.aberto3.surf.blk=[-5,0,5].flatMap(x=>[-2.9,2.9].map(z=>[x-.22,x+.22,z-.22,z+.22]));},[],'Titanic third class open space');
-enrich('aberto3',(g,s)=>{crPass(g,s,-7.5,0,0,1,0,'travF',{w:1.3,h:2.1,tx:pine3T,fl:linoT,st:-1});});SETS.aberto3.spawn=[-6,0,0,-PI/2];
+/* sala, escotilhas e quarteto em m3t_quarteto.js; 20 x 16 m para caberem as duas escotilhas nas medidas reais */
+const htSteelT=ctex(8,8,(c,w)=>{c.fillStyle='#e9e6dc';c.fillRect(0,0,w,w);});
+mkRoom('aberto3','Espaço aberto da 3ª classe (convés D, vante)',20,2.6,16,htSteelT,redFlT,(g,w,d,h)=>htRoom(g,w,d,h),[],'Titanic third class open space');
+enrich('aberto3',(g,s)=>{crPass(g,s,-10,0,0,1,0,'travF',{w:1.3,h:2.1,tx:pine3T,fl:linoT,st:-1});});SETS.aberto3.spawn=[-8.6,0,0,-PI/2];
 /* ---- cabine de oficial (convés dos Botes): cama de mogno com gavetas, sofá, lavatório e escrivaninha ---- */
 mkRoom('oficial','Cabine de oficial (convés dos Botes)',3.4,2.3,2.8,whiteT,linoT,(g,w,d,h)=>{const L=[],m=0x5e2a18;L.push([fnB(.86,.52,1.95),m,-1.25,.26,-.38],[fnPad(.8,.16,1.88,.03),0xf2efe6,-1.25,.6,-.38],[fnPad(.5,.1,.34,.04),0xffffff,-1.25,.72,-1.1],[fnB(.82,.03,1.2),0x24395a,-1.25,.69,.0],[fnB(.03,.34,1.95),m,-.83,.6,-.38],[fnB(.86,.75,.05),m,-1.25,.4,.62]);[-.8,.05].forEach(z=>L.push([fnB(.02,.3,.8),fnDark(m,1.2),-.81,.24,z],[new T.SphereGeometry(.015,8,6),0xc9a24a,-.795,.24,z]));
  /* quepe, sextante na caixa e livros */L.push([fnC(.13,.12,.05,18),0x141821,.52,.83,-1.14],[fnC(.15,.13,.03,18),0x141821,.52,.87,-1.14],[fnB(.16,.012,.1),0x0c0d10,.52,.81,-1.0,.25],[fnB(.26,.14,.26),m,1.05,.861,-1.16],[fnB(.03,.025,.012),0xc9a24a,1.05,.88,-1.025]);

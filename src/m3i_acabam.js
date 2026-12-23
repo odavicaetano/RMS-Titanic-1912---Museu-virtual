@@ -121,7 +121,7 @@ function ac3(g,o){const {w,h,d}=o,ox=o.ox||0,oz=o.oz||0,L=[],J=o.joint,T1=o.trim
   const rail=(y,hh,dp,col)=>{let c=-len/2;(y<2.26?(gp[k]||[]).slice().sort((a,b)=>a-b):[]).concat([99]).forEach(q=>{const e=Math.min(len/2,q-.6);if(e>c+.02){put(b(e-c,hh,dp),(c+e)/2,y,dp/2);L[L.length-1][1]=col;}c=q+.6;});};
   rail(.07,.14,.022,o.base);if(o.dado)rail(o.dado,.05,.02,T1);rail(h-.03,.06,.04,T1);};['N','S','E','W'].forEach(wallL);
  /* forro claro com vaus de aço e canos com braçadeiras */
- /* na comparação das três classes a vista é de cima: sem forro nem vigas */if(!DOOR_PLAIN)L.push([fnB(w-.02,.02,d-.02),o.ceil,ox,h-.01,oz]);const n=DOOR_PLAIN?0:Math.round(w/o.beam);for(let i=1;i<n;i++){const x=ox-w/2+w*i/n;L.push([fnB(.014,.15,d-.05),T1,x,h-.09,oz],[fnB(.09,.014,d-.05),T1,x+.04,h-.165,oz]);}
+ /* na comparação das três classes a vista é de cima: sem forro nem vigas */if(!DOOR_PLAIN&&!o.noceil)L.push([fnB(w-.02,.02,d-.02),o.ceil,ox,h-.01,oz]);const n=DOOR_PLAIN?0:Math.round(w/o.beam);for(let i=1;i<n;i++){const x=ox-w/2+w*i/n;L.push([fnB(.014,.15,d-.05),T1,x,h-.09,oz],[fnB(.09,.014,d-.05),T1,x+.04,h-.165,oz]);}
  (o.pipes||[]).forEach(p=>{const y=h-.165-p[1]-.012;L.push([fnC(p[1],p[1],w-.06,10),p[2],ox,y,oz+p[0],0,0,PI/2]);for(let i=1;i<n;i++)L.push([fnB(.03,p[1]*2+.024,p[1]*2+.024),J,ox-w/2+w*i/n,y,oz+p[0]]);});
  const m=new T.Mesh(fnMerge(L),ac3.m||(ac3.m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0x1c1a16})));g.add(m);return m;}
 /* tons já compensados para o realce de cor das malhas de vértice */

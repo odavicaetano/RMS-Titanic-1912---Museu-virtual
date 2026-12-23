@@ -142,7 +142,7 @@ function trkPause(){
  clearTimeout(MUS.tm);MUS.tm=0;trkSilence();trkUI();
 }
 function trkResume(){
- if(MUS.state!=='paused'||!trkBus())return;
+ if(MUS.state!=='paused'||!trkBus())return;qtPause();
  trkRestoreGain();MUS.state='playing';
  const pos=MUS.hold??MUS.pos;
  MUS.t0=AC.currentTime-pos+.06;
@@ -150,7 +150,7 @@ function trkResume(){
  const token=++MUS.token;
  trkTick(token);trkUI();
 }
-async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound');return;}const busN=trkBus();if(!busN){trkMusicError('audio');return;}const unlock=AC.state==='running'?Promise.resolve():AC.resume().catch(()=>{});trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.name=trkSongName(id);trkUI();
+async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound');return;}const busN=trkBus();if(!busN){trkMusicError('audio');return;}qtPause();const unlock=AC.state==='running'?Promise.resolve():AC.resume().catch(()=>{});trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.name=trkSongName(id);trkUI();
  let ev=null;try{ev=await trkEvents(id);}catch(e){console.warn('Partitura indisponível',e);}if(tok!==MUS.token)return;if(!ev){trkStop();trkMusicError('score');return;}await unlock;if(tok!==MUS.token)return;if(AC.state!=='running'){trkStop();trkMusicError('audio');return;}
  /* piano: eventos como estão; cordas: notas com duração por linha, juntas numa lista [s, nota, duração, papel] */
  let list;if(inst==='piano')list=ev.map(e=>[e[0],e[1],0,'p']);else{list=[];trkArrange(ev,inst).forEach(([role,l])=>l.forEach(n=>list.push([n[0],n[1],n[2],role,n[3]])));list.sort((a,b)=>a[0]-b[0]);}
@@ -257,7 +257,7 @@ function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS
 /* volta ao instrumento da faixa em reprodução, sem interromper a música */
 function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.keys(SETS).forEach(k=>{const s=SETS[k];if(s.g&&g&&s.g===g.parent)set=k;});
   const go=()=>{if(g)pianoEnter(g);};if(set&&S.visit!==set){fadeDo(()=>{visit(set);setTimeout(go,60);});}else go();}
- else{const room=FKI[MUS.inst]?'aberto3':'recepcao',go=()=>strEnter();if(S.visit!==room){fadeDo(()=>{visit(room);setTimeout(go,80);});}else go();}}
+ else{const room=FKI[MUS.inst]?'aberto3':'recepcao',go=()=>FKI[MUS.inst]?folkEnter():strEnter();if(S.visit!==room){fadeDo(()=>{visit(room);setTimeout(go,80);});}else go();}}
 /* lista de músicas: repertório anterior a 1912 separado das trilhas do filme de 1997 (interpretações modernas, não música de bordo) */
 function trkMusicError(k){const lang=window.TitanicI18n?.lang||'pt';const msg={sound:{pt:'Ative o som para tocar a música.',en:'Enable sound to play music.',es:'Activa el sonido para reproducir música.',ga:'Cumasaigh an fhuaim chun ceol a sheinm.'},audio:{pt:'O áudio não iniciou. Toque em reproduzir novamente.',en:'Audio could not start. Tap play again.',es:'No se inició el audio. Pulsa reproducir otra vez.',ga:'Níor thosaigh an fhuaim. Brúigh seinn arís.'},score:{pt:'Não foi possível carregar a música. Tente novamente.',en:'Could not load the song. Try again.',es:'No se pudo cargar la música. Inténtalo de nuevo.',ga:'Níorbh fhéidir an ceol a lódáil. Bain triail eile as.'}};const u=PNO.ui;if(!u)return;const hint=u.querySelector('.music-error');if(hint){hint.hidden=false;hint.textContent=msg[k][lang]||msg[k].pt;hint.setAttribute('role','status');}}
 function trkMenuText(k){const lang=window.TitanicI18n?.lang||'pt';const d={history:{pt:'Repertório anterior a 1912',en:'Repertoire before 1912',es:'Repertorio anterior a 1912',ga:'Stór ceoil roimh 1912'},film:{pt:'Filme Titanic (1997) - interpretação moderna',en:'Titanic film (1997) - modern interpretation',es:'Película Titanic (1997) - interpretación moderna',ga:'Scannán Titanic (1997) - léiriú nua-aimseartha'},free:{pt:'Modo livre',en:'Free play',es:'Modo libre',ga:'Mód saor'},choose:{pt:'Escolher música',en:'Choose a song',es:'Elegir música',ga:'Roghnaigh ceol'}};return d[k][lang]||d[k].pt;}
@@ -265,7 +265,7 @@ function trkMenuText(k){const lang=window.TitanicI18n?.lang||'pt';const d={histo
 function trkOptions(sel,free){const lv=sel==='livre',s=PSONGS.find(q=>q.id===sel)||PSONGS[0];
  const o=q=>'<button type="button" class="pl-song-opt'+(q.id===sel?' selected':'')+'" data-pl="pick-song" data-song="'+q.id+'" aria-pressed="'+(q.id===sel?'true':'false')+'"><span>'+q.name+'</span><span class="pl-year">'+(q.yl||q.year)+'</span></button>';
  const g=(key,songs)=>'<div class="pl-song-group"><div class="pl-group-title" data-lang>'+trkMenuText(key)+'</div>'+songs.map(o).join('')+'</div>';
- return '<div class="pl-song-picker"><button type="button" class="pl-song-toggle" data-pl="menu-song" aria-expanded="false" aria-controls="pl-song-list" aria-label="'+trkMenuText('choose')+'"><span class="pl-song-current">'+(lv?trkMenuText('free'):s.name+' ('+(s.yl||s.year)+')')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="pl-song-list" class="pl-song-list" hidden>'+(free?'<div class="pl-song-group"><button type="button" class="pl-song-opt pl-free'+(lv?' selected':'')+'" data-pl="pick-song" data-song="livre" aria-pressed="'+lv+'"><span>'+trkMenuText('free')+'</span></button></div>':'')+g('history',PSONGS.filter(q=>q.year<1912&&(!q.folk||STR.folk)).sort((a,b)=>a.year-b.year))+g('film',PSONGS.filter(q=>q.year>=1912))+'</div></div>';}
+ return '<div class="pl-song-picker"><button type="button" class="pl-song-toggle" data-pl="menu-song" aria-expanded="false" aria-controls="pl-song-list" aria-label="'+trkMenuText('choose')+'"><span class="pl-song-current">'+(lv?trkMenuText('free'):s.name+' ('+(s.yl||s.year)+')')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="pl-song-list" class="pl-song-list" hidden>'+(free?'<div class="pl-song-group"><button type="button" class="pl-song-opt pl-free'+(lv?' selected':'')+'" data-pl="pick-song" data-song="livre" aria-pressed="'+lv+'"><span>'+trkMenuText('free')+'</span></button></div>':'')+g('history',PSONGS.filter(q=>q.year<1912).sort((a,b)=>a.year-b.year))+g('film',PSONGS.filter(q=>q.year>=1912))+'</div></div>';}
 function trkMenuOpen(p,open,focus){if(!p)return;const b=p.querySelector('.pl-song-toggle'),list=p.querySelector('.pl-song-list');if(!b||!list)return;list.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){
  // Uma linha em transformação vira o referencial da lista absoluta. Conclua a transição primeiro.
  const line=p.closest('.music-line');

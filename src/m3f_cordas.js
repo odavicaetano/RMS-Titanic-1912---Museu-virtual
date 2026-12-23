@@ -131,7 +131,7 @@ function strBuild(g){const root=G();root.userData.cordas='all';
 /* ---- modo das cordas: aproximação suave, interface igual à do piano, sair parando ou continuando a música ---- */
 function strGlide(to,ms){STR.glideTo=to;const fr={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch},t0=performance.now();cancelAnimationFrame(STR.glideT);let dy=to.yaw-fr.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
  const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;F.p.lerpVectors(fr.p,to.p,e);F.ys=F.p.y;F.yaw=fr.yaw+dy*e;F.pitch=fr.pitch+(to.pitch-fr.pitch)*e;if(k<1)STR.glideT=requestAnimationFrame(step);else STR.glideTo=null;};step();}
-function strEnter(role){if(S.visit==='aberto3'){folkEnter();return;}if(FKI[MUS.inst]&&!S.strLock&&S.visit==='recepcao')trkStop();if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;sitOff(true);if(typeof waitArm==='function')waitArm();if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;
+function strEnter(role){if(S.visit==='aberto3'){qtOpen();return;}if(FKI[MUS.inst]&&!S.strLock&&S.visit==='recepcao')trkStop();if(S.strLock&&role&&role!=='all'&&!STR.bow&&typeof arcoEnter==='function'){arcoEnter(role);return;}if(S.strLock||S.visit!=='recepcao'||!STR.grp)return;sitOff(true);if(typeof waitArm==='function')waitArm();if(S.pianoLock)pianoExit(false,true);STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;
  /* reabrir o reprodutor com o conjunto tocando recupera a mesma sessão */if(MUS.inst==='cordas'&&MUS.state!=='idle'&&MUS.song)STR.songId=MUS.song;
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();
  if(!S.fp){const s=SETS.recepcao;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
@@ -177,7 +177,7 @@ function strResize(){
    volta a andar, de onde estava antes de abrir o conjunto, olhando para os instrumentos. */
 function strExit(quiet,keep){if(!S.strLock)return;const fk=STR.folk;if(fk){STR.folk=false;FK.song=STR.songId;STR.songId=STR.songR;}STR.view=null;STR.glideTo=null;STR.pick=false;if(STR.bow&&typeof arcoExit==='function')arcoExit(false,true);cancelAnimationFrame(STR.glideT);if(!keep&&MUS.inst!=='piano')trkStop();S.strLock=false;document.body.classList.remove('pnoOn');pianoUI(null);
  const p=STR.prev;if(!quiet&&p){
-  if(keep){const s=fk?SETS.aberto3:SETS.recepcao,to=p.fp?p.p.clone():new T.Vector3(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]),c=s.O.clone().add(fk?new T.Vector3(-2.55,.86,-2.3):new T.Vector3(6.31,.79,3.93)),d=c.sub(new T.Vector3(to.x,to.y+1.62,to.z));
+  if(keep){const s=fk?SETS.aberto3:SETS.recepcao,to=p.fp?p.p.clone():new T.Vector3(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]),c=s.O.clone().add(fk?FK.c:new T.Vector3(6.31,.79,3.93)),d=c.sub(new T.Vector3(to.x,to.y+1.62,to.z));
    S.fp=true;F.fovT=p.fp?p.fov:fpFov('in');applyLook();strGlide({p:to,yaw:Math.atan2(-d.x,-d.z),pitch:Math.max(-.55,Math.min(.25,Math.atan2(d.y,Math.hypot(d.x,d.z))))},950);}
   else{F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}}
  trkUI();}
