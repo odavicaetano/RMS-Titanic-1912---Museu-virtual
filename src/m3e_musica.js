@@ -150,6 +150,10 @@ function trkResume(){
  const token=++MUS.token;
  trkTick(token);trkUI();
 }
+/* avança ou volta na faixa: o áudio, as teclas e os arcos leem o mesmo relógio (MUS.t0), então seguem juntos */
+function trkSeek(s){if(MUS.state!=='playing'&&MUS.state!=='paused')return;s=Math.max(0,Math.min(MUS.dur-.05,s));MUS.token++;clearTimeout(MUS.tm);trkSilence();MUS.pos=s;MUS.hold=s;MUS.ix=MUS.ev.findIndex(e=>e[0]/1000>=s-.002);if(MUS.ix<0)MUS.ix=MUS.ev.length;if(MUS.state==='playing'){MUS.t0=AC.currentTime-s+.06;trkTick(MUS.token);}if(MUS.prog)MUS.prog();}
+/* outra faixa do mesmo repertório, no mesmo instrumento. Voltar no meio da música recomeça a atual */
+function trkStep(d){if(MUS.state==='idle'||MUS.state==='loading')return;if(d<0&&trkNow()>3){trkSeek(0);return;}const n=PSONGS.length,i=PSONGS.findIndex(s=>s.id===MUS.song),id=PSONGS[(i+d+n)%n].id,k=MUS.inst;if(k==='piano')PNO.songId=id;else if(FKI[k])FK.song=id;else STR.songId=id;trkPlay(id,k,{grp:MUS.grp});}
 async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound');return;}const busN=trkBus();if(!busN){trkMusicError('audio');return;}QT.mini?qtStop():qtPause();const unlock=AC.state==='running'?Promise.resolve():AC.resume().catch(()=>{});trkStop();const tok=MUS.token;MUS.state='loading';MUS.song=id;MUS.inst=inst;MUS.grp=opt.grp||null;MUS.name=trkSongName(id);trkUI();
  let ev=null;try{ev=await trkEvents(id);}catch(e){console.warn('Partitura indisponível',e);}if(tok!==MUS.token)return;if(!ev){trkStop();trkMusicError('score');return;}await unlock;if(tok!==MUS.token)return;if(AC.state!=='running'){trkStop();trkMusicError('audio');return;}
  /* piano: eventos como estão; cordas: notas com duração por linha, juntas numa lista [s, nota, duração, papel] */
@@ -166,7 +170,7 @@ async function trkPlay(id,inst,opt){opt=opt||{};if(!S.snd){trkMusicError('sound'
 function trkSound(e,at,tok){
  const delay=Math.max(0,(at-AC.currentTime)*1000);
  if(e[3]==='p'){
-  pianoNote(e[1],at,MUS.bus,1);
+  pianoNote(e[1],at,MUS.bus,1);if(typeof mpnKey==='function')mpnKey(e[1],delay);
   const g=MUS.grp;
   if(g&&g.parent&&trkVisible(g)){
    const k=pianoFind(g,e[1]);
@@ -215,7 +219,7 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  #musPanel .hd{display:flex;align-items:baseline;gap:8px;min-width:0;padding:0 4px}
  #musPanel .mt{flex:1;min-width:0;font:600 13.5px Barlow,Arial,sans-serif;color:#f4ecd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #musPanel .mi{flex:none;font-size:11.5px;color:#b9c3d0}
- #musPanel .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.14);margin:6px 4px 8px;overflow:hidden}#musPanel .bar i{display:block;height:100%;width:0;background:#e6c77e}
+ #musPanel .bar,#pnoUI.music .pl-bar{position:relative;height:26px;margin:0;background:none;border-radius:6px;overflow:visible;cursor:pointer;touch-action:none}#musPanel .bar::before,#pnoUI.music .pl-bar::before{content:"";position:absolute;left:0;right:0;top:11px;height:4px;border-radius:2px;background:rgba(255,255,255,.16)}#musPanel .bar i,#pnoUI.music .pl-bar i{position:relative;display:block;top:11px;height:4px;width:0;border-radius:2px;background:#e6c77e}#musPanel .bar i::after,#pnoUI.music .pl-bar i::after{content:"";position:absolute;right:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:#f3dca0;box-shadow:0 1px 3px rgba(0,0,0,.5)}#musPanel .bar.dg i,#pnoUI.music .pl-bar.dg i{width:var(--d)!important}#musPanel .bar:focus-visible,#pnoUI.music .pl-bar:focus-visible{outline:2px solid #f6e6b8;outline-offset:1px}#musPanel [data-d],#pnoUI.music [data-d]{font-size:0!important}#musPanel [data-d]::after,#pnoUI.music [data-d]::after{content:attr(data-d);font-size:11px}#musPanel .qt{display:none!important}
  #musPanel .row{display:flex;gap:7px;align-items:center}
  #musPanel .row button{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#efe6cc;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
  #musPanel .row button svg{width:14px;height:14px;fill:currentColor}
@@ -227,10 +231,11 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  #musPanel .vol svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
  #musPanel input[type=range]{flex:1;min-width:0;width:100%;margin:0;accent-color:#e6c77e}
  #musPanel .prog{grid-area:bar;display:flex;align-items:center;gap:8px;margin:6px 4px 8px;font:500 11px "IBM Plex Mono",monospace;color:#9fb0c3}#musPanel .prog .bar{flex:1;margin:0}
+ /* no celular a coluna de botões fica à direita: o painel usa só o espaço livre */@media(max-width:560px){#musPanel{left:12px;right:70px;width:auto;transform:translate(0,14px)}#musPanel.open{transform:none}#musPanel .row{gap:6px}#musPanel .vol{min-width:44px}}
  body.zen #musPanel{display:none}body.zen #musMini{opacity:0!important;pointer-events:none!important}`;document.head.appendChild(st);
  const el=document.createElement('div');el.id='musMini';el.innerHTML=`<button type="button" class="mb" data-m="tog" title="Música tocando" aria-label="Música tocando: abrir controles"><canvas width="138" height="138" aria-hidden="true"></canvas></button><div class="ml"><span class="mr">-0:00</span><button type="button" data-m="stop" title="Parar a música" aria-label="Parar a música"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><i><b></b></i></div>
  <div class="mp" role="dialog" aria-label="Música em reprodução"><div class="hd"><div class="mt"></div><div class="mi"></div></div><div class="prog"><span class="t0">0:00</span><div class="bar"><i></i></div><span class="t1">--:--</span></div>
- <div class="row"><button type="button" class="pp" data-m="pp" aria-label="Pausar ou continuar"></button><button type="button" class="st" data-m="stop" title="Encerrar a música" aria-label="Encerrar a música"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div class="row"><button type="button" class="sk" data-m="prev" title="Música anterior" aria-label="Música anterior"><svg viewBox="0 0 24 24"><path d="M19 5v14L8.5 12zM5 5h2.4v14H5z"/></svg></button><button type="button" class="pp" data-m="pp" aria-label="Pausar ou continuar"></button><button type="button" class="sk" data-m="next" title="Próxima música" aria-label="Próxima música"><svg viewBox="0 0 24 24"><path d="M5 5v14l10.5-7zM16.6 5H19v14h-2.4z"/></svg></button><button type="button" class="st" data-m="stop" title="Encerrar a música" aria-label="Encerrar a música"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <button type="button" class="back" data-m="back" title="Voltar ao instrumento" aria-label="Voltar ao instrumento"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
  <label class="vol" title="Volume da música"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><input type="range" min="0" max="100" data-m="vol" aria-label="Volume da música"></label></div></div>`;
  const side=document.getElementById('side'),tk=document.getElementById('tkW');if(side){if(tk&&tk.parentNode===side)tk.after(el);else side.prepend(el);}else document.body.appendChild(el);
@@ -240,9 +245,27 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  
  const clk=e=>{const b=e.target.closest('[data-m]');if(!b)return;e.stopPropagation();const k=b.dataset.m;
   if(k==='tog')musOpen(!el.classList.contains('open'));else if(k==='pp'){if(qtMini()){if(QT.state==='pause')qtPlay();else qtPause();}else if(MUS.state==='playing')trkPause();else if(MUS.state==='paused')trkResume();}
-  else if(k==='stop'){if(qtMini())qtStop();else trkStop();}else if(k==='back'){if(qtMini())qtBack();else{musOpen(false);trkBack();}}};el.addEventListener('click',clk);pn.addEventListener('click',clk);
+  else if(k==='prev')trkStep(-1);else if(k==='next')trkStep(1);else if(k==='stop'){if(qtMini())qtStop();else trkStop();}else if(k==='back'){if(qtMini())qtBack();else{musOpen(false);trkBack();}}};el.addEventListener('click',clk);pn.addEventListener('click',clk);
  pn.querySelector('[data-m="vol"]').addEventListener('input',e=>trkSetVol(e.target.value/100));
  MUS.prog=()=>{trkPlayerProg();const p=MUS.dur?Math.min(1,trkNow()/MUS.dur):0;if(MUS.state!=='idle')MUS.line(p,MUS.dur?Math.max(0,MUS.dur-trkNow()):null);pn.querySelector('.bar i').style.width=(p*100).toFixed(1)+'%';pn.querySelector('.t0').textContent=plTime(MUS.state!=='idle'?trkNow():0);pn.querySelector('.t1').textContent=MUS.dur?'-'+plTime(Math.max(0,MUS.dur-(MUS.state!=='idle'?trkNow():0))):'--:--';};}
+/* barra de progresso que se clica e se arrasta; durante o arraste só o desenho anda, e o som salta ao soltar. inf(): [posição, duração] */
+function musBar(bar,inf,go,t0,t1){if(!bar||bar.dataset.sk)return;bar.dataset.sk='1';bar.tabIndex=0;bar.setAttribute('role','slider');bar.setAttribute('aria-label','Progresso da música');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');let on=false,p=0;
+ const at=e=>{const r=bar.getBoundingClientRect(),d=inf()[1];p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));bar.style.setProperty('--d',(p*100).toFixed(1)+'%');t0.dataset.d=plTime(p*d);if(t1)t1.dataset.d='-'+plTime(d-p*d);},end=()=>{on=false;bar.classList.remove('dg');delete t0.dataset.d;if(t1)delete t1.dataset.d;};
+ bar.addEventListener('pointerdown',e=>{if(!inf()[1])return;e.preventDefault();e.stopPropagation();on=true;bar.classList.add('dg');try{bar.setPointerCapture(e.pointerId);}catch(_){}at(e);});bar.addEventListener('pointermove',e=>{if(on)at(e);});bar.addEventListener('pointerup',e=>{if(!on)return;at(e);end();go(p*inf()[1]);});bar.addEventListener('pointercancel',end);
+ bar.addEventListener('keydown',e=>{const s={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key],q=inf();if(!s||!q[1])return;e.preventDefault();e.stopPropagation();go(Math.max(0,q[0]+s));});}
+/* piano do mostrador: um pianinho de armário 3D fotografado duas vezes, com as teclas soltas e com as teclas no fundo. A cada nota aparece, só naquela tecla, a foto de
+   baixo. As 14 teclas brancas resumem as 88 do teclado, do grave ao agudo */
+const MPN={n:14,up:null,dn:null,q:[],t:[],a:0,b:1};
+function mpnKey(m,delay){if(!MUS.el||!MUS.el.classList.contains('show'))return;const i=Math.max(0,Math.min(MPN.n-1,Math.floor((m-36)/54*MPN.n)));setTimeout(()=>{MPN.t[i]=performance.now()+190;musViolin();},delay);}
+function mpnShoot(){const z=MVI.s*2,sc=new T.Scene(),c=new T.OrthographicCamera(-.98,.98,.98,-.98,.01,12);c.position.set(1.15,2.35,3.6);c.lookAt(0,.62,.05);const W=1.5,K=MPN.n,kw=1.24/K,wd=0x6b3f22,lt=0x8a5630,br=0xd9ab57,L=[[fnB(W,1.24,.36),wd,0,.66,-.14],[fnB(W+.08,.05,.44),lt,0,1.3,-.13],[fnB(W+.03,.09,.4),lt,0,.045,-.13],[fnB(1.24,.36,.02),lt,0,1.04,.045],[fnB(1.1,.4,.02),lt,0,.36,.045],[fnB(1.3,.07,.36),wd,0,.66,.2],[fnB(1.3,.03,.03),lt,0,.7,.375],[fnB(.5,.3,.012),0xf6efdc,0,1.02,.1,-.16],[fnB(.012,.28,.016),0x8a7a5a,0,1.02,.106,-.16],[fnB(.6,.03,.07),lt,0,.865,.085]];
+ [-1,1].forEach(s=>{L.push([fnB(.1,.2,.42),wd,s*.7,.72,.19],[fnC(.045,.03,.6,14),lt,s*.69,.32,.32],[fnC(.055,.055,.05,14),br,s*.69,.03,.32]);[0,1].forEach(i=>L.push([fnC(.014,.014,.09,10),br,s*.6,1.0+i*.0,.09,PI/2]));L.push([fnC(.022,.03,.11,12),0xfaf3df,s*.6,1.06,.13],[new T.SphereGeometry(.03,12,10),0xffd98a,s*.6,1.14,.13]);});[-.1,0,.1].forEach(x=>L.push([fnB(.045,.025,.13),br,x,.09,.13]));
+ const bd=new T.Mesh(fnMerge(L),new T.MeshStandardMaterial({vertexColors:true,roughness:.5})),wh=[];sc.add(bd);for(let i=0;i<K;i++){const o=new T.Mesh(fnB(kw*.9,.05,.24),new T.MeshStandardMaterial({color:0xfdf8ea,roughness:.4}));o.position.set(-.62+(i+.5)*kw,.735,.25);wh.push(o);sc.add(o);}for(let i=0;i<K-1;i++)if(![2,6].includes(i%7)){const o=new T.Mesh(fnB(kw*.5,.055,.14),new T.MeshStandardMaterial({color:0x15110d,roughness:.35}));o.position.set(-.62+(i+1)*kw,.775,.2);sc.add(o);}
+ sc.add(new T.HemisphereLight(0xfff0dc,0x6a4a34,1.1));const d=new T.DirectionalLight(0xffe6c4,1.4);d.position.set(-1.6,2.6,2.8);sc.add(d);c.updateMatrixWorld();c.updateProjectionMatrix();const S2=MVI.s,P=(x,y,z_)=>{const v=new T.Vector3(x,y,z_).project(c);return[(v.x+1)/2*S2,(1-v.y)/2*S2];};
+ MPN.q=wh.map((o,i)=>{const a=o.position.x-kw/2,b=a+kw;return[P(a,.77,.125),P(b,.77,.125),P(b,.77,.375),P(b,.66,.375),P(a,.66,.375),P(a,.77,.375)];});
+ const rt=new T.WebGLRenderTarget(z,z),px=new Uint8Array(z*z*4);rt.texture.encoding=R.outputEncoding;const ba=RMB.a.slice(),bb=RMB.b.slice(),t0=R.getRenderTarget(),cc=R.getClearColor(new T.Color()).clone(),ca=R.getClearAlpha(),sm=R.shadowMap.autoUpdate;RMB.b.fill(0);R.shadowMap.autoUpdate=false;R.setRenderTarget(rt);R.setClearColor(0,0);
+ const ft=()=>{R.clear();R.render(sc,c);R.readRenderTargetPixels(rt,0,0,z,z,px);const a=document.createElement('canvas'),o=document.createElement('canvas');a.width=a.height=z;o.width=o.height=S2;const q=a.getContext('2d'),im=q.createImageData(z,z);for(let y=0;y<z;y++)im.data.set(px.subarray((z-1-y)*z*4,(z-y)*z*4),y*z*4);q.putImageData(im,0,0);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,S2,S2);return o;};
+ MPN.up=ft();wh.forEach(o=>{o.position.y-=.045;o.material.color.set(0xe2cf9e);});MPN.dn=ft();R.setRenderTarget(t0);R.setClearColor(cc,ca);R.shadowMap.autoUpdate=sm;RMB.a.set(ba);RMB.b.set(bb);rt.dispose();sc.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();});}
+function mpnDraw(x,s,t){if(!MPN.up){try{mpnShoot();}catch(e){console.warn(e);MPN.up=MPN.dn=document.createElement('canvas');}}let k='';for(let i=0;i<MPN.n;i++)k+=MPN.t[i]>t?1:0;if(k===MPN.k)return;MPN.k=k;x.globalAlpha=1;x.clearRect(0,0,s,s);if(!MPN.up.width)return;x.drawImage(MPN.up,0,0);for(let i=0;i<MPN.n;i++)if(MPN.t[i]>t){x.save();x.beginPath();MPN.q[i].forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.clip();x.clearRect(0,0,s,s);x.drawImage(MPN.dn,0,0);x.restore();}}
 /* violino da casa: o mesmo modelo 3D da sala de recepção, com o arco sobre as cordas, fotografado uma única vez em 24 posições de um vaivém.
    Tocando, o arco desliza e o instrumento balança; em pausa, o movimento desacelera até parar. Nenhum modelo extra é desenhado por quadro. */
 const MVI={n:24,s:138,sh:null,u:0,v:0,on:false,t:0};
@@ -255,20 +278,21 @@ function musViolinShoot(){const n=MVI.n,z=MVI.s*2,sc=new T.Scene(),c=new T.Ortho
   for(let y=0;y<z;y++)im.data.set(px.subarray((z-1-y)*z*4,(z-y)*z*4),y*z*4);q.putImageData(im,0,0);O.drawImage(a,i*MVI.s,0,MVI.s,MVI.s);}
  R.setRenderTarget(t0);R.setClearColor(cc,ca);R.shadowMap.autoUpdate=sm;RMB.a.set(ba);RMB.b.set(bb);rt.dispose();v.traverse(m=>{if(m.geometry)m.geometry.dispose();});b.traverse(m=>{if(m.geometry)m.geometry.dispose();});MVI.sh=o;}
 function musViolin(){if(MVI.on||!MUS.el)return;MVI.on=true;MVI.t=performance.now();const x=MUS.el.querySelector('canvas').getContext('2d'),s=MVI.s;let last=-1;
- const f=t=>{const vis=MUS.el.classList.contains('show');if(!vis&&MVI.v<.01){MVI.on=false;MVI.v=0;return;}if(!MVI.sh){try{musViolinShoot();}catch(e){console.warn(e);MVI.sh=document.createElement('canvas');}}
+ const f=t=>{const vis=MUS.el.classList.contains('show');if(!vis&&MVI.v<.01){MVI.on=false;MVI.v=0;MPN.k='';return;}/* no piano, o pianinho toma o lugar do violino */if(MUS.inst==='piano'&&MUS.state!=='idle'){last=-1;MVI.t=t;MVI.v=0;mpnDraw(x,s,t);if(!vis||MUS.state==='paused'&&!MPN.t.some(q=>q>t)){MVI.on=false;return;}requestAnimationFrame(f);return;}MPN.k='';if(!MVI.sh){try{musViolinShoot();}catch(e){console.warn(e);MVI.sh=document.createElement('canvas');}}
   const dt=Math.min(.06,(t-MVI.t)/1000);MVI.t=t;const go=vis&&MUS.el.classList.contains('playing')&&!matchMedia('(prefers-reduced-motion: reduce)').matches?1:0;MVI.v+=(go-MVI.v)*(1-Math.exp(-dt*3.2));MVI.u=(MVI.u+dt*MVI.v*.62)%1;
   const k=MVI.u*MVI.n,i=Math.floor(k),q=k-i;if(MVI.sh.width>=s*MVI.n&&Math.abs(k-last)>.02){last=k;x.clearRect(0,0,s,s);x.globalAlpha=1;x.drawImage(MVI.sh,(i%MVI.n)*s,0,s,s,0,0,s,s);x.globalAlpha=q;x.drawImage(MVI.sh,((i+1)%MVI.n)*s,0,s,s,0,0,s,s);}
   if(!go&&MVI.v<.004&&last>=0){MVI.v=0;MVI.on=false;return;}requestAnimationFrame(f);};requestAnimationFrame(f);}
 /* abre/fecha o painel da música embaixo, no mesmo lugar do player dos instrumentos */
 function musOpen(v){const el=MUS.el,pn=MUS.pn;if(!el||!pn)return;el.classList.toggle('open',!!v);pn.classList.toggle('open',!!v);}
 function trkLocked(){return S.pianoLock||S.strLock;}
+setTimeout(()=>{const p=MUS.pn,q=()=>qtMini()?[qtNow(),QTEND]:[trkNow(),MUS.dur];musBar(p.querySelector('.bar'),q,s=>qtMini()?qtSeek(s):trkSeek(s),p.querySelector('.t0'),p.querySelector('.t1'));},0);
 /* o botão agora mora no menu lateral; nada a posicionar */
 function trkPlace(){const el=MUS.el;if(el){el.classList.toggle('playing',MUS.state==='playing');if(el.classList.contains('show'))musViolin();}}
 function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS.dismissed&&!trkLocked();el.classList.toggle('show',on);el.classList.toggle('paused',MUS.state==='paused');if(!on)musOpen(false);
  const play='<svg viewBox="0 0 24 24"><path d="M8 4v16l12-8z"/></svg>',pause='<svg viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
  MUS.pn.querySelector('.mt').textContent=MUS.name||'';MUS.pn.querySelector('.mi').textContent=(MUS.INST[MUS.inst]||'')+(MUS.state==='paused'?' · pausado':MUS.state==='loading'?' · carregando':'');
  MUS.pn.querySelector('[data-m="pp"]').innerHTML=MUS.state==='playing'?pause:play;MUS.pn.querySelector('[data-m="vol"]').value=Math.round(MUS.vol*100);
- trkPlace();MUS.prog&&MUS.prog();if(S.pianoLock&&typeof pianoUI==='function')pianoUI('lock');if(S.strLock&&typeof strUI==='function')strUI();}
+ /* o quarteto tem uma música só */MUS.pn.querySelectorAll('.sk').forEach(b=>b.classList.toggle('qt',MUS.state==='idle'));trkPlace();MUS.prog&&MUS.prog();if(S.pianoLock&&typeof pianoUI==='function')pianoUI('lock');if(S.strLock&&typeof strUI==='function')strUI();}
 /* volta ao instrumento da faixa em reprodução, sem interromper a música */
 function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.keys(SETS).forEach(k=>{const s=SETS[k];if(s.g&&g&&s.g===g.parent)set=k;});
   const go=()=>{if(g)pianoEnter(g);};if(set&&S.visit!==set){fadeDo(()=>{visit(set);setTimeout(go,60);});}else go();}
@@ -504,6 +528,7 @@ function trkPlayerProg(){
  const elapsed=plTime(time),total=active?plTime(MUS.dur):'–:––';
  if(t0.textContent!==elapsed)t0.textContent=elapsed;
  if(t1.textContent!==total)t1.textContent=total;
+ const pb=b.parentNode;if(!pb.dataset.sk)musBar(pb,()=>[trkNow(),MUS.song===u.dataset.song?MUS.dur:0],trkSeek,t0);pb.setAttribute('aria-valuenow',active?Math.round(100*time/MUS.dur):0);
 }
 setTimeout(()=>{const u=PNO.ui;if(!u)return;
  u.addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b||b.tagName==='SELECT'||b.disabled)return;const k=b.dataset.pl;

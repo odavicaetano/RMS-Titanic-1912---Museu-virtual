@@ -3921,6 +3921,21 @@ const catalog={
   "Música en reproducción",
   "Ceol á sheinm"
  ],
+ "Música anterior": [
+  "Previous track",
+  "Canción anterior",
+  "An t-amhrán roimhe seo"
+ ],
+ "Próxima música": [
+  "Next track",
+  "Canción siguiente",
+  "An chéad amhrán eile"
+ ],
+ "Progresso da música": [
+  "Track progress",
+  "Progreso de la canción",
+  "Dul chun cinn an amhráin"
+ ],
  "Pausar ou continuar": [
   "Pause or resume",
   "Pausar o continuar",
