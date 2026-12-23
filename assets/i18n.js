@@ -113,6 +113,7 @@ const catalog={
 "Cabines de 3ª classe (popa)":["Third class cabins (stern)","Camarotes de 3ª clase (popa)","Cábáin den tríú haicme (deireadh)"],
 "Cabines de 3ª classe (proa)":["Third class cabins (bow)","Camarotes de 3ª clase (proa)","Cábáin den tríú haicme (tosach)"],
 "Espaço aberto":["Open space","Espacio abierto","Spás oscailte"],
+"Toque em voltar de novo para sair":["Press back again to leave","Pulsa atrás otra vez para salir","Brúigh siar arís chun imeacht"],
 "Andar aqui":["Walk here","Caminar aquí","Siúil anseo"],
 "Ir até lá":["Go there","Ir allí","Téigh ann"],
 "Porão postal e de bagagens (órlope)":["Mail and baggage hold (orlop)","Bodega postal y de equipajes (sollado)","Broinn phoist agus bagáiste (orlóp)"],
