@@ -20,7 +20,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  const EN=[{k:'esc_b',t:'escadaria',lab:'Entrada da 1ª classe',x:31.97,z:8.36,y:28.877,n:[0,1],d:[-1,0],op:2.7},
   {k:'esc_e',t:'escadaria',lab:'Entrada da 1ª classe',x:31.228,z:-7.53,y:28.864,n:[-1,0],d:[0,-1],op:2.7},
   {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:2.936,y:28.648,n:[0,1],d:[-1,0],op:1.6},
-  {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:-2.92,y:28.648,n:[0,-1],d:[-1,0],op:1.6},
+  {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:-2.92,y:28.648,n:[0,-1],d:[1,0],op:1.6,sp:'esc2b'},
   /* convés A: porta da entrada de ré para o passeio (planta do convés A); o lugar exato segue a face cega do modelo */
   {k:'re_b',t:'escRe',lab:'Escadaria de ré',out:'Passeio do convés A',x:-36.9,z:8.06,y:25.57,n:[0,1],d:[-1,0],op:1.6}],EW=.86,EH=1.86,ES=.03;/* folha rente à parede e quase rente ao convés: só a folga de 3 cm para a água correr, sem degrau e sem moldura saliente */
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});
@@ -59,12 +59,12 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  const frame=(a,b,dp,bd)=>memo('f'+a+dp+bd,()=>{const S=rr(new T.Shape(),a[0]-.07,-.07,b[1]+.07,DH+.07,.02);[a,b].forEach(q=>S.holes.push(rr(new T.Path(),q[0],0,q[1],DH,.09)));const bf=band(bd);return join([[ext(S,dp,-dp+.015)]],(y,nz)=>nz<-.5?.9:bf(y));});
  /* folha de madeira pintada: branca por fora, como todas as faces externas de porta do navio, e de madeira escura por dentro; vigia redonda no terço de cima.
     A face de fora fica no plano da antepara (z local 0) e os painéis são só linhas finas, sem relevo */
- const wood=f=>memo('w'+f,()=>{const W=0x1d0b05,D=0x120603,P=0xdedbd2,Q=0x9d9a92,O=()=>{const S=rr(new T.Shape(),0,0,EW,EH,.004),h=new T.Path();h.absarc(EW/2,cy,r,0,PI*2,true);S.holes.push(h);return S;},cy=EH-.4,r=.15,z=a=>-f*a;
-  const L=[[ext(O(),.02,f>0?-.02:0),P],[ext(O(),.025,f>0?-.045:.02),W,/* face interna em degradê: some na sombra do lado da dobradiça */x=>.22+1.9*Math.max(0,x)/EW],[cg(r,.008,EW/2,cy,z(.02),1),0x5c686c]];
+ const wood=(f,k)=>memo('w'+f+(k||''),()=>{const W=k?0x3a1a0b:0x1d0b05,D=0x120603,P=0xdedbd2,Q=0x9d9a92,O=()=>{const S=rr(new T.Shape(),0,0,EW,EH,.004),h=new T.Path();h.absarc(EW/2,cy,r,0,PI*2,true);S.holes.push(h);return S;},cy=EH-.4,r=.15,z=a=>-f*a;
+  const L=[[ext(O(),.02,f>0?-.02:0),P],[ext(O(),.025,f>0?-.045:.02),W,/* face interna em degradê: some na sombra do lado da dobradiça */k?()=>1.25:x=>.22+1.9*Math.max(0,x)/EW],[cg(r,.008,EW/2,cy,z(.02),1),0x5c686c]];
   [[P-0x101010,z(.002)],[D,z(.045)]].forEach(q=>{const t=new T.TorusGeometry(r+.012,.012,6,28);t.translate(EW/2,cy,q[1]);L.push([t,q[0]]);});
   [[Q,f*.0012,.007],[D,z(.0462),.018]].forEach(c=>[[.13,.86],[.98,EH-.66]].forEach(q=>{const x0=.12,x1=EW-.12,w=c[2];[[x1-x0,w,EW/2,q[0]],[x1-x0,w,EW/2,q[1]],[w,q[1]-q[0],x0,(q[0]+q[1])/2],[w,q[1]-q[0],x1,(q[0]+q[1])/2]].forEach(b=>L.push([bg(b[0],b[1],.002,b[2],b[3],c[1]),c[0]]));}));return join(L);});
  /* maçaneta de latão com espelho oval alongado */
- const brass=f=>memo('b'+f,()=>{const L=[];[[f,0],[-f,-f*.045]].forEach(q=>{const k=q[0],o=q[1],s=new T.SphereGeometry(.027,12,9),e=cg(.026,.005,0,0,0,1);e.scale(1,2.3,1);e.translate(EW-.065,.95,o+k*.003);s.translate(EW-.065,.97,o+k*.05);L.push([s],[cg(.01,.045,EW-.065,.97,o+k*.024,1)],[e]);});return join(L);});
+ const brass=f=>memo('b'+f,()=>{const L=[];[[f,0],[-f,-f*.045]].forEach(q=>{const k=q[0],o=q[1],s=new T.SphereGeometry(.027,12,9),e=cg(.026,.005,0,0,0,1);e.scale(1,2.3,1);e.translate(EW-.065,.95,o+k*.003);s.translate(EW-.065,.97,o+k*.05);L.push([s],[cg(.01,.045,EW-.065,.97,o+k*.024,1)],[e]);});/* três dobradiças de pino no lado para onde a folha abre */[.2,.93,1.66].forEach(y=>L.push([cg(.0095,.095,.002,y,f*.007)],[bg(.05,.07,.003,.028,y,f*.0015)]));return join(L);});
  /* porta: hx,hz = dobradiça; d = direção da folha fechada; n = lado de fora. Abre para fora */
  const hang=(kind,x,y,z,d,n,op,w,lab,out,o)=>{const ry=Math.atan2(-d[1],d[0]),sg=Math.sign(d[1]*n[0]-d[0]*n[1]),hp=G(),L=G();hp.position.set(x,y,z);L.rotation.y=ry;hp.add(L);ag.add(hp);
   (kind==='s'?[[steel(-sg,o.band-y),mS]]:[[wood(-sg),mWd],[brass(-sg),mBr]]).forEach(q=>{const m=new T.Mesh(q[0],q[1]);m.userData.noEdge=true;L.add(m);});
@@ -106,7 +106,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
    setFrame(F1,mS,e.x,y,e.z,Math.atan2(e.n[0],e.n[1]));hang('w',h[0],y,h[1],e.d,e.n,e.op,EW,e.lab,e.out||'Convés dos Botes',{});
    {const c=at(0,-.03);vaoEsc(ag,c[0],y-.012,c[1],e.n,EW+.03,EH+.03,1.57);}
    const a=at(-.31,-1.35),b=at(.31,.9);Wp.surf.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),e.y+.02]);const p=at(0,-1.2);Wp.doors.push({p:[p[0],e.y,p[1]],n:e.n,t:e.t,as:'w:ponte:'+e.k});
-   if(!Wp.spots[e.k]){const q=at(0,1.7);Wp.spots[e.k]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}
+   const sk=e.sp||e.k;if(!Wp.spots[sk]){const q=at(0,1.7);Wp.spots[sk]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}
  /* ginásio: mesmo tipo de porta, dobradiça na borda de vante; aberta, a folha fica rente à antepara transversal */
  setFrame(memo('fw'),mS,29.67,28.88,8.36,0);hang('w',30.1,28.88,8.362,[-1,0],[0,1],1.55,EW,'Ginásio','Convés dos Botes',{x:{lat:1.4}});vaoEsc(vo,29.67,28.87,8.33,[0,1],EW+.06,EH+.05,1.6);
  /* ---- bases dos guindastes elétricos (popa e poços de convés): o modelo tinha só um retângulo preto pintado no lugar da porta.
@@ -137,6 +137,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   A.sp={k:0,v:0};
   /* tocar na máquina ou na amarra aciona a âncora */
   A.hit=box(wg,113.75,118.1,CY,CY+1.75,-2.7,2.7,new T.MeshBasicMaterial({visible:false}));A.hit.userData.chain=1;}
+ /* o mesmo jogo de peças, para o lado de dentro das salas (sem os planos de corte do navio) */
+ A.mk={EW,EH,ES,wood:wood(-1,'i'),brass:brass(-1),fr:memo('fw'),m:null,mats(){return this.m||(this.m=[mWd,mBr].map(q=>{const n=q.clone();n.clippingPlanes=null;return n;}));}};
  A.fn=V6;})();
 {const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[66.2,y,-5.1],-PI/2],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-4.1],PI],ofc:[[43.2,y,-5.3],-PI/2],ofic:[[58.6,y,-5.3],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5]});
   (Wp.doors=Wp.doors||[]).push({p:[40.75,y,-5.31],n:[1,0],t:'escadaria',as:'w:ponte:ofc'},{p:[58.6,y,-4.05],n:[0,-1],t:'oficial',as:'w:ponte:ofic'});}

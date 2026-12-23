@@ -26,7 +26,7 @@ function htRoom(g,w,d,h){const {h2,h3,H}=HTC,Hs=[h2,h3],wh=0xcfccc2,sh=0xb4b0a4,
  [[-d/2+.16,.055,0xe8e4da],[-d/2+.34,.032,0xb98a55],[d/2-.16,.055,0xe8e4da]].forEach(q=>L.push([fnC(q[1],q[1],w-.1,12),q[2],0,h-.3,q[0],0,0,PI/2]));
  /* colunas junto aos cantos das escotilhas, com base e capitel de chapa */const CX=[-7.6,-2.25,-.05,6.4],B=SETS.aberto3.surf.blk=[];CX.forEach(x=>[-3.45,3.45].forEach(z=>{L.push([fnC(.07,.075,h-.2,16),wh,x,h/2-.1,z],[fnC(.13,.15,.04,16),sh,x,.02,z],[fnB(.26,.05,.5),wh,x,h-.265,z+(z<0?.12:-.12)],[fnC(.15,.08,.1,16),wh,x,h-.33,z]);B.push([x-.24,x+.24,z-.24,z+.24]);}));
  /* escotilhas: braçola com reforços, aba e olhais; por cima, a do convés C vista de baixo */
- Hs.forEach(q=>{L.push([htRing(q.L,q.W,.02,H),wh,q.x,0,0],[htRing(q.L+.1,q.W+.1,.07,.022),sh,q.x,H-.022,0],[htRing(q.L+.12,q.W+.12,.08,.018),sh,q.x,0,0],[htRing(q.L,q.W,.02,.8),wh,q.x,h-.02,0]);
+ Hs.forEach(q=>{L.push([htRing(q.L,q.W,.02,H-.022),wh,q.x,0,0],[htRing(q.L+.1,q.W+.1,.07,.022),sh,q.x,H-.022,0],[htRing(q.L+.12,q.W+.12,.07,.018),sh,q.x,0,0],[htRing(q.L,q.W,.02,.8),wh,q.x,h-.02,0]);
   for(let z=-2.4;z<=2.41;z+=.8)[-1,1].forEach(s=>L.push([fnB(.07,H-.05,.014),wh,q.x+s*(q.L/2+.03),H/2,z]));for(let x=-q.L/2+.5;x<q.L/2-.3;x+=.8)[-1,1].forEach(s=>L.push([fnB(.014,H-.05,.07),wh,q.x+x,H/2,s*(q.W/2+.03)]));
   [-1,1].forEach(a=>[-1,1].forEach(b=>L.push([new T.TorusGeometry(.035,.009,6,14),0x8a8c8c,q.x+a*(q.L/2-.7),H*.62,b*(q.W/2+.05)])));B.push([q.x-q.L/2-.28,q.x+q.L/2+.28,-q.W/2-.28,q.W/2+.28]);});
  const bays=q=>{const n=q.n+1,l=(q.L-.23)/n;return Array.from({length:n},(_,i)=>[q.x-(q.L-.23)/2+l*(i+.5),l]);},add=(l)=>{const o=rfAdd(g,l,htMat());o.userData.mv=1;return o;};

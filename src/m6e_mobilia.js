@@ -22,7 +22,11 @@ function fnvBlk(x0,z0,x,z,y){for(const b of FNV.blk)if(Math.abs(y-b[4])<1.2&&x>b
  /* banco de ripas de teca com três pés de bronze fundido: o mesmo desenho das salas (fnSlat), encostado na parede em z=0 */
  const bench=()=>fnMerge(fnSlat(1.9,[-.86,0,.86],TK,BZ,BZ,.335));
  const rug=()=>fnMerge([[fnB(.44,.05,.36),0xffffff,0,.41,.85,-.04],[fnB(.44,.02,.12),0xd8d0c0,0,.445,.85,-.04]]);
- const coil=()=>{const P=[];for(let i=0;i<3;i++)for(let k=0;k<4;k++){const a=-PI/2+k*PI/3;P.push(new T.Vector2(.3+.035*Math.cos(a),.036+i*.066+.036*Math.sin(a)));}for(let k=0;k<3;k++)P.push(new T.Vector2(.29-k*.05,.21-(k%2)*.02));P.push(new T.Vector2(.14,.15));return fnMerge([[new T.LatheGeometry(P,16),RP],[fnC(.03,.03,.3,6),RD,.12,.215,.12,0,.6,PI/2]]);};
+ /* cabo do turco aduchado: voltas de verdade, umas sobre as outras e ligeiramente desencontradas, com o chicote solto por cima; as cochas do cabo
+    aparecem na cor de cada volta */
+ const coil=()=>{const m=6,P=[],I=[],K=[],pt=[];const T1=3.15,N=80;for(let i=0;i<=N;i++){const t=i/N*T1,a=t*2*PI,l=Math.floor(t),f=t-l,s=f>.86?(f-.86)/.14:0,r=.3+[.0,.012,-.01,.004][l]*(1-s)+[.012,-.01,.004,0][l]*s+.007*Math.sin(a*2+l);pt.push([Math.cos(a)*r,.036+(l+s)*.06,Math.sin(a)*r]);}
+  [[.285,.23],[.2,.235],[.09,.22],[-.02,.205],[-.12,.215]].forEach((q,i)=>pt.push([q[0]-.02,q[1],.24-i*.035]));
+  const cv=new T.CatmullRomCurve3(pt.map(q=>V(q[0],q[1],q[2]))),g=new T.TubeGeometry(cv,104,.032,m,false),n=g.attributes.position.count,o=fnMerge([[g,RP]]),C=o.attributes.color;for(let i=0;i<n;i++){const k=((Math.floor(i/(m+1))+(i%(m+1))%m)%3)===0?.68:1.06;C.setXYZ(i,C.getX(i)*k,C.getY(i)*k,C.getZ(i)*k);}return o;};
  const ty={chair,pile,bench,rug,coil},set={},R=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647;})();
  /* s = bordo; zw = parede; a peça olha para o mar */
  const put=(k,dk,x,s,zw,o)=>{const y=hy(Y[dk],x),low=dk==='B'||dk==='C',h=x<XS?'S':'B',g=(low?'l':'u')+h;((set[g]=set[g]||{})[k]=set[g][k]||[]).push([x,y,s*zw,(s>0?0:PI)+(o||0)]);return y;};

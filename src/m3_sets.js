@@ -40,14 +40,31 @@ let _lcM=null;function lampCage(x,y,z,g,i,d){if(!_lcM){_lcM={gl:new T.MeshStanda
  const gl=sph(.082,_lcM.gl,0,-.135,0,f);gl.scale.y=1.2;const bu=sph(.034,_lcM.bu,0,-.12,0,f);bu.scale.y=1.4;
  for(let k=0;k<3;k++){const w=new T.Mesh(new T.TorusGeometry(.1,.0045,4,14,PI),_lcM.w);w.rotation.set(PI,k*PI/3,0,'YXZ');w.position.y=-.06;w.scale.y=1.35;f.add(w);}const r=new T.Mesh(new T.TorusGeometry(.097,.0045,4,18),_lcM.w);r.rotation.x=PI/2;r.position.y=-.12;f.add(r);
  const l=new T.PointLight(0xffc27a,i||.5,d||9,1.6);l.position.set(x,y-.2,z);g.add(l);LAMPS.push(f);}
-function balustrade(segs,g,mRail,skip){segs.forEach(s=>{const a=V(s[0],s[1],s[2]),b=V(s[3],s[4],s[5]);
-  const r=rod(a.clone().setY(a.y+.95),b.clone().setY(b.y+.95),.07,.07,mRail,g,8);part(r,'balaustrada');[a,b].forEach(p=>{if(skip&&skip.some(k=>Math.abs(k[0]-p.x)<.01&&Math.abs(k[1]-p.y)<.01&&Math.abs(k[2]-p.z)<.01))return;lathe([[.11,0],[.09,.1],[.07,1],[.12,1.06],[.1,1.16],[0,1.2]],mRail,p.x,p.y,p.z,g,10);});});
+/* corrimão de madeira com perfil moldurado, varrido de a até b. O perfil é cisalhado, não girado: as pontas ficam sempre a prumo, então lance inclinado
+   e trecho plano se encontram na mesma seção, sem degrau nem quina. HRP: metade direita do perfil [largura, altura], de cima para baixo.
+   a: 1ª classe, largo, com garganta e filete; b: 2ª classe e serviço, mais estreito; f: barra de ferro */
+const HRP={a:[[0,.05],[.028,.048],[.054,.038],[.07,.021],[.075,.002],[.069,-.012],[.057,-.017],[.056,-.028],[.045,-.036],[.042,-.048],[0,-.048]],b:[[0,.043],[.022,.041],[.04,.029],[.048,.01],[.044,-.01],[.034,-.017],[.033,-.034],[0,-.034]],f:[[0,.011],[.013,.011],[.013,-.011],[0,-.011]]};
+function hrGeo(a,b,k){const h=HRP[k||'a'],pf=h.concat(h.slice(1,-1).reverse().map(q=>[-q[0],q[1]])),n=pf.length,d=b.clone().sub(a),l=Math.hypot(d.x,d.z)||1,sx=-d.z/l,sz=d.x/l,P=[],I=[],pt=(o,q)=>P.push(o.x+sx*q[0],o.y+q[1],o.z+sz*q[0]);
+ for(let i=0;i<n;i++){const p=pf[i],q=pf[(i+1)%n],c=P.length/3;pt(a,p);pt(b,p);pt(b,q);pt(a,q);I.push(c,c+1,c+2,c,c+2,c+3);}
+ [a,b].forEach((o,e)=>{const c=P.length/3;pf.forEach(q=>pt(o,q));for(let i=1;i<n-1;i++)e?I.push(c,c+i+1,c+i):I.push(c,c+i,c+i+1);});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+ /* quinas suaves entre as faces vizinhas do perfil */const N=g.attributes.normal,m=n*4,K=new Map(),v=V(0,0,0);for(let i=0;i<m;i++){const y=[P[i*3],P[i*3+1],P[i*3+2]].map(q=>q.toFixed(4)).join();(K.get(y)||K.set(y,[]).get(y)).push(i);}K.forEach(L=>{const o=L.map(i=>V(N.getX(i),N.getY(i),N.getZ(i)));L.forEach((i,j)=>{v.set(0,0,0);o.forEach(q=>{if(q.dot(o[j])>.6)v.add(q);});v.normalize();N.setXYZ(i,v.x,v.y,v.z);});});return g;}
+/* ferragem em volume sobre o desenho da grade: montantes a cada módulo, barra de baixo e de cima e a roseta de bronze no centro de cada painel */
+let _hrM=null;function hrIron(g,segs,y0,y1,gold){const L=[],I=0x2c2620,B=0xb8913c;segs.forEach(s=>{const a=V(s[0],s[1],s[2]),b=V(s[3],s[4],s[5]),d=a.distanceTo(b),n=Math.floor(d/.55+.02),up=(q,y)=>q.clone().setY(q.y+y),r=Math.atan2(-(b.z-a.z),b.x-a.x),t=Math.atan2(b.y-a.y,Math.hypot(b.x-a.x,b.z-a.z));if(d<.2)return;
+  L.push([hrGeo(up(a,y0),up(b,y0),'f'),I],[hrGeo(up(a,y1),up(b,y1),'f'),I]);const at=k=>a.clone().lerp(b,k*.55/d);
+  for(let k=1;k<=n;k++){const p=at(k);if(k*.55<d-.1)L.push([fnC(.0085,.0085,y1-y0,8),I,p.x,p.y+(y0+y1)/2,p.z],[fnC(.018,.018,.022,10),gold?B:I,p.x,p.y+y0+(y1-y0)*.5,p.z]);}
+  if(gold)for(let k=0;k<n+1;k++){if((k+.5)*.55>d-.06)break;const p=at(k+.5),y=p.y+(y0+y1)/2;[-1,1].forEach(q=>L.push([hrRose(),B,p.x+Math.sin(r)*q*.008,y,p.z+Math.cos(r)*q*.008,0,r+(q<0?PI:0),0]));}});
+ if(!L.length)return;_hrM=_hrM||new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.55,emissive:0x0c0906});const o=new T.Mesh(fnMerge(L),_hrM);part(o,'balaustrada');g.add(o);return o;}
+/* roseta fundida: botão central e oito pétalas em relevo */
+function hrRose(){return fnGet('hrRose',()=>{const c=0xffffff,L=[[new T.SphereGeometry(.013,10,6,0,PI*2,0,PI/2),c,0,0,.004,PI/2]];for(let i=0;i<8;i++){const a=i*PI/4,q=new T.SphereGeometry(.013,8,5);q.scale(1,.62,.45);L.push([q,c,Math.cos(a)*.021,Math.sin(a)*.021,.002,0,0,a]);}return L;});}
+function balustrade(segs,g,mRail,skip){const _nw=new Set();segs.forEach(s=>{const a=V(s[0],s[1],s[2]),b=V(s[3],s[4],s[5]);
+  const r=new T.Mesh(hrGeo(a.clone().setY(a.y+.95),b.clone().setY(b.y+.95),'a'),mRail);g.add(r);part(r,'balaustrada');[a,b].forEach(p=>{if(skip&&skip.some(k=>Math.abs(k[0]-p.x)<.01&&Math.abs(k[1]-p.y)<.01&&Math.abs(k[2]-p.z)<.01))return;/* pilarete comum a dois lances: uma peça só */const nk=[p.x,p.y,p.z].map(q=>q.toFixed(2)).join();if(_nw.has(nk))return;_nw.add(nk);lathe([[.115,0],[.115,.07],[.1,.09],[.088,.12],[.076,.16],[.07,.3],[.066,.86],[.074,.9],[.074,.99],[.09,1.0],[.108,1.03],[.112,1.055],[.1,1.08],[.07,1.095],[.066,1.11],[.088,1.14],[.09,1.17],[.07,1.2],[.03,1.222],[0,1.226]],mRail,p.x,p.y,p.z,g,18);});});
  /* painéis de ferro forjado (volutas em C, estilo Luís XIV, com rosetas douradas) entre o corrimão de carvalho e o piso, como na Grande Escadaria;
     desenho aproximado a partir de fotografias do Olympic */
  const pos=[],uv=[],ix=[];segs.forEach(q=>{const a=V(q[0],q[1],q[2]),b=V(q[3],q[4],q[5]),u=a.distanceTo(b)/.55,k=pos.length/3;
   pos.push(a.x,a.y+.06,a.z, b.x,b.y+.06,b.z, b.x,b.y+.9,b.z, a.x,a.y+.9,a.z);uv.push(0,0,u,0,u,1,0,1);ix.push(k,k+1,k+2,k,k+2,k+3);});
  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(pos,3));gg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));gg.setIndex(ix);gg.computeVertexNormals();
- const gm=new T.Mesh(gg,grilleMat());part(gm,'balaustrada');g.add(gm);}
+ const gm=new T.Mesh(gg,grilleMat());part(gm,'balaustrada');g.add(gm);hrIron(g,segs,.06,.892,1);}
 /* escadas de serviço da 1ª classe, da 2ª e da 3ª: mesma família de desenho da principal (volutas em C entre montantes), em ferro escuro e sem dourado */
 let _grP=null;function grillePlain(){if(_grP)return _grP;const t=ctex(256,384,(c,w,h)=>{c.clearRect(0,0,w,h);const I='#26211c';c.lineCap='round';c.strokeStyle=I;c.lineWidth=13;c.strokeRect(6,6,w-12,h-12);c.lineWidth=10;c.beginPath();c.moveTo(w/2,0);c.lineTo(w/2,h);c.stroke();c.lineWidth=7;c.beginPath();c.moveTo(0,64);c.lineTo(w,64);c.moveTo(0,h-64);c.lineTo(w,h-64);c.stroke();
  [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([a,b])=>{c.save();c.translate(w/2,h/2);c.scale(a,b);c.lineWidth=8;c.beginPath();c.moveTo(8,-4);c.bezierCurveTo(26,-60,104,-34,98,-84);c.stroke();c.beginPath();c.arc(74,-86,24,0,PI*1.65);c.stroke();c.beginPath();c.arc(76,-90,9,0,PI*2);c.stroke();c.restore();});

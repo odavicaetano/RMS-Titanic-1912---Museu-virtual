@@ -12,7 +12,7 @@ SETS.escada2={n:'Escadaria da 2ª classe (convés E ao convés dos Botes)',ph:'T
   /* piso do patamar e forro do andar de baixo */
   const f=new T.Mesh(new T.PlaneGeometry(hx*2,zf),mT(linoT,4,2));f.rotation.x=-PI/2;f.position.set(0,y,zf/2);g.add(f);
   const c=new T.Mesh(new T.PlaneGeometry(hx*2,zf),new T.MeshStandardMaterial({color:0xf2eee2,roughness:.85,emissive:0xfff0d8,emissiveIntensity:.14}));c.rotation.x=PI/2;c.position.set(0,y+H-.12,zf/2);g.add(c);
-  pc(g,bx(w*2,.12,.06),oakD,0,y+H-.06,.02);pc(g,bx(hx*2,.12,.02),oakD,0,y+.06,zf-.01);[-1,1].forEach(s=>{pc(g,bx(.02,.12,zf),oakD,s*(hx-.01),y+.06,zf/2);pc(g,bx(.12,H,.12),oak,s*(w+.02),cy,.02);});
+  /* testeira entre o piso de cima e o forro de baixo: passa 1 cm abaixo do forro e para 5 mm antes do piso; o rodapé é um só (T1) */pc(g,bx(w*2,.125,.06),oakD,0,y+H-.0675,.02);[-1,1].forEach(s=>{pc(g,bx(.12,H,.12),oak,s*(w+.02),cy,.02);});
   stTulip(g,[[-1.7,y+H-.13,1.35],[1.7,y+H-.13,1.35]]);
   /* rodapé, friso e cornija em volta do patamar, abertos nas portas; o mesmo acabamento da escadaria principal, sem os dourados */
   {const T1=(x0,z0,x1,z1,n)=>{crTrimLine(TL,x0,z0,x1,z1,y,H-.12,n,OD);TL.push([fnB(Math.hypot(x1-x0,z1-z0),.05,.045),OK,(x0+x1)/2+n[0]*.022,y+.98,(z0+z1)/2+n[1]*.022,0,Math.atan2(n[0],n[1]),0]);};
@@ -20,24 +20,24 @@ SETS.escada2={n:'Escadaria da 2ª classe (convés E ao convés dos Botes)',ph:'T
   if(k===N-1)continue;
   /* dois lances de dez degraus e o patamar do meio */
   const n=10,rs=H/2/n,rn=-zm/n;for(let i=0;i<n;i++){const z1=-(i+.5)*rn,y1=y+rs*(i+1),z2=zm+(i+.5)*rn,y2=y+H/2+rs*(i+1);
-   [[-w/2,z1,y1,1],[w/2,z2,y2,-1]].forEach(q=>{pc(g,bx(w-.06,.035,rn+.03),tread,q[0],q[2]-.017,q[1]);pc(g,bx(w-.06,rs,.02),riser,q[0],q[2]-rs/2,q[1]+q[3]*rn/2);pc(g,bx(w-.06,.012,.03),mBrass,q[0],q[2]+.003,q[1]+q[3]*(rn/2-.005));});}
+   [[-w/2,z1,y1,1],[w/2,z2,y2,-1]].forEach(q=>{pc(g,bx(w-.06,.035,rn+.03),tread,q[0],q[2]-.017,q[1]);pc(g,bx(w-.06,rs-.034,.02),riser,q[0],q[2]-.034-(rs-.034)/2,q[1]+q[3]*rn/2);pc(g,bx(w-.06,.012,.03),mBrass,q[0],q[2]+.003,q[1]+q[3]*(rn/2+.003));});}
   pc(g,bx(w*2,.1,zm-zb),tread,0,y+H/2-.05,(zm+zb)/2);
   /* soffitos inclinados, corrimãos de carvalho e balaústres de ferro */
   const L=Math.hypot(zm,H/2),a=Math.atan2(H/2,-zm);[[-w/2,y+H/4,a],[w/2,y+H*3/4,-a]].forEach(q=>{TL.push([fnB(w-.06,.05,L),0xe2dac6,q[0],q[1]-.14,zm/2,q[2]]);
-   /* forro inclinado com molduras e longarinas laterais */[-1,1].forEach(s=>TL.push([fnB(.05,.02,L-.3),0xcfc4aa,q[0]+s*(w/2-.26),q[1]-.175,zm/2,q[2]],[fnB(.045,.28,L+.06),OD,q[0]+s*(w/2-.035),q[1]-.03,zm/2,q[2]]));[-.28,.02,.32].forEach(f=>TL.push([fnB(w-.5,.02,.05),0xcfc4aa,q[0],q[1]-.175-f*L*Math.sin(q[2]),zm/2+f*L*Math.cos(q[2]),q[2]]));});
-  [[-.07,y,y+H/2],[.07,y+H,y+H/2],[-w+.07,y,y+H/2],[w-.07,y+H,y+H/2]].forEach((q,i)=>{if(i<2){rod(V(q[0],q[1]+.95,0),V(q[0],q[2]+.95,zm),.05,.05,oak,g,12);GR.push([q[0],q[1]+.02,0,q[0],q[2]+.02,zm]);}else{rod(V(q[0],q[1]+.92,0),V(q[0],q[2]+.92,zm),.035,.035,oak,g,10);[.12,.5,.88].forEach(t=>{const yy=q[1]+(q[2]-q[1])*t+.88,s=Math.sign(q[0]);rod(V(q[0],yy,zm*t),V(q[0]+s*.07,yy-.03,zm*t),.01,.01,mBrass,g,6);});}});
+   /* forro inclinado com molduras e longarinas laterais */[-1,1].forEach(s=>TL.push([fnB(.05,.02,L-.3),0xcfc4aa,q[0]+s*(w/2-.26),q[1]-.175,zm/2,q[2]],[fnB(.045,.28,L+.06),OD,q[0]+s*(w/2-.03),q[1]-.03,zm/2,q[2]]));[-.28,.02,.32].forEach(f=>TL.push([fnB(w-.5,.02,.05),0xcfc4aa,q[0],q[1]-.175-f*L*Math.sin(q[2]),zm/2+f*L*Math.cos(q[2]),q[2]]));});
+  [[-.07,y,y+H/2],[.07,y+H,y+H/2],[-w+.07,y,y+H/2],[w-.07,y+H,y+H/2]].forEach((q,i)=>{if(i<2){g.add(new T.Mesh(hrGeo(V(q[0],q[1]+.95,0),V(q[0],q[2]+.95,zm),'b'),oak));GR.push([q[0],q[1]+.02,0,q[0],q[2]+.02,zm]);}else{rod(V(q[0],q[1]+.92,0),V(q[0],q[2]+.92,zm),.035,.035,oak,g,10);[.12,.5,.88].forEach(t=>{const yy=q[1]+(q[2]-q[1])*t+.88,s=Math.sign(q[0]);rod(V(q[0],yy,zm*t),V(q[0]+s*.07,yy-.03,zm*t),.01,.01,mBrass,g,6);});}});
   [y,y+H/2].forEach((yy,i)=>newelL(TL,0,yy,i?zm:0,OK));}
  /* último andar: guarda-corpo onde não há lance que suba; forro */
- {const y=(N-1)*H;rod(V(-w,y+.95,0),V(0,y+.95,0),.05,.05,oak,g,12);GR.push([-w,y+.02,0,0,y+.02,0]);const c=new T.Mesh(new T.PlaneGeometry(w*2,-zb),M(0xf2eee2));c.rotation.x=PI/2;c.position.set(0,y+H-.12,zb/2);g.add(c);newelL(TL,0,y,0,OK);}
+ {const y=(N-1)*H;g.add(new T.Mesh(hrGeo(V(-w,y+.95,0),V(0,y+.95,0),'b'),oak));GR.push([-w,y+.02,0,0,y+.02,0]);const c=new T.Mesh(new T.PlaneGeometry(w*2,-zb),M(0xf2eee2));c.rotation.x=PI/2;c.position.set(0,y+H-.12,zb/2);g.add(c);newelL(TL,0,y,0,OK);}
  /* patamares do meio: rodapé, friso e um painel almofadado na parede do fundo */
  for(let k=0;k<N-1;k++){const y=k*H+H/2;[[-w,zb,w,zb,[0,1]],[-w,zb,-w,zm,[1,0]],[w,zb,w,zm,[-1,0]]].forEach(q=>{const l=Math.hypot(q[2]-q[0],q[3]-q[1]),n=q[4],r=Math.atan2(n[0],n[1]),X=(q[0]+q[2])/2,Z=(q[1]+q[3])/2;TL.push([fnB(l,.15,.025),OD,X+n[0]*.013,y+.075,Z+n[1]*.013,0,r,0],[fnB(l,.05,.045),OK,X+n[0]*.022,y+.98,Z+n[1]*.022,0,r,0]);});
   TL.push([fnB(1.9,.06,.05),OD,0,y+2.3,zb+.02],[fnB(1.9,.06,.05),OD,0,y+1.12,zb+.02],[fnB(.06,1.24,.05),OD,-.95,y+1.71,zb+.02],[fnB(.06,1.24,.05),OD,.95,y+1.71,zb+.02],[fnB(1.66,.96,.02),0x693c1e,0,y+1.71,zb+.015]);}
- grilleRun(g,GR,null,.05,.92);rfAdd(g,TL,crM().ok);
+ grilleRun(g,GR,null,.05,.92);hrIron(g,GR,.05,.91);rfAdd(g,TL,crM().ok);
  {const f=new T.Mesh(new T.PlaneGeometry(w*2,-zb),mT(linoT,3,3));f.rotation.x=-PI/2;f.position.set(0,.002,zb/2);g.add(f);}
  for(const k of [0,2,4]){const l=new T.PointLight(0xffdcae,1.05,10,1.35);l.position.set(0,k*H+2.1,1.1);g.add(l);}
  /* elevador da 2ª classe: grade em cada patamar */
  const s=SETS.escada2;s.doors=[];for(let k=0;k<N;k++){const y=k*H,x=-hx+.03;pc(g,bx(.1,2.3,.08),oakD,x,y+1.15,.62);pc(g,bx(.1,2.3,.08),oakD,x,y+1.15,1.68);pc(g,bx(.1,.12,1.14),oakD,x,y+2.32,1.15);pc(g,bx(.02,2.2,1),km(0x1a1410),x,y+1.1,1.15);
-  const p=new T.Mesh(new T.PlaneGeometry(1,2.2),rcGateMat());rcCabBack(g,x+.03,y+1.1,1.15,PI/2,1);p.position.set(x+.06,y+1.1,1.15);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);s.doors.push({p:[-hx,y,1.15],n:[1,0],t:'lift'});}
+  const p=new T.Mesh(new T.PlaneGeometry(1,2.2),rcGateMat());rcCabBack(g,x+.03,y+1.1,1.15,PI/2,1);p.position.set(x+.066,y+1.1,1.15);p.rotation.y=PI/2;p.userData.door='lift';g.add(p);lgPan(p,g,0x4a2e16);s.doors.push({p:[-hx,y,1.15],n:[1,0],t:'lift'});}
  addDoor(g,s,hx,0,1.35,-1,0,'tripulacao');addDoor(g,s,hx,H,1.35,-1,0,'jantar');addDoor(g,s,hx,2*H,1.35,-1,0,'biblioteca');addDoor(g,s,hx,3*H,1.35,-1,0,'fumar2');addDoor(g,s,0,5*H,zf,0,-1,'w:ponte:esc2');},
  surf:[]};
 {const {H,N,hx,zf,zm,zb,w}=E2,Q=SETS.escada2.surf,up=q=>{q.up=1;Q.push(q);};for(let k=0;k<N;k++){const y=k*H;Q.push([-hx+.3,hx-.3,.3,zf-.3,y],[-w+.12,w-.12,-.02,.32,y]);if(k===N-1)continue;
