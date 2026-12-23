@@ -25,7 +25,7 @@ CREDITOS.md                     autoria, licenças e fontes
 ```
 
 ## Editar
-Altere os arquivos em `src/` e rode, na raiz do projeto, `node src/build.mjs` (Node 18 ou mais novo). O script gera o `index.html` da raiz e confere a sintaxe dos scripts. Ao publicar, altere `VERSION` em `sw.js`.
+Altere os arquivos em `src/` e rode, na raiz do projeto, `node src/build.mjs` (Node 18 ou mais novo). O script gera o `index.html` da raiz e confere a sintaxe dos scripts. Depois rode `node tools/testar-nomes.mjs`, que acusa nomes usados sem declaração. Ao publicar, altere `VERSION` em `sw.js`.
 
 ## Portas
 
@@ -37,6 +37,26 @@ Toda porta que liga dois ambientes está em `DOORS` ([src/m3zc_portas.js](src/m3
 - a abertura por proximidade é exclusiva dos pequenos portões das grades externas do convés dos Botes, no módulo separado [src/m6g_portoes.js](src/m6g_portoes.js);
 - rode `node tools/testar-portas.mjs`: ele falha se uma porta voltar a abrir por aproximação ou se os dois sistemas se misturarem;
 - rode `__ship.dkExame()` no console: `erros` precisa vir vazio. O exame confere se os dois lados existem e usam a mesma ficha.
+
+## Suíte B-52/54/56
+O conjunto fica em [src/m3zl_suite.js](src/m3zl_suite.js) (sala, dois quartos, dois banheiros) e [src/m3zk_desenho.js](src/m3zk_desenho.js) (os traços do retrato).
+
+- **Base histórica:** sala com painéis folheados, colunetas, forro em caixotões, lareira elétrica e estofado de medalhões, pela fotografia H1589 da Harland & Wolff; ordem dos cômodos pela planta: sala, quartos com vestíbulo, banheiro, WC e passeio privativo.
+- **Interpretação:** cores, tapetes, móveis e louças dos quartos e banheiros, medidas, divã. O passeio tem 12 m no museu e 15 m no navio. Não foram construídos o quarto da criadagem e o interior dos WCs; as portas deles e a saída própria do segundo quarto ficam fechadas. A porta em diagonal da planta foi feita reta.
+- **Homenagem ao cinema, não história:** a folha sobre a mesa e o colar lembram o filme de 1997. O retrato é um desenho original de uma mulher de 1912 que não existiu, e o colar tem desenho próprio. Nenhuma imagem do filme é usada.
+
+O desenho não tem relógio próprio: o progresso é a posição de "The Portrait" no player comum dividida pela duração. Pausar, avançar ou voltar a música move os traços junto, e o último traço fecha com a última nota. Com o som desligado, ele corre em silêncio no mesmo tempo.
+
+## Busca
+A pesquisa ajuda o visitante a encontrar lugares; a exploração permite descobrir experiências. Por isso o resultado mostra só o nome do ambiente, sem avisar que ali há um jogo, uma música ou uma surpresa.
+
+Ao criar um objeto interativo, registre as palavras do dia a dia em [src/m4b_busca.js](src/m4b_busca.js) com `buscaReg(tipo, destinos, palavras)`. Não acrescente textos como "jogar" ou "tocar" ao resultado, nem listas de atividades aos menus.
+
+## Dia e noite
+As luzes externas da noite (janelas, lâmpadas do passeio, halos) ficam em [src/m3ze_lumin.js](src/m3ze_lumin.js) e seguem `S.nf`, que vai de 0 (dia) a 1 (noite). Um elemento novo que brilha à noite deve ler esse valor; não crie outra transição.
+
+## Jogos de mesa
+Damas, dominó e vinte-e-um usam o mesmo painel de placar, em `src/m3v_jogos.js`. Um jogo novo entra por `ngTable` e reaproveita esse painel.
 
 ## Navegação nos conveses
 A caminhada em primeira pessoa pelos conveses usa `assets/models/conves_nav.js`: uma grade de 25 cm com os pisos, os degraus (até 47 cm) e os obstáculos medidos no próprio modelo do navio. Ela só é carregada quando o visitante começa a caminhar. Para regerá-la depois de mudar o modelo:
@@ -61,7 +81,7 @@ O iceberg e os foguistas vão embutidos no `index.html`; os arquivos em `assets/
 - Funciona em HTTPS (GitHub Pages) ou em `localhost`; abrindo o arquivo direto (file://) o Service Worker não é registrado.
 - Cache-first: depois da primeira visita online, o museu abre sem internet. Ao publicar uma nova versão, altere `VERSION` no início de `sw.js`.
 
-## Referências históricas (revisão v129)
+## Referências históricas (revisão v132)
 Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e notas por peça em `CREDITOS.md`.
 
 | Assunto | Fonte | O que comprova | O que é interpretação |
@@ -80,5 +100,7 @@ Ordem de prioridade: Titanic, depois Olympic, depois Britannic. Lista completa e
 | Turcos dos botes | [The Shipbuilder](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-08-WorkingArrangements.html); [TRMA](https://trmaarchive.com/db/db-01/db_06.html) | turco Welin acionado por manivela e parafuso | relação entre as rodas; braço parado |
 | Corredores dos oficiais | [Titanic Pages](https://www.titanicpages.com/officersquarters) | janelas nas cabines | corredores mantidos sem janelas |
 | Tapeçaria da recepção | nenhuma fotografia a bordo encontrada | havia uma tapeçaria de Aubusson | todo o desenho mostrado |
+| Suíte B-52/54/56 | fotografia H1589 (Harland & Wolff) e planta do convés B, indicadas para o projeto | acabamento da sala, ordem dos cômodos | cores, quartos, banheiros, medidas |
+| Pianos | [Titanic Piano](https://titanicpiano.blog/2012/03/23/titanics-first-class-pianos/); [Steinway](https://www.steinway.com/news/articles/rms-titanic-five-steinway-pianos-for-the-ages) | marca, modelos e lugares | entalhes, pernas, tom da madeira |
 | Ginásio | [We Love Cycling](https://www.welovecycling.com/wide/2016/08/31/cycling-popular-first-class-gyms-titanic-early-cruise-liners) | mostrador com dois ponteiros, 440 jardas | movimento por cliques |
 | Sala de fumar da 2ª classe | [RMG, Olympic](https://www.rmg.co.uk/collections/objects/rmgc-object-20502) | carvalho, couro verde, linóleo | cinzeiros de pé, castelo de cartas |
