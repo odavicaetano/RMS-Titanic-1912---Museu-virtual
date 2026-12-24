@@ -1340,7 +1340,7 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
  W.surf.blk.push([WX1-.1,WX0+.05,-WZ-.1,-WZ+.1,sy-.6,sy+2],[WX1-.1,WX0+.05,WZ-.1,WZ+.1,sy-.6,sy+2],[WX1-.12,WX1+.02,-WZ-.05,WZ+.05,sy-.6,sy+2],[RX-3.7,RX+3.7,-3.7,3.7],[RX+3.85,RX+5.35,-2.75,-1.45],[RX+3.85,RX+5.35,1.45,2.75],[RX+6.3,RX+7.0,-.4,.4]);
  (W.doors=W.doors||[]).push({p:[WX1-1.0,yD,0],n:[1,0],t:'corr3',as:'w:caldeiras:popaE'});W.spots.popaE=[[WX1-.45,yD,0],-PI/2];
  /* cada sala tem o seu vão no vestíbulo: a geral a boreste, a de fumar a bombordo; o visitante sai e volta pelo mesmo */
- [['geral3','entG3',.95],['fumar3','entF3',-.95]].forEach(q=>{/* a folha é a mesma que se vê de dentro da sala; atrás dela, o vão escuro */const bk=new T.Mesh(new T.PlaneGeometry(1,2.1),new T.MeshBasicMaterial({color:0}));bk.position.set(XW-.5,CY+1.05,q[2]);bk.rotation.y=PI/2;pg.add(bk);W.doors.push({p:[XW-.02,sy,q[2]],n:[1,0],t:q[0],as:'w:caldeiras:'+q[1],...dkNavio(pg,XW+.06,CY,q[2],1,0,'w:caldeiras:'+q[1],q[0])});W.spots[q[1]]=[[XW+.62,sy,q[2]],-PI/2];});
+ [['geral3','entG3',.95],['fumar3','entF3',-.95]].forEach(q=>{/* a folha é a mesma que se vê de dentro da sala; aberta, mostra a própria sala, que já está montada ali atrás */W.doors.push({p:[XW-.02,sy,q[2]],n:[1,0],t:q[0],as:'w:caldeiras:'+q[1],...dkNavio(pg,XW+.06,CY,q[2],1,0,'w:caldeiras:'+q[1],q[0])});W.spots[q[1]]=[[XW+.62,sy,q[2]],-PI/2];});
  W.spots.entrada3=[[-99.2,sy,-2.6],PI/2-.35];W.spots.lemeMaq=[[RX+7.1,sy,-2.6],PI/2+.45];})();
 /* ---- escada do mastro: descida da gávea ao convés C e subida de volta ----
    A câmera segue o eixo inclinado do mastro (medido no modelo); um toque durante o trajeto acelera. */
