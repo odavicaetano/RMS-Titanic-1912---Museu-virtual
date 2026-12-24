@@ -3,11 +3,11 @@
    imagens, bibliotecas) vêm do cache primeiro (carregamento imediato e uso offline). Para publicar uma nova versão, altere VERSION.
    Exceção: os arquivos de TROCA podem ser substituídos no repositório sem mudar VERSION; vêm da rede primeiro e a cópia guardada serve só sem conexão. */
 const TROCA=/\/assets\/(images\/art\/desenho-rose\.jpg|audio\/ship\/the-portrait\.mp3)$/;
-const VERSION='v151';
+const VERSION='v152';
 const CACHE='titanic3d-'+VERSION;
 const CORE=['./','index.html','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
  'assets/models/titanic_glb.js','assets/models/querubim_glb.js','assets/models/conves_nav.js','assets/models/iceberg.js','assets/models/heart-of-the-ocean.json','assets/models/heart-of-the-ocean.png',
- 'assets/audio/ship/sino-titanic.mp3','assets/audio/ship/apito-titanic.mp3','assets/audio/ship/nearer-my-god-to-thee.mp3',
+ 'assets/audio/ship/sino-titanic.mp3','assets/audio/ship/apito-titanic.mp3','assets/audio/ship/buzina-renault.mp3','assets/audio/ship/nearer-my-god-to-thee.mp3',
  'assets/audio/piano-midi-songs.js','assets/i18n.js','assets/audio/strings/violin.json','assets/audio/strings/cello.json',
  'assets/images/historical/blueprints/titanic-perfil-planos-1911.jpg','assets/images/historical/engineering/popa-leme-dique-seco.jpg','assets/images/art/relogio-escadaria-normal.jpg','assets/images/art/desenho-rose.jpg',
  'ingresso/index.html'];

@@ -213,7 +213,7 @@ const SINON=[
 [['navio','titanic','navio inteiro','ship','casco','barco','barca'],['casco']],
 [['vigia','vigias','cesto','olheiro','crow','crows nest','lookout'],['gavea','mastro']],
 [['chamine','chamines','fumaca','funnel','smokestack','chimenea'],['chamine','chamine4','salaCald','dutos']],
-[['buzina','apito','horn','whistle','sirene','bocina'],['apito']],
+[['buzina','apito','horn','whistle','sirene','bocina'],['apito','renault']],
 [['campainha','sino','bell','campana'],['sino']],
 [['ancora','ancoras','anchor','ancla','ancaire'],['ancora','molinete','corrente']],
 [['corrente','correntes','chain','cadena'],['corrente','molinete']],
