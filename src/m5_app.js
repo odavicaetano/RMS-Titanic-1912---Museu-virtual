@@ -108,9 +108,9 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  {const bpm=S.mode==='blueprint'&&bp;$('#cutbar').classList.toggle('show',(S.cut||bpm)&&!inS);$('#cutbar').classList.toggle('bpm',bpm);$('#cut').style.display=S.cut?'':'none';}$('#deckbar').classList.toggle('show',conv&&!inS);
  $$('#cutbar [data-ax]').forEach(b=>b.classList.toggle('on',S.cut?b.dataset.ax===S.ax:b.dataset.ax==='none'));$$('#deckbar .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===S.deck));
  $$('.lbl').forEach(b=>b.classList.toggle('on',S.sel.indexOf(b.dataset.id)>=0));
- $('#bRocket').classList.toggle('hide',inS);$('#bExit').classList.toggle('hide',!(inS||S.walk||S.gavea));$('#bWalk').classList.toggle('hide',!inS);$('#bWalk').classList.toggle('on',S.fp);syncWalkButtons();
+ sbPede();$('#bWalk').classList.toggle('on',S.fp);syncWalkButtons();
  {const on=S.fp&&!S.gavea&&!S.lad;if(!on&&!S.swap&&window.__joyEnd)window.__joyEnd();$('#dpad').classList.toggle('show',on);if(on&&!S.visit)kbHint();}
- const rv=$('#rcV');if(rv)rv.classList.toggle('show',S.visit==='recepcao');
+ 
  const w=$('#where');if(inS){/* só o nome do ambiente e a natureza do cenário; as ações são intuitivas (tutorial inicial e Sobre explicam o resto) */w.innerHTML=SETS[S.visit].n+'<small>Reconstrução visual</small>';w.classList.add('show');}
  else if(S.lad&&!S.walk){w.innerHTML='Escada do mastro de proa';w.classList.add('show');}
  else if(S.gavea){w.innerHTML='Gávea do mastro de proa';w.classList.add('show');}
@@ -1248,7 +1248,7 @@ function rkStep(dt){let any=false;RK.sl.forEach((s,i)=>{if(!s.on)return;any=true
    s.hd.visible=false;if(s.t>3.2){s.on=0;s.hd.visible=false;for(let q=o;q<o+RK.m;q++)RK.c[q*3]=RK.c[q*3+1]=RK.c[q*3+2]=0;}}});
  if(any){RK.pts.geometry.attributes.position.needsUpdate=true;RK.pts.geometry.attributes.color.needsUpdate=true;}else if(RK.pts.visible)RK.pts.visible=false;RK.cd=Math.max(0,RK.cd-dt);}
 $('#bBell').addEventListener('click',()=>bellOnce());
-$('#bRocket').addEventListener('click',()=>{if(RK.cd>0||S.visit||(S.tab==='sink'&&sk.t>=157))return;if(rocket())RK.cd=1.4;});
+$('#bRocket').addEventListener('click',()=>{if(RK.cd>0||!sbFora()||(S.tab==='sink'&&sk.t>=157))return;if(rocket())RK.cd=1.4;});
 /* gerador de ingressos: página própria (ingresso/index.html) num painel sobre o museu; a cena fica parada e intacta por baixo */
 S.tk=false;
 $('#bTk').addEventListener('click',e=>{e.stopPropagation();$('#tkW').classList.toggle('open');});$('#tkW').addEventListener('pointerdown',e=>e.stopPropagation());window.addEventListener('pointerdown',()=>$('#tkW').classList.remove('open'));
@@ -1382,7 +1382,7 @@ function animate(dt,time){const run=S.run;
  const _smv=new T.Vector3();smoke.forEach(sp=>{const u=sp.userData;if(run)u.life+=dt/6;if(u.life>=1){u.life=0;const f=funnelTops[u.f];sp.position.set(f.x+Math.random(),f.y+.5+Math.random(),(Math.random()-.5)*2);u.v.set(-Math.random(),3.6+Math.random(),(Math.random()-.5));u.on=Math.random()<.15+sim.burn;sp.material.color.setScalar(.26+Math.random()*.2);sp.material.rotation=Math.random()*6.28;u.rs=(Math.random()-.5)*.25;}
   if(run){sp.position.addScaledVector(u.v,dt);sp.position.x+=sim.smX*dt;}const k=u.life;sp.scale.setScalar(2.4+24*Math.pow(k,.75));if(run)sp.material.rotation+=(u.rs||0)*dt;sp.material.opacity=u.on?.42*Math.sin(PI*k)*Math.min(1,.2+sim.burn)*(1-.8*S.nf):0;sp.visible=smOn&&(!S.cut||clip.distanceToPoint(root.localToWorld(_smv.copy(funnelTops[u.f])))>=0);});
  if(Math.abs(S.exT-S.ex)>.001){S.ex+=(S.exT-S.ex)*Math.min(1,dt*3.2);if(Math.abs(S.exT-S.ex)<.002){S.ex=S.exT;if(S.ex===0)setTimeout(applyLook,0);}items.forEach(it=>{it.o.position.copy(it.base).addScaledVector(it.ex,S.ex);});grid.position.y=-2-36*S.ex;exFrag();}
- if(S.cut)clipSet();pzVeus(dt);if(S.fp){pzQuadro();fpMove(dt);}if(navG)navG.visible=S.walk==='ponte'&&S.fp;floodStep(dt);rkStep(dt);if(flagU){/* debaixo d'água o pano não tremula: para de vez, só com a dobra de repouso */const uw=S.tab==='sink'&&sk.t>=161.5;flagU.uA.value=uw?.45:1;if(!uw)flagU.uT.value=time;}
+ if(S.cut)clipSet();pzVeus(dt);if(S.fp){pzQuadro();fpMove(dt);}if(navG)navG.visible=S.walk==='ponte'&&S.fp;floodStep(dt);rkStep(dt);sbPasso();if(flagU){/* debaixo d'água o pano não tremula: para de vez, só com a dobra de repouso */const uw=S.tab==='sink'&&sk.t>=161.5;flagU.uA.value=uw?.45:1;if(!uw)flagU.uT.value=time;}
 
  if(scene.fog===uwF)uwF.density=(.42+.3*Math.max(0,uwD))/Math.max(110,cam.position.distanceTo(C.t));elxStep();if(S.tab==='sink'&&sk.play){const t=sk.t;sk.t=Math.min(176,t+dt*skRate(t));if(t<-.62&&sk.t>=-.62)bell3();if(t<-.4&&sk.t>=-.4)crashSnd();if(t<-.3&&sk.t>=-.3)wtdToggle(true);RK.T.forEach(q=>{if(t<q&&sk.t>=q)rocket();});SFX.forEach(q=>{if(t<q[0]&&sk.t>=q[0])sfx(q[1]);});if(sk.t>=176)sk.play=false;sinkApply();}
 

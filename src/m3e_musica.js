@@ -425,7 +425,6 @@ function trkPickSong(id){if(id!=='livre'&&!PSONGS.some(s=>s.id===id))return;
 const PL_I={note:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
  play:'<path d="M8 4.5v15l12-7.5z"/>',pause:'<rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2.2"/>',
  out:'<path d="M14 4h5v5"/><path d="M19 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
- /* sair e escutar: fones de ouvido */fone:'<path d="M4.5 15.5V12a7.5 7.5 0 0 1 15 0v3.5"/><path d="M4.5 14h2a1.4 1.4 0 0 1 1.4 1.4v3.2A1.4 1.4 0 0 1 6.5 20H6a1.5 1.5 0 0 1-1.5-1.5zM19.5 14h-2a1.4 1.4 0 0 0-1.4 1.4v3.2a1.4 1.4 0 0 0 1.4 1.4h.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
  vol:'<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'};
 const plSvg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I[k]+'</svg>';
 function plTime(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -435,7 +434,7 @@ function musicButton(action,icon,label){
  return '<button type="button" class="pl-'+icon+'" data-pl="'+action+'" aria-label="'+label+'" title="'+label+'">'+plSvg(icon)+'</button>';
 }
 /* “Sair e escutar”: o painel some, a câmera e a caminhada ficam livres e a música continua; só aparece com música tocando */
-function musicListen(){return '<button type="button" class="pl-listen" data-pl="listen" hidden>'+plSvg('fone')+'<span>Sair e escutar</span></button>';}
+function musicListen(){return '<button type="button" class="pl-listen" data-pl="listen" hidden>'+plSvg('out')+'<span>Sair e escutar</span></button>';}
 function musicPlayer(kind,sel){const str=kind==='cordas',fk=kind==='folk';
  return '<div class="music-line">'+musicButton('toggle','play','Tocar')+trkOptions(sel,str)+musicButton('exit','x','Sair')+'</div>'+
  '<div class="pl-prog">'+musicButton('stop','stop','Parar')+'<span class="pl-t0"></span><div class="pl-bar"><i></i></div><span class="pl-t1"></span></div>'+
