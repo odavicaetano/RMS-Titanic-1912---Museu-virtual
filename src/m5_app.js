@@ -618,7 +618,7 @@ const REF_V='a verificar',REFS=[
  ['Proa em construção, Harland & Wolff, outubro de 1910','Fotografia da proa. Data informada pelo autor do museu; o catálogo da Getty a data só como 1910','https://www.gettyimages.ca/detail/news-photo/the-prow-of-the-titanic-under-construction-at-harland-and-news-photo/527962488','Direitos da fotografia'],
  ['Fotografia de Francis Browne, 10 de abril de 1912','Álbum do padre Browne, que embarcou em Southampton nesse dia · reprodução em GG Archives','https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/FatherBrowne.html','Direitos da fotografia'],
  ['The Shipbuilder, 1911, âncoras e escovéns','Âncora central de 15 1/2 toneladas no poço acima da roda de proa; âncoras laterais nos escovéns','https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-08-WorkingArrangements.html'],
- ['','O tamanho, a altura exata e o interior do escovém da roda de proa são reconstrução a partir de fotografia de frente: não foi achado desenho cotado.'],
+ ['','A forma, o tamanho e o interior da abertura da roda de proa são os do modelo 3D, com acabamento do museu: não foi achado desenho cotado.'],
  ['Norway Heritage','Descrição técnica de época','https://www.norwayheritage.com/p_ship.asp?sh=titan'],
  ['Royal Museums Greenwich','Coleção de bússolas e instrumentos','https://www.rmg.co.uk/collections/objects/rmgc-object-7120'],
  ['Science Museum Group','Aparelhos Marconi','https://collection.sciencemuseumgroup.org.uk/objects/co8405154/marconi-magnetic-detector-or-the-maggie'],

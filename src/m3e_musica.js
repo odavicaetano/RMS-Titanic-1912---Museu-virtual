@@ -6,7 +6,7 @@
 const MUS={state:'idle',song:null,inst:'piano',ev:[],ix:0,t0:0,pos:0,dur:0,token:0,tm:0,vol:.8,bus:null,voices:[],grp:null,name:'',
  INST:{piano:'Piano',violino:'Violino solo',violoncelo:'Violoncelo solo',cordas:'Conjunto de cordas'}};
 function trkBus(){if(!ac())return null;if(!MUS.bus){MUS.bus=AC.createGain();MUS.bus.gain.value=MUS.vol;MUS.bus.connect(bus());}return MUS.bus;}
-function trkSetVol(v){MUS.vol=Math.max(0,Math.min(1,v));if(MUS.bus&&AC&&!MUS.dismissed)MUS.bus.gain.setTargetAtTime(MUS.vol,AC.currentTime,.05);}
+function trkSetVol(v){MUS.vol=Math.max(0,Math.min(1,v));if(MUS.bus&&AC&&!MUS.dismissed&&!DP.cm){const p=MUS.bus.gain,t=AC.currentTime,a=p.value;/* uma fusão em curso não devolve o volume antigo */p.cancelScheduledValues(t);p.setValueAtTime(a,t);p.setTargetAtTime(MUS.vol,t,.05);}dpVol();}
 function trkRestoreGain(){if(!MUS.dismissed)return;clearTimeout(MUS.dismissTimer);MUS.dismissTimer=0;trkSilence();MUS.dismissed=false;if(MUS.bus&&AC){const p=MUS.bus.gain,t=AC.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(0,t);p.linearRampToValueAtTime(MUS.vol,t+.09);}}
 /* Pausa com fade de 380 ms, mantendo a posição; só a saída explícita permite música em segundo plano. */
 function trkDismiss(){const active=MUS.state!=='idle'&&(S.pianoLock?MUS.inst==='piano':S.strLock&&MUS.inst!=='piano');
@@ -133,7 +133,7 @@ function trkSilence(){if(!AC)return;const now=AC.currentTime;MUS.voices.forEach(
 function trkStop(){
  trkRestoreGain();MUS.token++;clearTimeout(MUS.tm);MUS.tm=0;
  if(MUS.state!=='idle')trkSilence();
- MUS.state='idle';MUS.oculto=0;MUS.pos=0;MUS.hold=null;MUS.ix=0;MUS.ev=[];MUS.song=null;MUS.dur=0;trkUI();
+ MUS.state='idle';MUS.oculto=0;MUS.cena=0;MUS.pos=0;MUS.hold=null;MUS.ix=0;MUS.ev=[];MUS.song=null;MUS.dur=0;trkUI();
 }
 function trkPause(){
  if(MUS.state!=='playing')return;
@@ -222,7 +222,7 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  #musPanel .row{display:flex;gap:7px;align-items:center}
  #musPanel .row button{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#efe6cc;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
  #musPanel .row button svg{width:14px;height:14px;fill:currentColor}
- #musPanel .row button.st{order:5}
+ #musPanel .row button.st{order:5}#musPanel .row button[hidden]{display:none}
  #musPanel .row button.pp{width:38px;height:38px;border:0;color:#1a1206;background:#e6c77e}
  #musPanel .row button.pp svg{width:16px;height:16px}
  #musPanel .row button.back svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:16px;height:16px}
@@ -238,13 +238,13 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  <button type="button" class="back" data-m="back" title="Voltar ao instrumento" aria-label="Voltar ao instrumento"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
  <label class="vol" title="Volume da música"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><input type="range" min="0" max="100" data-m="vol" aria-label="Volume da música"></label></div></div>`;
  const side=document.getElementById('side'),tk=document.getElementById('tkW');if(side){if(tk&&tk.parentNode===side)tk.after(el);else side.prepend(el);}else document.body.appendChild(el);
- const pn=el.querySelector('.mp');pn.id='musPanel';document.body.appendChild(pn);MUS.pn=pn;MUS.el=el;/* contorno dourado: desenhado a cada quadro pelo relógio do áudio, sem saltos */const ln=el.querySelector('.pg'),RG=2*PI*21.2;let rq=0,ru=-1;const rgF=()=>{rq=0;if(!el.classList.contains('show'))return;const q=qtMini()?[qtNow(),QTEND]:[MUS.state==='idle'?0:trkNow(),MUS.dur],u=q[1]?Math.max(0,Math.min(1,q[0]/q[1])):0;if(Math.abs(u-ru)>2e-4){ru=u;ln.style.strokeDasharray=(u*RG).toFixed(2)+' 200';}if(el.classList.contains('playing'))rq=requestAnimationFrame(rgF);};MUS.line=()=>{if(!rq)rq=requestAnimationFrame(rgF);musViolin();};
+ const pn=el.querySelector('.mp');pn.id='musPanel';document.body.appendChild(pn);MUS.pn=pn;MUS.el=el;/* contorno dourado: desenhado a cada quadro pelo relógio do áudio, sem saltos */const ln=el.querySelector('.pg'),RG=2*PI*21.2;let rq=0,ru=-1;const rgF=()=>{rq=0;if(!el.classList.contains('show'))return;const q=qtMini()?[qtNow(),QTEND]:dpMini()?dpTempo():[MUS.state==='idle'?0:trkNow(),MUS.dur],u=q[1]?Math.max(0,Math.min(1,q[0]/q[1])):0;if(Math.abs(u-ru)>2e-4){ru=u;ln.style.strokeDasharray=(u*RG).toFixed(2)+' 200';}if(el.classList.contains('playing'))rq=requestAnimationFrame(rgF);};MUS.line=()=>{if(!rq)rq=requestAnimationFrame(rgF);musViolin();};
  [el,pn].forEach(n=>n.addEventListener('pointerdown',e=>e.stopPropagation()));
  window.addEventListener('pointerdown',()=>musOpen(false));
  
  const clk=e=>{const b=e.target.closest('[data-m]');if(!b)return;e.stopPropagation();const k=b.dataset.m;
-  if(k==='tog')musOpen(!el.classList.contains('open'));else if(k==='pp'){if(qtMini()){if(QT.state==='pause')qtPlay();else qtPause();}else if(MUS.state==='playing')trkPause();else if(MUS.state==='paused')trkResume();}
-  else if(k==='prev')trkStep(-1);else if(k==='next')trkStep(1);else if(k==='stop'){if(qtMini())qtStop();else trkStop();}else if(k==='back'){if(qtMini())qtBack();else{musOpen(false);trkBack();}}};el.addEventListener('click',clk);pn.addEventListener('click',clk);
+  if(k==='tog')musOpen(!el.classList.contains('open'));else if(k==='pp'){if(qtMini()){if(QT.state==='pause')qtPlay();else qtPause();}else if(dpMini())dpPausa(!DP.pa);else if(MUS.state==='playing')trkPause();else if(MUS.state==='paused')trkResume();}
+  else if(k==='prev')trkStep(-1);else if(k==='next')trkStep(1);else if(k==='stop'){if(qtMini())qtStop();else if(dpMini())dpPara();else trkStop();}else if(k==='back'){if(qtMini())qtBack();else{musOpen(false);trkBack();}}};el.addEventListener('click',clk);pn.addEventListener('click',clk);
  pn.querySelector('[data-m="vol"]').addEventListener('input',e=>trkSetVol(e.target.value/100));
  MUS.prog=()=>{trkPlayerProg();const p=MUS.dur?Math.min(1,trkNow()/MUS.dur):0;if(MUS.state!=='idle')MUS.line(p,MUS.dur?Math.max(0,MUS.dur-trkNow()):null);pn.querySelector('.bar i').style.width=(p*100).toFixed(1)+'%';pn.querySelector('.t0').textContent=plTime(MUS.state!=='idle'?trkNow():0);pn.querySelector('.t1').textContent=MUS.dur?plTime(MUS.dur):'--:--';};}
 /* barra de progresso que se clica e se arrasta; durante o arraste só o desenho anda, e o som salta ao soltar. inf(): [posição, duração] */
@@ -277,21 +277,21 @@ function musViolinShoot(){const n=MVI.n,z=MVI.s*2,sc=new T.Scene(),c=new T.Ortho
   for(let y=0;y<z;y++)im.data.set(px.subarray((z-1-y)*z*4,(z-y)*z*4),y*z*4);q.putImageData(im,0,0);O.drawImage(a,i*MVI.s,0,MVI.s,MVI.s);}
  R.setRenderTarget(t0);R.setClearColor(cc,ca);R.shadowMap.autoUpdate=sm;RMB.a.set(ba);RMB.b.set(bb);rt.dispose();v.traverse(m=>{if(m.geometry)m.geometry.dispose();});b.traverse(m=>{if(m.geometry)m.geometry.dispose();});MVI.sh=o;}
 function musViolin(){if(MVI.on||!MUS.el)return;MVI.on=true;MVI.t=performance.now();const x=MUS.el.querySelector('canvas').getContext('2d'),s=MVI.s;let last=-1;
- const f=t=>{const vis=MUS.el.classList.contains('show');if(!vis&&MVI.v<.01){MVI.on=false;MVI.v=0;MPN.k='';return;}/* no piano, o pianinho toma o lugar do violino */if(MUS.inst==='piano'&&MUS.state!=='idle'){last=-1;MVI.t=t;MVI.v=0;mpnDraw(x,s,t);if(!vis||MUS.state==='paused'&&!MPN.t.some(q=>q>t)){MVI.on=false;return;}requestAnimationFrame(f);return;}MPN.k='';if(!MVI.sh){try{musViolinShoot();}catch(e){console.warn(e);MVI.sh=document.createElement('canvas');}}
+ const f=t=>{const vis=MUS.el.classList.contains('show');if(!vis&&MVI.v<.01){MVI.on=false;MVI.v=0;MPN.k='';return;}/* no piano, o pianinho toma o lugar do violino */if(MUS.inst==='piano'&&MUS.state!=='idle'||dpMini()){last=-1;MVI.t=t;MVI.v=0;mpnDraw(x,s,t);if(!vis||(MUS.state==='paused'||dpMini()&&DP.pa)&&!MPN.t.some(q=>q>t)){MVI.on=false;return;}requestAnimationFrame(f);return;}MPN.k='';if(!MVI.sh){try{musViolinShoot();}catch(e){console.warn(e);MVI.sh=document.createElement('canvas');}}
   const dt=Math.min(.06,(t-MVI.t)/1000);MVI.t=t;const go=vis&&MUS.el.classList.contains('playing')&&!matchMedia('(prefers-reduced-motion: reduce)').matches?1:0;MVI.v+=(go-MVI.v)*(1-Math.exp(-dt*3.2));MVI.u=(MVI.u+dt*MVI.v*.62)%1;
   const k=MVI.u*MVI.n,i=Math.floor(k),q=k-i;if(MVI.sh.width>=s*MVI.n&&Math.abs(k-last)>.02){last=k;x.clearRect(0,0,s,s);x.globalAlpha=1;x.drawImage(MVI.sh,(i%MVI.n)*s,0,s,s,0,0,s,s);x.globalAlpha=q;x.drawImage(MVI.sh,((i+1)%MVI.n)*s,0,s,s,0,0,s,s);}
   if(!go&&MVI.v<.004&&last>=0){MVI.v=0;MVI.on=false;return;}requestAnimationFrame(f);};requestAnimationFrame(f);}
 /* abre/fecha o painel da música embaixo, no mesmo lugar do player dos instrumentos */
 function musOpen(v){const el=MUS.el,pn=MUS.pn;if(!el||!pn)return;el.classList.toggle('open',!!v);pn.classList.toggle('open',!!v);}
 function trkLocked(){return S.pianoLock||S.strLock;}
-setTimeout(()=>{const p=MUS.pn,q=()=>qtMini()?[qtNow(),QTEND]:[trkNow(),MUS.dur];musBar(p.querySelector('.bar'),q,s=>qtMini()?qtSeek(s):trkSeek(s),p.querySelector('.t0'));},0);
+setTimeout(()=>{const p=MUS.pn,q=()=>qtMini()?[qtNow(),QTEND]:dpMini()?dpTempo():[trkNow(),MUS.dur];musBar(p.querySelector('.bar'),q,s=>qtMini()?qtSeek(s):dpMini()?dpSalta(s):trkSeek(s),p.querySelector('.t0'));},0);
 /* o botão agora mora no menu lateral; nada a posicionar */
 function trkPlace(){const el=MUS.el;if(el){el.classList.toggle('playing',MUS.state==='playing');if(el.classList.contains('show'))musViolin();}}
 function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS.dismissed&&!MUS.oculto&&!trkLocked();el.classList.toggle('show',on);el.classList.toggle('paused',MUS.state==='paused');if(!on)musOpen(false);
  const play='<svg viewBox="0 0 24 24"><path d="M8 4v16l12-8z"/></svg>',pause='<svg viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
  MUS.pn.querySelector('.mt').textContent=MUS.name||'';MUS.pn.querySelector('.mi').textContent=(MUS.INST[MUS.inst]||'')+(MUS.state==='paused'?' · pausado':MUS.state==='loading'?' · carregando':'');
  MUS.pn.querySelector('[data-m="pp"]').innerHTML=MUS.state==='playing'?pause:play;MUS.pn.querySelector('[data-m="vol"]').value=Math.round(MUS.vol*100);
- /* o quarteto tem uma música só */MUS.pn.querySelectorAll('.sk').forEach(b=>b.classList.toggle('qt',MUS.state==='idle'));trkPlace();MUS.prog&&MUS.prog();if(S.pianoLock&&typeof pianoUI==='function')pianoUI('lock');if(S.strLock&&typeof strUI==='function')strUI();}
+ /* o quarteto tem uma música só */MUS.pn.querySelectorAll('.sk').forEach(b=>b.classList.toggle('qt',MUS.state==='idle'||!!MUS.cena));/* a música da cena do desenho não vem de um instrumento da sala */MUS.pn.querySelector('.back').hidden=!!MUS.cena;trkPlace();MUS.prog&&MUS.prog();if(S.pianoLock&&typeof pianoUI==='function')pianoUI('lock');if(S.strLock&&typeof strUI==='function')strUI();}
 /* volta ao instrumento da faixa em reprodução, sem interromper a música */
 function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.keys(SETS).forEach(k=>{const s=SETS[k];if(s.g&&g&&s.g===g.parent)set=k;});
   const go=()=>{if(g)pianoEnter(g);};if(set&&S.visit!==set){fadeDo(()=>{visit(set);setTimeout(go,60);});}else go();}
@@ -393,7 +393,7 @@ function trkPickSong(id){if(id!=='livre'&&!PSONGS.some(s=>s.id===id))return;
   #pnoUI.music{padding:10px;gap:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
   #pnoUI.music .ar-st{padding:6px;font-size:10px}
   #pnoUI.music .ar-nm{font-size:13px}
-  #pnoUI.music .ar-acc button>svg:first-child{display:none}
+  #pnoUI.music .ar-acc button:not(.pl-listen)>svg:first-child{display:none}
  }
  @media(max-width:359px),(min-width:620px) and (max-width:749px) and (max-height:660px){#pnoUI.music .ar-back span{display:none}#pnoUI.music button.ar-back{width:40px}}
  @media(max-height:625px){
@@ -424,7 +424,9 @@ function trkPickSong(id){if(id!=='livre'&&!PSONGS.some(s=>s.id===id))return;
  `;document.head.appendChild(st);}
 const PL_I={note:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
  play:'<path d="M8 4.5v15l12-7.5z"/>',pause:'<rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2.2"/>',
- out:'<path d="M14 4h5v5"/><path d="M19 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+ out:'<path d="M14 4h5v5"/><path d="M19 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ /* sair e escutar: fones de ouvido */fone:'<path d="M4.5 15.5V12a7.5 7.5 0 0 1 15 0v3.5"/><path d="M4.5 14h2a1.4 1.4 0 0 1 1.4 1.4v3.2A1.4 1.4 0 0 1 6.5 20H6a1.5 1.5 0 0 1-1.5-1.5zM19.5 14h-2a1.4 1.4 0 0 0-1.4 1.4v3.2a1.4 1.4 0 0 0 1.4 1.4h.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+ vol:'<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>'};
 const plSvg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+PL_I[k]+'</svg>';
 function plTime(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 /* Reprodutor único. Mantemos os controles montados ao mudar o modo, a faixa ou o andamento. */
@@ -433,7 +435,7 @@ function musicButton(action,icon,label){
  return '<button type="button" class="pl-'+icon+'" data-pl="'+action+'" aria-label="'+label+'" title="'+label+'">'+plSvg(icon)+'</button>';
 }
 /* “Sair e escutar”: o painel some, a câmera e a caminhada ficam livres e a música continua; só aparece com música tocando */
-function musicListen(){return '<button type="button" class="pl-listen" data-pl="listen" hidden>'+plSvg('out')+'<span>Sair e escutar</span></button>';}
+function musicListen(){return '<button type="button" class="pl-listen" data-pl="listen" hidden>'+plSvg('fone')+'<span>Sair e escutar</span></button>';}
 function musicPlayer(kind,sel){const str=kind==='cordas',fk=kind==='folk';
  return '<div class="music-line">'+musicButton('toggle','play','Tocar')+trkOptions(sel,str)+musicButton('exit','x','Sair')+'</div>'+
  '<div class="pl-prog">'+musicButton('stop','stop','Parar')+'<span class="pl-t0"></span><div class="pl-bar"><i></i></div><span class="pl-t1"></span></div>'+
