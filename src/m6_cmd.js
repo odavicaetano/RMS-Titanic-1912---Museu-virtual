@@ -1213,16 +1213,16 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
    Forma e medidas do poço, o tubo inclinado até a roda e a abertura na roda são reconstrução. */
 (function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrutura'),hul=items.find(i=>i.id==='casco');if(!sup)return;
  const ag=G();root.add(ag);const X0=125.95,X1=132.1,DY=25.55,FY=24.95,zw=x=>Math.max(.45,Math.min(1.75,3.15-.47*(x-127)-.5));
- /* recorte do modelo: (1) a âncora de cepo e o estrado acima do convés; (2) o convés na área do poço */
+ /* recorte do modelo: (1) a âncora de cepo e o estrado acima do convés, sem alcançar o guarda-corpo curvo da ponta, que começa em x 132,28; (2) o convés na área do poço */
  root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert();
  const U={inv:{value:new T.Matrix4()},on:{value:1}};CMD.ancCut=U;
- const R1=new T.Box3(V(127.4,25.84,-3.2),V(133.1,27.2,3.2)),R2=new T.Box3(V(X0,24.3,-1.8),V(X1,25.92,1.8));
+ const R1=new T.Box3(V(127.4,25.84,-3.2),V(132.25,27.2,3.2)),R2=new T.Box3(V(X0,24.3,-1.8),V(X1,25.92,1.8));
  items.filter(i=>i.id==='superestrutura'||i.id==='casco').forEach(it=>it.o.traverse(o=>{if(!o.isMesh||!o.geometry)return;const b=new T.Box3().setFromObject(o).applyMatrix4(inv);if(!b.intersectsBox(R1)&&!b.intersectsBox(R2))return;
   const m=o.material.clone(),pv=o.material.onBeforeCompile,pk=o.material.customProgramCacheKey&&o.material.customProgramCacheKey();
   m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.uniforms.uAcInv=U.inv;sh.uniforms.uAcOn=U.on;
    if(!/vCutW/.test(sh.vertexShader))sh.vertexShader='varying vec3 vCutW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvCutW=(modelMatrix*vec4(transformed,1.)).xyz;');
    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uAcInv;uniform float uAcOn;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uAcOn>.5){vec3 aq=(uAcInv*vec4(vCutW,1.)).xyz;float zl=min(1.75,3.15-.47*(aq.x-127.)-.5);'+
-    'if((aq.x>127.4&&aq.x<133.1&&aq.y>25.84&&aq.y<27.2&&abs(aq.z)<3.0-.47*(aq.x-127.))||(aq.x>125.95&&aq.x<132.1&&aq.y>24.3&&aq.y<25.92&&abs(aq.z)<max(.45,zl)))discard;}');};
+    'if((aq.x>127.4&&aq.x<132.25&&aq.y>25.84&&aq.y<27.2&&abs(aq.z)<3.0-.47*(aq.x-127.))||(aq.x>125.95&&aq.x<132.1&&aq.y>24.3&&aq.y<25.92&&abs(aq.z)<max(.45,zl)))discard;}');};
   m.customProgramCacheKey=()=>(pk||'')+'anc';if(o.userData.real===o.material)o.userData.real=m;o.material=m;}));
  /* estrado branco da âncora antiga do modelo */
  items.filter(i=>i.id==='superestrutura').forEach(it=>it.o.traverse(o=>{if(o.isMesh&&/^M_super/.test(o.name)){const b=new T.Box3().setFromObject(o).applyMatrix4(inv);if(b.min.x>129&&b.max.x<133.5&&b.max.y<26)o.visible=false;}}));

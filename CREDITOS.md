@@ -392,3 +392,5 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Saída de emergência dos dínamos (v150): o relatório britânico cita a saída de emergência desse compartimento para a passagem da tripulação (mesma página acima; também https://www.titanicology.com/WatertightDoorsAndBulkheads.html). O ponto exato e o desenho do alçapão, na ponta de ré da passagem, são aproximação histórica.
 - Bancos dos conveses (v150): os 33 bancos escuros do modelo externo passaram a ser do mesmo tipo dos demais, de ripas de teca com pés de bronze, no mesmo lugar e com a mesma direção. O tipo segue a fonte secundária já citada (rivet-counter.com); não foi achado desenho do estaleiro.
 - Minijogos (v150): mensagens e sons de vitória, derrota, ponto e empate e a margem de batida do squash são recursos do museu.
+- Busca (v151): palavras ligadas a Jack, Rose e outros personagens do filme Titanic (1997) levam à suíte e à ponta da proa. São referências cinematográficas, não fatos históricos de 1912.
+- Guarda-corpo da ponta da proa (v151): é o do próprio modelo. O recorte que retira a âncora de cepo do modelo foi encurtado para não alcançá-lo.

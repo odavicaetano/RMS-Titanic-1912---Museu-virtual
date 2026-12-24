@@ -175,8 +175,7 @@ const CATS=[
 /* palavras do dia a dia que levam às peças e aos lugares (busca): cada linha é [termos, ids]; vale também para inglês, espanhol e irlandês */
 const SINON=[
 [['embarque','embarcar','entrada','entrar','porta do casco','portalo','prancha','gangway','boarding','embarkation','embarque de pasajeros','mar','porta para o mar'],['z_embD','z_embE','z_embF']],
-[['ponta','ponta do navio','ponta da proa','bico','bico do navio','frente','frente do navio','parte da frente','nariz','dianteira','front','front of the ship','punta','delante','rei do mundo'],['proa']],
-[['jack e rose'],['proa','z_suite']],
+[['ponta','ponta do navio','ponta da proa','bico','bico do navio','frente','frente do navio','parte da frente','nariz','dianteira','front','front of the ship','punta','delante'],['>Ponta da proa|walk|ponte:pontaProa','proa']],
 [['traseira','traseira do navio','fundos','parte de tras','atras','tras','rabo','back','back of the ship','rear','stern','trasera','deireadh'],['popa','helice','leme']],
 [['hora','horas','que horas sao','time','hour'],['relogio','relogioN','z_esc2a']],
 [['botes salva vidas','resgate','salvamento','socorro','rescue','convés dos botes'],['>Convés dos Botes|walk|ponte:botes','bote','foguetes']],
