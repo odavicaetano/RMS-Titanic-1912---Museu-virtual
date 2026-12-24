@@ -180,12 +180,13 @@ function autoLoop(){AUTO.raf=requestAnimationFrame(autoLoop);if(!STR.grp||!STR.b
 AUTO.raf=requestAnimationFrame(autoLoop);
 /* Interface dos instrumentos de cordas */
 const ARCO_BOW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L20 4"/><path d="M5 20.5L21.5 6" opacity=".55"/><path d="M3 19l2 1.5M20 4l1.5 2"/></svg>';
-const ARCO_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v5"/><path d="M9.3 9C7.4 9 6.4 10.5 6.4 12.2c0 1.2.8 1.9.8 2.5s-.9 1.2-.9 2.6c0 2.6 2.6 4.4 5.7 4.4s5.7-1.8 5.7-4.4c0-1.4-.9-2-.9-2.6s.8-1.3.8-2.5c0-1.7-1-3.2-2.9-3.2"/><path d="M12 7.5v11M10.4 16h3.2"/></svg>';
+const ARCO_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.4v6"/><circle cx="10" cy="2.7" r=".8"/><path d="M10 9.2c-2.1 0-3.4 1.1-3.4 2.7 0 1 .6 1.6 1.1 2-.9.5-1.7 1.4-1.7 2.9 0 2.3 1.8 4 4 4s4-1.7 4-4c0-1.5-.8-2.4-1.7-2.9.5-.4 1.1-1 1.1-2 0-1.6-1.3-2.7-3.4-2.7z"/><path d="M8.7 16h2.6M10 16v3.1" stroke-width="1.3"/><path d="M18.6 3v18M18.6 3c1 .3 1.3 1 1.3 1.8V19c0 .8-.4 1.3-1.3 1.6" stroke-width="1.3"/></svg>';
+const ARCO_VC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.9v3.6"/><circle cx="12" cy="2.2" r=".8"/><path d="M12 6.4c-2.6 0-4.1 1.3-4.1 3.2 0 1.2.7 1.9 1.3 2.4-1.1.6-2.1 1.7-2.1 3.5 0 2.7 2.2 4.5 4.9 4.5s4.9-1.8 4.9-4.5c0-1.8-1-2.9-2.1-3.5.6-.5 1.3-1.2 1.3-2.4 0-1.9-1.5-3.2-4.1-3.2z"/><path d="M12 20v2.6"/><path d="M10.4 14.6h3.2M12 14.6v3.2" stroke-width="1.3"/></svg>';
 const ARCO_SPK='<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',ARCO_MUTE='<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
-const ARCO_TRIO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v6M12 2.5v7M19 3.5v6"/><ellipse cx="5" cy="15" rx="2.8" ry="4.6"/><ellipse cx="12" cy="15.2" rx="3" ry="5.3"/><ellipse cx="19" cy="15" rx="2.8" ry="4.6"/></svg>';
+const ARCO_TRIO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5.2"/><circle cx="5" cy="11.1" r="1.9"/><circle cx="5" cy="14.8" r="2.4"/><path d="M12 2.5v5.2"/><circle cx="12" cy="9.9" r="2.2"/><circle cx="12" cy="14.4" r="2.9"/><path d="M19 4v5.2"/><circle cx="19" cy="11.1" r="1.9"/><circle cx="19" cy="14.8" r="2.4"/></svg>';
 const ARCO_NN=['Dó','Dó♯','Ré','Ré♯','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Lá♯','Si'];
 function arcoBowsRow(){return '<button type="button" class="pl-bowbtn" data-pl="bows" aria-expanded="false">'+ARCO_BOW+'<span>Tocar canções com o arco</span></button>';}
-function arcoRoles(){return '<div class="pl-roles" hidden>'+['v1','v2','vc','trio'].map(r=>'<button type="button" data-ab="'+r+'">'+(r==='trio'?ARCO_TRIO:ARCO_IC)+'<span>'+ARCO_NM[r]+'</span></button>').join('')+'</div>';}
+function arcoRoles(){return '<div class="pl-roles" hidden>'+['v1','v2','vc','trio'].map(r=>'<button type="button" data-ab="'+r+'">'+(r==='trio'?ARCO_TRIO:r==='vc'?ARCO_VC:ARCO_IC)+'<span>'+ARCO_NM[r]+'</span></button>').join('')+'</div>';}
 function arcoPanel(sel){const trio=ARCO.role==='trio';
  return '<div class="ar-head"><span class="ar-nm"></span><span class="ar-st"></span>'+
   '<button type="button" class="ar-back" data-a="back" aria-label="Reprodutor">'+plSvg('note')+'<span>Reprodutor</span></button>'+
@@ -193,7 +194,7 @@ function arcoPanel(sel){const trio=ARCO.role==='trio';
   '<div class="music-line solo">'+trkOptions(sel,!trio)+'</div>'+
   '<div class="ar-notes"></div><div class="ar-alt"></div>'+
   '<div class="ar-f">'+ARCO_FING.map((_,i)=>'<button type="button" data-f="'+i+'"></button>').join('')+'</div>'+
-  '<div class="ar-acc">'+(trio?'':['v1','v2','vc'].filter(r=>r!==ARCO.role).map(r=>'<button type="button" data-acc="'+r+'">'+ARCO_IC+'<span>'+ARCO_NM[r]+'</span></button>').join(''))+musicListen()+'</div>';
+  '<div class="ar-acc">'+(trio?'':['v1','v2','vc'].filter(r=>r!==ARCO.role).map(r=>'<button type="button" data-acc="'+r+'">'+(r==='vc'?ARCO_VC:ARCO_IC)+'<span>'+ARCO_NM[r]+'</span></button>').join(''))+musicListen()+'</div>';
 }
 function arcoUI(){
  if(!PNO.ui||!ARCO.on)return;

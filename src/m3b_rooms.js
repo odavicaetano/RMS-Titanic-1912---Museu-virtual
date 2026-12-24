@@ -323,7 +323,6 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
  /* refeitório: mesas compridas com bancos fixos, bandejas e canecas esmaltadas, vigias */
  [3.3,5.2].forEach(z=>{stab(g,-6,z,4.2,.7,0xb08a5a);bench(g,-6,z-.62,4,0);bench(g,-6,z+.62,4,PI);for(let i=0;i<6;i++){const X=-7.8+i*.72,L=[];npAt(L,[[new T.LatheGeometry([[0,.002],[.072,.002],[.086,.008],[.112,.02],[.116,.02],[.112,.014],[.08,0],[0,0]].map(q=>new T.Vector2(q[0],q[1])),24),0xf1eee4],[new T.TorusGeometry(.115,.0028,5,26),0x2f4a78,0,.02,0,PI/2],[fnB(.012,.004,.17),0xb9bec2,.15,.003,.0],[fnB(.016,.003,.1),0xb9bec2,-.15,.003,.03],[new T.SphereGeometry(.016,10,6),0xb9bec2,-.15,.004,-.045]],X,.781,z+.15,.05*Math.sin(i*2.3));const k=new T.Mesh(FNG.canE||(FNG.canE=leiMug(1)),p3Mat());k.position.set(X+.13,.781,z-.06);k.rotation.y=.5+.5*Math.sin(i*1.7);g.add(k);rfAdd(g,L,p3Mat());}});
  [-7.5,-4.5].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,20),mBrass);r.position.set(x,1.6,6.245);g.add(r);const gl=seaGlass(new T.CircleGeometry(.175,24));gl.position.set(x,1.6,6.25);gl.rotation.y=PI;g.add(gl);});
- pc(g,bx(.9,1.1,.4),wd,-8.45,.55,1.58);for(let i=0;i<6;i++)cyl(.012,.012,.1,mBrass,-8.8+i*.2,1.7,1.36,g,'z');
  lampCage(-7.4,H,4.25,g,.4,7);lampCage(-4.6,H,4.25,g,.4,7);
  /* alojamento: beliches de ferro de dois leitos, colchões de palha, armários individuais, botas e roupa de trabalho */
  let nb=0;const bunk=(x,z,ry)=>{const o=new T.Mesh(leiCrew(nb++%3),p3Mat());o.position.set(x,0,z);o.rotation.y=ry;g.add(o);};

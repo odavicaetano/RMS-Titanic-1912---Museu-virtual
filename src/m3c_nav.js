@@ -25,7 +25,7 @@ function navLayer(c,y,tol){const d=NAV.d;if(c<0)return -1;let b=-1,bd=tol;for(le
 function navAdj(n,c,di,dj){const d=NAV.d,bit=di>0?1:di<0?2:dj>0?4:8;if(!(d.e[n]&bit))return -1;return navLayer(c+di*d.nz+dj,d.y[n]/100,NAV_STEP);}
 /* altura do piso em (x1,z1) partindo de (x0,z0,y) ou null se o caminho estiver bloqueado */
 function navMove(x0,z0,y,x1,z1){const d=NAV.d;if(!d)return null;
- const step=kelvinStep(x0,z0,y,x1,z1);if(step!==undefined)return step;if(typeof fnvBlk==='function'&&fnvBlk(x0,z0,x1,z1,y)||dkBarra(x0,z0,x1,z1,y))return null;
+ const step=kelvinStep(x0,z0,y,x1,z1);if(step!==undefined)return step;if(typeof fnvBlk==='function'&&fnvBlk(x0,z0,x1,z1,y)||dkBarra(x0,z0,x1,z1,y))return null;const gd=typeof gdxPasso==='function'?gdxPasso(x0,z0,y,x1,z1):undefined;if(gd!==undefined)return gd;
  const c0=navCell(x0,z0),n0=navLayer(c0,y,.6);if(n0<0)return null;const c1=navCell(x1,z1);if(c1<0)return null;if(c1===c0)return d.y[n0]/100;
  const di=Math.floor((x1-d.x0)/d.h)-Math.floor((x0-d.x0)/d.h),dj=Math.floor((z1-d.z0)/d.h)-Math.floor((z0-d.z0)/d.h);if(Math.abs(di)>1||Math.abs(dj)>1)return null;
  if(!di||!dj){const n=navAdj(n0,c0,di,dj);return n<0?null:d.y[n]/100;}
@@ -41,7 +41,7 @@ const NAV_SPOTS={ponte:null,bussolaPadrao:[[3.25,29.85,0],-PI/2],botes:[[48,29,1
 /* regiões, só para o letreiro do canto (ordem importa) */
 /* ambientes internos da casa dos oficiais e do ginásio (pisos retangulares de WALK.ponte), para o letreiro indicar o ambiente de chegada */
 const NAV_ROOMS=[[18.4,30.6,2.9,8.4,'Ginásio'],[41.6,50,-3.4,-.4,'Estação Marconi'],[41.4,64.4,-5.35,-3.4,'Corredor dos oficiais'],[64.45,68.75,-6.7,-3.6,'Sala de cartas'],[64.45,68.75,3.6,6.7,'Sala de navegação'],[56.7,64.4,2.95,6.6,'Aposentos do comandante'],[68.3,71.35,-3.25,3.25,'Casa do leme']];
-function navZone(x,y,z){if(kelvinPlatform(x,y))return 'Plataforma da bússola';if(y>27.4&&z!==undefined)for(const r of NAV_ROOMS)if(x>r[0]&&x<r[1]&&z>r[2]&&z<r[3])return r[4];if(y>27.4)return x>67.8?'Ponte de comando':'Convés dos Botes';if(x>129)return 'Ponta da proa';if(y>25.2&&x>-73&&x<78)return 'Convés A · passeio';if(x>-79.5&&x<-56&&y<21)return 'Convés C · passeio de ré da 2ª classe';if(x>66)return 'Proa · castelo e poço de vante';if(x<-59.5&&y>20.3)return 'Popa · poço de ré e tombadilho';return 'Convés B · passeio';}
+function navZone(x,y,z){if(kelvinPlatform(x,y))return 'Plataforma da bússola';if(z!==undefined&&typeof gdxDentro==='function'&&gdxDentro(x,y,z))return 'Base do guindaste';if(y>27.4&&z!==undefined)for(const r of NAV_ROOMS)if(x>r[0]&&x<r[1]&&z>r[2]&&z<r[3])return r[4];if(y>27.4)return x>67.8?'Ponte de comando':'Convés dos Botes';if(x>129)return 'Ponta da proa';if(y>25.2&&x>-73&&x<78)return 'Convés A · passeio';if(x>-79.5&&x<-56&&y<21)return 'Convés C · passeio de ré da 2ª classe';if(x>66)return 'Proa · castelo e poço de vante';if(x<-59.5&&y>20.3)return 'Popa · poço de ré e tombadilho';return 'Convés B · passeio';}
 /* Sem acessos artificiais: o convés dos Botes, a ponte e a proa se ligam pelas escadas do próprio modelo (os vãos de uma coluna
    da geometria são fechados no gerador). A popa e os passeios dos conveses A e B, cujas ligações externas não pude comprovar nas
    plantas, ficam acessíveis só pelos pontos de partida do menu Explorar, sem marcas nem teletransporte no convés. */

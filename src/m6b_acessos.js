@@ -113,13 +113,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
    const sk=e.sp||e.k;if(!Wp.spots[sk]){const q=at(0,1.7);Wp.spots[sk]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}
  /* ginásio: mesmo tipo de porta, dobradiça na borda de vante; aberta, a folha fica rente à antepara transversal */
  setFrame(memo('fw'),mS,29.67,28.88,8.36,0);hang('w',30.1,28.88,8.362,[-1,0],[0,1],1.55,EW,'Ginásio','Convés dos Botes',{x:{lat:1.4}});vaoEsc(vo,29.67,28.87,8.33,[0,1],EW+.06,EH+.05,1.6);
- /* ---- bases dos guindastes elétricos (popa e poços de convés): o modelo tinha só um retângulo preto pintado no lugar da porta.
-    Porta de aço estanque, fechada, do mesmo tipo das outras portas de poço de convés; sem passagem, porque nenhuma planta consultada
-    mostra o interior. A posição é a do modelo; o tipo segue guias de modelismo do Titanic (ver CREDITOS.md). ---- */
- [[-102.5,6.95,1.92,23.5,-103.74,5.92,-9],[-102.5,-6.95,1.92,23.5,-103.95,-6.13,-9],[-84.6,7.9,1.8,20.63,-86.36,8.31,21.62],[-84.6,-7.9,1.8,20.63,-86.36,-8.29,21.62],
-  [82.2,7.2,1.81,21.38,81.05,5.87,22.36],[82.2,-7.2,1.81,21.38,80.88,-6.06,22.36]].forEach(q=>{const [cx,cz,R,y,dx,dz,bd]=q,g=G(),b=bd-y-.11;g.position.set(cx,y+.11,cz);g.rotation.y=Math.atan2(dx-cx,dz-cz);ag.add(g);
-  const bf=band(b),cs=memo('pg'+R+b,()=>join([[ext(rr(new T.Shape(),-.53,-.1,.53,LH+.09,.16),.13,R-.1)]],y=>bf(y))),lf=new T.Mesh(steel(1,b),mS);
-  const m=new T.Mesh(cs,mS);lf.position.set(-LW/2,0,R+.048);[m,lf].forEach(o=>{o.userData.noEdge=true;g.add(o);});});
+ /* bases dos guindastes: tambor, porta e interior ficam em m6l_guindastes.js */
  /* ---- vigias da casa dos oficiais: o modelo trazia só um disco de latão maciço; a mesma peça vira o aro e recebe o vidro escuro ---- */
  {let o=null;root.traverse(q=>{if(q.name==='M_super_82')o=q;});if(o){const P=o.geometry.attributes.position,m=new T.Matrix4().copy(root.matrixWorld).invert().multiply(o.matrixWorld),K=[],v=new T.Vector3();
   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m);if(Math.abs(v.z)<6.9||v.y<31||v.y>32||v.x<44||v.x>67)continue;let k=K.find(q=>q.z*v.z>0&&Math.abs(q.x0-v.x)<.6);if(!k)K.push(k={x0:v.x,z:v.z,a:9e9,b:-9e9,c:9e9,d:-9e9});k.a=Math.min(k.a,v.x);k.b=Math.max(k.b,v.x);k.c=Math.min(k.c,v.y);k.d=Math.max(k.d,v.y);if(Math.abs(v.z)>Math.abs(k.z))k.z=v.z;}

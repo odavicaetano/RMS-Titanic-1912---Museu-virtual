@@ -519,13 +519,7 @@ function musicPanel(kind,sel){
   }
  }
 }
-/* instrumentos: a mesma cápsula dos minigames no centro do alto, sem placar: tempo, total, tocar ou pausar e sair. Os botões repetem os do painel de baixo,
-   que guarda a escolha da música e os modos próprios de cada instrumento */
-function insHud(){let e=MUS.hud;const u=PNO.ui,on=trkLocked()&&!S.zen&&u&&u.classList.contains('music')&&u.dataset.view!=='arco';if(!e){if(!on)return;gmStyle();const st=document.createElement('style');st.textContent='#insP{position:fixed;inset:0;z-index:41;pointer-events:none;visibility:hidden;transition:visibility 0s .4s}#insP.in{visibility:visible;transition:none}#insP .gmN{opacity:0;transition:opacity .3s}#insP.in .gmN{opacity:1}#insP .gmC b{font-size:22px;line-height:1.3}body.insOn #pnoUI.music .pl-play,body.insOn #pnoUI.music .pl-x,body.insOn #pnoUI.music .pl-t0,body.insOn #pnoUI.music .pl-t1{display:none}body.insOn #pnoUI.music .music-line{grid-template-columns:minmax(0,1fr)}body.insOn #pnoUI.music .pl-prog{grid-template-columns:auto minmax(0,1fr)}';document.head.appendChild(st);
-  e=MUS.hud=document.createElement('div');e.id='insP';e.innerHTML=gmBar('',{pausa:1});document.body.appendChild(e);['pointerdown','pointerup'].forEach(k=>e.addEventListener(k,q=>q.stopPropagation()));e.addEventListener('click',q=>{const b=q.target.closest('button');if(!b)return;q.stopPropagation();const o=PNO.ui.querySelector(b.dataset.g==='x'?'.pl-x':'[data-pl="toggle"]');if(o)o.click();});}
- if(e.classList.contains('in')!==!!on){void e.offsetWidth;e.classList.toggle('in',!!on);document.body.classList.toggle('insOn',!!on);}if(!on)return;
- const v=u.dataset.view,a=u.querySelector('[data-pl="toggle"]'),mine=MUS.song===u.dataset.song&&(v==='piano'?MUS.inst==='piano':MUS.inst!=='piano')&&MUS.state!=='idle',d=mine&&MUS.dur||0,t=mine?trkNow():0,livre=a&&a.disabled;gmSet(e,{nome:v==='piano'?'Piano':v==='folk'?'Música da 3ª classe':'Violinos e violoncelo',me:livre?null:['Tempo',plTime(t)],op:livre?null:['Total',d?plTime(d):'-:--'],calmo:true,prog:d?t/d:0,toca:mine&&MUS.state!=='paused'});e.querySelector('[data-g="pp"]').hidden=!!livre;}
-function trkPlayerProg(){insHud();
+function trkPlayerProg(){
  const u=PNO.ui;
  if(!u||!trkLocked()||!u.classList.contains('music'))return;
  const b=u.querySelector('.pl-bar i');if(!b)return;

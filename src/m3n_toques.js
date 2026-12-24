@@ -34,7 +34,7 @@ function tqPane(h){const l=new T.Vector3(),m=new T.Matrix4();for(const o of SETS
 /* a primeira peça de verdade sob o cursor decide; uma área de toque invisível só vale se não houver peça com reação própria logo atrás dela */
 function tqOwn(o){while(o){if(o.userData.tap||LAMPS.indexOf(o)>=0)return true;o=o.parent;}return false;}
 function tqFirst(hs,i){const h=hs[i];if(h.object.material!==_tqM)return h;for(let j=i+1;j<hs.length&&hs[j].distance<h.distance+.6;j++){const o=hs[j].object;if(o.material===_tqM)continue;let v=true;for(let p=o;p;p=p.parent)if(!p.visible){v=false;break;}if(!v)continue;if(tqOwn(o))return hs[j];if(o.material.opacity>.5)break;}return h;}
-function tqShip(mx){for(let i=TQ.ship.length-1;i>=0;i--)if(!TQ.ship[i].o)TQ.ship.splice(i,1);let b=null;TQ.ship.forEach(q=>{if(!q.ok())return;ray.intersectObject(q.o,true).forEach(h=>{if(h.distance<Math.min(5,mx||5)&&(!b||h.distance<b.distance))b=h;});});return b?tqHit(b):false;}
+function tqShip(mx){for(let i=TQ.ship.length-1;i>=0;i--)if(!TQ.ship[i].o)TQ.ship.splice(i,1);let b=null;TQ.ship.forEach(q=>{if(!q.ok())return;/* peças grandes (guindastes) aceitam toque de mais longe */const lg=q.o.userData.mx||5;ray.intersectObject(q.o,true).forEach(h=>{if(h.distance<((mx||5)>=5?lg:mx)&&(!b||h.distance<b.distance))b=h;});});return b?tqHit(b):false;}
 const tqInGym=()=>S.walk==='ponte'&&F.p.x>17.9&&F.p.x<31&&F.p.z>2.7&&F.p.z<8.5&&F.p.y>28&&F.p.y<30,tqZone=k=>()=>S.walk==='caldeiras'&&CMD.zk===k;
 
 /* ---- ginásio: os aparelhos estão em m3s_maquinas.js ---- */
