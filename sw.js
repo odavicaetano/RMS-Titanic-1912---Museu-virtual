@@ -3,7 +3,7 @@
    imagens, bibliotecas) vêm do cache primeiro (carregamento imediato e uso offline). Para publicar uma nova versão, altere VERSION.
    Exceção: os arquivos de TROCA podem ser substituídos no repositório sem mudar VERSION; vêm da rede primeiro e a cópia guardada serve só sem conexão. */
 const TROCA=/\/assets\/(images\/art\/desenho-rose\.jpg|audio\/ship\/the-portrait\.mp3)$/;
-const VERSION='v158';
+const VERSION='v159';
 const CACHE='titanic3d-'+VERSION;
 const CORE=['./','index.html','manifest.json','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png',
  'assets/models/titanic_glb.js','assets/models/querubim_glb.js','assets/models/conves_nav.js','assets/models/iceberg.js','assets/models/heart-of-the-ocean.json','assets/models/heart-of-the-ocean.png',
