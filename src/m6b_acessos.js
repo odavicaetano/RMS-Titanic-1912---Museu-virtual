@@ -100,12 +100,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   /* a antepara tem soleira alta: a subida é só do ponto de vista de quem anda, sem peça no convés */
   PO.forEach(q=>{const r=[q[0]+.12,q[1]-.12,...o(4.1,5.75),({z})=>PF+.05-(PF+.05-A.py)*Math.max(0,Math.min(1,(Math.abs(z)-4.95)/.75))];r.up=1;Wp.surf.push(r);Wc.surf.push([q[0]+.12,q[1]-.12,...o(3.9,5.4),PF+.05]);});
   Wp.surf.push([-100.9,-98.7,...o(1.4,4.2),PF+.05]);});A.py=20.88;
- /* a mesma entrada pertence a dois passeios. Visto de dentro, o vão mostra o recanto real do convés, com as medidas do modelo: antepara, piso de tábuas, sombra do tombadilho e o mar ao fundo */
- {const cM=c=>{const m=new T.MeshBasicMaterial({color:c,side:DS,fog:false});m.userData.c=new T.Color(c);A.fm.push(m);return m;};A.fm=[];A.fora=[];const w1=cM(0xbcc7da),w2=cM(0xe2e2e0),b1=cM(0x8a6e55),b2=cM(0xa67d58),tc=cM(0x69737c),pi=cM(0xd9c9a8);pi.map=dkT;const ceu=cM(0xffffff);ceu.map=ctex(8,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6f9ed4');g.addColorStop(.47,'#c9dcea');g.addColorStop(.485,'#7f9fb4');g.addColorStop(1,'#4f7288');c.fillStyle=g;c.fillRect(0,0,w,h);});
-  [-1,1].forEach(s=>{const f=G();f.visible=false;root.add(f);A.fora.push({g:f,s});const y0=A.py+.02,ym=22.06,y1=23.5,z=v=>s*v;
-   box(f,-101.2,-98.45,ym,y1,z(9.78),z(9.8),w1);box(f,-101.2,-98.45,y0,ym,z(9.78),z(9.8),b1);box(f,-101.22,-101.2,ym,y1,z(4.82),z(9.8),w2);box(f,-101.22,-101.2,y0,ym,z(4.82),z(9.8),b2);box(f,-101.2,-98.45,y1,y1+.02,z(4.82),z(9.8),tc);
-   const fl=new T.PlaneGeometry(9,7.2),P=fl.attributes.position,U=fl.attributes.uv;for(let i=0;i<P.count;i++){const X=P.getX(i)-96.7,Zz=s*8.4-P.getY(i);U.setXY(i,Zz/8,-X/16);}const m=new T.Mesh(fl,pi);m.rotation.x=-PI/2;m.position.set(-96.7,y0,s*8.4);m.userData.noEdge=true;f.add(m);
-   box(f,-98.45,-92.2,y0,ym,z(11.98),z(12),b1);box(f,-98.5,-92.2,16,30,z(14),z(14.02),ceu);box(f,-92.2,-92.18,16,30,z(4.7),z(14),ceu);});}
+ /* popa e proa vistas de dentro: o convés é outro cenário, com outra luz. As portas abertas mostram o mesmo vão escuro das outras, largo o bastante para as folhas, que abrem para fora */
+ {const vi=G();vi.visible=false;root.add(vi);A.vi=vi;[-1,1].forEach(s=>{vaoEsc(vi,(PO[0][0]+PO[1][1])/2,PF-.03,s*4.79,[0,-s],PO[1][1]-PO[0][0]+.4,DH+.12,1.7,1);vaoEsc(vi,96.19,BF-.01,s*(BO[0][0]+BO[1][1])/2,[1,0],BO[1][1]-BO[0][0]+.4,DH+.12,1.7,1);});}
  /* salas da 3ª classe, vistas do vestíbulo da popa: o mesmo vão escuro. A sala iluminada só aparece depois do escurecer */
  Wc.doors.filter(d=>d.t==='geral3'||d.t==='fumar3').forEach(d=>vaoEsc(CMD.popa.g,d.p[0]-.1,d.p[1]-.05,d.p[2],d.n,1.02,2.13,1.5,1));
  /* ---- entradas do convés dos Botes: vestíbulos curtos e escuros, porque a sala é outro cenário ---- */
@@ -158,7 +154,7 @@ function accSwap(to,d){const A=CMD.acc;if(A.sw)return;A.sw=1;fadeDo(()=>{A.sw=0;
 const _aq3=new T.Quaternion(),_ap3=new T.Vector3();
 function accStep(dt){const A=CMD.acc;if(!A)return;A.cut.inv.value.copy(root.matrixWorld).invert();const ex=S.ex>.01;A.cut.on.value=ex?0:1;A.g.visible=!ex&&!S.bp;A.vo.visible=!S.walk;A.ve.visible=S.walk!=='caldeiras';
  const w=!S.visit&&!S.gavea&&!S.lad?S.walk:null,p=F.p,nb=w==='ponte'&&p.x>90&&p.x<103&&p.y>20&&p.y<23.4,np=w==='ponte'&&p.x<-92&&p.x>-103&&p.y>20&&p.y<23.4;
- if(nb||np)CMD.needMg=1;A.v.visible=w==='caldeiras'&&CMD.zk==='mess';if(A.fora){const c=w==='caldeiras'&&CMD.zk==='popa';A.fora.forEach(q=>{q.g.visible=c&&CMD.doors.some(d=>d.int&&d.c.x<0&&d.c.z*q.s>0&&Math.abs(d.a)>.01);});if(A.fnt!==S.night){A.fnt=S.night;A.fm.forEach(m=>{m.color.copy(m.userData.c);if(S.night)m.color.multiply(new T.Color(.07,.09,.15));});}}
+ if(nb||np)CMD.needMg=1;A.v.visible=w==='caldeiras'&&CMD.zk==='mess';A.vi.visible=w==='caldeiras'&&(CMD.zk==='popa'||CMD.zk==='mess')&&CMD.doors.some(d=>d.int&&Math.abs(d.a)>.004);
  /* popa e proa: com a folha aberta, quem anda para o vão passa pelo mesmo escurecer das outras portas e já chega ao lado certo, com a luz de lá. O interior nunca aparece com a luz do convés */
  if((w==='ponte'||w==='caldeiras')&&p.y>20.3&&p.y<23.4&&!A.sw){const g=w==='ponte'?1:-1;for(const d of CMD.doors){if(!d.int||!d.h||Math.abs(p.y-d.c.y)>1.4)continue;const X=p.x-d.c.x,Z=p.z-d.c.z,s=(X*d.n[0]+Z*d.n[1])*g,l=Math.abs(X*d.n[1]-Z*d.n[0]);if(l>.62||s>1.25||s<-1.2)continue;
   /* já do outro lado da soleira, por qualquer caminho: troca do mesmo jeito */
