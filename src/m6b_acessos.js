@@ -56,7 +56,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   [.3,1.64].forEach(y=>L.push([cg(.018,.13,0,y,f*.02),0x9a9a9a],[bg(.12,.04,.012,.06,y,f*.02),0xb4b4b4]));
   const bf=band(b);return join(L,(y,nz,z)=>z*f<-.0149?.9:bf(y));});
  /* quadro de aço com os dois vãos e o montante entre eles, embutido na antepara (sem saliência no piso) */
- const frame=(a,b,dp,bd)=>memo('f'+a+dp+bd,()=>{const S=rr(new T.Shape(),a[0]-.07,-.07,b[1]+.07,DH+.07,.02);[a,b].forEach(q=>S.holes.push(rr(new T.Path(),q[0],0,q[1],DH,.09)));const bf=band(bd);return join([[ext(S,dp,-dp+.015)]],(y,nz)=>nz<-.5?.9:bf(y));});
+ const frame=(a,b,dp,bd)=>memo('f'+a+dp+bd,()=>{const S=rr(new T.Shape(),a[0]-.07,-.07,b[1]+.07,DH+.07,.02);[a,b].forEach(q=>S.holes.push(rr(new T.Path(),q[0],0,q[1],DH,.09)));const bf=band(bd);/* a faixa escura é a pintura da antepara, por fora: as laterais do vão são claras como o interior */return join([[ext(S,dp,-dp+.015)]],(y,nz)=>nz<.5?.9:bf(y));});
  /* folha de madeira pintada: branca por fora, como todas as faces externas de porta do navio, e de madeira escura por dentro; vigia redonda no terço de cima.
     A face de fora fica no plano da antepara (z local 0) e os painéis são só linhas finas, sem relevo */
  const wood=(f,k)=>memo('w'+f+(k||''),()=>{const W=k?0x3a1a0b:0x1d0b05,D=0x120603,P=0xdedbd2,Q=0x9d9a92,O=()=>{const S=rr(new T.Shape(),0,0,EW,EH,.004),h=new T.Path();h.absarc(EW/2,cy,r,0,PI*2,true);S.holes.push(h);return S;},cy=EH-.4,r=.15,z=a=>-f*a;
@@ -98,8 +98,16 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   [[PO[1][1]+.05,-1],[PO[0][0]-.05,1]].forEach(q=>hang('s',q[0],y-.05,s*(PW+.035),[q[1],0],[0,s],1.6,LW,'Entrada da 3ª classe','Convés da popa',{band:22.057,x:{int:1}}));
   vaoEsc(vo,(PO[0][0]+PO[1][1])/2,y-.01,s*(PW-.04),[0,s],PO[1][1]-PO[0][0]+.06,DH+.05,1.7);
   /* a antepara tem soleira alta: a subida é só do ponto de vista de quem anda, sem peça no convés */
-  PO.forEach(q=>{const r=[q[0]+.12,q[1]-.12,...o(4.1,5.75),({z})=>PF+.05-(PF+.05-A.py)*Math.max(0,Math.min(1,(Math.abs(z)-4.95)/.75))];r.up=1;Wp.surf.push(r);Wc.surf.push([q[0]+.12,q[1]-.12,...o(3.9,4.6),PF+.05]);});
+  PO.forEach(q=>{const r=[q[0]+.12,q[1]-.12,...o(4.1,5.75),({z})=>PF+.05-(PF+.05-A.py)*Math.max(0,Math.min(1,(Math.abs(z)-4.95)/.75))];r.up=1;Wp.surf.push(r);Wc.surf.push([q[0]+.12,q[1]-.12,...o(3.9,5.4),PF+.05]);});
   Wp.surf.push([-100.9,-98.7,...o(1.4,4.2),PF+.05]);});A.py=20.88;
+ /* a mesma entrada pertence a dois passeios. Visto do convés, o interior ganha o forro (o convés de cima do modelo passa abaixo do forro verdadeiro e o escondia);
+    visto de dentro, o vão mostra o recanto real do convés, com as medidas do modelo: antepara, piso de tábuas, sombra do tombadilho e o mar ao fundo */
+ {const tt=G();tt.visible=false;root.add(tt);A.teto=tt;const wz=hb(-103,22.3)-.2;box(tt,-101.22,-98.5,23.41,23.43,-4.62,4.62,pnt);box(tt,-103.4,-101.22,23.41,23.43,-wz,wz,pnt);
+  const cM=c=>{const m=new T.MeshBasicMaterial({color:c,side:DS,fog:false});m.userData.c=new T.Color(c);A.fm.push(m);return m;};A.fm=[];A.fora=[];const w1=cM(0xbcc7da),w2=cM(0xe2e2e0),b1=cM(0x8a6e55),b2=cM(0xa67d58),tc=cM(0x69737c),pi=cM(0xd9c9a8);pi.map=dkT;const ceu=cM(0xffffff);ceu.map=ctex(8,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#6f9ed4');g.addColorStop(.47,'#c9dcea');g.addColorStop(.485,'#7f9fb4');g.addColorStop(1,'#4f7288');c.fillStyle=g;c.fillRect(0,0,w,h);});
+  [-1,1].forEach(s=>{const f=G();f.visible=false;root.add(f);A.fora.push({g:f,s});const y0=A.py+.02,ym=22.06,y1=23.5,z=v=>s*v;
+   box(f,-101.2,-98.45,ym,y1,z(9.78),z(9.8),w1);box(f,-101.2,-98.45,y0,ym,z(9.78),z(9.8),b1);box(f,-101.22,-101.2,ym,y1,z(4.82),z(9.8),w2);box(f,-101.22,-101.2,y0,ym,z(4.82),z(9.8),b2);box(f,-101.2,-98.45,y1,y1+.02,z(4.82),z(9.8),tc);
+   const fl=new T.PlaneGeometry(9,7.2),P=fl.attributes.position,U=fl.attributes.uv;for(let i=0;i<P.count;i++){const X=P.getX(i)-96.7,Zz=s*8.4-P.getY(i);U.setXY(i,Zz/8,-X/16);}const m=new T.Mesh(fl,pi);m.rotation.x=-PI/2;m.position.set(-96.7,y0,s*8.4);m.userData.noEdge=true;f.add(m);
+   box(f,-98.45,-92.2,y0,ym,z(11.98),z(12),b1);box(f,-98.5,-92.2,16,30,z(14),z(14.02),ceu);box(f,-92.2,-92.18,16,30,z(4.7),z(14),ceu);});}
  /* ---- entradas do convés dos Botes: vestíbulos curtos e escuros, porque a sala é outro cenário ---- */
  {const F1=memo('fw',()=>{const S=rr(new T.Shape(),-EW/2-.03,-.03,EW/2+.03,EH+.03,.004);S.holes.push(rr(new T.Path(),-EW/2-.006,-.006,EW/2+.006,EH+.006,.004));return join([[ext(S,.07,-.067)]],()=>.9);});
   EN.forEach(e=>{const s=e.n[0]+e.n[1],y=e.y+ES,al=e.n[0]?[0,1]:[1,0],at=(a,o)=>[e.x+al[0]*a+e.n[0]*o,e.z+al[1]*a+e.n[1]*o],dg=e.d[0]+e.d[1],h=at(-dg*EW/2,.002);
@@ -145,13 +153,13 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
 /* troca entre o passeio do convés e o dos ambientes internos, no mesmo ponto do navio: um piscar curto cobre a mudança de luz */
 function accSwap(to){const A=CMD.acc;if(A.sw)return;A.sw=1;fadeDo(()=>{A.sw=0;if((to==='ponte'?'caldeiras':'ponte')!==S.walk||S.visit)return;const p=F.p.clone(),y=F.yaw,pt=F.pitch;F.fovT=fpFov('deck');
  /* setMode encerra o passeio anterior; posição e olhar são repostos em seguida */
- S.swap=1;try{setMode(to==='ponte'?'navio':'maq',true);}finally{S.swap=0;}S.walk=to;S.fp=true;F.p.copy(p);F.yaw=y;F.pitch=pt;F.ys=undefined;if(to==='ponte'){const rq=walkRequest;navLoad(()=>{if(rq!==walkRequest||S.walk!=='ponte')return;navMarkers();kelvinInit();applyLook();});}else CMD.doors.forEach(d=>{if(d.int&&d.h){d.a=0;d.force=false;d.h.rotation.y=0;}});applyLook();});}
+ S.swap=1;try{setMode(to==='ponte'?'navio':'maq',true);}finally{S.swap=0;}S.walk=to;S.fp=true;F.p.copy(p);F.yaw=y;F.pitch=pt;F.ys=undefined;if(to==='ponte'){const rq=walkRequest;navLoad(()=>{if(rq!==walkRequest||S.walk!=='ponte')return;navMarkers();kelvinInit();applyLook();});}/* a porta por onde se passou continua aberta às costas e se fecha em seguida */CMD.doors.forEach(d=>{if(!d.int||!d.h)return;if(Math.hypot(p.x-d.c.x,p.z-d.c.z)<1.6&&Math.abs(d.a)>.5){d.force=true;d.fecha=performance.now()+1100;}else{d.a=0;d.force=false;d.h.rotation.y=0;}});applyLook();});}
 const _aq3=new T.Quaternion(),_ap3=new T.Vector3();
 const PDX=[-100.6,-99];function accStep(dt){const A=CMD.acc;if(!A)return;A.cut.inv.value.copy(root.matrixWorld).invert();const ex=S.ex>.01;A.cut.on.value=ex?0:1;A.g.visible=!ex&&!S.bp;A.vo.visible=!S.walk;
  const w=!S.visit&&!S.gavea&&!S.lad?S.walk:null,p=F.p,nb=w==='ponte'&&p.x>90&&p.x<103&&p.y>20&&p.y<23.4,np=w==='ponte'&&p.x<-92&&p.x>-103&&p.y>20&&p.y<23.4;
- if(nb||np){CMD.needMg=1;if(nb&&CMD.mess)CMD.mess.g.visible=true;if(np&&CMD.popa)CMD.popa.g.visible=true;}A.v.visible=nb||(w==='caldeiras'&&(CMD.zk==='mess'));
- if(w==='ponte'){if(p.y>20.5&&p.y<23){if(p.x>99.9&&p.x<103&&Math.abs(p.z)>3.5)accSwap('caldeiras');else if(p.x<-98.6&&p.x>-103&&Math.abs(p.z)<3.5)accSwap('caldeiras');}}
- else if(w==='caldeiras'&&p.y>20.5){if(p.x>95&&p.x<99.3)accSwap('ponte');else if(p.x>PDX[0]&&p.x<PDX[1]&&Math.abs(p.z)>3.95)accSwap('ponte');}
+ if(nb||np){CMD.needMg=1;if(nb&&CMD.mess)CMD.mess.g.visible=true;if(np&&CMD.popa)CMD.popa.g.visible=true;}A.v.visible=nb||(w==='caldeiras'&&(CMD.zk==='mess'));if(A.teto)A.teto.visible=np;if(A.fora){const c=w==='caldeiras'&&CMD.zk==='popa';A.fora.forEach(q=>{q.g.visible=c&&CMD.doors.some(d=>d.int&&d.c.x<0&&d.c.z*q.s>0&&Math.abs(d.a)>.01);});if(A.fnt!==S.night){A.fnt=S.night;A.fm.forEach(m=>{m.color.copy(m.userData.c);if(S.night)m.color.multiply(new T.Color(.07,.09,.15));});}}
+ if(w==='ponte'){if(p.y>20.5&&p.y<23){if(p.x>99.9&&p.x<103&&Math.abs(p.z)>3.5)accSwap('caldeiras');else if(p.x<-98.6&&p.x>-103&&Math.abs(p.z)<4.6)accSwap('caldeiras');}}
+ else if(w==='caldeiras'&&p.y>20.5){if(p.x>95&&p.x<99.3)accSwap('ponte');else if(p.x>PDX[0]&&p.x<PDX[1]&&Math.abs(p.z)>5)accSwap('ponte');}
  /* mecanismo: a amarra sobe do paiol e desce pelo escovém na velocidade da âncora; ao recolher, as máquinas e os eixos giram */
  const on=w==='caldeiras'&&CMD.zk==='wind';if(ANC.pan&&((ANC.pan===1&&!on)||(ANC.pan===2&&(w||S.mode!=='navio'||S.tab==='sink'))))ancPanel(false);
  if(on&&A.runs){const o=ANC.out||0;A.runs.forEach(r=>{let n=0;const P=.29,s0=r.sg<0?r.off:0;

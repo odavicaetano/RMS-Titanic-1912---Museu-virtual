@@ -147,7 +147,7 @@ enrich('cabines',g=>{ac3(g,Object.assign({w:2.8,h:2.3,d:2.2,oz:12.5,step:.115,be
  const lt=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n||20);
  fnPut(c,fnGet('c3x',()=>[[fnB(.36,.5,.1),0xe9e5da,-.4,1.08,13.545],[fnB(.38,.03,.12),0xcfcabc,-.4,1.345,13.54],[lt([[0,.0],[.05,.0],[.13,.07],[.155,.1],[.165,.1],[.165,.085],[.06,-.02],[0,-.02]],22),0xf4f2ea,-.4,.72,13.4],[fnB(.05,.05,.26),0xd8d4c8,-.4,.66,13.47],...npAt([],leiBib(.095,.034),-.4,.902,13.495,PI),[fnC(.016,.016,.5,8),0xe9e5da,-.4,.42,13.5],[lt([[0,0],[.1,0],[.12,.22],[.125,.22],[.115,.21],[.09,.01],[0,.01]],18),0xb9bdb8,-.4,.0,13.42],
   [fnB(.32,.42,.02),0x7a5230,-.4,1.64,13.585],[fnB(.26,.36,.006),0xc7d6da,-.4,1.64,13.572],
-  /* régua de ganchos na parede de leste */...npRack([],1.394,1.74,12.86,-PI/2,1.0,[{hat:'boina',c:0x4c4a40,tilt:.1},{coat:{t:'paleto',c:0x4a4034,s:2}},{hat:'palheta',c:0xd9c48e,tilt:-.12}],{wd:0xb48a58,mt:0x8a8c8c})]),0,0,0);
+  /* régua de ganchos na parede de leste */...npRack([],1.394,1.74,12.86,-PI/2,1.0,[null,null,null],{wd:0xb48a58,mt:0x8a8c8c})]),0,0,0);npRack([],1.394,1.74,12.86,-PI/2,1.0,[{hat:'boina',c:0x4c4a40,tilt:.1},{coat:{t:'paleto',c:0x4a4034,s:2}},{hat:'palheta',c:0xd9c48e,tilt:-.12}],{g});
  /* a torneira do lavatório: a água vem do reservatório que o camareiro enchia à mão */const lvT=tqSpot(g,-.4,.86,13.42,.4,.34,.3,()=>npTap(lvT.parent,[[-.4,.868,.708,13.4,.0062]],'lavc3',{turn:leiTurn(lvT.parent,-.4,.949,13.4475)}));leiCross(g,-.4,.949,13.4475);
  /* malas de viagem no piso, sob os leitos */
  fnPut(c,fnGet('mala',()=>npAt([],npBag(.56,.18,.34,0x6b4526),0,.01,0)),.35,11.85,.06);fnPut(c,FNG.mala,-1.0,12.75,PI/2+.08);

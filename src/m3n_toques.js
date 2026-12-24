@@ -75,6 +75,7 @@ function tqGrab(h){const o=h.object;let geo=o.geometry,m=new T.Matrix4(),key=o.u
 function tqHold(R,parts){if(TQ.busy.has(R.key))return null;TQ.busy.add(R.key);R.hide();const n=G();n.matrixAutoUpdate=false;n.matrix.copy(R.m);R.o.parent.add(n);const L=parts||[new T.Mesh(R.geo,R.o.material)];L.forEach(p=>n.add(p));n.updateMatrixWorld(true);const ms=S.visit&&SETS[S.visit].meshes,add=[];n.traverse(o=>{if(o.isMesh){add.push(o);if(ms)ms.push(o);}});
  return {n,b:L[0],free(){n.parent.remove(n);if(ms)add.forEach(o=>{const i=ms.indexOf(o);if(i>=0)ms.splice(i,1);});R.show();TQ.busy.delete(R.key);}};}
 function tqFurn(h){const nm0=h.object.geometry.name;if(!nm0&&!h.object.userData.src)return false;const R=tqGrab(h);if(!R||!R.geo.name)return false;const nm=R.geo.name,go=(dur,snd,f)=>{const q=tqHold(R);if(q){tqRun(R.key,dur,t=>f(q.b,t),q.free);tqSnd(snd);}return true;};
+ /* porta de camarote sem cômodo atrás: trancada, só responde com a sacudida da fechadura */if(h.object.userData.serie)return go(.55,[['n',.04,1500,.13],['t',210,.06,'triangle',.05],['n',.04,1300,.11,.13],['n',.05,900,.08,.24]],(b,t)=>{b.position.z=.0035*Math.abs(Math.sin(t*24))*(1-t/.55);});
  if(/^(chair|ad)/.test(nm))return go(3.4,TQS.creak.concat([['n',.3,480,.07,2.75]]),(b,t)=>{b.position.z=-.2*tqUpDn(t,.5,2.1,.8);});
  if(/^sw/.test(nm))return go(2.6,[['n',.9,1100,.05],['n',.5,800,.03,.8]],(b,t)=>{b.rotation.y=PI*2*(1-Math.pow(1-t/2.6,3));});
  if(/^(arm|sofa)/.test(nm))return go(1.3,TQS.cloth.concat([['n',.2,240,.09]]),(b,t)=>{b.scale.y=1-.07*Math.exp(-t*4.2)*Math.cos(t*11)*(t<1.29?1:0);});

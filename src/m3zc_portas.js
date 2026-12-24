@@ -45,9 +45,9 @@ function dkLeaf(sid,t,W){const o=G(),q=dkFicha(sid,t),k=q.k;if(k==='cafe'){const
    x, y, z: meio da soleira, no plano em que a folha fecha; nx, nz: para onde olha quem está desse lado */
 function dkNavio(par,x,y,z,nx,nz,sid,t){const q=dkFicha(sid,t),u=(q.ca?-1:1)*q.esp,g=G(),hp=G();g.position.set(x,y,z);g.rotation.y=Math.atan2(nx,nz);par.add(g);hp.position.set(-.45*u,0,0);g.add(hp);const l=dkLeaf(sid,t);l.position.set(.45*u,.005,0);l.scale.x=u;hp.add(l);if(q.k!=='ent3')[1,-1].forEach(s=>knob(hp,.45*u,1.045,0,0,s,.37*u*s,.0225));g.userData.folha=1;(CMD.dkN=CMD.dkN||[]).push(g);return {leaf:hp,a:0,sg:q.esp,dk:[q.k,1,q.c,q.f,q.m,q.ca?1:0]};}
 /* portas fechadas em série, sem visita atrás (corredores): a mesma folha das que abrem, instanciada. [x, y, z, rotação] */
-function dkSerie(g,k,c,list){const im=new T.InstancedMesh(dkGeo(k,c,c),fnMat(),list.length),x4=new T.Matrix4();list.forEach((q,i)=>im.setMatrixAt(i,x4.makeRotationY(q[3]).setPosition(q[0]+Math.sin(q[3])*.004,q[1]+.005,q[2]+Math.cos(q[3])*.004)));g.add(im);return im;}
+function dkSerie(g,k,c,list){const im=new T.InstancedMesh(dkGeo(k,c,c),fnMat(),list.length),x4=new T.Matrix4();list.forEach((q,i)=>im.setMatrixAt(i,x4.makeRotationY(q[3]).setPosition(q[0]+Math.sin(q[3])*.004,q[1]+.005,q[2]+Math.cos(q[3])*.004)));im.userData.serie=1;g.add(im);return im;}
 /* ================= ABERTURA DAS PORTAS =================
-   Toda porta do navio (salas, cabines, casas do convés, alojamento, túnel) só abre com toque ou clique: chegar perto nunca abre. As funções abaixo são o único lugar que
+   Toda porta do navio (salas, cabines, casas do convés, alojamento, túnel) abre com toque ou clique, ou quando alguém insiste em andar contra ela por meio segundo (m3zm_passagem.js); chegar perto nunca abre. As funções abaixo são o único lugar que
    decide isso. Os pequenos portões das grades externas do convés dos Botes NÃO passam por aqui: abrem por proximidade, no módulo deles (m6g_portoes.js). */
 /* pedido do visitante; r: distância até a porta na hora do toque */
 function dkToca(d,r){d.want=1;d.fecha=0;d.wr=Math.max(5,(r||0)+1.5);}

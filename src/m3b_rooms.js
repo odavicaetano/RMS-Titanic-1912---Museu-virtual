@@ -156,7 +156,7 @@ let _knobM=null;function knob(g,x,y,z,nx,nz,u,off){if(!_knobM)_knobM=new T.MeshS
  const r=new T.Mesh(new T.CylinderGeometry(.04,.045,.012,20),_knobM);r.rotation.x=PI/2;r.position.z=.006;a.add(r);const st=new T.Mesh(new T.CylinderGeometry(.012,.012,.05,10),_knobM);st.rotation.x=PI/2;st.position.z=.035;a.add(st);
  const b=new T.Mesh(new T.SphereGeometry(.032,14,10),_knobM);b.position.z=.068;a.add(b);return a;}
 /* porta de passagem com folha de verdade: vão aberto na parede, batente com espessura, guarnição, três dobradiças,
-   maçaneta dos dois lados e plaquinha de latão; a folha só abre com toque ou clique (regra em m3zc_portas.js) e a travessia só acontece com ela aberta.
+   maçaneta dos dois lados e plaquinha de latão; a folha abre com toque, clique ou meio segundo de insistência (regra em m3zc_portas.js e m3zm_passagem.js) e a travessia só acontece com ela aberta.
    Atrás do vão, um trecho curto e escuro de corredor, para a porta não abrir para o vazio. Estilo por área: 1ª/2ª classe folha almofadada
    creme e guarnição de mogno; 3ª classe pinho pintado de branco; tripulação chapa de aço pintada. */
 const doorPineT=ctex(64,128,(c,w,h)=>{c.fillStyle='#efede6';c.fillRect(0,0,w,h);c.strokeStyle='#c9c5b8';c.lineWidth=2;[[11,9,42,47],[11,72,42,46]].forEach(q=>{c.fillStyle='#e4e1d6';c.fillRect(...q);c.strokeRect(...q);});});
