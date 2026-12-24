@@ -1,11 +1,12 @@
 /* ================= PASSAGEM PELAS PORTAS =================
    Tudo o que acontece entre o visitante e uma porta, num lugar só, para as salas, o convés e os ambientes internos do navio:
    - pzEmpurra: quem insiste em andar contra a porta fechada por meio segundo a abre, sem precisar do toque; chegar perto não basta;
-   - pzBarra e pzFolha: a folha é sólida. Parada, segura o passo antes de a câmera encostar; em movimento, afasta o visitante só até onde houver piso, e espera se não houver;
+   - pzBarra: a folha parada é sólida e segura o passo antes de a câmera encostar;
+   - pzVeus: a folha que se abre por cima do visitante não o empurra; fica translúcida enquanto passa por ele;
    - pzPouso: quem atravessa chega num ponto livre, olhando para onde há espaço;
    - pzAguas: ao sair de um ambiente, torneiras fecham e a banheira volta a ficar vazia.
    A regra do toque (dkToca, dkAlvo) continua em m3zc_portas.js e é a mesma que o empurrão usa. */
-const PZ={d:null,t:0,l:0,now:0,lado:-999,L:[],seca:[]},PZ_T=.5,PZ_R=.3,PZ_V=new T.Vector3();
+const PZ={d:null,t:0,l:0,now:0,L:[],seca:[]},PZ_T=.5,PZ_R=.3,PZ_V=new T.Vector3();
 /* ponta da folha nas medidas da dobradiça, lida da própria geometria: serve para qualquer modelo de porta */
 function pzPonta(h){if(h.userData.pzx===undefined){h.updateWorldMatrix(true,true);const m=new T.Matrix4().copy(h.matrixWorld).invert(),b=new T.Box3(),c=new T.Box3();h.traverse(o=>{if(!o.isMesh||!o.geometry||o===h.userData.par)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(c.copy(o.geometry.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(m,o.matrixWorld)));});h.userData.pzx=Math.abs(b.max.x)>Math.abs(b.min.x)?b.max.x:b.min.x;}return h.userData.pzx;}
 /* folha vista de cima: [x, z da dobradiça, x, z da ponta], nas mesmas medidas de F.p */
@@ -27,22 +28,23 @@ function pzEmpurra(dx,dz,f){const now=performance.now(),dt=Math.min(.12,(now-PZ.
  if(!b){PZ.d=null;PZ.t=0;return;}if(b.d!==PZ.d||Math.abs(bl-PZ.l)>.35){PZ.d=b.d;PZ.t=0;PZ.l=bl;return;}
  PZ.t+=dt;if(PZ.t>=PZ_T){PZ.d=null;PZ.t=0;b.abre(b.r);ac();if(!b.d.rev)tone(180,.12,'triangle',.04);}}
 /* quem segue em direção a uma porta: espera enquanto a folha abre (devolve true) e, com ela aberta, se alinha aos poucos com o meio do vão */
-function pzGuia(dx,dz,f){const L=Math.hypot(dx,dz);if(f<=0||!L)return false;for(const q of PZ.L){if(!q.on||q.d.rev)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);if(Math.abs(s)>1.35||Math.abs(l)>.8||v<.6)continue;
-  if(q.a<.72&&(!q.d.pz||PZ.now-PZ.lado<400))return true;const k=Math.sign(l)*Math.min(Math.abs(l),L*.5),x=F.p.x-q.n[1]*k,z=F.p.z+q.n[0]*k;if(Math.abs(l)>.04&&!pzBarra(F.p.x,F.p.z,x,z)){const y=pzPiso(x,z);if(y!==null){F.p.x=x;F.p.z=z;F.p.y=y;}}return false;}return false;}
+function pzGuia(dx,dz,f){if(S.walk&&!S.visit&&CMD.acc&&CMD.acc.sw)return true;const L=Math.hypot(dx,dz);if(f<=0||!L)return false;for(const q of PZ.L){if(!q.on||q.d.rev)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);if(Math.abs(s)>1.35||Math.abs(l)>.8||v<.6)continue;
+  if(q.a<.72)return true;const k=Math.sign(l)*Math.min(Math.abs(l),L*.5),x=F.p.x-q.n[1]*k,z=F.p.z+q.n[0]*k;if(Math.abs(l)>.04&&!pzBarra(F.p.x,F.p.z,x,z)){const y=pzPiso(x,z);if(y!==null){F.p.x=x;F.p.z=z;F.p.y=y;}}return false;}return false;}
 function pzParou(){PZ.d=null;PZ.t=0;PZ.now=performance.now();}
 /* a folha segura o passo que chegaria perto demais dela; afastar-se é sempre permitido */
-function pzBarra(x0,z0,x1,z1){for(const q of PZ.L){if(!q.s)continue;const R=q.a>.8?.15:PZ_R;for(const s of q.s){const d=pzDist(s,x1,z1);if(d<R&&d<pzDist(s,x0,z0)-1e-5)return true;}}return false;}
+function pzBarra(x0,z0,x1,z1){for(const q of PZ.L){if(!q.s||q.h.userData.pzo<.95)continue;const R=q.a>.8?.15:PZ_R;for(const s of q.s){const d=pzDist(s,x1,z1);if(d<R&&d<pzDist(s,x0,z0)-1e-5)return true;}}return false;}
 /* piso em (x, z) para quem está em F.p, em qualquer dos passeios */
 function pzPiso(x,z){const s=S.visit?SETS[S.visit]:WALK[S.walk];if(!s)return null;if(S.walk==='ponte'&&!S.visit&&NAV.d){for(const q of s.surf)if(q.up&&x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]){const h=q[4]({x,z});if(Math.abs(h-F.p.y)<=.45)return h;}const a=navMove(F.p.x,F.p.z,F.p.y,x,z);if(a!==null)return a;}return surfY(s.surf,S.visit?s.O:Z0,x,z,F.p.y);}
-/* folha em movimento junto ao visitante: ele recua o necessário. Sem piso para recuar, devolve false e a folha espera */
-/* n: normal da porta; (px, pz): meio do vão. O recuo preferido é reto, para longe da porta: de lado, o visitante acabaria atrás da folha */
-function pzFolha(h,n,px,pz){if(!S.fp||S.lad||F.sit)return true;for(const o of [h].concat(h.userData.par||[])){const s=pzSeg(o);let d=pzDist(s,F.p.x,F.p.z);if(d>=.27||d>1.5)continue;
-  const dx=s[2]-s[0],dz=s[3]-s[1],l=Math.hypot(dx,dz)||1,sg=(F.p.x-s[0])*dz-(F.p.z-s[1])*dx>=0?1:-1,nx=dz/l*sg,nz=-dx/l*sg,e=.275-d;let ok=false;
-  {const t=(F.p.x-px)*n[0]+(F.p.z-pz)*n[1]>=0?1:-1;for(let k=.02;k<.5;k+=.03){const x=F.p.x+n[0]*t*k,z=F.p.z+n[1]*t*k;const y=pzPiso(x,z);if(y===null)break;if(pzDist(s,x,z)<.27)continue;F.p.x=x;F.p.z=z;F.p.y=y;ok=true;break;}}if(ok)continue;
-  /* sem espaço atrás (um corrimão, um móvel): um passo de lado, para longe da dobradiça e fora do giro; a folha espera */
-  {let tx=px-s[0],tz=pz-s[1];const q=tx*n[0]+tz*n[1];tx-=n[0]*q;tz-=n[1]*q;const m=Math.hypot(tx,tz)||1,x=F.p.x+tx/m*.035,z=F.p.z+tz/m*.035,y=Math.hypot(F.p.x-s[0],F.p.z-s[1])<l+.29?pzPiso(x,z):null;if(y!==null&&Math.abs((x-px)*tx/m+(z-pz)*tz/m)<.8){F.p.x=x;F.p.z=z;F.p.y=y;PZ.lado=performance.now();return false;}}
-  for(const [a,b] of [[nx,nz],[nx*.7+dx/l*.7,nz*.7+dz/l*.7],[dx/l,dz/l]]){for(const k of [1,1.6]){const x=F.p.x+a*e*k,z=F.p.z+b*e*k,y=pzPiso(x,z);if(y===null||pzDist(s,x,z)<=d)continue;F.p.x=x;F.p.z=z;F.p.y=y;ok=true;break;}if(ok)break;}
-  if(!ok&&pzDist(s,F.p.x,F.p.z)<.2)return false;}return true;}
+/* folha em movimento junto ao visitante: ninguém sai do lugar. Ela fica translúcida enquanto passa rente à câmera e volta ao normal em seguida.
+   O material é uma cópia só desta folha, usada apenas nesse instante: as outras portas do mesmo modelo não mudam */
+const PZ_VE=new Map();
+function pzVeu(h,o){let L=PZ_VE.get(h);if(o>.985){if(L){L.forEach(q=>q[0].material=q[1]);PZ_VE.delete(h);}h.userData.pzo=1;return;}h.userData.pzo=o;
+ if(!L){L=[];[h].concat(h.userData.par||[]).forEach(g=>g.traverse(m=>{if(!m.isMesh||L.some(q=>q[0]===m))return;const v=m.userData.pzv||(m.userData.pzv=[].concat(m.material).map(a=>{const c=a.clone();c.onBeforeCompile=a.onBeforeCompile;c.customProgramCacheKey=a.customProgramCacheKey;c.transparent=true;c.userData={o:a.opacity};return c;}));L.push([m,m.material,v]);m.material=Array.isArray(m.material)?v:v[0];}));PZ_VE.set(h,L);}
+ L.forEach(q=>q[2].forEach(c=>c.opacity=c.userData.o*o));}
+function pzVeus(dt){if(!S.fp||S.lad){if(PZ_VE.size)[...PZ_VE.keys()].forEach(h=>pzVeu(h,1));return;}const L=pzPerto();
+ [...PZ_VE.keys()].forEach(h=>{if(!L.some(q=>q.h===h))pzVeu(h,1);});
+ L.forEach(q=>{if(q.d.rev)return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,mv?(d-.22)/.4:(d-.1)/.12));o=.07+.93*k*k*(3-2*k);}
+  if(o<1||o0<1)pzVeu(q.h,o0+(o-o0)*Math.min(1,dt*(o<o0?16:7)));});}
 /* chegada: ponto livre diante da porta e olhar para onde há espaço. Calculado uma vez por porta */
 function pzPouso(s,d){if(!s||!d)return;if(!d.po){const O=s.O||Z0,y=O.y+d.p[1],pi=(x,z)=>surfY(s.surf,O,x,z,y)!==null,livre=(x,z)=>pi(x,z)&&[[.14,0],[-.14,0],[0,.14],[0,-.14]].filter(q=>pi(x+q[0],z+q[1])).length>2;let x=F.p.x,z=F.p.z;
   if(!livre(x,z)){let ac_=null;for(const f of [livre,pi]){for(const a of [1.3,1.1,.95,1.5,.8,1.7,.65,.5]){for(const l of [0,.25,-.25,.5,-.5,.8,-.8,1.1,-1.1]){const X=O.x+d.p[0]+d.n[0]*a+d.n[1]*l,Z=O.z+d.p[2]+d.n[1]*a-d.n[0]*l;if(f(X,Z)){ac_=[X,Z];break;}}if(ac_)break;}if(ac_)break;}if(ac_){x=ac_[0];z=ac_[1];}}

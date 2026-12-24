@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 const ler=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8').replace(/\r\n/g,'\n'),erros=[],ok=(c,m)=>{if(!c)erros.push(m);};
-const portas=ler('m3zc_portas.js'),app=ler('m5_app.js'),cmd=ler('m6_cmd.js'),grades=ler('m6g_portoes.js');
+const pas_=ler('m3zm_passagem.js'),portas=ler('m3zc_portas.js'),app=ler('m5_app.js'),cmd=ler('m6_cmd.js'),grades=ler('m6g_portoes.js');
 const pega=(s,n)=>{const i=s.indexOf('function '+n+'(');if(i<0)throw new Error('função ausente: '+n);const f=s.indexOf('\nfunction ',i+1);return s.slice(i,f<0?undefined:f);};
 const V=(x,y,z)=>({x,y,z}),c=vm.createContext({Math,CMD:{doors:[]}});
 vm.runInContext([pega(portas,'dkToca'),pega(portas,'dkAlvo'),pega(portas,'dkBarra'),portas.match(/^const dkLivre=.*$/m)[0].replace('const','var')].join('\n'),c);
@@ -25,6 +25,6 @@ ok(/near=on&&/.test(pega(grades,'ptStep')),'os portões externos perderam a aber
  const anda=(x,z,dx,dz,s,f=1)=>{k.abriu=0;k.F.p.x=x;k.F.p.z=z;for(let t=0;t<s;t+=.016){k.agora+=16;vm.runInContext(`pzEmpurra(${dx},${dz},${f})`,k);}return k.abriu;},solta=()=>{k.agora+=16;vm.runInContext('pzParou()',k);};
  ok(/PZ_T=\.5\b/.test(pas),'o tempo de insistência deixou de ser 0,5 s');ok(anda(.4,0,-.04,0,.45)===0,'abriu antes de 0,5 s');solta();ok(anda(.4,0,-.04,0,.45)===0,'a contagem não recomeçou depois de parar');solta();ok(anda(.4,0,-.04,0,.7)>=1,'não abriu depois de 0,5 s');solta();
  ok(anda(.4,0,0,.04,2)===0,'abriu para quem passa ao longo da parede');solta();ok(anda(.4,0,.04,0,2)===0,'abriu para quem se afasta');solta();ok(anda(.4,0,-.04,0,2,-1)===0,'abriu para quem anda de costas');solta();ok(anda(1.5,0,-.04,0,2)===0,'abriu de longe');solta();ok(anda(-.4,0,.04,0,.7)>=1,'não abriu pelo outro lado');}
-ok(/pzEmpurra\(dx,dz,f\)/.test(pega(app,'fpMove'))&&/pzParou\(\)/.test(pega(app,'fpMove')),'fpMove() não conta a insistência');ok(/pzCega\(x,z,y\)/.test(pega(app,'fpMove')),'fpMove() não protege a câmera');ok(/pzPouso\(s,d\)/.test(pega(app,'startFP')),'a chegada não é conferida');ok(/pzFolha\(/.test(pega(app,'portals'))&&/pzFolha\(/.test(cmd),'folha em movimento sem colisão');ok(/pzAguas\(\)/.test(pega(app,'leave')),'a água não para ao sair');
+ok(/pzEmpurra\(dx,dz,f\)/.test(pega(app,'fpMove'))&&/pzParou\(\)/.test(pega(app,'fpMove')),'fpMove() não conta a insistência');ok(/pzCega\(x,z,y\)/.test(pega(app,'fpMove')),'fpMove() não protege a câmera');ok(/pzPouso\(s,d\)/.test(pega(app,'startFP')),'a chegada não é conferida');ok(/pzVeus\(dt\)/.test(app),'folha em movimento sem o véu');ok(!/pzFolha/.test(pas_+app+cmd),'a porta voltou a empurrar o visitante');ok(!/F\.p\.(x|z)=/.test(pega(pas_,'pzVeu')+pega(pas_,'pzVeus')),'a folha em movimento não pode mexer na posição');ok(/pzAguas\(\)/.test(pega(app,'leave')),'a água não para ao sair');
 if(erros.length){console.error('FALHOU\n- '+[...new Set(erros)].join('\n- '));process.exit(1);}
 console.log('OK · por toque ou insistência de meio segundo, nunca por proximidade; fecha ao se afastar, barra fechada, portões externos à parte');
