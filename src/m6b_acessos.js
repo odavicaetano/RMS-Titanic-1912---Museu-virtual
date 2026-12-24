@@ -78,7 +78,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  const mPis=new T.MeshStandardMaterial({map:dkT,vertexColors:true,roughness:.6,metalness:0,side:DS,clippingPlanes:CLIP});
  const piso=(p,x,y,z,n,w,dp,k)=>{if(!dkT)return;const N=8,P=[],U=[],C=[],I=[],R=[];for(let i=0;i<=N;i++)[-1,1].forEach(s=>{const d=dp*i/N,X=x-n[0]*d+n[1]*s*w/2,Z=z-n[1]*d+n[0]*s*w/2,v=k?Math.pow(Math.max(0,1-i/N/.8),2)*.75+(i===0?.25:0):1;P.push(X,y,Z);U.push(Z/8,-X/16);C.push(v,v,v);R.push(0,1,0);});for(let i=0;i<N;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2);}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(R,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);const m=new T.Mesh(g,mPis);m.userData.noEdge=true;m.receiveShadow=true;p.add(m);return m;};
- const vaoEsc=(p,x,y,z,n,w,h,dp)=>{piso(p,x+n[0]*.03,y+.014,z+n[1]*.03,n,w,dp,1);const g=new T.BoxGeometry(w,h,dp,1,1,6),P=g.attributes.position,C=[];g.translate(0,h/2,-dp/2);for(let i=0;i<P.count;i++){const k=Math.max(0,1+P.getZ(i)/(dp*.8)),v=k*k;C.push(.2*v,.185*v,.165*v);}g.setAttribute('color',new T.Float32BufferAttribute(C,3));
+ const vaoEsc=(p,x,y,z,n,w,h,dp,liso)=>{/* liso: dentro do navio, sem as tábuas do convés */if(!liso)piso(p,x+n[0]*.03,y+.014,z+n[1]*.03,n,w,dp,1);const g=new T.BoxGeometry(w,h,dp,1,1,6),P=g.attributes.position,C=[];g.translate(0,h/2,-dp/2);for(let i=0;i<P.count;i++){const k=Math.max(0,1+P.getZ(i)/(dp*.8)),v=k*k;C.push(.2*v,.185*v,.165*v);}g.setAttribute('color',new T.Float32BufferAttribute(C,3));
   const m=new T.Mesh(g,vMat);m.position.set(x,y,z);m.rotation.y=Math.atan2(n[0],n[1]);m.userData.noEdge=true;p.add(m);return m;};
  /* ---- proa: um par de portas de cada bordo na antepara do castelo, por fora da escada (foto do Olympic, 1911); vestíbulo até os refeitórios ---- */
  const vg=G();vg.visible=false;root.add(vg);A.v=vg;
@@ -107,7 +107,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
    const fl=new T.PlaneGeometry(9,7.2),P=fl.attributes.position,U=fl.attributes.uv;for(let i=0;i<P.count;i++){const X=P.getX(i)-96.7,Zz=s*8.4-P.getY(i);U.setXY(i,Zz/8,-X/16);}const m=new T.Mesh(fl,pi);m.rotation.x=-PI/2;m.position.set(-96.7,y0,s*8.4);m.userData.noEdge=true;f.add(m);
    box(f,-98.45,-92.2,y0,ym,z(11.98),z(12),b1);box(f,-98.5,-92.2,16,30,z(14),z(14.02),ceu);box(f,-92.2,-92.18,16,30,z(4.7),z(14),ceu);});}
  /* salas da 3ª classe, vistas do vestíbulo da popa: o mesmo vão escuro. A sala iluminada só aparece depois do escurecer */
- Wc.doors.filter(d=>d.t==='geral3'||d.t==='fumar3').forEach(d=>vaoEsc(CMD.popa.g,d.p[0]-.1,d.p[1]-.05,d.p[2],d.n,1.02,2.13,1.5));
+ Wc.doors.filter(d=>d.t==='geral3'||d.t==='fumar3').forEach(d=>vaoEsc(CMD.popa.g,d.p[0]-.1,d.p[1]-.05,d.p[2],d.n,1.02,2.13,1.5,1));
  /* ---- entradas do convés dos Botes: vestíbulos curtos e escuros, porque a sala é outro cenário ---- */
  {const F1=memo('fw',()=>{const S=rr(new T.Shape(),-EW/2-.03,-.03,EW/2+.03,EH+.03,.004);S.holes.push(rr(new T.Path(),-EW/2-.006,-.006,EW/2+.006,EH+.006,.004));return join([[ext(S,.07,-.067)]],()=>.9);});
   EN.forEach(e=>{const s=e.n[0]+e.n[1],y=e.y+ES,al=e.n[0]?[0,1]:[1,0],at=(a,o)=>[e.x+al[0]*a+e.n[0]*o,e.z+al[1]*a+e.n[1]*o],dg=e.d[0]+e.d[1],h=at(-dg*EW/2,.002);

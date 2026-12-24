@@ -43,8 +43,10 @@ function pzVeu(h,o){let L=PZ_VE.get(h);if(o>.985){if(L){L.forEach(q=>q[0].materi
  L.forEach(q=>q[2].forEach(c=>c.opacity=c.userData.o*o));}
 function pzVeus(dt){if(!S.fp||S.lad){if(PZ_VE.size)[...PZ_VE.keys()].forEach(h=>pzVeu(h,1));return;}const L=pzPerto();
  [...PZ_VE.keys()].forEach(h=>{if(!L.some(q=>q.h===h))pzVeu(h,1);});
- L.forEach(q=>{if(q.d.rev)return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,mv?(d-.22)/.4:(d-.1)/.12));o=.07+.93*k*k*(3-2*k);}
+ L.forEach(q=>{if(q.d.rev)return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,mv?(d-.22)/.4:(d-.08)/.07));o=.07+.93*k*k*(3-2*k);}
   if(o<1||o0<1)pzVeu(q.h,o0+(o-o0)*Math.min(1,dt*(o<o0?16:7)));});}
+/* vão escuro para portas com parede logo atrás, onde não cabe o trecho de corredor: o mesmo degradê das outras (claro só junto ao batente), num plano */
+function pzVao(w,h){return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({fog:false,map:ctex(128,256,(c,W,H)=>{c.fillStyle='#000';c.fillRect(0,0,W,H);[[0,0,W*.3,0],[W,0,W*.7,0],[0,0,0,H*.12],[0,H,0,H*.8]].forEach(q=>{const g=c.createLinearGradient(...q);[[0,.62],[.35,.26],[.7,.06],[1,0]].forEach(e=>g.addColorStop(e[0],'rgba(74,66,54,'+e[1]+')'));c.fillStyle=g;c.fillRect(0,0,W,H);});})}));}
 /* chegada: ponto livre diante da porta e olhar para onde há espaço. Calculado uma vez por porta */
 function pzPouso(s,d){if(!s||!d)return;if(!d.po){const O=s.O||Z0,y=O.y+d.p[1],pi=(x,z)=>surfY(s.surf,O,x,z,y)!==null,livre=(x,z)=>pi(x,z)&&[[.14,0],[-.14,0],[0,.14],[0,-.14]].filter(q=>pi(x+q[0],z+q[1])).length>2;let x=F.p.x,z=F.p.z;
   if(!livre(x,z)){let ac_=null;for(const f of [livre,pi]){for(const a of [1.3,1.1,.95,1.5,.8,1.7,.65,.5]){for(const l of [0,.25,-.25,.5,-.5,.8,-.8,1.1,-1.1]){const X=O.x+d.p[0]+d.n[0]*a+d.n[1]*l,Z=O.z+d.p[2]+d.n[1]*a-d.n[0]*l;if(f(X,Z)){ac_=[X,Z];break;}}if(ac_)break;}if(ac_)break;}if(ac_){x=ac_[0];z=ac_[1];}}
