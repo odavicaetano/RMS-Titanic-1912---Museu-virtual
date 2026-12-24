@@ -423,7 +423,7 @@ function pianoNote(m,at,dest,vg){if(!S.snd||!ac())return;const a=AC,t=at!=null?M
  const n=f>1800?3:f>700?5:7;for(let k=1;k<=n;k++){const fk=k*f*Math.sqrt(1+B*k*k);if(fk>14000)break;[-1,1].forEach(sg=>{const o=a.createOscillator(),og=a.createGain();o.frequency.value=fk*(1+sg*.0004);og.gain.setValueAtTime(.5/Math.pow(k,1.35),t);og.gain.setTargetAtTime(0,t,tau/(1+.55*(k-1)));o.connect(og);og.connect(lp);o.start(t);o.stop(t+hold+.6);});}
  /* martelo: ruído curto filtrado */
  try{const nb=a.createBuffer(1,a.sampleRate*.03|0,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const ns=a.createBufferSource(),nf=a.createBiquadFilter(),ng=a.createGain();ns.buffer=nb;nf.type='bandpass';nf.frequency.value=Math.min(5000,f*4+800);nf.Q.value=1.2;ng.gain.value=.05;ns.connect(nf);nf.connect(ng);ng.connect(lp);ns.start(t);}catch(_){}
- lp.connect(g);g.connect(dest||out());try{const r=a.createGain();r.gain.value=.12;g.connect(r);r.connect(rev());}catch(_){}PNO.voices.push({g:g,end:t+hold+.6,mus:!!dest});}
+ lp.connect(g);g.connect(dest||out());try{const r=a.createGain();r.gain.value=.12;g.connect(r);r.connect(dest?auEco(dest):rev());}catch(_){}PNO.voices.push({g:g,end:t+hold+.6,mus:!!dest});}
 /* ---- modo piano: câmera travada diante do teclado para tocar (descoberto ao tocar uma tecla) ----
    Entrar: convite que aparece depois da primeira nota, ou botão na ficha do piano. Dentro: tocar/arrastar nas teclas (glissando),
    teclado do computador A S D F G H J K (brancas) e W E T Y U (pretas), ◀ ▶ mudam de oitava, Esc ou “Sair” devolvem a câmera. */

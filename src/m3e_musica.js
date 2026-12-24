@@ -5,8 +5,18 @@
    Uma faixa por vez; ao terminar, para e libera os recursos (sem repetir, sem tocar a próxima). */
 const MUS={state:'idle',song:null,inst:'piano',ev:[],ix:0,t0:0,pos:0,dur:0,token:0,tm:0,vol:.8,bus:null,voices:[],grp:null,name:'',
  INST:{piano:'Piano',violino:'Violino solo',violoncelo:'Violoncelo solo',cordas:'Conjunto de cordas'}};
-function trkBus(){if(!ac())return null;if(!MUS.bus){MUS.bus=AC.createGain();MUS.bus.gain.value=MUS.vol;MUS.bus.connect(bus());}return MUS.bus;}
-function trkSetVol(v){MUS.vol=Math.max(0,Math.min(1,v));if(MUS.bus&&AC&&!MUS.dismissed&&!DP.cm){const p=MUS.bus.gain,t=AC.currentTime,a=p.value;/* uma fusão em curso não devolve o volume antigo */p.cancelScheduledValues(t);p.setValueAtTime(a,t);p.setTargetAtTime(MUS.vol,t,.05);}dpVol();}
+/* todas as músicas saem por aqui: um mudo só, que não mexe nas fusões nem no volume escolhido */
+const auMudaM=()=>!!MUS.calado||MUS.vol<=0;
+function musSaida(){if(!MUS.sai){MUS.sai=AC.createGain();MUS.sai.gain.value=auMudaM()?0:1;MUS.sai.connect(bus());}return MUS.sai;}
+function auMusica(){const m=auMudaM(),v=m?0:Math.round(MUS.vol*100);if(MUS.sai&&AC)auNivel(MUS.sai.gain,m?0:1,.03);if(MUS.pn)MUS.pn.querySelector('[data-m="vol"]').value=v;if(typeof duVolUI==='function')duVolUI(m,v);}
+/* liga e desliga o mudo da música; quem desceu até o zero volta ao volume de antes */
+function auMusToca(){if(auMudaM()){MUS.calado=0;if(MUS.vol<=0)trkSetVol(MUS.ant||.8);}else MUS.calado='cena';auMusica();}
+/* outra música começa, ou a da cena acaba: o mudo pedido no ícone da cena valia só para ela */
+function auMusNova(){if(MUS.calado==='cena'){MUS.calado=0;auMusica();}}
+/* eco das notas de música pela própria saída delas: antes ia pelo canal dos efeitos e ignorava o volume da música. O nível é o mesmo de antes, nos volumes iniciais */
+let auEcoN=null;function auEco(d){if(!auEcoN||auEcoN.d!==d){rev();const cv=AC.createConvolver(),g=AC.createGain(),i=AC.createGain();cv.buffer=RV.irb;g.gain.value=.062;i.connect(cv);cv.connect(g);g.connect(d);auEcoN={d,i};}return auEcoN.i;}
+function trkBus(){if(!ac())return null;if(!MUS.bus){MUS.bus=AC.createGain();MUS.bus.gain.value=MUS.vol;MUS.bus.connect(musSaida());}return MUS.bus;}
+function trkSetVol(v){MUS.vol=Math.max(0,Math.min(1,v));if(v>0)MUS.calado=0;if(MUS.bus&&AC&&!MUS.dismissed&&!DP.cm){const p=MUS.bus.gain,t=AC.currentTime,a=p.value;/* uma fusão em curso não devolve o volume antigo */p.cancelScheduledValues(t);p.setValueAtTime(a,t);p.setTargetAtTime(MUS.vol,t,.05);}dpVol();auMusica();}
 function trkRestoreGain(){if(!MUS.dismissed)return;clearTimeout(MUS.dismissTimer);MUS.dismissTimer=0;trkSilence();MUS.dismissed=false;if(MUS.bus&&AC){const p=MUS.bus.gain,t=AC.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(0,t);p.linearRampToValueAtTime(MUS.vol,t+.09);}}
 /* Pausa com fade de 380 ms, mantendo a posição; só a saída explícita permite música em segundo plano. */
 function trkDismiss(){const active=MUS.state!=='idle'&&(S.pianoLock?MUS.inst==='piano':S.strLock&&MUS.inst!=='piano');
@@ -59,7 +69,7 @@ function strSynthNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const f
  const b2=a.createBiquadFilter();b2.type='peaking';b2.frequency.value=vc?900:2600;b2.Q.value=1.1;b2.gain.value=vc?2:3;
  const hs=a.createBiquadFilter();hs.type='highshelf';hs.frequency.value=vc?2500:4500;hs.gain.value=-10;
  lp.connect(b1);b1.connect(b2);b2.connect(hs);hs.connect(g);g.connect(dest);
- try{const rv=a.createGain();rv.gain.value=.32;g.connect(rv);rv.connect(rev());}catch(_){}
+ try{const rv=a.createGain();rv.gain.value=.32;g.connect(rv);rv.connect(auEco(dest));}catch(_){}
  const end=t+d+rel+.08,wave=strWave(vc);
  /* três vozes do naipe: −6, 0 e +5 centésimos, entradas defasadas e vibratos com fase e velocidade próprias */
  [[-6,0,5.1],[0,.012,5.6],[5,.022,5.9]].forEach(([ct,dt,vr],i)=>{const o=a.createOscillator();o.setPeriodicWave(wave);o.frequency.value=f*Math.pow(2,ct/1200);
@@ -152,7 +162,7 @@ function trkResume(){
 }
 /* avança ou volta na faixa: o áudio, as teclas e os arcos leem o mesmo relógio (MUS.t0), então seguem juntos */
 /* salto com fusão: o que soa vai sumindo na saída antiga enquanto a música entra, já no ponto s, por uma saída nova */
-function trkFunde(s,d){if(MUS.state!=='playing'||!AC||!MUS.bus){trkSeek(s);return;}const a=MUS.bus,t=AC.currentTime,n=AC.createGain();a.gain.cancelScheduledValues(t);a.gain.setValueAtTime(a.gain.value,t);a.gain.linearRampToValueAtTime(0,t+d);setTimeout(()=>{try{a.disconnect();}catch(_){}},d*1000+400);n.gain.value=0;n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(MUS.vol,t+d*.8);n.connect(bus());MUS.bus=n;MUS.voices=[];PNO.voices=PNO.voices.filter(v=>!v.mus);trkSeek(s);}
+function trkFunde(s,d){if(MUS.state!=='playing'||!AC||!MUS.bus){trkSeek(s);return;}const a=MUS.bus,t=AC.currentTime,n=AC.createGain();a.gain.cancelScheduledValues(t);a.gain.setValueAtTime(a.gain.value,t);a.gain.linearRampToValueAtTime(0,t+d);setTimeout(()=>{try{a.disconnect();}catch(_){}},d*1000+400);n.gain.value=0;n.gain.setValueAtTime(0,t);n.gain.linearRampToValueAtTime(MUS.vol,t+d*.8);n.connect(musSaida());MUS.bus=n;MUS.voices=[];PNO.voices=PNO.voices.filter(v=>!v.mus);trkSeek(s);}
 function trkSeek(s){if(MUS.state!=='playing'&&MUS.state!=='paused')return;s=Math.max(0,Math.min(MUS.dur-.05,s));MUS.token++;clearTimeout(MUS.tm);trkSilence();MUS.pos=s;MUS.hold=s;MUS.ix=MUS.ev.findIndex(e=>e[0]/1000>=s-.002);if(MUS.ix<0)MUS.ix=MUS.ev.length;if(MUS.state==='playing'){MUS.t0=AC.currentTime-s+.06;trkTick(MUS.token);}if(MUS.prog)MUS.prog();}
 /* outra faixa do mesmo repertório, no mesmo instrumento. Voltar no meio da música recomeça a atual */
 function trkStep(d){if(MUS.state==='idle'||MUS.state==='loading')return;if(d<0&&trkNow()>3){trkSeek(0);return;}const n=PSONGS.length,i=PSONGS.findIndex(s=>s.id===MUS.song),id=PSONGS[(i+d+n)%n].id,k=MUS.inst;if(k==='piano')PNO.songId=id;else if(FKI[k])FK.song=id;else STR.songId=id;/* trocar de música não fecha o painel */const ab=MUS.el&&MUS.el.classList.contains('open');trkPlay(id,k,{grp:MUS.grp});if(ab)musOpen(true);}
@@ -245,7 +255,7 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  const clk=e=>{const b=e.target.closest('[data-m]');if(!b)return;e.stopPropagation();const k=b.dataset.m;
   if(k==='tog')musOpen(!el.classList.contains('open'));else if(k==='pp'){if(qtMini()){if(QT.state==='pause')qtPlay();else qtPause();}else if(dpMini())dpPausa(!DP.pa);else if(MUS.state==='playing')trkPause();else if(MUS.state==='paused')trkResume();}
   else if(k==='prev')trkStep(-1);else if(k==='next')trkStep(1);else if(k==='stop'){if(qtMini())qtStop();else if(dpMini())dpPara();else trkStop();}else if(k==='back'){if(qtMini())qtBack();else{musOpen(false);trkBack();}}};el.addEventListener('click',clk);pn.addEventListener('click',clk);
- pn.querySelector('[data-m="vol"]').addEventListener('input',e=>trkSetVol(e.target.value/100));
+ pn.querySelector('[data-m="vol"]').addEventListener('input',e=>trkSetVol(e.target.value/100));pn.querySelector('[data-m="vol"]').addEventListener('pointerdown',()=>{if(MUS.vol>0)MUS.ant=MUS.vol;});
  MUS.prog=()=>{trkPlayerProg();const p=MUS.dur?Math.min(1,trkNow()/MUS.dur):0;if(MUS.state!=='idle')MUS.line(p,MUS.dur?Math.max(0,MUS.dur-trkNow()):null);pn.querySelector('.bar i').style.width=(p*100).toFixed(1)+'%';pn.querySelector('.t0').textContent=plTime(MUS.state!=='idle'?trkNow():0);pn.querySelector('.t1').textContent=MUS.dur?plTime(MUS.dur):'--:--';};}
 /* barra de progresso que se clica e se arrasta; durante o arraste só o desenho anda, e o som salta ao soltar. inf(): [posição, duração] */
 function musBar(bar,inf,go,t0,t1){if(!bar||bar.dataset.sk)return;bar.dataset.sk='1';bar.tabIndex=0;bar.setAttribute('role','slider');bar.setAttribute('aria-label','Progresso da música');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');let on=false,p=0;
@@ -290,7 +300,7 @@ function trkPlace(){const el=MUS.el;if(el){el.classList.toggle('playing',MUS.sta
 function trkUI(){const el=MUS.el;if(!el)return;const on=MUS.state!=='idle'&&!MUS.dismissed&&!MUS.oculto&&!trkLocked();el.classList.toggle('show',on);el.classList.toggle('paused',MUS.state==='paused');if(!on)musOpen(false);
  const play='<svg viewBox="0 0 24 24"><path d="M8 4v16l12-8z"/></svg>',pause='<svg viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>';
  MUS.pn.querySelector('.mt').textContent=MUS.name||'';MUS.pn.querySelector('.mi').textContent=(MUS.INST[MUS.inst]||'')+(MUS.state==='paused'?' · pausado':MUS.state==='loading'?' · carregando':'');
- MUS.pn.querySelector('[data-m="pp"]').innerHTML=MUS.state==='playing'?pause:play;MUS.pn.querySelector('[data-m="vol"]').value=Math.round(MUS.vol*100);
+ MUS.pn.querySelector('[data-m="pp"]').innerHTML=MUS.state==='playing'?pause:play;MUS.pn.querySelector('[data-m="vol"]').value=auMudaM()?0:Math.round(MUS.vol*100);
  /* o quarteto tem uma música só */MUS.pn.querySelectorAll('.sk').forEach(b=>b.classList.toggle('qt',MUS.state==='idle'||!!MUS.cena));/* a música da cena do desenho não vem de um instrumento da sala */MUS.pn.querySelector('.back').hidden=!!MUS.cena;trkPlace();MUS.prog&&MUS.prog();if(S.pianoLock&&typeof pianoUI==='function')pianoUI('lock');if(S.strLock&&typeof strUI==='function')strUI();}
 /* volta ao instrumento da faixa em reprodução, sem interromper a música */
 function trkBack(){if(MUS.inst==='piano'){const g=MUS.grp;let set=null;Object.keys(SETS).forEach(k=>{const s=SETS[k];if(s.g&&g&&s.g===g.parent)set=k;});
