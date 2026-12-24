@@ -279,7 +279,7 @@ Object.assign(DLBL,{suiteq1:'Primeiro quarto da suíte',suiteq2:'Segundo quarto 
    Cena dentro da própria sala, sem painel nem texto, só com um X para fechar: a câmera vai com calma para trás da poltrona de quem desenha e o lápis percorre a folha que está na mesa.
    O desenho leva um minuto e a música segue além dele; a cena fica aberta até a música acabar. O botão >> leva direto ao desenho pronto. Com o desenho pronto, um toque nele o desfaz devagar
    e a mão recomeça, quantas vezes o visitante quiser, com a mesma música. O X, o voltar, o ESC ou qualquer comando de andar encerram: o desenho aparece pronto e fica assim até o
-   visitante sair da sala, e a música segue por uns 30 segundos, sumindo aos poucos enquanto o som do navio volta, mesmo em outro ambiente. */
+   visitante sair da sala, e a música passa, em fusão, para os seus 30 segundos finais e termina no próprio fim, enquanto o som do navio volta, mesmo em outro ambiente. */
 const DU={on:0,p:0,i:0,dur:DS_SEG};
 function duCss(){if(DU.css)return;DU.css=1;const st=document.createElement('style');st.textContent=`body.duOn #bottom,body.duOn #side,body.duOn #where,body.duOn #top,body.duOn #deckbar,body.duOn #labels,body.duOn #hint,body.duOn #shipMap,body.duOn #musPanel,body.duOn #sheet,body.duOn #toast,body.duOn #insP{visibility:hidden!important;opacity:0!important;transition:opacity .6s}
  /* o controle de andar continua no lugar e responde ao toque; só não aparece */body.duOn #dpad{opacity:0!important}
@@ -312,16 +312,16 @@ const DP={st:0,url:null,L:null,a:0,on:0,cauda:0,alvo:1};
 function dpBusca(){if(DP.st)return;DP.st=1;fetch(DP_ARQ,{cache:'no-cache'}).then(r=>{if(!r.ok||!/audio|octet/.test(r.headers.get('content-type')||'audio'))throw new Error('HTTP '+r.status);return r.blob();}).then(b=>{DP.url=URL.createObjectURL(b);DP.st=2;}).catch(()=>{DP.st=3;});}
 /* no toque do visitante: prepara as duas saídas, que o navegador só libera dentro de um gesto */
 function dpArma(){if(DP.st!==2||!S.snd||!ac())return;if(!DP.L)DP.L=[0,1].map(()=>{const e=new Audio();e.preload='auto';e.src=DP.url;const g=AC.createGain();g.gain.value=0;AC.createMediaElementSource(e).connect(g);g.connect(bus());return{e,g};});
- DP.L.forEach((q,i)=>{if(DP.on&&i===DP.a)return;const p=q.e.play();if(p&&p.then)p.then(()=>{if(!q.vai)q.e.pause();}).catch(()=>{});});}
+ DP.L.forEach((q,i)=>{if(DP.on&&i===DP.a||!q.e.paused)return;/* a que ainda some numa fusão segue até o fim dela */const p=q.e.play();if(p&&p.then)p.then(()=>{if(!q.vai)q.e.pause();}).catch(()=>{});});}
 function dpCurva(p,v,d){const t=AC.currentTime,a=p.value;p.cancelScheduledValues(t);p.setValueAtTime(a,t);/* volume percebido constante na fusão */for(let i=1;i<=16;i++){const k=i/16;p.linearRampToValueAtTime(v>a?a+(v-a)*Math.sin(k*PI/2):v+(a-v)*Math.cos(k*PI/2),t+d*k);}}
 const dpRampa=(q,v,d)=>dpCurva(q.g.gain,v,d);
 /* som ambiente do museu: 0 durante a cena, 1 fora dela */
-function dpAmb(v,d){if(!AC||DP.alvo===v)return;DP.alvo=v;dpCurva(ambDuck().gain,v,d);}
+function dpAmb(v,d,lento){if(!AC||DP.alvo===v)return;DP.alvo=v;const p=ambDuck().gain;if(!lento){dpCurva(p,v,d);return;}/* devagar no começo, completo no fim */const t=AC.currentTime,a=p.value;p.cancelScheduledValues(t);p.setValueAtTime(a,t);for(let i=1;i<=16;i++){const k=i/16;p.linearRampToValueAtTime(a+(v-a)*(1-Math.cos(k*PI/2)),t+d*k);}}
 /* entra no ponto s (segundos; negativo conta do fim) enquanto a saída atual some */
-function dpEntra(s,d){const v=DP.L[DP.on?1-DP.a:DP.a],o=DP.on?DP.L[DP.a]:null,tk=DP.tk=(DP.tk||0)+1;DP.a=DP.L.indexOf(v);DP.on=1;v.vai=1;clearTimeout(v.tm);const go=()=>{if(DP.tk!==tk)return;v.e.onseeked=null;dpRampa(v,MUS.vol,d);if(o)dpSai(o,d);},ini=()=>{if(DP.tk!==tk)return;const at=s<0?Math.max(0,v.e.duration+s):s;v.e.onended=()=>{if(DP.L[DP.a]===v){DP.on=0;DP.cauda=0;v.vai=0;dpAmb(1,2);}};const p=v.e.play();if(p&&p.catch)p.catch(()=>{if(DP.tk===tk){DP.on=0;v.vai=0;}});if(Math.abs(v.e.currentTime-at)<.05)go();else{v.e.onseeked=go;v.e.currentTime=at;}};if(v.e.readyState>0)ini();else v.e.addEventListener('loadedmetadata',ini,{once:true});}
+function dpEntra(s,d){const v=DP.L[DP.on?1-DP.a:DP.a],o=DP.on?DP.L[DP.a]:null,tk=DP.tk=(DP.tk||0)+1;DP.a=DP.L.indexOf(v);DP.on=1;v.vai=1;clearTimeout(v.tm);const go=()=>{if(DP.tk!==tk)return;v.e.onseeked=null;dpRampa(v,MUS.vol,d);if(o)dpSai(o,d);},ini=()=>{if(DP.tk!==tk)return;const at=s<0?Math.max(0,v.e.duration+s):s;v.e.onended=()=>{if(DP.L[DP.a]===v){DP.on=0;DP.cauda=0;v.vai=0;if(!DU.on||DU.feito)dpAmb(1,2);}};const p=v.e.play();if(p&&p.catch)p.catch(()=>{if(DP.tk===tk){DP.on=0;v.vai=0;}});if(Math.abs(v.e.currentTime-at)<.05)go();else{v.e.onseeked=go;v.e.currentTime=at;}};/* se esta saída ainda estava sumindo, cala antes de mudar de ponto */if(v.g.gain.value>.01){dpRampa(v,0,.15);setTimeout(ini,180);}else if(v.e.readyState>0)ini();else v.e.addEventListener('loadedmetadata',ini,{once:true});}
 function dpSai(q,d){dpRampa(q,0,d);q.vai=0;clearTimeout(q.tm);q.tm=setTimeout(()=>{if(!q.vai)q.e.pause();},d*1000+80);}
 /* outra música vai começar */
-function dpPara(){dpCalaJa(.06);if(DP.cauda===2){clearTimeout(DP.tm);DP.cauda=0;dpBus(.06);}if(DP.on){DP.tk++;DP.on=0;DP.cauda=0;DP.L.forEach(q=>dpSai(q,.8));}if(!DU.on)dpAmb(1,2);}
+function dpPara(){dpCalaJa(.06);if(DP.cauda===2){clearTimeout(DP.tm);DP.cauda=0;}if(DP.on){DP.tk++;DP.on=0;DP.cauda=0;DP.L.forEach(q=>dpSai(q,.8));}if(!DU.on){DP.alvo=-1;dpAmb(1,2);}}
 /* devolve o volume à saída das músicas do museu, depois que as notas antigas acabaram */
 function dpBus(s){if(!MUS.bus||!AC)return;const p=MUS.bus.gain,t=AC.currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.setValueAtTime(MUS.vol,t+s);}
 /* a cena começa e outra música do museu ainda toca: ela some aos poucos antes de parar */
@@ -329,19 +329,22 @@ function dpCala(d){if(MUS.state==='playing'&&MUS.bus){dpCurva(MUS.bus.gain,0,d);
  if(QT.state==='play'&&QT.out){const o=QT.out;dpCurva(o.gain,0,d);setTimeout(()=>{if(QT.out===o)QT.mini?qtStop():qtPause();},d*1000+40);}}
 function dpCalaJa(s){if(!DP.cm)return;clearTimeout(DP.cm);DP.cm=0;trkStop();dpBus(s);}
 const dpTrk=()=>MUS.song==='portrait'&&MUS.oculto&&MUS.state!=='idle';
-/* toque na pasta: o ambiente começa a baixar com a câmera. Se a música da visita anterior ainda está sumindo, é ela que volta a subir, do ponto em que está; nunca entra uma segunda */
-function dpInicio(){DU.som=0;if(!S.snd||!ac())return;dpAmb(0,2.6);if(!DP.cauda){dpCala(1.7);return;}
- if(DP.cauda===2){clearTimeout(DP.tm);DU.som=2;dpCurva(MUS.bus.gain,MUS.vol,2.4);}else{const q=DP.L[DP.a];clearTimeout(q.tm);DU.som=1;dpRampa(q,MUS.vol,2.4);}DP.cauda=0;}
+/* toque na pasta: o ambiente começa a baixar com a câmera. Se o final da visita anterior ainda toca, ele segue até a mão começar, e a música volta ao início em fusão; nunca há duas */
+function dpInicio(){DU.som=0;if(!S.snd||!ac())return;dpAmb(0,2.6);if(!DP.cauda)dpCala(1.7);}
 /* a música da cena ainda toca? */
 const dpToca_=()=>DU.som===1?!!DP.on:DU.som===2?dpTrk():false;
-function dpToca(){if(!S.snd){dpAmb(1,2);return;}if(dpToca_())return;dpAmb(0,2);dpCalaJa(.06);if(DP.L&&DP.st===2){if(MUS.state!=='idle')trkStop();DU.som=1;dpEntra(0,1.6);return;}
- DU.som=2;trkPlay('portrait','piano',{cena:1});if(MUS.song==='portrait'){MUS.oculto=1;trkUI();}}
+function dpToca(){if(!S.snd){dpAmb(1,2);return;}if(dpToca_())return;dpAmb(0,2);dpCalaJa(.06);if(DP.L&&DP.st===2){if(MUS.state!=='idle')trkStop();DU.som=1;DP.cauda=0;dpEntra(0,DP.on?DP_LACO:1.6);return;}
+ DU.som=2;clearTimeout(DP.tm);DP.cauda=0;if(dpTrk()&&MUS.state==='playing'){trkFunde(0,DP_LACO);return;}trkPlay('portrait','piano',{cena:1});if(MUS.song==='portrait'){MUS.oculto=1;trkUI();}}
 /* a cada quadro da cena: se a faixa chega ao fim com a mão ainda em ação, ela recomeça em fusão; com o desenho pronto, termina e o som do navio volta */
 function dpLaco(){const a=DU.som===1&&DP.on,b=DU.som===2&&dpTrk()&&MUS.state==='playing';if(!a&&!b)return;const e=a?DP.L[DP.a].e:null,r=a?e.duration-e.currentTime:MUS.dur-trkNow();if(!(r>0))return;
  if(!DU.feito||DU.fx){dpAmb(0,2);if(r<DP_LACO+.2&&(a?e.currentTime:trkNow())>30){if(a)dpEntra(0,DP_LACO);else trkFunde(0,DP_LACO);}}else if(r<6)dpAmb(1,6);}
-/* encerramento: a imagem fecha logo; a música segue de onde está e some em uns 30 segundos, enquanto o som do navio volta na mesma medida */
-function dpCauda(){if(DP.cauda)return;if(DU.som===1&&DP.on){const q=DP.L[DP.a],r=q.e.duration-q.e.currentTime,d=Math.max(1,Math.min(DP_CAUDA,r>0?r-.2:DP_CAUDA));DP.tk++;DP.cauda=1;DP.L.forEach(z=>{if(z!==q&&z.vai)dpSai(z,2);});dpRampa(q,0,d);clearTimeout(q.tm);q.tm=setTimeout(()=>{if(DP.cauda!==1||DP.L[DP.a]!==q)return;q.e.pause();q.vai=0;DP.on=0;DP.cauda=0;},d*1000+80);dpAmb(1,d);return;}
- if(DU.som===2&&dpTrk()&&MUS.state==='playing'&&MUS.bus){const d=Math.max(1,Math.min(DP_CAUDA,MUS.dur-trkNow()));DP.cauda=2;dpCurva(MUS.bus.gain,0,d);clearTimeout(DP.tm);DP.tm=setTimeout(()=>{if(DP.cauda!==2)return;DP.cauda=0;if(dpTrk())trkStop();dpBus(.3);},d*1000+80);dpAmb(1,d);return;}
+/* encerramento: a imagem fecha logo e a música passa, em fusão, para os 30 segundos finais da faixa, que tocam até o fim. O som do navio volta por baixo, aos poucos.
+   Se a faixa já está nesse trecho, só segue. Vale também quando o visitante muda de ambiente */
+function dpCauda(){const F_=(r,ir)=>{const d=Math.max(1,Math.min(DP_CAUDA,r));if(r>DP_CAUDA+1)ir();dpAmb(1,d,1);return d;};
+ if(DP.cauda===1&&DP.on){const e=DP.L[DP.a].e;F_(Math.min(DP_CAUDA,e.duration-e.currentTime||DP_CAUDA));return;}
+ if(DP.cauda===2&&dpTrk()){F_(Math.min(DP_CAUDA,MUS.dur-trkNow()));return;}
+ if(DU.som===1&&DP.on){const e=DP.L[DP.a].e;DP.cauda=1;F_(e.duration-e.currentTime||DP_CAUDA+2,()=>dpEntra(-DP_CAUDA,DP_LACO));return;}
+ if(DU.som===2&&dpTrk()&&MUS.state==='playing'){DP.cauda=2;const d=F_(MUS.dur-trkNow(),()=>trkFunde(MUS.dur-DP_CAUDA,DP_LACO));clearTimeout(DP.tm);DP.tm=setTimeout(()=>{if(DP.cauda===2)DP.cauda=0;},d*1000+400);return;}
  if(DU.som===2&&dpTrk())trkStop();dpAmb(1,2);}
 /* página em segundo plano: a gravação espera, como o resto do som */
 document.addEventListener('visibilitychange',()=>{if(!DP.L)return;DP.L.forEach(q=>{if(document.hidden){q.es=!q.e.paused&&q.vai;q.e.pause();}else if(q.es&&q.vai){q.es=0;q.e.play().catch(()=>{});}});});
