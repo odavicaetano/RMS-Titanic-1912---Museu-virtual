@@ -5,16 +5,16 @@
    No refeitório vêm da planta o nome, o tamanho e o canto da porta; a mobília é reconstrução. Uma escada junto do ramal de vante e outra junto do de ré, sem destino legível, ficaram de fora. */
 Object.assign(DLBL,{refMaq:'Refeitório dos maquinistas'});
 DOORS['refMaq|tripulacao']=['aco',DKG,DKGF,'refMaq',.35];
-const SCDV={xf:32.5,xr:33.4,xa:60.6,xs:59.04,zc:9.7,zm:4.9,zi:2.3,za:3.4,r0:51.8,r1:53.2,rz:6.3,wc:34.9,porta:5.6};
+const SCDV={xf:32.5,xr:33.4,xa:60.6,xs:59.04,zc:9.7,zm:4.9,zi:2.3,za:3.4,r0:51.8,r1:53.2,rz:6.3,wc:34.9,porta:5.6,/* escada de bombordo, no ramal de ré: m3zz_escd.js */esc:6.9};
 function scDesvio(g,H,fl,wz,wx,pv,B,R,S,K){const {a,b,d}=SCO.dv,q=SCDV,m=SCO.p.maqE.x;
  [[q.xf,a,1.3,q.zm],[q.xf,q.xr,q.zm,q.zc],[b,q.xa,1.3,q.za],[b,q.xs,q.za,q.zc],[q.r0,q.r1,q.zm,q.rz]].forEach(r=>fl(r[1]-r[0],r[3]-r[2],(r[0]+r[1])/2,(r[2]+r[3])/2,redFlT));for(let i=0;i<3;i++)fl((b-a)/3,2.6,a+(b-a)*(i+.5)/3,d,redFlT);
  /* caixa das máquinas e fila de cômodos */wz(a,m-.48,q.zi);wz(m+.48,b,q.zi);pv(m,q.zi,.96);wz(a,q.r0,q.zm);wz(q.r1,b,q.zm);wx(q.zm,q.rz,q.r1);wz(q.r0,q.r1,q.rz);wx(q.zm,q.porta-.48,q.r0);wx(q.porta+.48,q.rz,q.r0);pv(q.r0,q.porta,.96,1);
  /* anteparas K e L fora do vão */[a,b].forEach(x=>wx(-1.3,q.zi,x));wx(q.zm,q.zc,b);
  /* ponta de vante */wx(1.3,q.zc,q.xf);wx(q.zm,q.zc,q.xr);wz(q.xr,a,q.zm);wz(q.xf,q.xr,q.zc);wz(q.wc,a,0);wx(-1.3,0,q.wc);
- /* ponta de ré */wx(1.3,q.za,q.xa);wz(q.xs,q.xa,q.za);wx(q.za,q.zc,q.xs);wz(b,q.xs,q.zc);
+ /* ponta de ré */wx(1.3,q.za,q.xa);wz(q.xs,q.xa,q.za);wx(q.za,q.esc-.48,q.xs);wx(q.esc+.48,q.zc,q.xs);pv(q.xs,q.esc,.96,1);wz(b,q.xs,q.zc);
  /* rodapé, friso e montantes, como no resto da passagem: [x0,x1,z,lado] e [z0,z1,x,lado] */
  [[a,m-.6,q.zi,1],[m+.6,b,q.zi,1],[a,q.r0,q.zm,-1],[q.r1,b,q.zm,-1],[q.xr,a,q.zm,-1],[q.wc,a,0,1],[q.xs,q.xa,q.za,-1],[q.r0,q.r1,q.rz,-1]].forEach(([u,v,z,s])=>{const c=(u+v)/2,y=z+s*.048;S.push([fnB(v-u,.12,.02),0x8f8a79,c,.06,y],[fnB(v-u,.035,.02),0x8f8a79,c,1.12,y]);for(let x=u+.6;x<v-.2;x+=1.5)K.push([fnB(.05,H,.016),0xc3bca9,x,H/2,y]);});
- [[-1.3,q.zi,a,-1],[-1.3,q.zi,b,1],[q.zm,q.zc,b,1],[1.3,q.zc,q.xf,1],[q.zm,q.zc,q.xr,-1],[1.3,q.za,q.xa,-1],[q.za,q.zc,q.xs,-1],[q.zm,q.rz,q.r1,-1]].forEach(([u,v,x,s])=>{if(x===a)u=0;const c=(u+v)/2,y=x+s*.048;S.push([fnB(.02,.12,v-u),0x8f8a79,y,.06,c],[fnB(.02,.035,v-u),0x8f8a79,y,1.12,c]);for(let z=u+.6;z<v-.2;z+=1.5)K.push([fnB(.016,H,.05),0xc3bca9,y,H/2,z]);});
+ [[-1.3,q.zi,a,-1],[-1.3,q.zi,b,1],[q.zm,q.zc,b,1],[1.3,q.zc,q.xf,1],[q.zm,q.zc,q.xr,-1],[1.3,q.za,q.xa,-1],[q.za,q.esc-.6,q.xs,-1],[q.esc+.6,q.zc,q.xs,-1],[q.zm,q.rz,q.r1,-1]].forEach(([u,v,x,s])=>{if(x===a)u=0;const c=(u+v)/2,y=x+s*.048;S.push([fnB(.02,.12,v-u),0x8f8a79,y,.06,c],[fnB(.02,.035,v-u),0x8f8a79,y,1.12,c]);for(let z=u+.6;z<v-.2;z+=1.5)K.push([fnB(.016,H,.05),0xc3bca9,y,H/2,z]);});
  /* vaus nas partes largas e nos ramais */[[q.xf,a,1.3,q.zm],[b,q.xa,1.3,q.za]].forEach(r=>{for(let x=r[0]+.4;x<r[1]-.1;x+=.9)B.push([fnB(.12,.2,r[3]-r[2]),0x8d918e,x,H-.1,(r[2]+r[3])/2]);});[[q.xf,q.xr,q.zm],[b,q.xs,q.za]].forEach(r=>{for(let z=r[2]+.5;z<q.zc;z+=.9)B.push([fnB(r[1]-r[0],.2,.12),0x8d918e,(r[0]+r[1])/2,H-.1,z]);});
  /* os quatro canos seguem o desvio, sem se cruzar */
  SCC.forEach(([z,r,k,ea,eb])=>{const c=k?0x7a3a2a:0x8d918e,P=k?R:B,y=H-.32;P.push([fnC(r,r,eb-ea,12),c,(ea+eb)/2,y,z+d,0,0,PI/2]);[ea,eb].forEach(x=>P.push([fnC(r,r,d,12),c,x,y,z+d/2,PI/2],[new T.SphereGeometry(r*1.3,14,10),c,x,y,z],[new T.SphereGeometry(r*1.3,14,10),c,x,y,z+d]));for(let x=a+2.2;x<b-1;x+=5.4)P.push([fnC(r*1.5,r*1.5,.05,16),c,x,y,z+d,0,0,PI/2],[fnB(.03,.2,.02),0x8d918e,x+.9,H-.2,z+d]);});
