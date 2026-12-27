@@ -306,8 +306,10 @@ mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP
 /* Áreas da tripulação: o corredor de serviço do convés E a bombordo (“working passage”, apelidado Scotland Road), um refeitório
    e um alojamento de foguistas. No navio real o refeitório dos foguistas ficava no convés C, sob o castelo, e os alojamentos nos
    conveses D a G, à vante; aqui estão reunidos ao longo do corredor para a visita. Disposição e medidas aproximadas. */
-/* Scotland Road na extensão do navio: cadastro das portas; o corredor é montado em m3zp_scotland.js. x da sala = x do navio - 4 */
-const SCO={x0:-91.5,x1:78.5,wt:[-75.4,-58,-37],p:{travE:{x:-74,z:-1.26},maqE:{x:-38.4,z:-1.26},esc3:{x:0,z:-1.26},escEF:{x:32,z:-1.26},escCam:{x:-28,z:-1.26}},luz:null};
+/* Scotland Road na extensão do navio: cadastro das portas; o corredor é montado em m3zp_scotland.js. a sala está girada em relação ao navio: x da sala = 4 - x do navio, e +z é o lado do casco de bombordo.
+   Quem anda para a proa vai para -x e tem o casco à esquerda, como na planta de 1911. f: portas fechadas dos alojamentos (casco) e das caixas das caldeiras (dentro), lidas nela */
+const SCO={x0:-78.5,x1:91.5,wt:[37,58,75.4],p:{travE:{x:74,z:-1.26},maqE:{x:38.4,z:-1.26},esc3:{x:0,z:-1.26},escEF:{x:-32,z:-1.26},escCam:{x:28,z:-1.26}},
+ f:{casco:[-53.7,-50.75,-43.6,-34.95,-30.1,-24.9,-2.18,11.44,62.8],dentro:[-51.8,-25.55,-14.6,-9,5.57,11.1],dormG:-15.1},luz:null};
 SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojamento',ph:'Titanic Scotland Road crew',c:[0,1.2,1.5],r:20,spawn:[-10.5,0,0,-PI/2],build(g){
  const H=2.45,paint=km(0xcfc8b6),steel=M(0x8d918e,{metalness:.5,roughness:.5}),pipeR=M(0x7a3a2a,{metalness:.3,roughness:.6}),iron=km(0x3a3d40),wd=km(0x8a5a32);
  const fl=(w,d,ox,oz,t)=>{const f=new T.Mesh(new T.PlaneGeometry(w,d),mT(t,w/1.2,d/1.2));f.rotation.x=-PI/2;f.position.set(ox,0,oz);g.add(f);const c=new T.Mesh(new T.PlaneGeometry(w,d),km(0xbfb8a6));c.rotation.x=PI/2;c.position.set(ox,H,oz);g.add(c);};
@@ -327,7 +329,7 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
  for(let i=0;i<5;i++){pc(g,bx(.38,1.8,.45),km(0x6b7a6a),5.2+i*.4,.9,6.0);cyl(.02,.02,.02,mBrass,5.2+i*.4,1.2,5.77,g,'z');}
  [[4.9,3.4],[7.2,3.5]].forEach(p=>{const L=[];[-1,1].forEach(q=>npAt(L,npShoe(0x241c17,q),p[0]+.08+q*.066,0,p[1],PI+q*.06));rfAdd(g,L,p3Mat());});
  rfAdd(g,npRack([],3.02,1.72,3.8,PI/2,1.1,[{coat:{t:'paleto',c:0x2f343c,s:1}},{hat:'boina',c:0x33302c,tilt:-.1},{coat:{t:'camisa',c:0x5a6470,s:2}}]),p3Mat());lampCage(6,H,3.9,g,.5,8);},
- surf:[[-91.1,78.1,-1.0,1.0,0],[-6.45,-5.55,.9,1.7,0],[5.55,6.45,.9,1.7,0],[-8.6,-3.4,1.6,6.0,0],[3.4,8.6,1.6,6.0,0]]};
+ surf:[[SCO.x0+.4,SCO.x1-.4,-1.0,1.0,0],[-6.45,-5.55,.9,1.7,0],[5.55,6.45,.9,1.7,0],[-8.6,-3.4,1.6,6.0,0],[3.4,8.6,1.6,6.0,0]]};
 /* portas nos cenários já existentes + banco de elevadores em movimento na Grande Escadaria */
 {const wrap=(id,fn)=>{const b=SETS[id].build;SETS[id].build=g=>{b(g);fn(g,SETS[id]);};};
  wrap('escadaria',(g,s)=>{crPass(g,s,-6.5,0,9,0,-1,'corrA',{fl:carpetP,c:CROK,w:1.4,h:2.3,L:12});addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'w:ponte:esc_b');addDoor(g,s,-8,3.2,6.5,1,0,'w:ponte:esc_e');addDoor(g,s,8,3.2,5.65,-1,0,'w:ponte:ofc');
@@ -335,7 +337,7 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
  if(!GL)wrap('ponte',(g,s)=>{addDoor(g,s,-5.84,0,2.6,1,0,'capitao');addDoor(g,s,-5.95,0,-8,1,0,'radio');addDoor(g,s,-5.95,0,8,1,0,'escadaria');});
  wrap('radio',(g,s)=>{addDoor(g,s,-.9,0,1.5,0,-1,'ponte');
  });
- wrap('tripulacao',(g,s)=>{addDoor(g,s,SCO.p.esc3.x,0,-1.26,0,1,'esc3',true);addDoor(g,s,SCO.x1-.04,0,0,-1,0,'travF',true);});
+ wrap('tripulacao',(g,s)=>{addDoor(g,s,SCO.p.esc3.x,0,-1.26,0,1,'esc3',true);addDoor(g,s,SCO.x0+.04,0,0,1,0,'travF',true);});
  wrap('cabines',(g,s)=>{addDoor(g,s,.35,0,13.6,0,-1,'corr3');addDoor(g,s,2.5,0,1,-1,0,'corredor');addDoor(g,s,1.5,0,7.6,-1,0,'corr2');});
  wrap('jantar',(g,s)=>{addDoor(g,s,-6,0,24,1,0,'esc3');addDoor(g,s,6,0,13,-1,0,'escada2');addDoor(g,s,-6,0,13,1,0,'escAr2');addDoor(g,s,6,0,15.9,-1,0,'copa2');addDoor(g,s,7,0,2.5,-1,0,'copa1');addDoor(g,s,6,0,24,-1,0,'copa3');});}
 if(GL){SETS.ponte={n:'Ponte de comando',ship:true};
