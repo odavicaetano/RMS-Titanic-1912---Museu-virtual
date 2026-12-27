@@ -100,7 +100,7 @@ const CRC={L:62,z:4.6,w:1.7,h:2.6};
 SETS.corrC={n:'Corredores da 1ª classe (convés C)',ph:'Titanic C deck first class corridor',c:[0,1.2,0],r:34,spawn:[CRC.L/2-1.6,0,CRC.z,PI/2],surf:[-1,1].map(q=>[-CRC.L/2+.32,CRC.L/2-.32,q*CRC.z-CRC.w/2+.32,q*CRC.z+CRC.w/2-.32,0]),build(g){const s=SETS.corrC,{L:W,z:zc,w,h}=CRC,L=[],R=[],DD=[],a=W/2;s.doors=[];
  [-1,1].forEach(q=>{const z0=q*zc-w/2,z1=q*zc+w/2,gp=[];for(let x=-a+2.4;x<a-1.6;x+=3.1)gp.push(x);crFlat(g,-a,a,z0,z1,0,carpetP,1);crFlat(g,-a,a,z0,z1,h,crM().ceil,-1);
   crSide(g,L,whiteT,CRW,-a,z0,a,z0,0,h,[0,1],gp.map(x=>[x+a,.5]));crSide(g,L,whiteT,CRW,-a,z1,a,z1,0,h,[0,-1],gp.map(x=>[x+a,.5]));gp.forEach(x=>{DD.push([x,0,z0,0],[x,0,z1,PI]);R.push([fnB(.09,.035,w-.06),CRW,x+1.55,h-.018,q*zc]);});
-  crWall(g,whiteT,-a,z0,-a,z1,0,h,[1,0]);crWall(g,whiteT,a,z0,a,z1,0,h,[-1,0]);crPass(g,s,-a,0,q*zc,1,0,'escRe',{fl:carpetG});crPass(g,s,a,0,q*zc,-1,0,'recepcao',{fl:carpetP});
+  crWall(g,whiteT,-a,z0,-a,z1,0,h,[1,0]);crWall(g,whiteT,a,z0,a,z1,0,h,[-1,0]);crPass(g,s,-a,0,q*zc,1,0,'escRe',{fl:carpetG});crPass(g,s,a,0,q*zc,-1,0,'entC',{fl:linoT});
   const T_=[];for(let x=-a+4;x<a;x+=6.2)T_.push([x,h-.02,q*zc]);stTulip(g,T_);[-22,0,22].forEach(x=>crLight(g,x,h-.5,q*zc,.75,19));});
  rfAdd(g,L,crM().wd);rfAdd(g,R,rfCeilMat());const L2=[];crCabDoors(g,L2,DD);rfAdd(g,L2,crM().wd);}};
 

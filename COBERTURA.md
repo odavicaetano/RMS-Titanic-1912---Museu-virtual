@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v169.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v170.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -27,7 +27,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Restaurante, Café Parisien, sala de fumar e escadaria de ré da 2ª classe | Pronto | A | |
 | Recepção do restaurante (B) | Pronto | A, T | v169: patamar da escadaria de ré, conforme o desenho original de 1912; cores reconstruídas |
 | Copa e cozinha do restaurante (B) | Parcial | A, T | v169: existência documentada; posição a vante só em fonte secundária; porta e interior reconstruídos |
-| Escritório do comissário e balcão de informações (C) | Falta | A | junto à entrada de vante |
+| Entrada da 1ª classe no convés C | Parcial | A | v170: a escada agora para no C entre a recepção (D) e o convés A; faltam as portas no costado e a parada própria no B |
+| Escritório do comissário e informações (C) | Pronto | A | v170: função e entrada documentadas; lado e divisão de fonte secundária; interior reconstruído |
 | Biblioteca da 2ª classe, salas da 3ª classe, máquina do leme | Pronto | A | |
 | Molinete, cozinha e refeitórios da tripulação | Pronto | A | |
 | Sala das lanternas (C, bombordo, sob o castelo) | Falta | A | |
@@ -110,7 +111,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Escritório do comissário e balcão de informações, no convés C.
+1. Sala das lanternas, no convés C, a bombordo, sob o castelo.
 2. Alojamentos ao longo da Scotland Road, se for encontrada uma planta com as portas.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
