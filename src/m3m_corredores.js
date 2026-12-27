@@ -95,14 +95,28 @@ SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic a
  Q.blk=[[-X,-X+1.05,-1.55,1.55,5.5,6.2]];[-3.5,2.6].forEach(x=>Q.blk.push([x-1.25,x+1.25,-5.4,-4.4,2.6,3.3]));Q.blk.push([-4.9,-3.95,-6.4,-5.5,2.6,3.3]);}
 DSTY.escRe={t:doorT,f:0x6e4a2a,m:0};
 
-/* ---- convés C: os dois corredores longitudinais entre a escadaria de vante e a de ré ---- */
-const CRC={L:62,z:4.6,w:1.7,h:2.6};
-SETS.corrC={n:'Corredores da 1ª classe (convés C)',ph:'Titanic C deck first class corridor',c:[0,1.2,0],r:34,spawn:[CRC.L/2-1.6,0,CRC.z,PI/2],surf:[-1,1].map(q=>[-CRC.L/2+.32,CRC.L/2-.32,q*CRC.z-CRC.w/2+.32,q*CRC.z+CRC.w/2-.32,0]),build(g){const s=SETS.corrC,{L:W,z:zc,w,h}=CRC,L=[],R=[],DD=[],a=W/2;s.doors=[];
- [-1,1].forEach(q=>{const z0=q*zc-w/2,z1=q*zc+w/2,gp=[];for(let x=-a+2.4;x<a-1.6;x+=3.1)gp.push(x);crFlat(g,-a,a,z0,z1,0,carpetP,1);crFlat(g,-a,a,z0,z1,h,crM().ceil,-1);
-  crSide(g,L,whiteT,CRW,-a,z0,a,z0,0,h,[0,1],gp.map(x=>[x+a,.5]));crSide(g,L,whiteT,CRW,-a,z1,a,z1,0,h,[0,-1],gp.map(x=>[x+a,.5]).concat(q<0?[[a-17.75,.72]]:[]));/* bombordo: travessa que leva à escada dos camareiros */if(q<0)crPass(g,s,-17.75,0,z1,0,-1,'escCam',{fl:carpetP,w:1.1});gp.forEach(x=>{DD.push([x,0,z0,0],[x,0,z1,PI]);R.push([fnB(.09,.035,w-.06),CRW,x+1.55,h-.018,q*zc]);});
+/* ---- convés C: dois corredores longitudinais, um de cada bordo, ligados por travessas ----
+   Lugar das travessas, largura delas, distância entre os corredores e posição das portas de camarote: planta do convés C da revista The Shipbuilder, 1911 (Plate 4b), na reprodução de
+   GG Archives, só consultada. As medidas são aproximadas. x aponta para a proa e z para boreste, com a origem no eixo do navio.
+   o: a meio comprimento, z eixo do corredor, w largura, h altura; portas por parede: po e so junto do casco, pi e si do lado do centro (bombordo e boreste);
+   t: travessas {x, w, r: portas na parede de ré, v: na de vante, e: até onde vão a bombordo e a boreste, quando não atravessam} */
+function crMalha(g,s,L,R,D,o){const {a,z,w,h}=o,zi=z-w/2,zo=z+w/2,Q=PI/2,ct=crM().ceil,fl=(...r)=>{crFlat(g,...r,0,carpetP,1);crFlat(g,...r,h,ct,-1);},sd=(x0,z0,x1,z1,n,gp)=>crSide(g,L,whiteT,CRW,x0,z0,x1,z1,0,h,n,gp),
+  reta=(x0,x1,zz,n,ds,ex)=>{sd(x0,zz,x1,zz,[0,n],ds.filter(x=>x>x0&&x<x1).map(x=>[x-x0,.56]).concat((ex||[]).filter(e=>e[0]>x0&&e[0]<x1).map(e=>[e[0]-x0,e[1]])));};
+ [-1,1].forEach(q=>{const K=q<0?['po','pi']:['so','si'],ex=o.ex||{};fl(-a,a,q<0?-zo:zi,q<0?-zi:zo);reta(-a,a,q*zo,-q,o[K[0]],ex[K[0]]);let x=-a;o.t.concat([{x:a,w:0}]).forEach(t=>{reta(x,t.x-t.w/2,q*zi,q,o[K[1]],ex[K[1]]);x=t.x+t.w/2;});
+  o[K[0]].forEach(x=>D.push([x,q*zo,q<0?0:PI]));o[K[1]].forEach(x=>D.push([x,q*zi,q<0?PI:0]));
+  for(let x=-a+3.95;x<a-1;x+=3.1)R.push([fnB(.09,.035,w-.06),CRW,x,h-.018,q*z]);});
+ o.t.forEach(t=>{const x0=t.x-t.w/2,x1=t.x+t.w/2,lado=(z0,z1)=>{fl(x0,x1,z0,z1);[[x0,1,t.r],[x1,-1,t.v]].forEach(([x,n,ds])=>{const d=(ds||[]).filter(e=>e>z0&&e<z1);sd(x,z0,x,z1,[n,0],d.map(e=>[e-z0,.56]));d.forEach(e=>D.push([x,e,n*Q]));});};
+  if(t.e){lado(-zi,t.e[0]);lado(t.e[1],zi);sd(x0,t.e[0],x1,t.e[0],[0,-1],[[t.w/2,t.w/2]]);sd(x0,t.e[1],x1,t.e[1],[0,1],[[t.w/2,t.w/2]]);D.push([t.x,t.e[0],PI],[t.x,t.e[1],0]);}else lado(-zi,zi);});}
+function crMalhaSurf(o){const m=.32,n=.27,{a,z,w}=o,zi=z-w/2,S=[-1,1].map(q=>[-a+m,a-m,q*z-w/2+m,q*z+w/2-m,0]);o.t.forEach(t=>{const x0=t.x-t.w/2+n,x1=t.x+t.w/2-n;t.e?S.push([x0,x1,-z,t.e[0]-n,0],[x0,x1,t.e[1]+n,z,0]):S.push([x0,x1,-z,z,0]);});return S;}
+const CRC={L:62,a:31,z:7.8,w:1.7,h:2.6,
+ po:[-29.7,-26.4,-22.7,-19.2,-13.9,-9.6,-6.3,-1.1,2.9,6.1,11.3,15.6,20.5,24.4,28],pi:[-24.4,-22.8,-18.6,-13.9,-12.3,-7.4,-5.8,2.3,10.1,16.1,20.9,22.1,26.8,28.4],
+ so:[-29,-26.4,-22.5,-19.2,-14.1,-9.8,-6.3,-1.1,2.9,5.9,11.3,15.6,20.5,24,27.6],si:[-10.6,-9.1,-5.8,5.1,9.7,14.9,16.1,20.5,21.9,25.2,28.3],
+ ex:{pi:[[-20,.72]]},t:[{x:-.2,w:1},{x:6.2,w:1.05,r:[-5.2,-1.6,1.4],v:[-5.2,-1.6,1.4,5]},{x:12.7,w:1}]};
+SETS.corrC={n:'Corredores da 1ª classe (convés C)',ph:'Titanic C deck first class corridor',c:[0,1.2,0],r:34,spawn:[CRC.a-1.6,0,CRC.z,PI/2],surf:crMalhaSurf(CRC),build(g){const s=SETS.corrC,{a,z:zc,w,h}=CRC,L=[],R=[],D=[];s.doors=[];crMalha(g,s,L,R,D,CRC);
+ [-1,1].forEach(q=>{const z0=q*zc-w/2,z1=q*zc+w/2;/* bombordo: vão que leva à escada dos camareiros */if(q<0)crPass(g,s,-20,0,z1,0,-1,'escCam',{fl:carpetP,w:1.1});
   crWall(g,whiteT,-a,z0,-a,z1,0,h,[1,0]);crWall(g,whiteT,a,z0,a,z1,0,h,[-1,0]);crPass(g,s,-a,0,q*zc,1,0,'escRe',{fl:carpetG});crPass(g,s,a,0,q*zc,-1,0,'entC',{fl:linoT});
   const T_=[];for(let x=-a+4;x<a;x+=6.2)T_.push([x,h-.02,q*zc]);stTulip(g,T_);[-22,0,22].forEach(x=>crLight(g,x,h-.5,q*zc,.75,19));});
- rfAdd(g,L,crM().wd);rfAdd(g,R,rfCeilMat());const L2=[];crCabDoors(g,L2,DD);rfAdd(g,L2,crM().wd);}};
+ stTulip(g,CRC.t.flatMap(t=>[-3.4,3.4].map(z=>[t.x,h-.02,z])));CRC.t.forEach(t=>crLight(g,t.x,h-.5,0,.6,11));cmaPortas(g,L,D);rfAdd(g,L,crM().wd);rfAdd(g,R,rfCeilMat());}};
 
 /* ---- escadas retas de lances sobrepostos: subida e descida no mesmo lado, passagem livre no outro ---- */
 function crStack(id,name,ph,N,H,o){const X=4.5,Z=1.5,xa=-1.2,xb=2.4,zi=-.3,n=14,s=SETS[id]={n:name,ph,c:[0,N*H*.45,0],r:9,spawn:o.spawn,surf:[],build(g){s.doors=[];const L=[],GR=[],NW=new Set();for(let k=0;k<N;k++){const y=k*H,top=k===N-1,ch=H-.12,tx=o.tx[k],tc=o.tc||CRW;

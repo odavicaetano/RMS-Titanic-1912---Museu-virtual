@@ -21,13 +21,13 @@ function ecdMk(id,name,ph,lo,hi){const {H,h,w,xa,x0,x1,xb,xf,n,xp}=ECD,s=SETS[id
  const m=.24;s.surf.push([xa+.3,x0+.02,-w+m,w-m,0],Object.assign([x0,x1,-w+m,w-m,crStep(x0,0,x1,H,n)],{up:1}),[x1-.02,xb-.3,-w+m,w-m,H]);return s;}
 ecdMk('escHC','Escada junto do hospital (conveses D e C)','Titanic deck C D plan stairs hospital','pasD','corrCr');
 ecdMk('escPB','Escada de serviço de bombordo (conveses D e E)','Titanic deck D E plan working passage stairs','tripulacao','pasD');
-/* ---- corredor de boreste do convés C, da escadaria de ré até a antepara da 2ª classe: x aponta para a proa e z para boreste ---- */
-const CCR={a:5.8,w:.8,h:2.6,xs:-5.0};
-SETS.corrCr={n:'Corredor de ré da 1ª classe (convés C, boreste)',ph:'Titanic C deck first class corridor aft',c:[0,1.2,0],r:9,spawn:[4.6,0,0,PI/2],surf:[[-CCR.a+.32,CCR.a-.32,-CCR.w+.32,CCR.w-.32,0]],build(g){const s=SETS.corrCr,{a,w,h,xs}=CCR,L=[],R=[],T_=[];s.doors=[];
- crFlat(g,-a,a,-w,w,0,carpetP,1);crFlat(g,-a,a,-w,w,h,crM().ceil,-1);
- crSide(g,L,whiteT,CRW,-a,-w,a,-w,0,h,[0,1]);crSide(g,L,whiteT,CRW,-a,w,a,w,0,h,[0,-1],[xs,-1.8,3.7].map(x=>[x+a,.56]));crSide(g,L,whiteT,CRW,-a,-w,-a,w,0,h,[1,0],[[w,.56]]);crWall(g,whiteT,a,-w,a,w,0,h,[-1,0]);
- crPass(g,s,a,0,0,-1,0,'escRe',{fl:carpetG});addDoor(g,s,xs,0,w,0,-1,'escHC');cmaPortas(g,L,[[-1.8,w,PI],[3.7,w,PI],[-a,0,PI/2]]);
- for(let x=-a+1.4;x<a;x+=3.1)R.push([fnB(.09,.035,w*2-.06),CRW,x,h-.018,0]);for(let x=-a+2.9;x<a;x+=5.8)T_.push([x,h-.02,0]);stTulip(g,T_);[-3.2,3].forEach(x=>crLight(g,x,h-.5,0,.75,12));rfAdd(g,L,crM().wd);rfAdd(g,R,rfCeilMat());}};
-enrich('escRe',(g,s)=>crPass(g,s,-CRE.X,0,4.6,1,0,'corrCr',{fl:carpetP,L:9}));
+/* ---- corredores de ré do convés C, da escadaria de ré até a antepara da 2ª classe: 20,4 m na planta de 1911, um de cada bordo, com uma travessa inteira a ré e outra que dá nos sanitários
+   e acaba neles dos dois lados. A escada para o hospital sai do corredor de boreste. x aponta para a proa e z para boreste, com a origem no eixo do navio (ver crMalha, em m3m_corredores.js) ---- */
+const CCR={a:10.2,z:7.9,w:1.6,h:2.6,xs:-8.4,po:[-8.1,-6.2,-.4,3.1,6.4],pi:[.6,2.4,8.4],so:[-5.9,-1.1,3.2,6.5,9.3],si:[-1.1,1,6.1,7.8],ex:{so:[[-8.4,.56]]},t:[{x:-7,w:.95,r:[-5.2,-2.2,5.3]},{x:-4.15,w:.95,e:[-3.3,2.9]}]};
+SETS.corrCr={n:'Corredores de ré da 1ª classe (convés C)',ph:'Titanic C deck first class corridor aft',c:[0,1.2,0],r:12,spawn:[8.8,0,CCR.z,PI/2],surf:crMalhaSurf(CCR),build(g){const s=SETS.corrCr,{a,z,w,h,xs}=CCR,L=[],R=[],D=[],T_=[];s.doors=[];crMalha(g,s,L,R,D,CCR);
+ [1,-1].forEach(q=>{const z0=q*z-w/2,z1=q*z+w/2;crSide(g,L,whiteT,CRW,-a,z0,-a,z1,0,h,[1,0],[[w/2,.56]]);D.push([-a,q*z,PI/2]);crWall(g,whiteT,a,z0,a,z1,0,h,[-1,0]);crPass(g,s,a,0,q*z,-1,0,'escRe',{fl:carpetG});
+  for(let x=-a+2.9;x<a;x+=5.8)T_.push([x,h-.02,q*z]);[-5,5].forEach(x=>crLight(g,x,h-.5,q*z,.75,13));});
+ addDoor(g,s,xs,0,z+w/2,0,-1,'escHC');T_.push([-7,h-.02,-3.4],[-7,h-.02,3.4],[-4.15,h-.02,-5.2],[-4.15,h-.02,5]);crLight(g,-7,h-.5,0,.6,10);stTulip(g,T_);cmaPortas(g,L,D);rfAdd(g,L,crM().wd);rfAdd(g,R,rfCeilMat());}};
+enrich('escRe',(g,s)=>[4.6,-4.6].forEach(z=>crPass(g,s,-CRE.X,0,z,1,0,'corrCr',{fl:carpetP,L:9})));
 enrich('tripulacao',(g,s)=>addDoor(g,s,SCDV.xs-.04,0,SCDV.esc,-1,0,'escPB',true));
 SETS.escHC.O=V(240,-3400,0);SETS.escPB.O=V(400,-3400,0);SETS.corrCr.O=V(560,-3400,0);

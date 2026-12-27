@@ -490,3 +490,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Reconstrução:* folhas das portas, molduras, luzes, canos, vaus e cores.
   - *Sem evidência:* o uso do compartimento no fim da passagem, sem letreiro na planta; fica com a porta fechada.
   - *Não montado:* a passagem que cruza a antepara a ré, junto da quadra de squash. A planta mostra que ela contorna a galeria até a escada que desce ao correio e à bagagem, no convés G, e não às cabines de 6 leitos. Nenhuma fonte lida diz quem a usava, e por isso não foi ligada à 3ª classe.
+- Corredores e travessas do convés C (v208). Fonte, só consultada: planta do convés C da revista The Shipbuilder, 1911, Plate 4b, na reprodução de GG Archives (https://www.ggarchives.com/OT/Titanic/01-PlanningBuildingLaunching/Decks-ComprehensiveDetails.html). Corrige as notas da v110 e da v178.
+  - *Confirmado:* três travessas completas entre as duas escadarias; a ré da escadaria de ré, um corredor de cada bordo até a antepara da 2ª classe, uma travessa completa e outra interrompida pelos sanitários; o lado em que abrem os camarotes.
+  - *Aproximado:* medidas e lugar exato das portas. Os corredores passaram a ficar a cerca de 15,6 m um do outro, como na planta; antes estavam a 9,2 m. O de ré passou de 11,6 m para 20,4 m. As duas escadarias do museu são módulos mais estreitos, e por isso os vãos delas continuam mais juntos.
+  - *Reconstrução:* folhas das portas, molduras, tapete, painéis, luzes e objetos.
+  - *Sem evidência:* portas nas paredes de alguns sanitários e rouparias, que não se leem na planta e não foram desenhadas.
+  - *Não montado:* o recanto curto a boreste, junto da rouparia, a barbearia e o refeitório das criadas e dos criados.
