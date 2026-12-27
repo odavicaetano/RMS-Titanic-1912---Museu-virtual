@@ -207,7 +207,7 @@ function visit(id,focus){const id0=id,explicit=/_compare$/.test(id);/* aberta pe
 /* campo de visão em primeira pessoa pela proporção da tela: busca um ângulo horizontal confortável (interiores ~92°, conveses ~84°)
    sem passar de 80° na vertical (evita efeito olho de peixe no celular em pé) */
 /* cômodos pequenos (cabines, rádio, suíte, comandante, oficial) usam uma lente mais aberta, para caberem mais na tela em pé do celular */
-function smallHere(){return !!(S.visit?/^(cabines_[123]|suite([qb][12])?)$/.test(S.visit):0);}
+function smallHere(){return !!(S.visit?/^(cabines_[123]|suite([qb][12])?|camA[13])$/.test(S.visit):0);}
 /* salas e corredor da região de comando: a mesma lente das outras salas, sem grande-angular */
 function cmdIn(){return S.walk==='ponte'&&!S.visit&&!S.gavea&&!S.lad&&/^(Estação Marconi|Corredor dos oficiais|Sala de cartas|Sala de navegação|Aposentos do comandante|Casa do leme)$/.test(navZone(F.p.x,F.p.y,F.p.z));}
 function fpFov(k){const sm=smallHere();const cm=cmdIn();if(cm)k='deck';if(tightHere())k='tight';if(sm){const c3=S.visit==='cabines_3',q=S.visit&&SETS[S.visit].surf[0],big=!q||(q[1]-q[0])*(q[3]-q[2])>9,A=Math.max(.3,cam.aspect||1),v=2*Math.atan(Math.tan((c3?120:big?112:118)*PI/360)/A)*180/PI;return Math.max(c3?79:big?72:80,Math.min(c3?(A>.75?96:107):big?102:112,v));}const a=Math.max(.3,cam.aspect||1),hz=(k==='tight'?106:cm?80:k==='deck'?84:92)*PI/360,v=2*Math.atan(Math.tan(hz)/a)*180/PI;return Math.max(k==='tight'?70:k==='deck'?50:58,Math.min(k==='tight'?100:cm&&k==='deck'?76:k==='deck'?80:84,v));}

@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v172.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v173.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -17,7 +17,9 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Ginásio, entrada da 2ª classe | Pronto | A | |
 | Leitura, lounge, salão de fumar, Verandah Café, escadaria de ré | Pronto | A | |
 | Escada dos camareiros, entre a casa das máquinas alternativas e a chaminé 3, dos Botes ao convés E | Parcial | A, T | v167: trecho do E ao D; faltam C, B, A e Botes, sem planta com o ponto de saída em cada convés |
-| 34 camarotes do convés A | Falta | A | só o corredor |
+| 34 camarotes de vante do convés A | Pronto | A, planta de 1911 | v173: corredores, travessas e as 34 portas nos lugares da planta; dois camarotes visitáveis (um leito e três leitos), interior reconstruído |
+| Banhos, sanitários e copa entre os dois corredores do convés A | Parcial | planta de 1911 | v173: os volumes estão no lugar, sem portas, porque a reprodução consultada não deixa ler onde elas ficam |
+| Lado das grades dos elevadores no convés A | A conferir | planta de 1911 | a planta parece mostrar as grades voltadas para vante; no museu elas abrem para a escadaria. Nada foi mudado |
 
 ## Conveses B e C
 
@@ -112,7 +114,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Os 34 camarotes de vante do convés A, com módulos de cabine, a partir do corredor que já existe.
-2. Alojamentos ao longo da Scotland Road, se for encontrada uma planta com as portas.
+1. Plantas dos conveses D e E da revista The Shipbuilder (1911), localizadas na v173: conferir Scotland Road, alojamentos da tripulação e a segunda escada da 2ª classe.
+2. Alojamentos ao longo da Scotland Road, com as portas que essa planta mostrar.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
