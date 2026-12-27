@@ -25,7 +25,7 @@ function lvzPrep(){const dn=new Set(),P=[],inv=new T.Matrix4(),M=new T.Matrix4()
     /* vidro: chapa plana, de 9 cm a 1,9 m. Fora: ventiladores (grades largas), cabines de guindaste, anteparo da luz de navegação */
     /* passeio do convés B: uma chapa comprida atrás dos vãos do costado */const lg=o.n&&w>8&&h<2&&h>1&&Math.abs(m0[2])>13&&Math.abs(m0[2])<14.05&&o.e<.4;
     if(lg){o.v=.8;o.r=.5;o.h=h;for(let x=o.a[0]+.8;x<o.b[0];x+=1.6)cel.set('L'+x+m0[2],{p:[x,m0[1],m0[2]],n:o.n.clone().multiplyScalar(Math.sign(o.n.z*m0[2])),k:1,s:.6,b:.7,r:.5});return;}
-    if(!o.n||o.e>.09||Math.max(w,h)<.09||w>1.95||h>1.95||Math.hypot(w,h)<.13||Math.abs(m0[2])>14.05||Math.abs(o.n.y)>.8&&m0[1]<30)return;
+    if(!o.n||o.e>.09||Math.max(w,h)<.09||w>1.95||h>1.95||Math.hypot(w,h)<.13||Math.abs(m0[2])>14.05||Math.abs(o.n.y)>.8&&(m0[1]<30||Math.abs(m0[0]+61.59)<.4/* tampas dos dois respiros em cogumelo: são chapa, não vidro */))return;
     const sg=Math.sign(m0[2])||1,h0=Math.sin(Math.round(m0[0]/1.9)*12.9898+Math.round(m0[1]/2.7)*78.233+sg*37.7)*43758.5453,r0=h0-Math.floor(h0);
     /* passadiço às escuras: os oficiais precisavam enxergar o mar */const br=m0[0]>68.5&&m0[1]>30?.16:.62+.38*r0;o.v=br;o.r=r0;o.u=Math.max(w,h)>.42&&Math.min(Math.max(w,.01),h)>.42;o.w=w;o.h=h;
     const ck=Math.round(m0[0]/1.15)+'|'+Math.round(m0[1]/1.5)+'|'+Math.round(m0[2]/1.15);let q=cel.get(ck);if(!q)cel.set(ck,q={p:[0,0,0],n:o.n.clone(),k:0,s:0,b:br,r:r0});for(let j=0;j<3;j++)q.p[j]+=m0[j];q.k++;q.s+=Math.max(w,.05)*h;});
