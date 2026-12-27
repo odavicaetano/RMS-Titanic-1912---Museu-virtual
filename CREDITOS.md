@@ -478,3 +478,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Reconstrução:* folhas das portas, molduras, luzes, canos, vaus, cores e a cabine que se abre à visita, que é o modelo de cabine da 3ª classe do museu.
   - *Não montado:* a porta estanque da antepara, sem fonte sobre o tipo dela, e o bloco de cabines a ré da quadra de squash.
   - *Corrigido:* na v200, uma porta de cabine fechava a passagem para vante, ao pé da escada de bombordo. A planta mostra que a passagem continuava.
+- Bloco de cabines da 3ª classe em volta da carcaça das caldeiras, convés F, a ré da quadra de squash (v206). Fonte, só consultada: planta do convés F da revista The Shipbuilder, 1911, Plate 5, na reprodução de GG Archives (https://www.ggarchives.com/OT/Titanic/01-PlanningBuildingLaunching/Decks-ComprehensiveDetails.html). Completa o que as notas da v200 e da v205 davam como não montado.
+  - *Confirmado:* as três travessas, a passagem de proa a popa de cada bordo, o alargamento da travessa de vante junto da quadra de squash, o corredor curto junto da antepara de ré e o lado em que abre a porta de quase todas as cabines.
+  - *Aproximado:* medidas e lugar exato das portas; as travessas têm de 0,65 a 0,8 m no desenho e foram feitas com 0,9 m. A sala de ventiladores e a carcaça aparecem só como parede.
+  - *Reconstrução:* folhas das portas, molduras, luzes, canos, vaus, cores e a cabine que se abre à visita, que é o modelo de cabine da 3ª classe do museu.
+  - *Sem evidência:* a porta de duas ou três cabines não se lê na planta e não foi desenhada; um sinal em meia-lua na parede de vante da sala de ventiladores não foi identificado e não foi montado.
+  - *Não montado:* a continuação para vante da passagem de boreste, através da antepara, que some no escuro.
