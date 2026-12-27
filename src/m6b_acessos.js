@@ -27,6 +27,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   ...Object.keys(EGC.P).map(k=>{const [s,x]=EGC.P[k];return {k,t:'w:caldeiras:'+k,lab:'Casa de máquinas',x,z:s*6.91,y:EGC.YT,n:[0,s],d:[-1,0],op:s>0?2.7:1.6};}),
   /* escada coberta de bombordo (m3zz_escob.js): porta do corredor do convés A para o passeio e portas da casinha nos dois conveses. nc: parede montada aqui, sem recorte no modelo */
   {k:'pasP',t:'escRe',lab:'Corredor do convés A',out:'Passeio do convés A',x:-17.8,z:-4.42,y:25.57,n:[0,-1],d:[1,0],op:1.6},
+  {k:'copS',t:'copaL',lab:'Copa do lounge',out:'Passeio do convés A',x:CPL.X+CPL.dp,z:CPL.ze,y:25.57,n:[0,1],d:[-1,0],op:1.6},
   {k:'cobA',t:'escPA',lab:'Escada coberta',out:'Passeio do convés A',x:EPA.X,z:EPA.dA,y:EPA.yA,n:[-1,0],d:[0,1],op:1.6,nc:1},
   {k:'cobB',t:'escPA',lab:'Escada coberta',x:EPA.X,z:EPA.dB,y:EPA.yB,n:[-1,0],d:[0,1],op:1.6}],EW=.86,EH=1.86,ES=.03;/* folha rente à parede e quase rente ao convés: só a folga de 3 cm para a água correr, sem degrau e sem moldura saliente */
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});

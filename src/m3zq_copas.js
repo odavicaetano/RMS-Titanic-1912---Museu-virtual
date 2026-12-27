@@ -8,7 +8,7 @@
    com aparelhos comuns nas copas de navios da época. A planta de 1911 mostra as passagens que ligam estes espaços e o acesso ao hospital: m3zw_passd.js. */
 Object.assign(DOORS,{'copa1|jantar':['dupla',0xd6d3c6,0xe4dfd0,''],'copa1|cozinha':['dupla',0xd6d3c6,0xc9c5b6,''],
  'copa1|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'escCam|tripulacao':['aco',DKG,DKGF,'escCam',.35],
- 'corrC|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'corredor|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'escCam|escRe':['quatro',0xd8d2c2,0xbdb8a8,'escCam']});
+ 'corrC|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'corredor|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam']});
 Object.assign(DLBL,{copa1:'Copa da 1ª classe',copa2:'Copa da 2ª classe',escCam:'Escada dos camareiros',hosp:'Hospital'});
 /* aparador térmico: armário de portas de correr aquecido a vapor, tampo de trinchar com cubas de banho-maria e tampas. Comprido no eixo x, centrado, com as duas faces iguais */
 function cpEstufa(D,M,x0,x1,z){const w=x1-x0,c=(x0+x1)/2,n=Math.round(w/.95),cu=0xb4653a,br=0xc09a50,st=0xa6aaab;D.push([fnB(w-.1,.12,.8),0x2a2c2f,c,.06,z],[fnB(w,.74,.9),0x6f7472,c,.49,z]);M.push([fnB(w+.08,.04,1.0),st,c,.88,z],[fnB(w+.1,.012,1.02),0xc4c8c8,c,.905,z]);
@@ -33,7 +33,7 @@ mkRoom('copa2','Copa da 2ª classe (convés D)',8.6,2.7,6.4,bhSteelT,p3Til,(g,w,
  rfAdd(g,L,p3Mat());rfAdd(g,D,fnMat());rfAdd(g,M,czMet());[[-2.6,.6],[0,.6],[2.6,.6]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.8,9));
  SETS.copa2.surf.blk=[[-2.25,2.2,-2.05,-.55],[-3.8,.85,b-1.1,b],[2.4,4.3,b-.95,b],[-3.8,3.8,a,a+.62]];},/* a porta dá para a passagem de bombordo, como na planta de 1911 */[['S',1.4,'pasD']],'Olympic Titanic second class pantry');SETS.copa2.spawn=[-3.4,0,.6,-PI/2];
 /* ---- escada dos camareiros, do convés E ao A. Nos conveses B e C, uma travessa aberta liga o corredor à porta da escada; no A, a porta dá para o corredor de bombordo ---- */
-crStack('escCam','Escada dos camareiros (conveses A a E)','Titanic stewards staircase',5,2.5,{serv:1,st:0x9a7447,ri:0xc9c4b4,str:0x7c7a70,tc:0xd8d2c2,spawn:[-3.4,0,.5,-PI/2],tx:Array(5).fill(bhSteelT),fl:Array(5).fill(linoT),gaps:Array(5).fill([['W',.6]]),doors(g,s,H,X){['tripulacao','copa1','corrC','corredor','escRe'].forEach((t,k)=>addDoor(g,s,-X,H*k,.6,1,0,t));}});
+crStack('escCam','Escada dos camareiros (conveses A a E)','Titanic stewards staircase',5,2.5,{serv:1,st:0x9a7447,ri:0xc9c4b4,str:0x7c7a70,tc:0xd8d2c2,spawn:[-3.4,0,.5,-PI/2],tx:Array(5).fill(bhSteelT),fl:Array(5).fill(linoT),gaps:Array(5).fill([['W',.6]]),doors(g,s,H,X){['tripulacao','copa1','corrC','corredor','copaL'].forEach((t,k)=>addDoor(g,s,-X,H*k,.6,1,0,t));}});
 /* na passagem de serviço */
 enrich('tripulacao',(g,s)=>addDoor(g,s,SCO.p.escCam.x,0,-1.26,0,1,'escCam',true));
 /* ---- hospital: um dos quartos, a boreste ---- */
