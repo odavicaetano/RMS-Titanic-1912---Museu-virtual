@@ -484,3 +484,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Reconstrução:* folhas das portas, molduras, luzes, canos, vaus, cores e a cabine que se abre à visita, que é o modelo de cabine da 3ª classe do museu.
   - *Sem evidência:* a porta de duas ou três cabines não se lê na planta e não foi desenhada; um sinal em meia-lua na parede de vante da sala de ventiladores não foi identificado e não foi montado.
   - *Não montado:* a continuação para vante da passagem de boreste, através da antepara, que some no escuro.
+- Cabines de 6 leitos da 3ª classe, a boreste, convés F (v207). Fonte, só consultada: planta do convés F da revista The Shipbuilder, 1911, Plate 5, na reprodução de GG Archives (https://www.ggarchives.com/OT/Titanic/01-PlanningBuildingLaunching/Decks-ComprehensiveDetails.html).
+  - *Confirmado:* a passagem que sai da travessa a vante da escotilha nº 3 e segue para a popa, a travessa curta até o casco, os números das cabines e o lado em que abre cada porta. Acrescentada também uma porta de cabine que faltava na travessa, a boreste.
+  - *Aproximado:* medidas e lugar exato das portas; a passagem tem cerca de 0,65 m no desenho e foi feita com 0,9 m. No desenho, a travessa a vante da escotilha nº 3 alarga entre a passagem e a escotilha; no museu ela segue com a mesma largura.
+  - *Reconstrução:* folhas das portas, molduras, luzes, canos, vaus e cores.
+  - *Sem evidência:* o uso do compartimento no fim da passagem, sem letreiro na planta; fica com a porta fechada.
+  - *Não montado:* a passagem que cruza a antepara a ré, junto da quadra de squash. A planta mostra que ela contorna a galeria até a escada que desce ao correio e à bagagem, no convés G, e não às cabines de 6 leitos. Nenhuma fonte lida diz quem a usava, e por isso não foi ligada à 3ª classe.
