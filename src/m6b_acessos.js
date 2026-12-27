@@ -28,6 +28,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   /* escada coberta de bombordo (m3zz_escob.js): porta do corredor do convés A para o passeio e portas da casinha nos dois conveses. nc: parede montada aqui, sem recorte no modelo */
   {k:'pasP',t:'escRe',lab:'Corredor do convés A',out:'Passeio do convés A',x:-17.8,z:-4.42,y:25.57,n:[0,-1],d:[1,0],op:1.6},
   {k:'copS',t:'copaL',lab:'Copa do lounge',out:'Passeio do convés A',x:CPL.X+CPL.dp,z:CPL.ze,y:25.57,n:[0,1],d:[-1,0],op:1.6},
+  {k:'cosA',t:'escSA',lab:'Escada coberta',out:'Passeio do convés A',x:ESA.N.X,z:ESA.Z+ESA.dA,y:EPA.yA,n:[-1,0],d:[0,1],op:1.6,nc:1},
+  {k:'cosB',t:'escSA',lab:'Escada coberta',x:ESA.X,z:ESA.Z+ESA.dB,y:EPA.yB,n:[-1,0],d:[0,1],op:1.6},
   {k:'cobA',t:'escPA',lab:'Escada coberta',out:'Passeio do convés A',x:EPA.X,z:EPA.dA,y:EPA.yA,n:[-1,0],d:[0,1],op:1.6,nc:1},
   {k:'cobB',t:'escPA',lab:'Escada coberta',x:EPA.X,z:EPA.dB,y:EPA.yB,n:[-1,0],d:[0,1],op:1.6}],EW=.86,EH=1.86,ES=.03;/* folha rente à parede e quase rente ao convés: só a folga de 3 cm para a água correr, sem degrau e sem moldura saliente */
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});
@@ -48,7 +50,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  const wh=new T.MeshStandardMaterial({color:0xeeebe2,roughness:.6,metalness:.1,clippingPlanes:CLIP}),pnt=M(0xd8d2c2,{roughness:.86,side:DS}),flo=new T.MeshStandardMaterial({map:plateT,metalness:.4,roughness:.6,color:0xa6aaad}),blk=new T.MeshBasicMaterial({color:0x000000});
  const box=(p,x0,x1,y0,y1,z0,z1,m)=>{const b=new T.Mesh(new T.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),m);b.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);b.userData.noEdge=true;p.add(b);return b;};
  /* casinha do convés A, a bombordo da terceira chaminé (planta de 1911), rente à parede de ré do lounge; a do convés dos Botes é do próprio modelo */
- {const {X,xf,zo,zi,yA,yt,dA}=EPA,m=new T.MeshStandardMaterial({color:0xcecece,roughness:.6,metalness:0,clippingPlanes:CLIP}),y0=yA-.04,w=EW/2+.02,y1=yA+ES+EH+.02,b=(...a)=>box(ag,...a,m);b(X,xf+.05,y0,yt,zo,zo+.06);b(X,X+.06,y0,yt,zo+.06,dA-w);b(X,X+.06,y0,yt,dA+w,zi+.02);b(X,X+.06,y1,yt,dA-w,dA+w);}
+ {const {X,xf,zo,zi,yA,yt,dA}=EPA,m=new T.MeshStandardMaterial({color:0xcecece,roughness:.6,metalness:0,clippingPlanes:CLIP}),y0=yA-.04,w=EW/2+.02,y1=yA+ES+EH+.02,b=(...a)=>box(ag,...a,m);b(X,xf+.05,y0,yt,zo,zo+.06);b(X,X+.06,y0,yt,zo+.06,dA-w);b(X,X+.06,y0,yt,dA+w,zi+.02);b(X,X+.06,y1,yt,dA-w,dA+w);
+  /* a de boreste, igual (m3zz_escos.js) */{const {X,xf,z0,z1}=ESA.N,dz=ESA.Z+ESA.dA;b(X,xf+.05,y0,yt,z1-.06,z1);b(X,X+.06,y0,yt,z0,dz-w);b(X,X+.06,y0,yt,dz+w,z1-.06);b(X,X+.06,y1,yt,dz-w,dz+w);}}
  /* junta geometrias numa só malha: uma chamada de desenho por folha. fn(posição, normal) devolve uv; col = cor por peça */
  const join=(L,fn)=>{const P=[],N=[],U=[],C=[],c=new T.Color();L.forEach(q=>{const g=q[0].index?q[0].toNonIndexed():q[0],p=g.attributes.position,n=g.attributes.normal;c.setHex(q[1]||0xffffff);const bs=q[2]?c.clone():null;for(let i=0;i<p.count;i++){if(bs)c.copy(bs).multiplyScalar(q[2](p.getX(i)));P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));const u=fn?fn(p.getY(i),n.getZ(i),p.getZ(i)):.5;U.push(.5,u);C.push(c.r,c.g,c.b);}g.dispose();});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g;};

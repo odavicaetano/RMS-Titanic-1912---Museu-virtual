@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v188.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v189.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -17,6 +17,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Ginásio, entrada da 2ª classe | Pronto | A | |
 | Leitura, lounge, salão de fumar, Verandah Café, escadaria de ré | Pronto | A | |
 | Escada dos camareiros, entre a casa das máquinas alternativas e a chaminé 3, dos Botes ao convés E | Pronto | A, T, plantas de 1911 | v167: do E ao D; v186: até o A, com saída em cada convés; v187: dali aos Botes, pelo passeio e pela escada coberta a bombordo da chaminé 3, por leitura das plantas |
+| Casinhas ao lado da chaminé 3 (A e Botes) | Parcial | T, plantas de 1911 | v187 e v189: uma escada coberta de cada lado, do A aos Botes; faltam os cômodos que dividiam as casinhas com elas, de nome e entrada pouco legíveis (a boreste, nos Botes, um refeitório) |
 | Copa do lounge e bar (A) | Parcial | plantas de 1911 | v188: em L, com a escada dos camareiros dentro, porta para o corredor de bombordo e para o passeio de boreste; o cômodo a vante fica fechado, sem porta legível; móveis reconstruídos |
 | 34 camarotes de vante do convés A | Pronto | A, planta de 1911 | v173: corredores, travessas e as 34 portas nos lugares da planta; dois camarotes visitáveis (um leito e três leitos), interior reconstruído |
 | Banhos, sanitários e copa entre os dois corredores do convés A | Parcial | planta de 1911 | v173: os volumes estão no lugar, sem portas, porque a reprodução consultada não deixa ler onde elas ficam |
@@ -132,6 +133,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Casinhas a boreste da chaminé 3 (convés A e Botes): as plantas de 1911 as mostram; conferir nomes, portas e a escada marcada no convés dos Botes.
+1. Escadas externas na ponta de vante do convés dos Botes, uma de cada lado, vindas do convés A: o relatório britânico as cita; conferir se já existem no modelo do navio e se dá para andar nelas.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
