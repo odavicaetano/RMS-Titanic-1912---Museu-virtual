@@ -3,7 +3,7 @@
    boreste também descia ao E, seguindo ao F e ao G. As duas de ré desciam ao E, e a de bombordo seguia ao F.
    Plantas da revista The Shipbuilder, 1911 (Plates 4b, 4c e 4d): os dois pares ficam fora da linha das escotilhas, um a vante da nº 2 e outro junto da nº 3. No convés C, o par de vante
    sai logo a vante da antepara do castelo de proa; no E, o par de ré fica junto da passagem transversal, e a de boreste de vante, junto das cabines.
-   Não foram montadas as continuações para os conveses F e G: o museu não tem os espaços em que elas chegavam.
+   A de vante a boreste segue aos conveses F e G em m3zz_esc3f.js. A continuação da de ré a bombordo para o F não foi montada.
    São reconstrução: sentido de cada lance, inclinação, degraus, corrimãos, guarda-corpos, patamares, portas, luzes e cores. O vestíbulo do castelo de proa do museu é um só; na planta, a
    entrada da 3ª classe e a dos refeitórios da tripulação são separadas.
    x aponta para a proa e z para boreste; f0..f1: lances de vante; r0..r1: lances de ré; zc: eixo de cada escada; w: meia largura; C, E: altura do piso dos conveses vizinhos. */
