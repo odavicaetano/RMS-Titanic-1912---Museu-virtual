@@ -8485,27 +8485,38 @@ SETS.barbC={n:'Barbearia da 1ª classe (convés C)',ph:'Olympic barber shop 1911
 SETS.barbC.O=V(1360,-4800,0);SETS.barbC.spB={_:SETS.barbC.spawn};
 
 await mntVez();
-/* ================= CORREDOR DE BORESTE DO CONVÉS E (da caixa das máquinas à escadaria de vante) =================
-   Planta do convés E da revista The Shipbuilder, 1911 (Plate 4d), na reprodução de GG Archives, só consultada. Dela vêm o corredor reto, os becos que saem dele para o costado entre as cabines,
-   o lado e a posição das portas, as duas anteparas estanques que o cruzam e a abertura para a escadaria. A ré da antepara do meio as cabines são de quatro leitos e de dois; a vante, de três e de um.
-   Aproximado: medidas, tiradas da imagem. Os becos têm cerca de 0,75 m no desenho e foram feitos com 0,9 m. Os três vãos para o centro do navio e a ponta de ré somem no escuro.
+/* ================= CORREDORES DE BORESTE COM BECOS: CONVÉS E INTEIRO E CONVÉS D A VANTE =================
+   Plantas dos conveses D e E da revista The Shipbuilder, 1911 (Plates 4c e 4d), na reprodução de GG Archives, só consultada. Delas vêm o corredor reto, os becos que saem dele para o costado entre as cabines,
+   o lado e a posição das portas, as duas anteparas estanques que cruzam o do convés E e a abertura para a escadaria. No convés E, a ré da antepara do meio as cabines são de quatro leitos e de dois; a vante, de três e de um.
+   Aproximado: medidas, tiradas da imagem. Os becos têm cerca de 0,75 m no desenho e foram feitos com 0,9 m. Os vãos para o centro do navio sem ligação no museu somem no escuro.
    Reconstrução: folhas das portas, painéis, piso, luzes e molduras das anteparas; a porta estanque em si não foi montada.
    x é a posição no navio, em metros, com a proa em +x; z aponta para boreste. */
-const CEB={x0:-25.2,x1:40.2,z:6.4,w:1.2,h:2.4,ze:13.1,b:.9,an:[10.3,30.5],esc:32,er:4.5,vao:[-22,-1.8,5.1],
- pi:[-24.3,-19,-16,-13,-10.2,-7.3,2.1,12,14.9,17.9,21,24,34.2,37.3],
- /* becos: x, portas na parede de ré, na de vante */bc:[[-22,[11.25],[8.35,11.25]],[-13.9,[8.35,11.25],[]],[-7.5,[8.35,11.25],[8.35,11.25]],[.8,[8.35,11.25],[8.35,11.25]],[8.9,[8.35,11.25],[8.35,11.25]],[17,[8.35,11.25],[8.35,11.25]],[25.4,[8.35,11.25],[8.35,11.25]],[33.4,[8.35,11.25],[]]]};
-Object.assign(DLBL,{corrE1:'Corredor de boreste do convés E'});
-SETS.corrE1={n:'Corredor de boreste do convés E (1ª e 2ª classe)',ph:'Titanic E deck corridor starboard',c:[8,1.2,7],r:36,spawn:[29.4,0,CEB.z,PI/2],surf:[],build(g){const s=SETS.corrE1,{x0,x1,z,w,h,ze,b,an,esc,er,vao,pi,bc}=CEB,L=[],D=[],T_=[],zi=z-w/2,zo=z+w/2,Q=PI/2,ct=crM().ceil;s.doors=[];
- const fl=(...r)=>{crFlat(g,...r,0,linoT,1);crFlat(g,...r,h,ct,-1);},sd=(a,c,d,e,n,gp)=>crSide(g,L,whiteT,CRW,a,c,d,e,0,h,n,gp);
- fl(x0,x1,zi,zo);/* a parede de dentro, por compartimento, aberta na saída para a escadaria */[[x0,an[0]],[an[0],an[1]],[an[1],esc-.6],[esc+.6,x1]].forEach(([a,c])=>sd(a,zi,c,zi,[0,1],pi.filter(x=>x>a&&x<c).map(x=>[x-a,.56]).concat(vao.filter(x=>x>a&&x<c).map(x=>[x-a,.6]))));pi.forEach(x=>D.push([x,zi,0]));
- let u=x0;bc.concat([[x1+b/2,0,0]]).forEach(([x,r,v])=>{sd(u,zo,x-b/2,zo,[0,-1]);u=x+b/2;if(!r)return;const a=x-b/2,c=x+b/2;fl(a,c,zo,ze);sd(a,zo,a,ze,[1,0],r.map(e=>[e-zo,.56]));sd(c,zo,c,ze,[-1,0],v.map(e=>[e-zo,.56]));sd(a,ze,c,ze,[0,-1]);r.forEach(e=>D.push([a,e,Q]));v.forEach(e=>D.push([c,e,-Q]));L.push([fnB(b,.05,.06),CRW,x,h-.025,zo]);T_.push([x,h-.02,9.8]);});
+/* C: x0 e x1 pontas, z eixo, w largura, ze fundo dos becos, b largura deles, fl piso; an anteparas; pi portas na parede de dentro; bc becos {x, portas na parede de ré, na de vante, em z};
+   sd saídas para dentro com recuo {x, fundo do recuo, destino}, para quem segue pelo corredor não ser levado a elas; vao vãos escuros; re e va destino das pontas (nulo: escuro; '' parede);
+   cab porta que abre para o modelo de camarote; tr travessa de vante {x, w, z até onde vai, portas na parede de vante} */
+function cebCorr(id,C){const s=SETS[id],{x0,x1,z,w,h,ze,b,fl:pf,an=[],pi,bc,sd:sa=[],vao=[],re,va,cab,tr,luz}=C,zi=z-w/2,zo=z+w/2,Q=PI/2,m=.32,F_=s.surf=[[x0+m,x1-m,zi+m,zo-m,0]];
+ bc.forEach(([x])=>F_.push([x-b/2+.29,x+b/2-.29,z,ze-.3,0]));sa.forEach(([x,e])=>F_.push([x-.3,x+.3,e+.28,z,0]));if(tr)F_.push([tr.x-tr.w/2+.29,tr.x+tr.w/2-.29,tr.z+.28,z,0]);s.c=[(x0+x1)/2,1.2,z+1];s.r=(x1-x0)*.56;
+ s.build=g=>{const L=[],D=[],T_=[],ct=crM().ceil;s.doors=[];const fl=(...r)=>{crFlat(g,...r,0,pf,1);crFlat(g,...r,h,ct,-1);},sd=(a,c,d,e,n,gp)=>crSide(g,L,whiteT,CRW,a,c,d,e,0,h,n,gp),dk=(...r)=>{const k=s.doors.length;crPass(g,s,...r);s.doors.length=k;};
+ fl(x0,x1,zi,zo);/* parede de dentro, aberta nas saídas */let u=x0;const ab=sa.map(q=>[q[0]-.6,q[0]+.6]).concat(tr?[[tr.x-tr.w/2,tr.x+tr.w/2]]:[]),cr=ab.concat(an.map(x=>[x,x])).sort((p,q)=>p[0]-q[0]).concat([[x1,x1]]);cr.forEach(([a,c])=>{sd(u,zi,a,zi,[0,1],pi.filter(x=>x>u&&x<a).map(x=>[x-u,.56]).concat(vao.filter(x=>x>u&&x<a).map(x=>[x-u,.6])));u=c;});
+ pi.forEach(x=>x===cab?addDoor(g,s,x,0,zi,0,1,'cabines'):D.push([x,zi,0]));
+ u=x0;bc.concat([[x1+b/2,0,0]]).forEach(([x,r,v])=>{sd(u,zo,x-b/2,zo,[0,-1]);u=x+b/2;if(!r)return;const a=x-b/2,c=x+b/2;fl(a,c,zo,ze);sd(a,zo,a,ze,[1,0],r.map(e=>[e-zo,.56]));sd(c,zo,c,ze,[-1,0],v.map(e=>[e-zo,.56]));sd(a,ze,c,ze,[0,-1]);r.forEach(e=>D.push([a,e,Q]));v.forEach(e=>D.push([c,e,-Q]));L.push([fnB(b,.05,.06),CRW,x,h-.025,zo]);T_.push([x,h-.02,z+3.4]);});
  /* anteparas estanques: moldura de aço com a passagem livre */an.forEach(x=>{[-1,1].forEach(q=>L.push([fnB(.16,h,.13),0xd9d4c6,x,h/2,z+q*(w/2-.065)],[fnB(.2,2.12,.03),0xc9c4b4,x,1.06,z+q*(w/2-.145)]));L.push([fnB(.16,.28,w),0xd9d4c6,x,h-.14,z],[fnB(.2,.03,w-.26),0xc9c4b4,x,h-.29,z]);for(let i=0;i<7;i++)[-1,1].forEach(q=>[-1,1].forEach(k=>L.push([new T.SphereGeometry(.012,8,6),0xc9c4b4,x+k*.081,.2+i*.3,z+q*(w/2-.06)])));});
- /* ponta de ré e vãos para o centro do navio: escuros, sem ligação */
- crWall(g,whiteT,x0,zi,x0,zo,0,h,[1,0]);crPass(g,s,x0,0,z,1,0,'escEF',{fl:linoT,w:1,h:2.1,L:8});vao.forEach(x=>crPass(g,s,x,0,zi,0,1,'escEF',{fl:linoT,w:.95,h:2.1,D:3.2}));s.doors.length=0;
- /* abertura para a escadaria: trecho curto antes do vão, para quem segue pelo corredor não ser levado a ela */fl(esc-.6,esc+.6,er,zi);sd(esc-.6,er,esc-.6,zi,[1,0]);sd(esc+.6,er,esc+.6,zi,[-1,0]);crWall(g,whiteT,esc-.6,er,esc+.6,er,0,h,[0,1]);L.push([fnB(1.2,.05,.06),CRW,esc,h-.025,zi]);crPass(g,s,esc,0,er,0,1,'escEF',{fl:linoT,w:1,h:2.1,D:3});crWall(g,whiteT,x1,zi,x1,zo,0,h,[-1,0]);crPass(g,s,x1,0,z,-1,0,'corrE',{fl:linoT,w:1.05,h:2.1,L:9});
- for(let x=x0+3;x<x1;x+=6.2)T_.push([x,h-.02,z]);stTulip(g,T_);[-20,-7,6,19,33].forEach(x=>crLight(g,x,h-.5,z,.75,15));cmaPortas(g,L,D);rfAdd(g,L,crM().wd);}};
-{const {x0,x1,z,w,ze,b,bc,esc,er}=CEB,m=.32;SETS.corrE1.surf.push([esc-.3,esc+.3,er+.28,z,0]);SETS.corrE1.surf.push([x0+m,x1-m,z-w/2+m,z+w/2-m,0]);bc.forEach(([x])=>SETS.corrE1.surf.push([x-b/2+.29,x+b/2-.29,z,ze-.3,0]));}
+ vao.forEach(x=>dk(x,0,zi,0,1,'escEF',{fl:linoT,w:.95,h:2.1,D:3.2}));
+ [[x0,1,re],[x1,-1,va]].forEach(([x,n,t])=>{if(t===''){sd(x,zi,x,zo,[n,0]);return;}crWall(g,whiteT,x,zi,x,zo,0,h,[n,0]);(t?(...r)=>crPass(g,s,...r):dk)(x,0,z,n,0,t||'escEF',{fl:linoT,w:1.05,h:2.1,L:9});});
+ sa.forEach(([x,e,t])=>{fl(x-.6,x+.6,e,zi);sd(x-.6,e,x-.6,zi,[1,0]);sd(x+.6,e,x+.6,zi,[-1,0]);crWall(g,whiteT,x-.6,e,x+.6,e,0,h,[0,1]);L.push([fnB(1.2,.05,.06),CRW,x,h-.025,zi]);crPass(g,s,x,0,e,0,1,t,{fl:linoT,w:1,h:2.1,D:3});});
+ if(tr){const a=tr.x-tr.w/2,c=tr.x+tr.w/2;fl(a,c,tr.z,zi);sd(a,tr.z,a,zi,[1,0]);sd(c,tr.z,c,zi,[-1,0],tr.v.map(e=>[e-tr.z,.56]));tr.v.forEach(e=>D.push([c,e,-Q]));crWall(g,whiteT,a,tr.z,c,tr.z,0,h,[0,1]);dk(tr.x,0,tr.z,0,1,'escEF',{fl:pf,w:.9,h:2.1,D:4});T_.push([tr.x,h-.02,(tr.z+zi)/2]);}
+ for(let x=x0+3;x<x1;x+=6.2)T_.push([x,h-.02,z]);stTulip(g,T_);luz.forEach(x=>crLight(g,x,h-.5,z,.75,15));cmaPortas(g,L,D);rfAdd(g,L,crM().wd);};}
+const CEP=[8.35,11.25],CEB={x0:-25.2,x1:40.2,z:6.4,w:1.2,h:2.4,ze:13.1,b:.9,fl:linoT,an:[10.3,30.5],sd:[[32,4.5,'escEF']],vao:[-22,-1.8,5.1],re:null,va:'corrE',luz:[-20,-7,6,19,33],
+ pi:[-24.3,-19,-16,-13,-10.2,-7.3,2.1,12,14.9,17.9,21,24,34.2,37.3],bc:[[-22,[11.25],CEP],[-13.9,CEP,[]],[-7.5,CEP,CEP],[.8,CEP,CEP],[8.9,CEP,CEP],[17,CEP,CEP],[25.4,CEP,CEP],[33.4,CEP,[]]]};
+Object.assign(DLBL,{corrE1:'Corredor de boreste do convés E'});
+SETS.corrE1={n:'Corredor de boreste do convés E (1ª e 2ª classe)',ph:'Titanic E deck corridor starboard',spawn:[29.4,0,CEB.z,PI/2]};cebCorr('corrE1',CEB);
 SETS.corrE1.O=V(1360,-5200,0);SETS.corrE1.spB={_:SETS.corrE1.spawn};DSTY.corrE1=DSTY.corrE;
+/* trecho de vante do convés E: continua o de cima até a antepara da 3ª classe. As duas escadas de dentro: a que vem do D e a da quadra de squash, cada uma num ponto em que a planta desenha degraus */
+SETS.corrE.spawn=[42,0,6.4,-PI/2];cebCorr('corrE',{x0:40.2,x1:77,z:6.4,w:1.2,h:2.4,ze:13.1,b:.9,fl:linoT,sd:[[69.1,4.5,'escDE'],[71.9,4.5,'escSq']],vao:[45.1,67.4],re:'corrE1',va:'',cab:60.2,luz:[44,56,68,75],
+ pi:[48.5,51.1,54.1,57.1,60.2],bc:[[41.6,CEP,CEP],[49.2,CEP,CEP],[57.3,CEP,CEP],[65.5,CEP,CEP],[73.9,CEP,CEP]]});
+/* convés D, a vante da escadaria: o corredor de boreste até a travessa que cruza o navio */
+SETS.corrD.spawn=[49.5,0,6.2,-PI/2];cebCorr('corrD',{x0:47.7,x1:77,z:6.2,w:1.3,h:2.45,ze:12.6,b:.9,fl:carpetP,sd:[[71.6,4.2,'escDE']],vao:[50.2,69.6],re:'escEF',va:'',cab:61.3,luz:[51,62,73],tr:{x:76.4,w:1,z:0,v:[1.6,4.6]},
+ pi:[55.4,58.2,61.3,64.5],bc:[[51.7,[8.25,11.1],[8.25,11.1]],[60,[8.25,11.1],[8.25,11.1]],[68.2,[8.25,11.1],[8.25,11.1]],[76.4,[8.25,11.1],[7.5]]]});
 /* saída da escadaria no convés E, para boreste */
 enrich('escEF',(g,s)=>crPass(g,s,3.35,2.5,1.5,0,-1,'corrE1',{w:1.1,h:2.1,fl:linoT}));
 
@@ -13562,7 +13573,7 @@ await mntVez();
 const MAPA={open:false,t:0,last:''},MPX=x=>(x+140)*1.25,MPY=y=>(70-y)*1.25;
 /* [x, y do piso, metros de navio por metro da sala no eixo x, idem no eixo z] */
 const MAPA_POS={corrE1:[0,DY.E,1],barbC:[-29.6,DY.C,1],escadaria:[36,DY.A],recepcao:[33.5,DY.D],jantar_1:[8,DY.D],jantar_2:[-67,DY.D],jantar_3:[-5,DY.F],cabines_1:[50,DY.B],cabines_2:[-56,DY.E],cabines_3:[-96,DY.E],corredor:[0,DY.B,1],corrBv:[0,DY.B,1],leitura:[25.5,DY.A],lounge:[5,DY.A,1],fumar:[-51.5,DY.A],
- cafe:[-43,DY.B],restaurante:[-43,DY.B],escRe:[-38,DY.C],corrA:[23.5,DY.A,.5],corrC:[0,DY.C,1],corrD:[52,DY.D,1],escDE:[60,DY.E],corrE:[62,DY.E,.3],escEF:[36,DY.F],turco:[21.7,DY.F],turcoQ:[16.7,DY.F,1],turcoM:[27,DY.F,1],piscina:[38.5,DY.F],escSq:[65,DY.G],squash:[70.5,DY.G],esc3:[4,DY.F],escada2:[-67.5,DY.E],travE:[-70,DY.E,1],travF:[84,DY.E,1],biblioteca:[-68.5,DY.C],
+ cafe:[-43,DY.B],restaurante:[-43,DY.B],escRe:[-38,DY.C],corrA:[23.5,DY.A,.5],corrC:[0,DY.C,1],corrD:[0,DY.D,1],escDE:[70,DY.E],corrE:[0,DY.E,1],escEF:[36,DY.F],turco:[21.7,DY.F],turcoQ:[16.7,DY.F,1],turcoM:[27,DY.F,1],piscina:[38.5,DY.F],escSq:[74,DY.G],squash:[70.5,DY.G],esc3:[4,DY.F],escada2:[-67.5,DY.E],travE:[-70,DY.E,1],travF:[84,DY.E,1],biblioteca:[-68.5,DY.C],
  geral3:[-111,DY.C],fumar3:[-111,DY.C],tripulacao:[4,DY.E,-1],dormG:[19.9,DY.E,1],refMaq:[-43.2,DY.E,-1],radio:[42.5,DY.BT],capitao:[58.5,DY.BT],ponte:[70,DY.BT],ginasio:[24.5,DY.BT],corr2:[-80,DY.E,1],corr3:[-96,DY.E,1],corr3v:[92,DY.E,1],esc3F:[105,DY.F,1],esc3P:[90.5,DY.F,1],corr3f:[102,DY.F,1],corr3g:[68.35,DY.F,1],cam3:[-30.7,DY.F,1],cam4:[16.6,DY.F,1],banEl:[24.1,DY.F,1],roupa:[31.9,DY.F,1],oficG:[-47.4,DY.G,1],escAr2:[-89,DY.E],fumar2:[-69.5,DY.B],palm:[-62,DY.A],suite:[20,DY.B],suiteq1:[26,DY.B],suiteq2:[14,DY.B],suiteb1:[26,DY.B],suiteb2:[14,DY.B],cozinha:[-33,DY.D,-1],copa1:[-17.5,DY.D,-1],copa2:[-50.5,DY.D,-1],hosp:[-47.4,DY.D],pasD:[-47.4,DY.D,-1],copaL:[-18.5,DY.A,1],escSA:[-10,DY.A,1],escPA:[-10,DY.A,-1],escHC:[-52.9,DY.D,-1],escPB:[-56.5,DY.E,-1],corrCr:[-49.95,DY.C,1],acoug:[-50.5,DY.D,-1],padD:[-44.2,DY.D,-1],entC:[36,DY.C],entB:[36,DY.B,1],camA:[59,DY.A,1],camA1:[56,DY.A,1],camA3:[43.5,DY.A,1],copaR:[-31,DY.B],cozR:[-27,DY.B],copa3:[-23.7,DY.F],coz3:[-29,DY.F],pad3:[-29,DY.F],escCam:[-30,DY.E],aberto3:[98,DY.D,1],oficial:[58.6,DY.BT],correio:[79.5,DY.G],malas:[74,DY.O],frig:[-75.3,DY.O,1],provis:[-84.5,DY.O,1],cargafr:[-96.5,DY.O,1],dinamos:[-80,DY.O,-1],tunel:[-98,DY.O,-1],tunelr:[-114.7,DY.O,-1]};
 /* portas de embarque no casco: [x, piso, sala] */
 const MAPA_EMB=[[37.5,DY.D,'recepcao'],[-70,DY.E,'travE'],[84,DY.E+2.75,'travF']];

@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v212.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v213.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -74,6 +74,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Portas entre a passagem e as caixas das caldeiras | Parcial | A, planta de 1911 | v174: seis portas nas posições legíveis, fechadas; as escadas de saída lá dentro não foram feitas |
 | Segunda escadaria da 2ª classe, ligada à passagem de boreste | Pronto | A, planta de 1911 | já existia, do convés E ao B, com saída para o corredor da 2ª classe; na v174 a posição no mapa foi acertada pela planta |
 | Corredor de boreste, da caixa das máquinas à escadaria de vante (E) | Pronto | planta de 1911 | v211: 65 m, oito becos, portas nas posições legíveis, ligado à escadaria e ao trecho de vante; os vãos para o centro do navio e a ponta de ré aparecem escuros |
+| Corredores de vante da 1ª classe, a boreste (D e E) | Pronto | planta de 1911 | v213: cerca de 29 m no D e 37 m no E, com becos para o costado; vãos sem destino no museu aparecem escuros |
 | Portas de serviço para as máquinas e saídas de emergência (dínamos e túnel) | Pronto | A | ponto exato aproximado |
 | Escada larga da passagem para o salão da 3ª classe | Pronto | A | |
 | Corredores e cabines da 2ª e da 3ª classe, embarque | Pronto | A | módulos |
@@ -145,7 +146,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-Ainda por medir na planta de 1911: os corredores de vante da 1ª classe nos conveses D e E, até a escada da quadra de squash, que no museu têm comprimento reconstruído. Os itens abaixo dependem de outra fonte, porque as imagens consultadas não mostram a porta, o nome ou o interior:
+Na v213 os corredores de vante de boreste dos conveses D e E passaram à medida da planta de 1911; os de bombordo do convés D não foram montados. Os itens abaixo dependem de outra fonte, porque as imagens consultadas não mostram a porta, o nome ou o interior:
 
 1. Convés F: a passagem que cruza a antepara a boreste e contorna a quadra de squash até a escada do correio (sem prova de quem a usava), e as salas pequenas junto do casco, de letreiro ilegível.
 2. Convés E: a porta dos depósitos de cinza, a continuação do corredor de boreste ao lado da casa das máquinas e o destino dos três vãos dele para o centro do navio.

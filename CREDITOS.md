@@ -522,3 +522,8 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Simplificado:* o vão de vante a bombordo aparece escuro, porque no museu os elevadores ficam naquele lado.
   - *Reconstrução:* folhas das portas, painéis, tapete e luzes.
   - *Sem evidência:* portas dos banheiros e das salas do centro, que não se leem e não foram desenhadas.
+- Corredores de vante de boreste dos conveses D e E (v213). Fonte, só consultada: plantas da revista The Shipbuilder, 1911, Plates 4c e 4d, na reprodução de GG Archives.
+  - *Confirmado:* corredor reto em cada convés, becos para o costado entre as cabines, a travessa de vante do convés D e degraus desenhados do lado de dentro, na ponta de vante.
+  - *Aproximado:* medidas, lugar exato das portas e largura dos becos, feitos com 0,9 m.
+  - *Reconstrução:* folhas das portas, painéis, piso e luzes; a ligação de cada escada com os degraus desenhados na planta é interpretação do museu.
+  - *Simplificado:* a continuação da travessa do convés D para bombordo e os vãos para o centro aparecem escuros.
