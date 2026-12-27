@@ -11,7 +11,7 @@ function adrSpot(lp){const d=NAV.d,r=adrReach();if(!r)return null;const c0=navCe
  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const c=c0+i*d.nz+j;if(c<0||c>=d.nx*d.nz)continue;const n=navLayer(c,lp.y,.45);if(n<0||!r[n]||d.e[n]!==15||!navOpen(c,d.y[n]/100))continue;const x=d.x0+(Math.floor(c/d.nz)+.5)*d.h,z=d.z0+(c%d.nz+.5)*d.h,q=Math.hypot(x-lp.x,z-lp.z);if(q<bd){bd=q;b=[x,d.y[n]/100,z];}}return b;}
 /* só com a câmera de longe: em primeira pessoa o visitante já anda, e o cursor e o toque ficam normais */
 const adrOut=()=>!S.fp&&S.mode==='navio'&&!S.bp&&S.ex<.04&&!S.visit&&!S.gavea&&!S.lad&&!S.pianoLock&&!S.strLock&&S.tab!=='sink'&&S.tab!=='flood'&&!S.zen&&(!S.walk||S.walk==='ponte');
-function adrAt(x,y){if(!adrOut()||!NAV.d)return null;const h=zoomHit(x,y);if(!h)return null;const lp=root.worldToLocal(h.clone()),p=adrSpot(lp);return p?{lp,p}:null;}
+function adrAt(x,y){if(!adrOut())return null;const h=zoomHit(x,y);if(!h)return null;const lp=root.worldToLocal(h.clone());if(gvaEm(lp))return{lp,p:GVA.p,gv:true};if(!NAV.d)return null;const p=adrSpot(lp);return p?{lp,p}:null;}
 
 /* ---- menu junto ao ponto tocado ---- */
 {const st=document.createElement('style');st.textContent=`#adrCur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-40px 0 0 6px;border-radius:50%;z-index:3;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(8,14,24,.86);border:1px solid rgba(217,179,106,.7);color:#f3e2b6;opacity:0;transition:opacity .14s}#adrCur.on{opacity:1}#adrCur .ic{width:18px;height:18px}
@@ -24,13 +24,13 @@ function adrClose(){if(ADR.el)ADR.el.classList.remove('on');ADR.hp=null;if(!ADR.
 function adrMenu(h,x,y){if(!ADR.el){const e=ADR.el=document.createElement('div');e.id='adrM';e.setAttribute('role','menu');document.body.appendChild(e);['pointerdown','wheel'].forEach(k=>e.addEventListener(k,q=>q.stopPropagation(),{passive:true}));
   e.addEventListener('click',q=>{const b=q.target.closest('[data-w]');if(!b||!ADR.hp)return;const o=ADR.hp,k=b.dataset.w;adrClose();if(k==='go')adrGo(o.p);else{S.pick=o.q;S.pickKeep=1;try{select([o.id]);}finally{S.pickKeep=0;}}});
   window.addEventListener('pointerdown',adrClose);window.addEventListener('keydown',q=>{if(q.key==='Escape'||/^(w|a|s|d|Arrow.*)$/i.test(q.key))adrClose();});}
- const q=pickOut(h.lp,'conves'),id=h.lp.x>95?'proa':h.lp.x<-104?'popa':'conves';ADR.hp={p:h.p,q,id};
- const L=tr_('Ver a história');ADR.el.innerHTML='<h4>'+tr_(navZone(h.p[0],h.p[1],h.p[2]))+'</h4><div class="f"><button type="button" class="p" role="menuitem" data-w="go">'+ic('walk')+'<span>'+tr_('Andar aqui')+'</span></button>'+(S.walk?'':'<button type="button" class="i" role="menuitem" data-w="i" aria-label="'+L+'" title="'+L+'">'+ic('info')+'</button>')+'</div>';
+ const q=h.gv?null:pickOut(h.lp,'conves'),id=h.gv?'gavea':h.lp.x>95?'proa':h.lp.x<-104?'popa':'conves';ADR.hp={p:h.p,q,id};
+ const L=tr_('Ver a história');ADR.el.innerHTML='<h4>'+tr_(h.gv?'Gávea do mastro de proa':navZone(h.p[0],h.p[1],h.p[2]))+'</h4><div class="f"><button type="button" class="p" role="menuitem" data-w="go">'+ic('walk')+'<span>'+tr_('Andar aqui')+'</span></button>'+(S.walk?'':'<button type="button" class="i" role="menuitem" data-w="i" aria-label="'+L+'" title="'+L+'">'+ic('info')+'</button>')+'</div>';
  {const t=ADR.el.querySelector('h4');t.style.width=ADR.el.querySelector('.p').offsetWidth+'px';t.classList.toggle('lg',t.scrollWidth>t.clientWidth+1);}
  const e=ADR.el,w=e.offsetWidth,g=e.offsetHeight,X=Math.max(12,Math.min(innerWidth-w-12,x+14)),Y=Math.max(12,Math.min(innerHeight-g-12,y-g/2));/* abre a partir do ponto tocado e volta para ele ao fechar; se o anterior ainda está fechando, este começa do zero */
  e.style.transition='none';e.classList.remove('on');e.style.left=X+'px';e.style.top=Y+'px';e.style.transformOrigin=Math.max(0,Math.min(w,x-X))+'px '+Math.max(0,Math.min(g,y-Y))+'px';e.offsetWidth;e.style.transition='';e.classList.add('on');adrRing(h.p);adrHover(null);ac();}
 /* toque num piso: abre o menu e diz se cuidou do toque */
-function adrTap(x,y){if(!adrOut())return false;if(!NAV.d){/* primeira vez: guarda o ponto tocado e só abre o menu depois de carregar a malha dos conveses */const w=zoomHit(x,y);if(!w)return false;const lp=root.worldToLocal(w.clone());navLoad(()=>{const p=NAV.d&&adrOut()&&adrSpot(lp),h=p?{lp,p}:null;if(h){if(S.tab==='ficha')closeSheet();adrMenu(h,x,y);}});return false;}const h=adrAt(x,y);if(!h)return false;if(S.tab==='ficha'&&innerWidth<900)closeSheet();adrMenu(h,x,y);return true;}
+function adrTap(x,y){if(!adrOut())return false;const gv=adrAt(x,y);if(gv&&gv.gv){if(S.tab==='ficha'&&innerWidth<900)closeSheet();adrMenu(gv,x,y);return true;}if(!NAV.d){/* primeira vez: guarda o ponto tocado e só abre o menu depois de carregar a malha dos conveses */const w=zoomHit(x,y);if(!w)return false;const lp=root.worldToLocal(w.clone());navLoad(()=>{const p=NAV.d&&adrOut()&&adrSpot(lp),h=p?{lp,p}:null;if(h){if(S.tab==='ficha')closeSheet();adrMenu(h,x,y);}});return false;}const h=adrAt(x,y);if(!h)return false;if(S.tab==='ficha'&&innerWidth<900)closeSheet();adrMenu(h,x,y);return true;}
 
 /* ---- cursor: bonequinho só sobre piso caminhável ---- */
 function adrHover(e){if(!ADR.cur){ADR.cur=document.createElement('div');ADR.cur.id='adrCur';ADR.cur.setAttribute('aria-hidden','true');ADR.cur.innerHTML=ic('walk');document.body.appendChild(ADR.cur);}ADR.cur.classList.toggle('on',!!e);if(e)ADR.cur.style.transform='translate('+e[0]+'px,'+e[1]+'px)';cv.style.cursor=e?'pointer':'';}
@@ -48,7 +48,7 @@ function adrPath(a,b){const d=NAV.d,r=adrReach(),near=(x,y,z,R)=>{let u=null,ud=
  const O=[L[0]];let i=0;while(i<L.length-1){let j=Math.min(L.length-1,i+64);while(j>i+1&&!free(L[i],L[j]))j-=j-i>12?4:1;O.push(L[j]);i=j;}return O;}
 /* rumo inicial: o da câmera, ou o lado livre mais próximo dele, para não chegar de cara numa parede */
 function adrYaw(p,y0){let b=y0,bs=-1e9;for(let k=0;k<16;k++){const a=y0+k*PI/8;let x=p[0],y=p[1],z=p[2],r=0;while(r<9){const X=x-Math.sin(a)*.2,Z=z-Math.cos(a)*.2,q=navMove(x,z,y,X,Z);if(q===null)break;x=X;z=Z;y=q;r+=.2;}const s=Math.min(r,8)-1.6*Math.abs(Math.atan2(Math.sin(a-y0),Math.cos(a-y0)));if(s>bs){bs=s;b=a;}}return b;}
-function adrGo(p){sitOff(true);
+function adrGo(p){sitOff(true);if(p===GVA.p){adrRing(null);fadeDo(()=>gavea());return;}
  if(S.walk==='ponte'&&S.fp&&!S.visit){const L=adrPath(F.p,p);if(L){let n=0;const P0=[[F.p.x,F.p.y,F.p.z]].concat(L.slice(1));for(let i=1;i<P0.length;i++)n+=Math.hypot(P0[i][0]-P0[i-1][0],P0[i][2]-P0[i-1][2]);ADR.go={L:P0,i:1,v:0,n,yaw:null,free:false};adrRing(p);return;}
   /* sem caminho a pé entre os dois conveses: passagem rápida em preto, como nas portas */fadeDo(()=>{F.p.set(p[0],p[1],p[2]);F.ys=undefined;applyLook();adrRing(null);});return;}
  const t=root.localToWorld(V(p[0],p[1],p[2])),yaw=adrYaw(p,Math.atan2(cam.position.x-t.x,cam.position.z-t.z)-root.rotation.y);adrRing(null);

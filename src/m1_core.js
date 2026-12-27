@@ -247,11 +247,11 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
   const rT=ctex(128,128,(c,w,h)=>{c.fillStyle='#8a8a8a';c.fillRect(0,0,w,h);for(let k=0;k<1400;k++){const v=110+Math.random()*60|0;c.fillStyle='rgb('+v+','+v+','+v+')';c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1);}});
   const mB=new T.MeshStandardMaterial({color:0xb4904f,metalness:.82,roughness:.42,roughnessMap:rT,side:T.DoubleSide}),mI=M(0x2e2c29,{metalness:.55,roughness:.6}),mR=M(0xd9cfb6,{roughness:.9});
   box(.035,.24,.15,mI,.0,-.02,0,g);[[-.09,.05],[.06,.05],[-.09,-.05],[.06,-.05]].forEach(q=>sph(.012,mI,.02,q[0],q[1],g));
-  box(.34,.035,.035,mI,.17,.05,0,g);const br=box(.25,.025,.025,mI,.11,-.04,0,g);br.rotation.z=.62;
-  cyl(.02,.02,.06,mI,.33,.02,0,g,null,10);const hk=new T.Mesh(new T.TorusGeometry(.028,.008,6,14),mI);hk.position.set(.33,-.025,0);g.add(hk);
+  {/* braço curvo de ferro redondo, da chapa do mastro ao gancho */const t=(L,r)=>g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(L.map(q=>new T.Vector3(q[0],q[1],0))),28,r,10,false),mI));t([[.012,-.085],[.03,-.02],[.085,.06],[.18,.105],[.275,.085],[.322,.035],[.33,-.002]],.0155);t([[.012,.065],[.05,.066],[.1,.07]],.011);}
+const hk=new T.Mesh(new T.TorusGeometry(.028,.008,6,14),mI);hk.position.set(.33,-.025,0);g.add(hk);
   const bd=G();bd.position.set(.33,-.05,0);bd.rotation.z=-.17;g.add(bd);
   cyl(.03,.035,.035,mB,0,-.018,0,bd,null,14);
-  lathe([[0,-.035],[.07,-.035],[.103,-.055],[.118,-.1],[.123,-.17],[.133,-.24],[.152,-.3],[.18,-.335],[.19,-.352],[.186,-.362],[.17,-.358]],mB,0,0,0,bd,40);
+  lathe([[0,-.035],[.07,-.035],[.103,-.055],[.118,-.1],[.123,-.17],[.133,-.24],[.152,-.3],[.18,-.335],[.19,-.352],[.186,-.362],[.17,-.358]],mB,0,0,0,bd,40);{/* face de dentro, mais escura, com a espessura do bojo */const c=lathe([[.17,-.358],[.163,-.345],[.137,-.3],[.12,-.24],[.111,-.17],[.106,-.1],[.09,-.066],[0,-.056]],mB,0,0,0,bd,40);if(c&&c.isMesh){c.material=mB.clone();c.material.color.setHex(0x5e4a26);}}
   const bead=new T.Mesh(new T.TorusGeometry(.124,.006,6,40),mB);bead.rotation.x=PI/2;bead.position.y=-.17;bd.add(bead);
   const cl=G();cl.position.y=-.075;bd.add(cl);cyl(.008,.008,.24,mI,0,-.12,0,cl,null,8);sph(.036,mI,0,-.26,0,cl);
   /* cabo de puxar: corda de cânhamo trançada, em segmentos que o passo do sino move como uma corda de verdade */

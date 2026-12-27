@@ -1944,6 +1944,36 @@ const catalog={
   "Accionar el silbato",
   "Séid an fheadóg"
  ],
+ "Fotografia de 10 de abril de 1912.": [
+  "Photograph of 10 April 1912.",
+  "Fotografía del 10 de abril de 1912.",
+  "Grianghraf ón 10 Aibreán 1912."
+ ],
+ "O cesto do vigia no mastro de proa, à frente da ponte, na saída de Southampton.": [
+  "The crow's nest on the foremast, ahead of the bridge, leaving Southampton.",
+  "La cofa del vigía en el palo de proa, delante del puente, al salir de Southampton.",
+  "Nead an phréacháin ar an gcrann tosaigh, chun tosaigh ar an droichead, ag fágáil Southampton."
+ ],
+ "Ampliação da mesma fotografia.": [
+  "Enlargement of the same photograph.",
+  "Ampliación de la misma fotografía.",
+  "Méadú ar an ngrianghraf céanna."
+ ],
+ "O cesto de chapa clara, com dois homens dentro, a borda do piso sob ele e o traço de um tirante até o mastro. O grão é do original.": [
+  "The pale plated nest with two men inside, the edge of the floor beneath it and the trace of a strut to the mast. The grain is in the original.",
+  "La cofa de chapa clara, con dos hombres dentro, el borde del piso debajo y el trazo de un tirante hasta el palo. El grano es del original.",
+  "An nead plátáilte geal, beirt fhear istigh ann, imeall an urláir faoi agus rian teanntóige go dtí an crann. Is ón mbunchóip an gráinne."
+ ],
+ "Fotografia de junho de 2004.": [
+  "Photograph of June 2004.",
+  "Fotografía de junio de 2004.",
+  "Grianghraf ó Mheitheamh 2004."
+ ],
+ "A proa no fundo do mar. O mastro caiu para trás e o cesto do vigia não existe mais. Não encontramos foto do cesto no naufrágio com uso livre; esta mostra a área do navio à frente dele.": [
+  "The bow on the sea bed. The mast fell backwards and the crow's nest no longer exists. We found no freely usable photograph of the nest on the wreck; this one shows the part of the ship ahead of it.",
+  "La proa en el fondo del mar. El palo cayó hacia atrás y la cofa ya no existe. No encontramos una foto de la cofa en el pecio de uso libre; esta muestra la zona del barco delante de ella.",
+  "An bogha ar ghrinneall na farraige. Thit an crann siar agus níl an nead ann a thuilleadh. Níor aimsíomar grianghraf den nead ar an raic atá saor le húsáid; taispeánann an ceann seo an chuid den long chun tosaigh uirthi."
+ ],
  "Subir à gávea": [
   "Climb to the crow’s nest",
   "Subir a la cofa",
