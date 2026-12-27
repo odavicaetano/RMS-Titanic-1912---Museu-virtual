@@ -95,7 +95,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 |---|---|---|---|
 | Caldeiras, carvoeiras, túnel dos foguistas | Pronto | A | |
 | Máquinas alternativas, turbina, condensadores | Pronto | M | |
-| Sala dos dínamos e porta estanque para a turbina (antepara M) | Pronto | E, L | porta na v163; os eixos que cruzavam esta sala não aparecem: atravessariam o quadro elétrico e fechariam a passagem existente |
+| Sala dos dínamos e porta estanque para a turbina (antepara M) | Pronto | E, L, fotos H1533 e H1534, Fig. 122 | porta na v163; v198: conjuntos refeitos, plataformas e escadas até a galeria; os eixos que cruzavam esta sala não aparecem: atravessariam o quadro elétrico e fechariam a passagem existente |
 | Túnel dos eixos, dois compartimentos, portas nas anteparas N e O | Pronto | E | v163 |
 | Bombas da turbina: quatro de circulação, quatro de ar, uma de porão e dois tanques de alimentação | Pronto | M | v165 |
 | Bombas da casa de máquinas: duas de lastro e duas de porão | Pronto | M | v165; a boreste, posição do museu |
