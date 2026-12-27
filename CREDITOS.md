@@ -549,3 +549,8 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Confirmado:* quatro salas "ash place", o tamanho desta, a escada para o convés F e a porta no costado.
   - *Leitura do museu:* o círculo da planta como boca do poço do guincho.
   - *Reconstrução:* poço, roldana, sacos, pás, corrimão, tubos, porta em detalhe, cores e luzes. Sem acesso pelo corredor, porque a planta não mostra porta.
+- Provisões, adega e mercearias (v219). Fontes, só consultadas: plantas do convés G e do órlope da revista The Shipbuilder, 1911, na digitalização do Titanic-Verein Schweiz (plangdeck.pdf e planhdeck.pdf); relatório britânico de 1912; "Titanic's Cargo Gear", de Charles B. Weeks, citado no dossiê do projeto, para a numeração dos porões.
+  - *Confirmado:* traçado das passagens, nome e porta de cada compartimento e a escada entre os dois níveis.
+  - *Deduzido:* o sentido da escada e o ponto da porta de correr para a carga refrigerada.
+  - *Reconstrução:* alturas, forros, isolamento, estantes, garrafas, latas, sacos, barris e luzes. Rótulos em branco.
+  - *Corrigido:* até a v218 o museu punha as câmaras frias no órlope; a planta as mostra no convés G.

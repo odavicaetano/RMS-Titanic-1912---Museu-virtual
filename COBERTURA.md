@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v218.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v219.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -62,7 +62,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Hospital: quatro quartos comuns, atendente, isolamento (D) | Pronto | A, planta de 1911 | v217. Fato: nome, lugar, tamanho aproximado e porta de cada quarto. Proposta: três leitos por quarto (12 e 6 são totais de fonte secundária), beliches e móveis. Lacuna: portas dos dois banheiros e dos sanitários, ilegíveis; nenhuma foto conhecida |
 | Cirurgia do hospital (C) | Pronto | planta de 1911 | v217. Fato: nome, lugar, tamanho e porta para o patamar da escada. Proposta: todos os móveis |
 | Escada pequena a bombordo, na copa da 1ª classe | Falta | planta de 1911 | aparece no convés D, junto do costado; não encontramos escada no mesmo ponto nas plantas dos conveses C e E |
-| Hospitais, a boreste da escotilha da turbina | Parcial | A, planta de 1911 | v175: acesso a pé, pelo corredor próprio da planta; um quarto visitável. Faltam a ala de isolamento e os quartos dos atendentes, com nomes ilegíveis na imagem |
 | Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Pronto | L, depoimento de Ranger | v182: visita a pé pela escada da sala da turbina; antes, só nas vistas de corte, de máquinas e Blueprint |
 
 ## Conveses E, F e G
@@ -98,10 +97,11 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Espaço | Situação | Fonte | Observação |
 |---|---|---|---|
 | Malas postais e bagagens, porão de vante com o Renault | Pronto | A | |
-| Provisões a ré da turbina | Parcial | A, S | vestíbulo e câmara das carnes visitáveis (v163); as outras câmaras aparecem só pela porta |
+| Câmaras frias e passagens das provisões (G) | Parcial | planta de 1911; The Shipbuilder | v219: passagens refeitas no traçado da planta, com nove portas isoladas e três comuns. Fato: nomes, lugar, portas e a escada para o órlope. Proposta: alturas, isolamento, mercadorias. Uma câmara visitável, a de carnes; as outras aparecem só pela porta. Lacuna do museu: a passagem de boreste segue para vante até o peixe, a manteiga e o depósito do restaurante, e termina antes |
+| Depósitos secos do órlope, a ré da turbina | Parcial | planta de 1911 | v219: passagem, depósito, vinhos e destilados e mercearias visitáveis. Champanhe, frutas secas, águas minerais e vasilhames só pela porta. A planta desenha só a metade de bombordo |
 | Porta isolada da câmara fria | Pronto | S | desenho é reconstrução de tipo comum na época |
 | Carga refrigerada, com porta estanque de correr na antepara N | Pronto | E, S | v163 |
-| Demais porões | Falta | A | |
+| Demais porões (nº 1, 3, 4, 5 e 6) | Falta | A, planta de 1911; Weeks | v219: numeração e escotilhas explicadas na ficha dos porões. As plantas dão o contorno e a escotilha, mas nenhuma rota a pé; ficam informativos |
 
 ## Engenharia
 
@@ -119,7 +119,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Escadas da casa de máquinas até o convés dos Botes, pela claraboia | Pronto | depoimento de Wilding; planta de 1911 | v183; cinco lances e uma porta por bordo; desenho é reconstrução; falta o interior das casas de tanques; a casa do modelo externo fica cerca de 13 m a vante da caixa montada por dentro |
 | Escada da sala da turbina rumo à quarta chaminé | Parcial | depoimentos de Wilding e Ranger | v182: do piso à plataforma dos dínamos de emergência e um lance acima; falta chegar ao convés dos Botes. A planta de 1911 mostra uma escada e uma porta na casa dessa chaminé, a bombordo, mas a casa do modelo externo tem só 1,6 m de altura e nenhuma porta nesse ponto |
 | Saída do túnel de ré até a máquina do leme | Pronto | depoimentos de Wilding e Scott | v182; o relatório britânico leva as saídas dos túneis à passagem do convés E; seguido Wilding, que descreveu cada uma; ponto exato e alçapão são reconstrução |
-| Escadas de fuga das salas nº 2 a nº 6, do convés E à grade do convés dos Botes | Parcial | depoimentos de Wilding e Lightoller; relatório britânico; planta de 1911 | v185; quatro lances por poço; falta a saída para o convés, que nenhuma fonte consultada mostra |
+| Escadas de fuga das salas nº 2 a nº 6, do convés E à grade do convés dos Botes | Parcial | depoimentos de Wilding e Lightoller; relatório britânico; planta de 1911 | v185; quatro lances por poço; falta a saída para o convés, que nenhuma fonte consultada mostra. v219: na planta nítida do convés A, as pontas das caixas das caldeiras trazem "fan" e nenhuma porta; a saída continua sem prova |
 | Escada de fuga da sala nº 1 | Falta | depoimento de Wilding | nenhuma porta legível perto dela no convés E; falta planta dos poços |
 | Guinchos de cinza nas salas nº 2, 3, 4 e 6 | Pronto | desenho de The Shipbuilder, 1911; salas por Samuel Halpern; planta do convés E | v181; máquina ao lado do poço é reconstrução |
 | Depósitos de cinza ("ash place") no convés E | Parcial | planta de 1911; Samuel Halpern | v218: o da sala nº 3, a bombordo, visitável pelo menu. Fato: os quatro letreiros, o tamanho, a escada para o convés F e a porta no costado. Proposta: o círculo da planta como boca do poço, gola, roldana, sacos e pás. Lacuna: nenhuma porta para o corredor se lê na planta. Os outros três (nº 2 e nº 4 a boreste, nº 6 a bombordo) só na ficha |

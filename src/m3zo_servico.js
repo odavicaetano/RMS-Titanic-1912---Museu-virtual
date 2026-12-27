@@ -40,18 +40,7 @@ function svSom(k,on){if(k==='esta')tqSnd(on?[['n',.12,700,.12],['t',90,.5,'trian
 
 /* ---- câmara das carnes: a única que se visita por dentro ---- */
 enrich('frig',(g,s)=>{addDoor(g,s,-4.5,0,-2.05,1,0,'provis');});
-/* ---- depósito de provisões, no órlope: o vestíbulo por onde se chega às câmaras. O relatório cita mais de dez câmaras separadas; as portas fechadas são as das outras ---- */
 const SVFORRO=ctex(128,128,(c,w,h)=>{c.fillStyle='#e6e2d5';c.fillRect(0,0,w,h);for(let i=0;i<8;i++){c.fillStyle=i%2?'rgba(120,110,90,.06)':'rgba(255,255,255,.1)';c.fillRect(i*16,0,16,h);c.fillStyle='rgba(70,62,48,.42)';c.fillRect(i*16,0,1.4,h);}});
-mkRoom('provis','Depósito de provisões (porão, ré)',10.4,2.6,5.4,SVFORRO,plateT,(g,w,d,h)=>{const L=[],wd=0xa9804e,dk=0x6e5030,ir=0x3a3d40,st=0x8d9296,br=0xb8924a,fr=0x8d8a7e;
- const P=[];[-3.1,-1.1,.9,2.9].forEach(x=>{P.push([x,0,-d/2+.012,0]);P.push([-x,0,d/2-.012,PI]);});dkSerie(g,'frio',DKFR,P);
- P.forEach(([x,,z,r])=>{const s=r?-1:1;[[-.5,1.06,.1,2.14],[.5,1.06,.1,2.14],[0,2.15,1.1,.1]].forEach(q=>L.push([fnB(q[2],q[3],.07),fr,x+s*q[0],q[1],z+s*.02]));npAt(L,[[fnC(.034,.034,.02,20),ir,0,0,.01,PI/2],[fnC(.02,.02,.05,16),br,0,0,.03,PI/2],[fnB(.3,.034,.016),br,-.13,0,.052],[new T.SphereGeometry(.026,14,10),br,-.29,0,.052],[fnB(.13,.05,.018),ir,.07,0,.03]],x+s*.32,1.3,z+s*.077,r);});
- for(let x=-4.7;x<5;x+=1.04)L.push([fnB(.09,.14,d),0xcfccc0,x,h-.07,0]);/* linha de ida e volta da salmoura, revestida */[-.5,.5].forEach((z,i)=>L.push([fnC(.07,.07,w-.1,16),i?0xd8d4c6:0xcfd6d6,0,h-.24,z,0,0,PI/2]));[-3.8,-1.3,1.2,3.7].forEach(x=>L.push([fnB(.03,.02,1.3),ir,x,h-.325,0],[fnB(.02,.2,.02),ir,x,h-.23,-.62],[fnB(.02,.2,.02),ir,x,h-.23,.62]));
- /* balança de plataforma */npAt(L,[[fnB(.62,.09,.5),ir,0,.05,0],[fnB(.56,.02,.44),st,0,.105,0],[fnB(.07,1.05,.09),dk,0,.6,-.27],[fnB(.62,.035,.03),br,.1,1.13,-.27],[fnB(.05,.07,.045),ir,.2,1.13,-.27],[fnC(.012,.012,.3,8),br,.38,.98,-.27],[fnC(.06,.07,.03,18),ir,.38,.83,-.27]],4.0,0,-1.95,0);
- /* carrinho de mão de duas rodas com engradado, sacos e barricas ao centro */npAt(L,[...[-.2,.2].map(z=>[fnB(1.35,.045,.045),wd,0,.52,z,0,0,.5]),[fnB(.02,.05,.42),ir,.2,.62,0],[fnB(.02,.05,.42),ir,-.25,.38,0],[fnB(.3,.02,.44),ir,-.47,.14,0],...[-.26,.26].map(z=>[new T.TorusGeometry(.12,.024,10,24),ir,-.5,.145,z])],-3.95,0,-1.05,-.5);
- [[-1.7,-1.55],[-1.2,-1.5]].forEach((p,i)=>sacAdd(L,p[0]+3.55,p[1]-.62,.7,i,i*.6));rfAdd(g,L,p3Mat());const D=[];[[4.45,1.95,0],[4.45,1.95,.24],[4.5,1.3,0],[4.42,1.95,.48]].forEach((p,i)=>npAt(D,czCrate(.56,.5,.24,[0xb99a66,0xa88a58,0xc2a470][i%3]),p[0],p[2]+.12,p[1],.06*(i-1)));rfAdd(g,D,p3Mat());
- lampCage(-2.6,h-.42,0,g,.85,10);lampCage(2.6,h-.42,0,g,.85,10);
- addDoor(g,SETS.provis,w/2,0,0,-1,0,'frig');addDoor(g,SETS.provis,-w/2,0,0,1,0,'cargafr');
- SETS.provis.surf.blk=[[3.6,4.45,-2.7,-1.5],[1.45,2.75,-2.7,-1.75],[4.05,5.2,1.0,2.7],[-4.75,-3.2,-1.6,-.6]];},[],'Titanic provisions store orlop');SETS.provis.spawn=[2.6,0,0,PI/2];
 /* ---- carga refrigerada, a ré da antepara N ---- */
 mkRoom('cargafr','Porão de carga refrigerada (ré)',11,2.6,7.6,SVFORRO,pineT,(g,w,d,h)=>{const L=[],D=[],wh=0xdfe6e6,ir=0x3a3d40,wd=0xa9804e;
  /* grades de tubo de ferro no teto e nos costados, onde corria a salmoura gelada */for(let i=0;i<11;i++)L.push([fnC(.025,.025,w-.3,8),wh,0,h-.13,-d/2+.55+i*.65,0,0,PI/2]);[-1,1].forEach(s=>{for(let i=0;i<7;i++)L.push([fnC(.025,.025,w-.3,8),wh,0,.45+i*.26,s*(d/2-.09),0,0,PI/2]);[-4.6,-1.5,1.5,4.6].forEach(x=>L.push([fnB(.05,1.9,.03),ir,x,1.2,s*(d/2-.05)]));});[-4.4,-1.5,1.5,4.4].forEach(x=>L.push([fnB(.04,.03,d-.8),ir,x,h-.165,0]));
@@ -83,7 +72,7 @@ mkRoom('tunelr','Túnel dos eixos (compartimento de ré)',16.8,4.5,8.8,bhSteelT,
  SETS.tunelr.surf.blk=[[-w/2,w/2,-.8,.8],[-w/2,w/2,-4.4,-2.6],[-w/2,w/2,2.6,4.4]];},[],'Titanic propeller shaft tunnel');SETS.tunelr.spawn=[-5.6,0,-1.6,-PI/2];
 /* sala dos dínamos: porta para a turbina a vante e para o túnel a ré */
 enrich('dinamos',(g,s)=>{addDoor(g,s,-7.5,0,4.6,1,0,'w:caldeiras:dinV');addDoor(g,s,7.5,0,-1.5,-1,0,'tunel');});
-['provis','cargafr','tunel','tunelr'].forEach((id,i)=>{SETS[id].O=V(-240+i*160,-2800,0);});
+['cargafr','tunel','tunelr'].forEach((id,i)=>{SETS[id].O=V(-80+i*160,-2800,0);});/* provis: m3zz_prov.js */
 /* os eixos giram com as máquinas; quem anda até a escada sobe por ela */
 function tnStep(dt){const L=TNL.e[S.visit];if(!L)return;const a=typeof sim==='object'?sim:null;if(a)L.forEach((o,i)=>o.rotation.x=i?(i>1?1:-1)*a.ang:a.tang);const p=TNL.p[S.visit];if(p&&keys.w&&-Math.sin(F.yaw)>.6){const O=SETS[S.visit].O;if(F.p.y-O.y<1&&Math.hypot(F.p.x-O.x-p[0]+.2,F.p.z-O.z-p[1])<.62)tnClimb(S.visit);}}
 function tnClimb(id){id=TNL.p[id]?id:'tunel';const O=SETS[id].O,X=O.x+TNL.p[id][0]-.38,Z=O.z+TNL.p[id][1];if(F.p.y-O.y>1||Math.hypot(F.p.x-X,F.p.z-Z)>4.6)return;const a=F.p.clone(),y0=F.yaw,p0=F.pitch;let y1=-PI/2;while(y1-y0>PI)y1-=2*PI;while(y1-y0<-PI)y1+=2*PI;let k0=-1;
