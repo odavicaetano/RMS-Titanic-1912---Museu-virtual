@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v181.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v182.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -51,7 +51,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Escada pequena a boreste, junto do hospital (D ao C), e corredor de boreste do C até a antepara da 2ª classe | Pronto | plantas de 1911 | v178: mesma posição nas plantas dos conveses C e D; faltam o corredor de bombordo desse trecho e as travessas entre os blocos de camarotes |
 | Escada pequena a bombordo, na copa da 1ª classe | Falta | planta de 1911 | aparece no convés D, junto do costado; não encontramos escada no mesmo ponto nas plantas dos conveses C e E |
 | Hospitais, a boreste da escotilha da turbina | Parcial | A, planta de 1911 | v175: acesso a pé, pelo corredor próprio da planta; um quarto visitável. Faltam a ala de isolamento e os quartos dos atendentes, com nomes ilegíveis na imagem |
-| Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Parcial | L | v165: nas vistas de corte, de máquinas e Blueprint; sem visita, porque nenhuma fonte consultada descreve o acesso |
+| Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Pronto | L, depoimento de Ranger | v182: visita a pé pela escada da sala da turbina; antes, só nas vistas de corte, de máquinas e Blueprint |
 
 ## Conveses E, F e G
 
@@ -98,6 +98,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Casas de bombas das salas nº 2 a nº 6: bomba do ejetor em cada uma, e as três de lastro e porão nas salas 2, 3 e 5 | Pronto | M | v179; salas e bordos por Samuel Halpern; medidas e desenho são reconstrução |
 | Ejetores de cinza, um por bordo nas salas nº 2 a nº 6 | Pronto | M | v179; praças por Samuel Halpern; desenho é reconstrução |
 | Escadas de fuga das salas nº 2 a nº 6 até a Scotland Road | Pronto | depoimentos de Wilding, Barrett e Cavell; planta de 1911 | v180; a porta de cada sala é leitura do museu; desenho é reconstrução |
+| Escada da sala da turbina rumo à quarta chaminé | Parcial | depoimentos de Wilding e Ranger | v182: do piso à plataforma dos dínamos de emergência e um lance acima; falta chegar ao convés dos Botes. A planta de 1911 mostra uma escada e uma porta na casa dessa chaminé, a bombordo, mas a casa do modelo externo tem só 1,6 m de altura e nenhuma porta nesse ponto |
+| Saída do túnel de ré até a máquina do leme | Pronto | depoimentos de Wilding e Scott | v182; o relatório britânico leva as saídas dos túneis à passagem do convés E; seguido Wilding, que descreveu cada uma; ponto exato e alçapão são reconstrução |
 | Escada de fuga da sala nº 1 e trecho das escadas do convés E ao convés dos Botes | Falta | depoimento de Wilding | nenhuma porta legível perto da nº 1; falta planta dos poços |
 | Guinchos de cinza nas salas nº 2, 3, 4 e 6 | Pronto | desenho de The Shipbuilder, 1911; salas por Samuel Halpern; planta do convés E | v181; máquina ao lado do poço é reconstrução |
 | Depósitos de cinza ("ash place") no convés E | Falta | planta do convés E, com porta no costado | o trecho de boreste do convés E, na altura da escadaria de vante, ainda não existe |
@@ -127,6 +129,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Escadas de fuga da sala dos dínamos, dos túneis e da sala da turbina: reunir fontes antes de construir.
+1. Escadas da casa de máquinas até o convés dos Botes, pela claraboia (Wilding, pergunta 19921): conferir no museu e reunir fontes.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
