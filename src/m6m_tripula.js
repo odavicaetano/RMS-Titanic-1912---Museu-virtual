@@ -51,7 +51,7 @@ enrich('tripulacao',(g,s)=>{const L=[],wd=0x8a5a32,dk=0x5f3c20,br=0xb08a45,st=0x
   L.push([fnB(r*2+.08,.64,.02),st,x,.53,1.222*sz,.04*sz]);[-.2,.2].forEach(e=>L.push([fnB(.05,.6,.018),fnDark(st,.85),x+e,.53,1.205*sz,.04*sz],[fnC(.018,.018,.1,10),br,x+e,.2,1.2*sz,0,0,PI/2]));[[-.3,.75],[.3,.75],[-.3,.35],[.3,.35]].forEach(p=>L.push([fnB(.03,.09,.02),br,x+p[0],p[1],1.196*sz]));L.push([new T.TorusGeometry(.05,.008,6,16),br,x,.7,1.19*sz]);
   tqSpot(g,x,.32,z,.8,.66,.72,()=>trpDesce(id));(s.lbl=s.lbl||[]).push({p:[x,0,z-.35*sz],n:[0,-sz],lp:'Saída de emergência: '+TRPE[id].n});});
  rfAdd(g,L,p3Mat());
- const B=s.surf.blk=s.surf.blk||[];SCO.wt.forEach(x=>B.push([x-.2,x+.34,.5,1.3],[x-.2,x+.34,-1.3,-.5]));B.push([TRP.x-.42,TRP.x+.42,.46,1.3],[TRPE.tunel.x-.42,TRPE.tunel.x+.42,-1.3,-.46],[9.35,10.85,.52,1.3],[-8.98,-7.85,1.3,1.95],[-4,-3,1.3,2.05],[5.55,6.55,3.15,3.95]);});
+ const B=s.surf.blk=s.surf.blk||[];SCO.wt.forEach(x=>{const e=scDz(x);B.push([x-.2,x+.34,e+.5,e+1.3],[x-.2,x+.34,e-1.3,e-.5]);});B.push([TRP.x-.42,TRP.x+.42,.46,1.3],[TRPE.tunel.x-.42,TRPE.tunel.x+.42,-1.3,-.46],[9.35,10.85,.52,1.3],[-8.98,-7.85,1.3,1.95],[-4,-3,1.3,2.05],[5.55,6.55,3.15,3.95]);});
 /* passos no ferro da escada */
 function trpDegrau(){tqSnd([['n',.05,900,.1],['t',520,.1,'triangle',.03]]);}
 /* troca de sala no escuro, já com o visitante no lugar certo */

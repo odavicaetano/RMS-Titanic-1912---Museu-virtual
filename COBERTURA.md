@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v175.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v176.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -58,7 +58,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Scotland Road ("working passage"), da passagem transversal de vante à antepara N | Pronto | A | v166: 170 m contínuos, ligações nas distâncias do modelo |
 | Portas estanques da passagem, anteparas K, L e M | Pronto | A | v166; a da antepara N coincide com a porta do corredor da 3ª classe e não foi desenhada à parte |
 | Dormitórios da tripulação entre a passagem e o casco | Parcial | A, planta de 1911 | v174: dez portas nas posições legíveis da planta; um dormitório visitável (38 garçons), interior reconstruído |
-| Alojamentos e refeitório dos maquinistas, ao lado da casa das máquinas | Falta | planta de 1911 | a planta mostra a passagem recuada para o casco nesse trecho; no museu ela segue reta |
+| Desvio da Scotland Road e refeitório dos maquinistas, ao lado da casa das máquinas | Pronto | planta de 1911 | v176: a passagem desvia 3,6 m para o casco entre as anteparas K e L, com as duas portas estanques na linha do desvio; refeitório visitável, com mobília reconstruída |
+| Cômodos pequenos ao lado do refeitório dos maquinistas e duas escadas junto dos ramais do casco | Falta | planta de 1911 | nomes e destinos ilegíveis na imagem; a porta da casa das máquinas aparece na ponta de ré da caixa e no museu fica na de vante, onde está a escada de serviço do modelo |
 | Portas entre a passagem e as caixas das caldeiras | Parcial | A, planta de 1911 | v174: seis portas nas posições legíveis, fechadas; as escadas de saída lá dentro não foram feitas |
 | Segunda escadaria da 2ª classe, ligada à passagem de boreste | Pronto | A, planta de 1911 | já existia, do convés E ao B, com saída para o corredor da 2ª classe; na v174 a posição no mapa foi acertada pela planta |
 | Portas de serviço para as máquinas e saídas de emergência (dínamos e túnel) | Pronto | A | ponto exato aproximado |
@@ -119,6 +120,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 ## Próximo passo
 
 1. Copa da 1ª classe nas duas bandas da caixa das máquinas, como na planta do convés D, e a escada pequena a bombordo.
-2. Trecho da Scotland Road junto da casa das máquinas, com o refeitório dos maquinistas, pela planta do convés E.
+2. Bombas que faltam nas salas das caldeiras, evaporadores e destiladores: reunir fontes antes de construir.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
