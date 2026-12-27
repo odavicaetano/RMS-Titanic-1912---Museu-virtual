@@ -481,7 +481,7 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
    um único botão circular com ícone de retorno à interface, que some sozinho depois de 2,5 s parado. Esc também sai. Toques no navio não abrem fichas. */
 {const st=document.createElement('style');st.textContent=`
  #top,#hud,#cutbar,#deckbar,#where,#side,#dpad,#sheet,#hint,#bottom,#labels,#pnoUI{transition:opacity .6s ease}
- body.zen #top,body.zen #hud,body.zen #cutbar,body.zen #deckbar,body.zen #where,body.zen #shipMap,body.zen #side,body.zen #dpad,body.zen #sheet,body.zen #hint,body.zen #bottom,body.zen #labels{opacity:0!important;pointer-events:none!important}
+ body.zen #top,body.zen #hud,body.zen #cutbar,body.zen #deckbar,body.zen #where,body.zen #shipMap,body.zen #side,body.zen #dpad,body.zen #sheet,body.zen #hint,body.zen #kbHint,body.zen #bottom,body.zen #labels{opacity:0!important;pointer-events:none!important}
  #zenB{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px;padding:0;z-index:60;display:flex;align-items:center;justify-content:center;border-radius:50%;
   background:rgba(12,20,36,.24);color:#fbf7ec;border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease,background .3s ease,border-color .3s ease}
  #zenB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

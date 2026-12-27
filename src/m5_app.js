@@ -109,7 +109,7 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  $$('#cutbar [data-ax]').forEach(b=>b.classList.toggle('on',S.cut?b.dataset.ax===S.ax:b.dataset.ax==='none'));$$('#deckbar .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===S.deck));
  $$('.lbl').forEach(b=>b.classList.toggle('on',S.sel.indexOf(b.dataset.id)>=0));
  sbPede();$('#bWalk').classList.toggle('on',S.fp);syncWalkButtons();
- {const on=S.fp&&!S.gavea&&!S.lad;if(!on&&!S.swap&&window.__joyEnd)window.__joyEnd();$('#dpad').classList.toggle('show',on);if(on&&!S.visit)kbHint();}
+ {const on=S.fp&&!S.gavea&&!S.lad;if(!on&&!S.swap&&window.__joyEnd)window.__joyEnd();$('#dpad').classList.toggle('show',on);if(on)kbHint();else if(kbHint.d&&!S.swap)kbHint.end(false);}
  
  const w=$('#where');if(inS){/* só o nome do ambiente e a natureza do cenário; as ações são intuitivas (tutorial inicial e Sobre explicam o resto) */w.innerHTML=SETS[S.visit].n+'<small>Reconstrução visual</small>';w.classList.add('show');}
  else if(S.lad&&!S.walk){w.innerHTML='Escada do mastro de proa';w.classList.add('show');}
@@ -1394,7 +1394,7 @@ function animate(dt,time){const run=S.run;
  const hz=-(tel.ord-4)*.5;{const u=telM.userData,q=Math.min(1,dt*5),ae=-(tel.eng-4)*u.k,ao=-(tel.ord-4)*u.k;u.hs.forEach(h=>{h.rotation.z+=(ae-h.rotation.z)*q;});u.ns.forEach(h=>{h.rotation.z+=(ao-h.rotation.z)*q;});}
  const ps=SETS.ponte.g;if(ps&&ps.visible){ps.userData.handles.forEach(h=>h.rotation.z=hz);}
  radioStep(dt);
- {const u=seaMat.uniforms;if(run){u.uT.value+=dt;u.uX.value+=u.uV.value*dt;}u.uV.value=S.tab==='sink'?(sk.t<12?sim.kn*.5144:0):sim.kn*.5144;u.uR.value=sim.rpm;u.uRc.value=sim.trpm;sea.updateMatrixWorld(true);u.uCam.value.copy(sea.worldToLocal(tq.copy(cam.position)));u.uCam.value.y+=WL;u.uSun.value.copy(sunW).applyAxisAngle(V(0,1,0),-sea.rotation.y);}
+ {const u=seaMat.uniforms;if(run){u.uT.value+=dt;u.uX.value+=u.uV.value*dt;}wakeStep(run?dt:0,u);u.uV.value=S.tab==='sink'?(sk.t<12?sim.kn*.5144:0):sim.kn*.5144;u.uR.value=sim.rpm;u.uRc.value=sim.trpm;sea.updateMatrixWorld(true);u.uCam.value.copy(sea.worldToLocal(tq.copy(cam.position)));u.uCam.value.y+=WL;u.uSun.value.copy(sunW).applyAxisAngle(V(0,1,0),-sea.rotation.y);}
  const smOn=!S.bp&&exOK&&S.mode!=='conveses'&&S.tab!=='flood'&&S.tab!=='sink';
  {const tw=-1.6-sim.kn*.55;sim.smX=(sim.smX===undefined?tw:sim.smX+(tw-sim.smX)*Math.min(1,dt*.3));}
  const _smv=new T.Vector3();smoke.forEach(sp=>{const u=sp.userData;if(run)u.life+=dt/6;if(u.life>=1){u.life=0;const f=funnelTops[u.f];sp.position.set(f.x+Math.random(),f.y+.5+Math.random(),(Math.random()-.5)*2);u.v.set(-Math.random(),3.6+Math.random(),(Math.random()-.5));u.on=Math.random()<.15+sim.burn;sp.material.color.setScalar(.26+Math.random()*.2);sp.material.rotation=Math.random()*6.28;u.rs=(Math.random()-.5)*.25;}
@@ -1413,6 +1413,12 @@ const VO={x:0,y:0,tx:0,ty:0,snap:true};
 function voApply(){const w=window.innerWidth,h=window.innerHeight;if(Math.abs(VO.x)<.5&&Math.abs(VO.y)<.5)cam.clearViewOffset();else cam.setViewOffset(w,h,VO.x,VO.y,w,h);}
 function voStep(dt){if(VO.x===VO.tx&&VO.y===VO.ty)return;const k=1-Math.exp(-Math.min(dt,.1)/.12);VO.x+=(VO.tx-VO.x)*k;VO.y+=(VO.ty-VO.y)*k;if(Math.abs(VO.tx-VO.x)<.5&&Math.abs(VO.ty-VO.y)<.5){VO.x=VO.tx;VO.y=VO.ty;}voApply();}
 /* página aberta em segundo plano: a janela pode informar tamanho zero; a proporção da câmera seria 0/0 e nada mais seria desenhado */
+/* esteira com memória: 129 amostras de 12 m, da popa para trás. Guardam a velocidade do navio ao passar por ali e se apagam com o tempo, então a esteira cresce ao arrancar, encurta ao reduzir e se desfaz depois de parar */
+const WAK={a:new Float32Array(129),f:0,ok:false,d:new Uint8Array(516),tx:null};
+function wakeStep(dt,u){const N=129,v=Math.max(0,u.uV.value),I=Math.min(1,Math.abs(sim.rpm)/75)*.45+.55*Math.min(1,v*v/120),tau=75;if(!WAK.tx){WAK.tx=new T.DataTexture(WAK.d,N,1,T.RGBAFormat);WAK.tx.magFilter=WAK.tx.minFilter=T.LinearFilter;u.uWk.value=WAK.tx;}
+ if(!WAK.ok||S.tab==='sink'){WAK.f=0;const V=Math.max(v,.1);for(let i=0;i<N;i++)WAK.a[i]=v>.2?I*Math.exp(-i*12/V/tau):0;WAK.ok=v>.2&&S.tab!=='sink';}
+ else if(dt>0){const k=Math.exp(-dt/tau);for(let i=0;i<N;i++)WAK.a[i]*=k;WAK.f+=v*dt/12;let n=Math.floor(WAK.f);WAK.f-=n;n=Math.min(n,N);if(n){WAK.a.copyWithin(n,0,N-n);WAK.a.fill(I,0,n);}WAK.a[0]=v>.2||sim.rpm>3?I:WAK.a[0];}
+ const f=WAK.f;for(let i=0;i<N;i++){const a=WAK.a[Math.max(0,i-1)]*f+WAK.a[i]*(1-f);WAK.d[i*4]=WAK.d[i*4+1]=WAK.d[i*4+2]=Math.round(255*Math.min(1,a));WAK.d[i*4+3]=255;}WAK.tx.needsUpdate=true;}
 function resize(){const w=window.innerWidth,h=window.innerHeight;if(!w||!h){S.semT=1;clearTimeout(resize.t);resize.t=setTimeout(resize,300);return;}if(S.semT){S.semT=0;cam.aspect=w/h;if(!S.fp&&!S.visit&&!S.walk)C.r=Math.max(185,rFor(105));}if(S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();if(S.strLock&&STR.view)strResize();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
  /* deslocamento da vista quando o painel abre: só define o alvo; voStep leva a câmera até lá aos poucos */
  if(!S.zen&&S.tab&&sheet.classList.contains('show')&&!S.fp){const r=sheet.getBoundingClientRect();if(r.width<w*.7){VO.tx=r.width/2;VO.ty=0;}else{VO.tx=0;VO.ty=Math.min(r.height,h*.5)/2;}}else{VO.tx=0;VO.ty=0;}
@@ -1525,12 +1531,16 @@ function salaWarm(so){const rt=new T.WebGLRenderTarget(64,64),fc=[],rv=root.visi
 {const mm=q=>window.matchMedia&&matchMedia(q).matches,t0=mm('(pointer:coarse)')||(!mm('(hover:hover)')&&navigator.maxTouchPoints>0),set=t=>document.body.classList.toggle('inpTouch',t);set(t0);
  addEventListener('pointerdown',e=>set(e.pointerType==='touch'||e.pointerType==='pen'),true);addEventListener('touchstart',()=>set(true),{capture:true,passive:true});
  addEventListener('keydown',e=>{if(/^(Arrow|[wasdWASD]$)/.test(e.key))set(false);},true);}
-/* dica única no computador: setas para andar (aparece na primeira caminhada e some ao usar as setas) */
-function kbHint(){if(kbHint.done||document.body.classList.contains('inpTouch'))return;kbHint.done=true;try{if(localStorage.getItem('titanic.kbHint'))return;localStorage.setItem('titanic.kbHint','1');}catch(e){}
- const d=document.createElement('div');d.id='kbHint';const k=(x,y,p)=>'<rect x="'+x+'" y="'+y+'" width="17" height="17" rx="3"/><path d="'+p+'"/>';
- d.innerHTML='<svg viewBox="0 0 58 40" aria-hidden="true">'+k(20.5,1.5,'M29 14V5.5M25.5 9L29 5.5 32.5 9')+k(1.5,21.5,'M15 30H6.5M10 26.5L6.5 30 10 33.5')+k(20.5,21.5,'M29 26v8.5M25.5 31L29 34.5 32.5 31')+k(39.5,21.5,'M43 30h8.5M48 26.5l3.5 3.5-3.5 3.5')+'</svg><span>Use as setas para andar</span>';
- document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('show'));const end=()=>{d.classList.remove('show');setTimeout(()=>d.remove(),600);removeEventListener('keydown',kh,true);},kh=e=>{if(/^Arrow|^[wasdWASD]$/.test(e.key))end();};
- addEventListener('keydown',kh,true);setTimeout(end,7000);}
+/* dicas de navegação: aparecem uma vez, no primeiro passeio, à esquerda e acima do menu de baixo. Fechar ou deixar passar 12 s grava a preferência; sair do passeio antes disso só recolhe */
+function kbHint(){const K='titanic.dicas';if(kbHint.done||kbHint.d)return;try{if(localStorage.getItem(K)){kbHint.done=true;return;}}catch(e){}
+ const tq=document.body.classList.contains('inpTouch'),sv=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>',d=kbHint.d=document.createElement('div');d.id='kbHint';d.setAttribute('role','status');
+ const L=tq?[['<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>','Use o controle à esquerda para se mover.'],['<path d="M9 13V6a1.5 1.5 0 0 1 3 0v5M12 10V5a1.5 1.5 0 0 1 3 0v6M15 10a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.4-2l-2.3-2.6a1.5 1.5 0 0 1 2.2-2L9 13"/>','Arraste o dedo para movimentar a câmera.']]
+  :[['<rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/><path d="M6.5 9.5h.1M10 9.5h.1M13.8 9.5h.1M17.4 9.5h.1M6.5 12.4h.1M10 12.4h.1M13.8 12.4h.1M17.4 12.4h.1M8 15.4h8"/>','Use as setas ou W A S D para se mover.'],['<rect x="6.5" y="2.8" width="11" height="18.4" rx="5.5"/><path d="M12 6.6v3.6"/>','Use o mouse para movimentar a câmera.']];
+ d.innerHTML='<h4>'+sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.4M12 7.6v.1"/>')+'<span>'+tr_('Dicas de navegação')+'</span><button type="button" aria-label="'+tr_('Fechar')+'">'+sv('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></h4>'+L.map(q=>'<p>'+sv(q[0])+'<span>'+tr_(q[1]).replace('W A S D','<b>W A S D</b>')+'</span></p>').join('');
+ document.body.appendChild(d);['pointerdown','wheel','click'].forEach(k=>d.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
+ const pos=()=>{const t=$('#tools .chip'),r=t&&t.getBoundingClientRect(),j=$('#dpad').getBoundingClientRect(),y=Math.min(r&&r.height?r.top:innerHeight-60,j.height?j.top:1e9);d.style.left=Math.max(12,Math.min(r&&r.height?r.left:12,innerWidth-d.offsetWidth-12))+'px';d.style.bottom=Math.max(12,innerHeight-y+12)+'px';};pos();addEventListener('resize',pos);
+ const end=ok=>{if(kbHint.d!==d)return;kbHint.d=null;clearTimeout(t);removeEventListener('resize',pos);d.classList.remove('show');setTimeout(()=>d.remove(),520);if(ok){kbHint.done=true;try{localStorage.setItem(K,'1');}catch(e){}}},t=setTimeout(()=>end(true),12000);kbHint.end=end;
+ d.querySelector('button').addEventListener('click',()=>end(true));d.offsetWidth;requestAnimationFrame(()=>d.classList.add('show'));}
 {const mm=q=>window.matchMedia&&matchMedia(q).matches,touch=mm('(pointer:coarse)')||(!mm('(hover:hover)')&&navigator.maxTouchPoints>0),I=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>',
  MOUSE='<rect x="7" y="3" width="10" height="16" rx="5"/><path d="M12 3v5"/>',WHEEL='<rect x="7" y="3" width="10" height="16" rx="5"/><path d="M12 6v3"/><path d="M12 21v1M9.5 21.5L12 23l2.5-1.5"/>',RIGHT='<rect x="7" y="3" width="10" height="16" rx="5"/><path d="M12 3v5h5"/>',KEYS='<rect x="2.5" y="7" width="19" height="11" rx="2"/><path d="M6 11h1M9.5 11h1M13 11h1M16.5 11h1M7 14.5h10"/>',
  DRAG='<path d="M9 13V6a1.5 1.5 0 0 1 3 0v5M12 10V5a1.5 1.5 0 0 1 3 0v6M15 10a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.4-2l-2.3-2.6a1.5 1.5 0 0 1 2.2-2L9 13"/><path d="M3 6h3M4.5 4.5L3 6l1.5 1.5"/>',PINCH='<circle cx="7" cy="17" r="2"/><circle cx="17" cy="7" r="2"/><path d="M9 15l2.5-2.5M15 9l-2.5 2.5M4 20l1.5-1.5M20 4l-1.5 1.5"/>',TAP='<path d="M9 13V6a1.5 1.5 0 0 1 3 0v5M12 10V5a1.5 1.5 0 0 1 3 0v6M15 10a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.4-2l-2.3-2.6a1.5 1.5 0 0 1 2.2-2L9 13"/><circle cx="10.5" cy="3.5" r="2.5" stroke-dasharray="2 2"/>',JOY='<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>';

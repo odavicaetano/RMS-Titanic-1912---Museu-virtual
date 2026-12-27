@@ -431,7 +431,7 @@ const berg=(()=>{let g,colT=null;const IB=window.ICEBERG,BT=new Uint8Array(64*4)
  const tx=new T.DataTexture(BT,64,1,T.RGBAFormat);tx.magFilter=tx.minFilter=T.LinearFilter;tx.wrapS=T.RepeatWrapping;tx.needsUpdate=true;m.userData.bt=tx;
  m.scale.setScalar(45);m.position.set(640,WL,-20);m.visible=false;m.userData.noPick=true;m.userData.col=colT;scene.add(m);return m;})();
 const SEA_H=`
-uniform float uT,uV,uR,uRc,uN,uK,uX,uLz;uniform sampler2D uHW,uBT;uniform vec4 uE1,uE2,uB;uniform vec3 uC1,uC2;
+uniform float uT,uV,uR,uRc,uN,uK,uX,uLz;uniform sampler2D uHW,uBT,uWk;uniform vec4 uE1,uE2,uB;uniform vec3 uC1,uC2;
 float bergD(vec2 p){vec2 q=p-uB.xy;return length(q)-texture2D(uBT,vec2(atan(q.y,q.x)/6.2832+.5,.5)).r*1.5*uB.z;}
 float SG(){return uV<0.?-1.:1.;}
 float hw(float x){float k=clamp((x+135.)/5.,0.,54.);return texture2D(uHW,vec2((k+.5)/55.,.5)).r*16.*smoothstep(138.5,133.,abs(x));}
@@ -439,23 +439,28 @@ float gLod;
 /* mar de fundo: 10 trens de onda com a relação de dispersão da água profunda (w=sqrt(gk)), direções espalhadas
    em torno do vento e amplitudes decrescentes (espectro tipo Phillips, vento ~10 m/s, como no arquivo mar.blend);
    ondas mais curtas que o detalhe disponível (malha longe, pixel longe) são filtradas para não serrilhar */
-float amb(vec2 p){vec2 q=p+vec2(uX,0.);vec2 wp=q+vec2(sin(q.y*.0091+uT*.031)+.6*sin(q.x*.0137-q.y*.0053+1.7),sin(q.x*.0083-uT*.027)+.6*sin(q.y*.0121+q.x*.0047+.4))*16.;float h=0.;
- for(int i=0;i<12;i++){float fi=float(i),L=86.*pow(.74,fi),a=.45+sin(fi*2.399+.3)*1.1,k=6.2832/L,ph=dot(vec2(cos(a),sin(a)),mix(q,wp,clamp(1.2-fi*.08,.3,1.)))*k-sqrt(9.81*k)*uT+fi*1.93;
-  h+=.21*pow(.78,fi)*smoothstep(gLod*2.,gLod*4.,L)*(exp(sin(ph)*1.15-1.15)*1.9-.62);}
- return h;}
+/* devolve altura e inclinação de uma só vez (derivada analítica): um cálculo por ponto em vez de quatro */
+vec3 amb(vec2 p){vec2 gd=vec2(0.);vec2 q=p+vec2(uX,0.);vec2 wp=q+vec2(sin(q.y*.0091+uT*.031)+.6*sin(q.x*.0137-q.y*.0053+1.7),sin(q.x*.0083-uT*.027)+.6*sin(q.y*.0121+q.x*.0047+.4))*16.;float h=0.;
+ /* rumos espalhados em torno do vento, sem dois feixes cruzados (era isso que desenhava uma malha quadriculada nos reflexos), e grupos de ondas mais altas e mais baixas */
+ float gr=.8+.24*sin(q.x*.0113+q.y*.0171+uT*.05)+.2*sin(q.x*.0067-q.y*.0229-uT*.041+2.1);
+ for(int i=0;i<12;i++){float fi=float(i),L=86.*pow(.74,fi);if(L<gLod*2.)break;/* longe, as ondas menores que um ponto da tela nem são calculadas */float u=fract(fi*.618+.31)*2.-1.,a=.45+u*(.55+.95*u*u)+.05*fi,k=6.2832/L*(1.+.06*sin(fi*5.1));/* crista curta: cada onda entorta e perde altura ao longo da própria crista, em vez de ser uma reta sem fim */
+  vec2 dr=vec2(cos(a),sin(a)),wq=mix(q,wp,clamp(1.2-fi*.08,.3,1.));float al=dot(dr,wq)*k,cr=(wq.y*dr.x-wq.x*dr.y)*k,b1=cr*.31+al*.07+fi*2.7,b2=cr*.67-al*.13+fi*4.3,ph=al-sqrt(9.81*k)*uT+fi*1.93+1.7*sin(b1)+.9*sin(b2),ev=.58+.42*sin(cr*.23-al*.17+fi*3.9),am=.25*ev*pow(.78,fi)*smoothstep(gLod*2.,gLod*4.,L),E=exp(sin(ph)*1.15-1.15)*1.9,c1=1.7*cos(b1),c2=.9*cos(b2);
+  h+=am*(E-.62);gd+=am*E*1.15*cos(ph)*k*(dr*(1.+.07*c1-.13*c2)+vec2(-dr.y,dr.x)*(.31*c1+.67*c2));}
+ return vec3(h,gd)*gr;}
 float kelv(vec2 p,float x0,float amp){float V=max(abs(uV),2.5),d=x0-p.x;if(d<0.)return 0.;float az=abs(p.y),zc=x0>0.?hw(p.x*SG())+.8+d*.15*smoothstep(0.,50.,d):d*.3+3.,kt=9.81/(V*V),e=exp(-pow((az-zc)/(5.+d*.06),2.));
- float h=amp*e*sin(kt*1.5*(d*.577+az*.816))*exp(-d/260.)*smoothstep(0.,30.,d);
+ float h=amp*e*sin(kt*1.5*(d*.577+az*.816))*exp(-d/420.)*smoothstep(0.,30.,d);
  h+=amp*.38*sin(kt*d)*smoothstep(zc,zc*.45,az)/sqrt(1.+d/160.)*smoothstep(0.,40.,d);return h;}
 float shipH(vec2 p){float A=min(1.3,uV*uV/120.*(uV<0.?3.:1.));if(A<.002)return 0.;float az=abs(p.y);vec2 m=vec2(p.x*SG(),p.y);
  float fw=1.-smoothstep(130.,140.,m.x);float bx=134.-m.x,ez=hw(p.x)+.6+max(bx,0.)*.12;float h=A*.62*exp(-pow((bx-1.6)/3.4,2.))*exp(-pow(max(az-hw(p.x),0.)/(2.6+max(bx,0.)*.1),2.))+A*.22*exp(-pow((az-ez)/(1.8+max(bx,0.)*.05),2.))*smoothstep(-1.,4.,bx)*exp(-max(bx,0.)/34.);
  h+=A*.5*exp(-pow((az-hw(p.x)-1.5)/3.,2.))*smoothstep(40.,128.,m.x)*fw;
  {float V2=max(abs(uV),2.5),sd=exp(-pow((az-hw(p.x)-1.4)/3.4,2.))*smoothstep(-136.,-122.,m.x)*fw*smoothstep(.05,1.,hw(p.x));h+=A*sd*(.2*sin((134.-m.x)*9.81/(V2*V2)*1.6)+.14*sin((134.-m.x)*.62-uT*2.3+az*.5));}
- h+=kelv(m,134.,A*.85)+kelv(m,-118.,A*.5);return h;}
+ h+=kelv(m,134.,A*1.05)+kelv(m,-118.,A*.62);return h;}
 float evH(vec2 p,vec4 e){if(e.z<=0.||e.w<=0.)return 0.;float r=length(p-e.xy),rr=r-7.*e.z;return e.w*exp(-e.z/16.)*smoothstep(0.,.6,e.z)*exp(-pow(rr/8.,2.))*sin(.42*rr);}
 float crH(vec2 p,vec3 c){if(c.z<=0.)return 0.;vec2 q=(p-c.xy)/vec2(16.,12.);return c.z*.55*exp(-dot(q,q))*sin(uT*1.6+p.x*.31+p.y*.43);}
-float seaH(vec2 p){float h=amb(p)*(1.-.35*min(1.,uN))+shipH(p)+evH(p,uE1)+evH(p,uE2)+crH(p,uC1)+crH(p,uC2);if(uB.w>0.){float d=bergD(p);h+=uB.w*.07*exp(-pow(max(d,0.)/9.,2.))*sin(d*.7-uT*.9)*smoothstep(-1.,2.,d);}return h;}
+float locH(vec2 p){float h=shipH(p)+evH(p,uE1)+evH(p,uE2)+crH(p,uC1)+crH(p,uC2);if(uB.w>0.){float d=bergD(p);h+=uB.w*.07*exp(-pow(max(d,0.)/9.,2.))*sin(d*.7-uT*.9)*smoothstep(-1.,2.,d);}return h;}
+float seaH(vec2 p){return amb(p).x*(1.-.35*min(1.,uN))+locH(p);}
 `;
-const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
+const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
 vertexShader:SEA_H+`#include <clipping_planes_pars_vertex>
 varying vec3 vP;void main(){vec3 p=position;gLod=max(4.,4.+.0645*(max(abs(p.x),abs(p.z))-280.));p.y+=seaH(p.xz);vec4 wp=modelMatrix*vec4(p,1.);vP=vec3(position.x,wp.y,position.z);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
 #include <clipping_planes_vertex>
@@ -463,17 +468,20 @@ varying vec3 vP;void main(){vec3 p=position;gLod=max(4.,4.+.0645*(max(abs(p.x),a
 fragmentShader:SEA_H+`#include <clipping_planes_pars_fragment>
 uniform vec3 uSun,uCam,uFog;uniform float uUW;varying vec3 vP;
 float hsh(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
-const mat2 RT=mat2(.8,.6,-.6,.8);float fbm(vec2 p){return .5*vn(p)+.3*vn(RT*p*2.1+7.)+.2*vn(RT*RT*p*4.3+3.);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
+const mat2 RT=mat2(.8,.6,-.6,.8);float fbm(vec2 p){return .5*vn(RT*RT*RT*p)+.3*vn(RT*p*2.1+7.)+.2*vn(RT*RT*p*4.3+3.);}
+/* ruído de gradiente: sem os quadrados do ruído de valor, que apareciam no brilho do sol */
+vec2 gh(vec2 p){float a=hsh(p)*6.2832;return vec2(cos(a),sin(a));}
+vec2 gn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.),du=30.*f*f*(f*(f-2.)+1.),a=gh(i),b=gh(i+vec2(1,0)),c=gh(i+vec2(0,1)),d=gh(i+vec2(1,1));float va=dot(a,f),vb=dot(b,f-vec2(1,0)),vc=dot(c,f-vec2(0,1)),vd=dot(d,f-vec2(1,1));return a+u.x*(b-a)+u.y*(c-a)+u.x*u.y*(a-b-c+d)+du*(u.yx*(va-vb-vc+vd)+vec2(vb,vc)-va);}
 /* micro-ondulação: 9 ondas curtas com gradiente analítico (sem grade); somem com a distância */
-vec2 micro(vec2 q,float k0){vec2 g=vec2(0.);for(int i=0;i<7;i++){float fi=float(i),L=3.2*pow(.78,fi),a=fi*2.399+1.1,k=6.2832/L;vec2 d=vec2(cos(a),sin(a));float ph=dot(d,q+vec2(sin(q.y*.21+fi),sin(q.x*.19-fi))*1.4)*k-sqrt(9.81*k)*uT*1.1+fi*4.1;g+=d*(.016*k*L/3.2)*cos(ph)*exp(sin(ph)-1.);}
- vec2 r1=RT*q*.9+vec2(uT*.31,uT*.17),r2=RT*RT*q*2.3-vec2(uT*.23,-uT*.29);float e=.08,n0=vn(r1)+.5*vn(r2);g+=vec2(vn(r1+vec2(e,0.))+.5*vn(r2+vec2(e,0.))-n0,vn(r1+vec2(0.,e))+.5*vn(r2+vec2(0.,e))-n0)*.55;return g*k0;}
+vec2 micro(vec2 q,float k0){vec2 g=vec2(0.);if(k0<.004)return g;for(int i=0;i<7;i++){float fi=float(i),L=3.2*pow(.78,fi),a=fi*2.399+1.1,k=6.2832/L;vec2 d=vec2(cos(a),sin(a));float ph=dot(d,q+vec2(sin(q.y*.21+fi),sin(q.x*.19-fi))*1.4)*k-sqrt(9.81*k)*uT*1.1+fi*4.1;g+=d*(.016*k*L/3.2)*cos(ph)*exp(sin(ph)-1.);}
+ vec2 r1=RT*q*.9+vec2(uT*.31,uT*.17),r2=RT*RT*q*2.3-vec2(uT*.23,-uT*.29);g+=(gn(r1)+.5*gn(r2))*.06;return g*k0;}
 void main(){
 #include <clipping_planes_fragment>
- vec2 p=vP.xz;float dist=length(vP-uCam);float gz=max(.12,abs(normalize(uCam-vP).y));gLod=max(.04,dist*.0016/sqrt(gz));float e=clamp(dist*.003,.3,8.);float h0=seaH(p),hx=seaH(p+vec2(e,0.)),hz=seaH(p+vec2(0.,e));
- vec3 n=normalize(vec3(h0-hx,e,h0-hz));vec2 mp=p+vec2(uX,0.);float nd=smoothstep(700.,40.,dist);vec2 mg=micro(mp,smoothstep(150.,14.,dist/sqrt(gz)));n=normalize(n-vec3(mg.x,0.,mg.y));
+ vec2 p=vP.xz;float dist=length(vP-uCam);float gz=max(.12,abs(normalize(uCam-vP).y));gLod=max(.04,dist*.0016/sqrt(gz));float e=clamp(dist*.003,.3,8.);vec3 wa=amb(p);float ah=wa.x;vec2 gs=wa.yz*(1.-.35*min(1.,uN));/* ondas do navio, ondas de choque e iceberg: só perto deles */if((abs(uV)>.05&&abs(p.y)<620.&&p.x<150.&&p.x>-1700.)||(uV<0.)||uE1.z>0.||uE2.z>0.||uC1.z>0.||uC2.z>0.||uB.w>0.){float h0=locH(p);gs+=vec2(locH(p+vec2(e,0.))-h0,locH(p+vec2(0.,e))-h0)/e;}
+ vec3 n=normalize(vec3(-gs.x,1.,-gs.y));vec2 mp=p+vec2(uX,0.);float nd=smoothstep(700.,40.,dist);vec2 mg=micro(mp,smoothstep(150.,14.,dist/sqrt(gz)));n=normalize(n-vec3(mg.x,0.,mg.y));
  vec3 v=normalize(uCam-vec3(p.x,vP.y,p.y));float fr=.03+.97*pow(1.-max(dot(n,v),0.),5.);
- vec3 R=reflect(-v,n);float ry=clamp(R.y,0.,1.),ah=amb(p);
+ vec3 R=reflect(-v,n);float ry=clamp(R.y,0.,1.);
  /* corpo da água: azul profundo com variação ampla e luz que atravessa as cristas (sem textura repetida) */
  float bv=fbm(RT*mp*.0045+uT*.004);vec3 deep=mix(vec3(.010,.072,.14),vec3(.011,.026,.047),uN)*(.86+.28*bv);
  deep+=(1.-uN)*vec3(.0,.085,.085)*smoothstep(-.1,.9,ah)*(.4+.6*max(0.,dot(-v,uSun)*.5+.5))*(.5+.5*max(0.,dot(n,uSun)));
@@ -481,24 +489,30 @@ void main(){
  vec3 skyD=mix(vec3(.66,.76,.86),vec3(.3,.52,.8),pow(ry,.55)),sky=mix(skyD,mix(vec3(.075,.095,.13),vec3(.026,.036,.06),pow(ry,.6)),uN);
  vec3 col=mix(deep,sky,fr*(.9+.1*bv));col+=uN*vec3(.02,.028,.04)*smoothstep(.25,.9,fbm(RT*mp*.09+uT*.05))*nd;
  /* sol: reflexo concentrado + halo largo e alongado (anisotrópico), cintilando com a micro-ondulação */
- {vec3 hv=normalize(uSun+v);float sp=pow(max(dot(R,uSun),0.),420.)*2.4+pow(max(dot(n,hv),0.),70.)*.16;vec3 t1=normalize(cross(n,vec3(0.,0.,1.)));float an=pow(max(0.,1.-abs(dot(t1,hv))*1.6),3.)*pow(max(dot(n,hv),0.),24.)*.05;
+ {vec3 hv=normalize(uSun+v);/* o que a distância filtra das ondas volta como aspereza: o brilho alarga e suaviza em vez de cintilar em blocos */float rg=smoothstep(60.,900.,dist/sqrt(gz)),sp=pow(max(dot(R,uSun),0.),mix(420.,46.,rg))*mix(2.4,.62,rg)+pow(max(dot(n,hv),0.),70.)*.16;vec3 t1=normalize(cross(n,vec3(0.,0.,1.)));float an=pow(max(0.,1.-abs(dot(t1,hv))*1.6),3.)*(1.-rg)*pow(max(dot(n,hv),0.),24.)*.05;
   col+=mix(vec3(1.,.95,.84),vec3(.25,.3,.4),uN)*(sp+an)*(.3+.7*nd)*(1.-.88*uN);}
  /* espuma: contato com o casco, onda de proa, cristas do sistema de ondas, esteira das três hélices */
  float A=min(1.,uV*uV/120.*(uV<0.?3.:1.)),az=abs(p.y),w=hw(p.x),f=0.,nz=fbm(mp*.35),nf=fbm(mp*1.3+nz*2.),mx=p.x*SG();
  float bw=1.5+min(134.-mx,70.)*.03,band=smoothstep(bw,0.,az-w)*smoothstep(.05,1.6,w);f+=band*A*(.5+.3*smoothstep(80.,134.,mx)+.3*smoothstep(-95.,-134.,mx))*(.3+1.15*nf+.2*sin(mx*.8+uT*2.6+nz*8.));
- {float sl=exp(-pow((az-w-bw-2.5)/(3.+(134.-mx)*.03),2.))*smoothstep(134.,100.,mx)*smoothstep(.05,1.2,w);f+=A*.36*sl*smoothstep(.42,.8,fbm(mp*vec2(.5,1.6)+nz));}
- float d=134.-mx,zc=w+.5+d*.13*smoothstep(0.,50.,d);float pa=smoothstep(.42,.78,fbm(RT*mp*.42+vec2(uT*.35,0.))*.6+nf*.55);f+=A*.55*exp(-pow((az-zc)/(1.1+d*.06),2.))*exp(-d/60.)*smoothstep(-.5,6.,d)*pa;f+=A*.5*exp(-pow((az-w)/1.2,2.))*smoothstep(-1.,2.,d)*exp(-d/45.)*pa;
- f+=A*.45*smoothstep(.8,1.6,shipH(p))*(.3+nf);
+ float pa=0.;if(A>.002&&az<130.&&abs(p.x)<330.){pa=smoothstep(.42,.78,fbm(RT*mp*.42+vec2(uT*.35,0.))*.6+nf*.55);float sl=exp(-pow((az-w-bw-2.5)/(3.+(134.-mx)*.03),2.))*smoothstep(134.,100.,mx)*smoothstep(.05,1.2,w);f+=A*.36*sl*smoothstep(.42,.8,fbm(mp*vec2(.5,1.6)+nz));}
+ float d=134.-mx,zc=w+.5+d*.13*smoothstep(0.,50.,d);f+=A*.95*exp(-pow((az-zc)/(1.3+d*.07),2.))*exp(-d/100.)*smoothstep(-.5,6.,d)*pa;f+=A*.8*exp(-pow((az-w)/1.9,2.))*smoothstep(-1.,2.,d)*exp(-d/60.)*(.35+pa);
+ if(A>.002&&az<60.&&abs(p.x)<200.)f+=A*.45*smoothstep(.8,1.6,shipH(p))*(.3+nf);
  {vec4 E[2];E[0]=uE1;E[1]=uE2;for(int i=0;i<2;i++){vec4 e=E[i];if(e.z>0.&&e.w>0.){float r=length(p-e.xy),rr=r-7.*e.z;f+=e.w*.7*exp(-e.z/9.)*(exp(-pow(rr/4.,2.))*(.25+nf)+exp(-pow(r/(14.+2.*e.z),2.))*smoothstep(.35,.75,nf));}}
   vec3 C[2];C[0]=uC1;C[1]=uC2;for(int i=0;i<2;i++){vec3 c=C[i];if(c.z>0.){vec2 q=p-c.xy;float ln=length(q),an=atan(q.y,q.x)+uT*.25-ln*.06;vec2 qq=vec2(cos(an),sin(an))*ln;vec2 s2=q/vec2(18.,13.);f+=c.z*exp(-dot(s2,s2))*(.45+fbm(qq*.22+uT*.1));}}}
- float dw=uV<0.?p.x+110.:-110.-p.x;if(dw>0.){float pz=p.y-clamp(uK*dw*dw*.5,-dw*.9,dw*.9);az=abs(pz);float R=clamp(abs(uR)/75.,0.,1.),Rc=clamp(uRc/165.,0.,1.),sp=1.7+dw*.055;vec2 q=vec2(p.x*.25+uT*(1.5+2.5*R),p.y*.6);
-  float s3=R*(exp(-pow((pz-6.4)/sp,2.))+exp(-pow((pz+6.4)/sp,2.)))+max(Rc,R*.15)*exp(-pow(pz/sp,2.));float ww=11.+dw*.085,wide=smoothstep(ww,ww*.35,az)*max(R,A*.6);
-  float sw=.5+.5*sin(dw*.55-uT*(2.+6.*R)+6.*vn(q*1.7)+pz*.9);float tur=fbm(q*2.2+vec2(sw*.6,uT*.4));
-  float wk=mix(s3*(.35+.75*sw),wide*.8,smoothstep(45.,190.,dw))*exp(-dw/420.)*smoothstep(4.,46.,dw);f+=wk*(.3+1.15*tur);col=mix(col,mix(vec3(.05,.33,.36),vec3(.02,.06,.08),uN),clamp(wk*.55,0.,.6));}
+ float dw=uV<0.?p.x+110.:-110.-p.x;if(dw>0.&&dw<1530.&&az<40.+dw*.95){float pz=p.y-clamp(uK*dw*dw*.5,-dw*.9,dw*.9);az=abs(pz);/* memória da velocidade: cada trecho guarda quanto o navio corria quando passou ali; envelhece e se desfaz com o tempo */
+  float R=clamp(abs(uR)/75.,0.,1.),Rc=clamp(uRc/165.,0.,1.),sp=1.7+dw*.05,hs=texture2D(uWk,vec2(clamp(dw/1536.,0.,1.),.5)).r*step(dw,1530.);vec2 q=mp*vec2(.17,.5)+vec2(0.,uT*.05);
+  float s3=hs*(exp(-pow((pz-6.4)/sp,2.))+exp(-pow((pz+6.4)/sp,2.)))+hs*max(Rc,.15)*exp(-pow(pz/sp,2.));float ww=11.+dw*.085,wide=smoothstep(ww,ww*.3,az+4.*(nz-.5))*hs;
+  float sw=.5+.5*sin(mp.x*.42+7.*vn(q*1.7)+pz*.7);float tur=fbm(q*2.2+vec2(sw*.6,uT*.4));
+  float wk=mix(s3*(.35+.75*sw),wide*.8,smoothstep(45.,190.,dw))*smoothstep(4.,40.,dw);
+  /* perto da popa a espuma ferve; mais atrás vira renda e depois só água clara e lisa, que se vê de longe */
+  float lace=smoothstep(.34,.7,tur*.62+fbm(mp*.85+nz*2.)*.42),ag=smoothstep(60.,620.,dw);f+=wk*mix(.25+1.05*tur,1.1*lace,smoothstep(30.,170.,dw))*(1.-.55*ag);
+  col=mix(col,mix(vec3(.06,.34,.38),vec3(.02,.06,.08),uN),clamp(wk*.62,0.,.62));col=mix(col,mix(vec3(.36,.52,.6),vec3(.05,.07,.09),uN),clamp(hs*smoothstep(ww*1.25,ww*.4,az)*smoothstep(40.,240.,dw)*(.2+.3*tur),0.,.4));}
  /* carneirinhos raros nas cristas mais altas (cobertura de espuma do .blend), recortados por dois ruídos */
- f+=(1.-.55*uN)*.75*smoothstep(.5,.85,ah)*smoothstep(.55,.82,fbm(RT*mp*.11+nz))*smoothstep(1400.,200.,dist);
+ if(ah>.5&&dist<1400.)f+=(1.-.55*uN)*.75*smoothstep(.5,.85,ah)*smoothstep(.55,.82,fbm(RT*mp*.11+nz))*smoothstep(1400.,200.,dist);
  /* faixas de espuma alongadas no sentido do avanço: correm junto ao casco na velocidade do navio e dão a noção de deslocamento */
- f+=(1.-.55*uN)*max(A,.4)*.62*smoothstep(.62,.8,fbm(mp*vec2(.5,.15)+vec2(nz*.5,nz*1.3)))*smoothstep(.0,.55,ah+.45)*smoothstep(420.,60.,dist);
+ if(dist<460.&&ah>-.45)f+=(1.-.55*uN)*(.22+.78*A)*.74*smoothstep(.6,.84,fbm(mp*vec2(.42,.13)+vec2(nz*.6,nz*1.5)))*(.35+.9*smoothstep(.3,.7,nf))*smoothstep(.0,.55,ah+.45)*smoothstep(460.,60.,dist);
+ /* de longe, manchas largas de vento na superfície passam pelo navio na mesma velocidade e mantêm a leitura do avanço */
+ {float fd=smoothstep(180.,600.,dist)*smoothstep(4200.,1200.,dist);if(fd>.01){float wp=fbm(RT*mp*vec2(.021,.034)+nz*.35);col*=1.+fd*.34*(wp-.5);f+=fd*(1.-.7*uN)*.36*smoothstep(.7,.88,fbm(mp*vec2(.075,.05)+wp*2.));}}
  if(uB.w>0.){float bd=bergD(p),ne=exp(-max(bd,0.)/7.);col=mix(col,mix(vec3(.72,.82,.88),vec3(.08,.1,.13),uN),.32*ne*fr*smoothstep(-1.,1.5,bd));col*=1.-.12*ne*(1.-fr);}
  /* luz das janelas do navio na água, só à noite e perto do costado: manchas compridas quebradas pela ondulação */
  if(uLz>.01){float ld=abs(p.y)-hw(p.x),lx=smoothstep(-126.,-104.,p.x)*smoothstep(126.,106.,p.x);if(ld<70.&&lx>0.){float ln=vn(vec2(p.x*.62+n.x*9.,p.y*.085+n.z*7.+uT*.25));col+=uLz*lx*vec3(1.,.55,.21)*exp(-max(ld,0.)/15.)*(.012+.17*smoothstep(.46,.9,ln)*(.35+.65*fr));}}

@@ -6210,6 +6210,11 @@ const catalog={
  "Ponte e asa de bombordo": ["Bridge and port wing","Puente y alerón de babor","An droichead agus an sciathán ar chlé"],
  "Ponte e asa de boreste": ["Bridge and starboard wing","Puente y alerón de estribor","An droichead agus an sciathán ar dheis"],
  "Estação Marconi": ["Marconi station","Estación Marconi","Stáisiún Marconi"],
+ "Dicas de navegação": ["Navigation tips","Consejos de navegación","Leideanna nascleanúna"],
+ "Use as setas ou W A S D para se mover.": ["Use the arrow keys or W A S D to move.","Usa las flechas o W A S D para moverte.","Úsáid na saigheada nó W A S D chun bogadh."],
+ "Use o mouse para movimentar a câmera.": ["Use the mouse to move the camera.","Usa el ratón para mover la cámara.","Úsáid an luch chun an ceamara a bhogadh."],
+ "Use o controle à esquerda para se mover.": ["Use the control on the left to move.","Usa el control de la izquierda para moverte.","Úsáid an rialtán ar chlé chun bogadh."],
+ "Arraste o dedo para movimentar a câmera.": ["Drag your finger to move the camera.","Desliza el dedo para mover la cámara.","Tarraing do mhéar chun an ceamara a bhogadh."],
  "Use as setas para andar": ["Use the arrow keys to walk","Use las flechas para caminar","Úsáid na saigheada chun siúl"],
  "Corredor dos oficiais": ["Officers’ corridor","Pasillo de los oficiales","Pasáiste na n-oifigeach"]
 };
