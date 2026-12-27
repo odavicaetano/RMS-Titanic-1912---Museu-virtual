@@ -22,11 +22,13 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:2.936,y:28.648,n:[0,1],d:[-1,0],op:1.6},
   {k:'esc2',t:'escada2',lab:'Entrada da 2ª classe',x:-64.1,z:-2.92,y:28.648,n:[0,-1],d:[1,0],op:1.6,sp:'esc2b'},
   /* convés A: porta da entrada de ré para o passeio (planta do convés A); o lugar exato segue a face cega do modelo */
-  {k:'re_b',t:'escRe',lab:'Escadaria de ré',out:'Passeio do convés A',x:-36.9,z:8.06,y:25.57,n:[0,1],d:[-1,0],op:1.6}],EW=.86,EH=1.86,ES=.03;/* folha rente à parede e quase rente ao convés: só a folga de 3 cm para a água correr, sem degrau e sem moldura saliente */
+  {k:'re_b',t:'escRe',lab:'Escadaria de ré',out:'Passeio do convés A',x:-36.9,z:8.06,y:25.57,n:[0,1],d:[-1,0],op:1.6},
+  /* casas dos tanques, ao lado da caixa das máquinas: uma porta de cada bordo, perto da ponta de ré (planta de 1911); a bombordo, no espaço livre entre a janela do modelo e a grade */
+  ...Object.keys(EGC.P).map(k=>{const [s,x]=EGC.P[k];return {k,t:'w:caldeiras:'+k,lab:'Casa de máquinas',x,z:s*6.91,y:EGC.YT,n:[0,s],d:[-1,0],op:s>0?2.7:1.6};})],EW=.86,EH=1.86,ES=.03;/* folha rente à parede e quase rente ao convés: só a folga de 3 cm para a água correr, sem degrau e sem moldura saliente */
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});
  /* sala das lanternas: porta própria para o convés, a bombordo, entre o par de portas do castelo e o costado, fora da linha do cabeço de amarração */const LZ=-8.3;cut(95.9,98.6,BF-.02,BF+DH+.02,LZ-.4,LZ+.4);
  EN.forEach(e=>{const w=EW/2+.02,q=(v,n)=>n>0?[v-1.65,v+.5]:[v-.5,v+1.65],/* o recorte vai até o fundo do vão: nenhum pedaço do modelo sobra lá dentro */c=e.n[0]?[...q(e.x,e.n[0]),e.z-w,e.z+w]:[e.x-w,e.x+w,...q(e.z,e.n[1])];cut(c[0],c[1],e.y+ES-.02,e.y+ES+EH+.02,c[2],c[3]);});
- const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<10){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
+ const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<12){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
  const U=A.cut={inv:{value:new T.Matrix4()},on:{value:1}},bb=BX.map((b,i)=>new T.Box3(lo[i],hi[i]));
  root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),mats=new Map();
  items.filter(i=>i.id==='casco'||i.id==='superestrutura').forEach(it=>it.o.traverse(o=>{if(!o.isMesh||!o.geometry||Array.isArray(o.material))return;
@@ -34,8 +36,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   if(!m){m=old.clone();const pv=old.onBeforeCompile,pk=old.customProgramCacheKey&&old.customProgramCacheKey();
    m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.uniforms.uDbInv=U.inv;sh.uniforms.uDbOn=U.on;sh.uniforms.uDbLo={value:lo};sh.uniforms.uDbHi={value:hi};
     if(!/vCutW/.test(sh.vertexShader))sh.vertexShader='varying vec3 vCutW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvCutW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[10];uniform vec3 uDbHi[10];\n'+
-     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<10;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
+    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[12];uniform vec3 uDbHi[12];\n'+
+     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<12;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
    m.customProgramCacheKey=()=>(pk||'')+'dbx';m.clippingPlanes=old.clippingPlanes;mats.set(old,m);}
   if(o.userData.real===old)o.userData.real=m;o.material=m;}));
  const wh=new T.MeshStandardMaterial({color:0xeeebe2,roughness:.6,metalness:.1,clippingPlanes:CLIP}),pnt=M(0xd8d2c2,{roughness:.86,side:DS}),flo=new T.MeshStandardMaterial({map:plateT,metalness:.4,roughness:.6,color:0xa6aaad}),blk=new T.MeshBasicMaterial({color:0x000000});
@@ -142,6 +144,10 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   A.hit=box(wg,113.75,118.1,CY,CY+1.75,-2.7,2.7,new T.MeshBasicMaterial({visible:false}));A.hit.userData.chain=1;}
  /* o mesmo jogo de peças, para o lado de dentro das salas (sem os planos de corte do navio) */
  A.mk={EW,EH,ES,wood:wood(-1,'i'),brass:brass(-1),fr:memo('fw'),m:null,mats(){return this.m||(this.m=[mWd,mBr].map(q=>{const n=q.clone();n.clippingPlanes=null;return n;}));}};
+ /* as mesmas duas portas, vistas do alto da escada da claraboia */
+ Object.keys(EGC.P).forEach(k=>{const s=EGC.P[k][0],as='w:caldeiras:'+k,t='w:ponte:'+k,z=s*(EGC.zb-.07);DOORS[[as,t].sort().join('|')]=['quatro',DKW1,DKB,t];DLBL[as]='Casa de máquinas (escadas da claraboia)';DLBL[t]='Convés dos Botes';
+  const dk=dkNavio(CMD.maq.g,EGC.XP,EGC.YT,z,0,-s,as,t),l=dk.leaf;while(l.children.length)l.remove(l.children[0]);const w=G();w.position.set(.02,.01,-.022);[A.mk.wood,A.mk.brass].forEach((g,i)=>w.add(new T.Mesh(g,A.mk.mats()[i])));l.add(w);
+  (Wc.doors=Wc.doors||[]).push({p:[EGC.XP,EGC.YT,s*(EGC.zb-.3)],n:[0,-s],t,as,...dk});Wc.spots[k]=[[EGC.XP,EGC.YT,s*(EGC.zb-1.15)],s>0?0:PI];});
  A.fn=V6;})();
 {const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[65.7,y,-4.7],-PI/2+.3],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-2.75],PI],ofc:[[43.2,y,-3.95],-PI/2],ofic:[[58.6,y,-3.95],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5]});
   (Wp.doors=Wp.doors||[]).push({p:[40.75,y,-3.95],n:[1,0],t:'escadaria',as:'w:ponte:ofc'},{p:[58.6,y,-5.2],n:[0,1],t:'oficial',as:'w:ponte:ofic'});}

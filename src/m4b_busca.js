@@ -76,7 +76,7 @@ const BUSCA_OBJ={
  guardachuva:{w:['guarda chuva','guarda chuvas','umbrella','paraguas'],em:['@escAr2']},
  dinheiro:{w:['dinheiro','caixa forte','valores','money','dinero'],em:['z_suite']},
  incendio:{w:['mangueira','incendio','extintor','hidrante','balde','baldes de incendio','fire hose','bucket','manguera'],em:['z_scot','refeitorio','@corr2','@corr3','molinete']},
- emergencia:{w:['saida de emergencia','emergencia','alcapao','escada de mao','emergency exit','trapdoor','ladder'],em:['fugas','saidasRe','z_scot','@dinamos','@tunel']},
+ emergencia:{w:['saida de emergencia','emergencia','alcapao','escada de mao','emergency exit','trapdoor','ladder'],em:['fugas','escClar','saidasRe','z_scot','@dinamos','@tunel']},
  chamFalsa:{w:['chamine falsa','quarta chamine','dummy funnel','fourth funnel'],em:['chamine4','saidasRe']},
  luz:{w:['dinamo','dinamos','gerador','geradores','usina','painel eletrico','dynamo'],em:['@dinamos','dinamo']},
  tunelEixo:{w:['tunel dos eixos','tunel do eixo','tunel de re','eixo','eixos','mancal','shaft tunnel','tunel de los ejes'],em:['@tunel','eixo']},

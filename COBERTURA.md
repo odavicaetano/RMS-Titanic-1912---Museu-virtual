@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v182.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v183.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -98,6 +98,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Casas de bombas das salas nº 2 a nº 6: bomba do ejetor em cada uma, e as três de lastro e porão nas salas 2, 3 e 5 | Pronto | M | v179; salas e bordos por Samuel Halpern; medidas e desenho são reconstrução |
 | Ejetores de cinza, um por bordo nas salas nº 2 a nº 6 | Pronto | M | v179; praças por Samuel Halpern; desenho é reconstrução |
 | Escadas de fuga das salas nº 2 a nº 6 até a Scotland Road | Pronto | depoimentos de Wilding, Barrett e Cavell; planta de 1911 | v180; a porta de cada sala é leitura do museu; desenho é reconstrução |
+| Escadas da casa de máquinas até o convés dos Botes, pela claraboia | Pronto | depoimento de Wilding; planta de 1911 | v183; cinco lances e uma porta por bordo; desenho é reconstrução; falta o interior das casas de tanques; a casa do modelo externo fica cerca de 13 m a vante da caixa montada por dentro |
 | Escada da sala da turbina rumo à quarta chaminé | Parcial | depoimentos de Wilding e Ranger | v182: do piso à plataforma dos dínamos de emergência e um lance acima; falta chegar ao convés dos Botes. A planta de 1911 mostra uma escada e uma porta na casa dessa chaminé, a bombordo, mas a casa do modelo externo tem só 1,6 m de altura e nenhuma porta nesse ponto |
 | Saída do túnel de ré até a máquina do leme | Pronto | depoimentos de Wilding e Scott | v182; o relatório britânico leva as saídas dos túneis à passagem do convés E; seguido Wilding, que descreveu cada uma; ponto exato e alçapão são reconstrução |
 | Escada de fuga da sala nº 1 e trecho das escadas do convés E ao convés dos Botes | Falta | depoimento de Wilding | nenhuma porta legível perto da nº 1; falta planta dos poços |
@@ -129,6 +130,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Escadas da casa de máquinas até o convés dos Botes, pela claraboia (Wilding, pergunta 19921): conferir no museu e reunir fontes.
+1. Trecho das escadas de fuga das caldeiras do convés E ao convés dos Botes (Wilding, perguntas 19919 e 19920): conferir as portas da planta de 1911 e o modelo externo.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
