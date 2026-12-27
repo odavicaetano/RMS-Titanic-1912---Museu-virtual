@@ -1,0 +1,97 @@
+# Cobertura do navio
+
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v163.
+
+**Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
+
+**Fontes:** [acomodações e conveses](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) (A), [compartimentos estanques](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php) (E), [máquinas](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php) (M), [esgoto e lastro](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepPumping.php) (P), [eletricidade](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php) (L), [The Shipbuilder, refrigeração](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html) (S).
+
+**Limite geral:** as salas são cenários separados, ligados por portas com um escurecimento rápido. O trecho entre caldeiras, máquinas e turbina, a proa, a popa e os conveses externos são contínuos. Corredores longos têm comprimento reduzido.
+
+## Convés dos Botes e convés A
+
+| Espaço | Situação | Fonte | Observação |
+|---|---|---|---|
+| Ponte, casa do leme, sala de cartas, comandante, oficiais, Marconi | Pronto | A | |
+| Entrada da 1ª classe e Grande Escadaria, três elevadores | Pronto | A | elevadores de A a E, não chegam aos Botes |
+| Ginásio, entrada da 2ª classe | Pronto | A | |
+| Leitura, lounge, salão de fumar, Verandah Café, escadaria de ré | Pronto | A | |
+| Escada dos camareiros, entre as chaminés 2 e 3, dos Botes ao convés E | Falta | A | |
+| 34 camarotes do convés A | Falta | A | só o corredor |
+
+## Conveses B e C
+
+| Espaço | Situação | Fonte | Observação |
+|---|---|---|---|
+| Suíte com passeio privativo, camarotes, corredor | Pronto | A | cabines por módulo |
+| Restaurante, Café Parisien, sala de fumar e escadaria de ré da 2ª classe | Pronto | A | |
+| Recepção do restaurante, sua copa e cozinha | Falta | A | |
+| Escritório do comissário e balcão de informações (C) | Falta | A | junto à entrada de vante |
+| Biblioteca da 2ª classe, salas da 3ª classe, máquina do leme | Pronto | A | |
+| Molinete, cozinha e refeitórios da tripulação | Pronto | A | |
+| Sala das lanternas (C, bombordo, sob o castelo) | Falta | A | |
+
+## Convés D
+
+| Espaço | Situação | Fonte | Observação |
+|---|---|---|---|
+| Recepção, salões de jantar da 1ª e da 2ª classe, cozinha | Pronto | A | |
+| Alojamento dos foguistas e escadas em espiral | Pronto | A | |
+| Espaço aberto da 3ª classe | Pronto | A | |
+| Quatro escadas desse espaço para C, E, F e G | Parcial | A | conferir uma a uma |
+| Copas da 1ª e da 2ª classe | Falta | A | |
+| Hospitais, a boreste da escotilha da turbina | Falta | A | |
+| Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Falta | L | |
+
+## Conveses E, F e G
+
+| Espaço | Situação | Fonte | Observação |
+|---|---|---|---|
+| Scotland Road ("working passage") | Parcial | A | comprimento reduzido, um só trecho |
+| Portas de serviço para as máquinas e saídas de emergência (dínamos e túnel) | Pronto | A | ponto exato aproximado |
+| Escada larga da passagem para o salão da 3ª classe | Pronto | A | |
+| Corredores e cabines da 2ª e da 3ª classe, embarque | Pronto | A | módulos |
+| Refeitório dos maquinistas, alojamentos de marinheiros e carvoeiros, sanitários | Parcial | A, E | um refeitório e um alojamento representam o conjunto |
+| Piscina, banhos turcos, quadra, correio, salão da 3ª classe | Pronto | A | |
+| Rouparia, ventiladores das caldeiras (F) | Falta | A | |
+| Copa e cozinha da 3ª classe (F) | Falta | A | |
+| Depósitos e oficina dos maquinistas (G) | Falta | A | ao lado das máquinas |
+
+## Órlope e porões
+
+| Espaço | Situação | Fonte | Observação |
+|---|---|---|---|
+| Malas postais e bagagens, porão de vante com o Renault | Pronto | A | |
+| Provisões a ré da turbina | Parcial | A, S | vestíbulo e câmara das carnes visitáveis (v163); as outras câmaras aparecem só pela porta |
+| Porta isolada da câmara fria | Pronto | S | desenho é reconstrução de tipo comum na época |
+| Carga refrigerada, com porta estanque de correr na antepara N | Pronto | E, S | v163 |
+| Demais porões | Falta | A | |
+
+## Engenharia
+
+| Sistema | Situação | Fonte | Observação |
+|---|---|---|---|
+| Caldeiras, carvoeiras, túnel dos foguistas | Pronto | A | |
+| Máquinas alternativas, turbina, condensadores | Pronto | M | |
+| Sala dos dínamos e porta estanque para a turbina (antepara M) | Pronto | E, L | porta na v163; os eixos que cruzavam esta sala ainda faltam |
+| Túnel dos eixos, dois compartimentos, portas nas anteparas N e O | Pronto | E | v163 |
+| Bombas de circulação, de ar, de lastro e de porão | Falta | M | quantidades documentadas |
+| Duas máquinas de refrigeração, evaporadores e bombas de salmoura | Falta | S | a bombordo das máquinas |
+| Evaporadores e destiladores de água doce | Falta | M | conferir posição |
+| Fundo duplo: 46 compartimentos, seis só de água doce | Falta | P | mostrar em corte no Blueprint, sem portas nem gente; lastro e água doce em cores distintas |
+
+## Verificado e corrigido na v163
+
+- As câmaras frigoríficas estavam marcadas a ré demais (x -112 a -90). O relatório põe as provisões entre as anteparas M e N; a posição passou para x -89 a -71.
+- A sala dos dínamos estava marcada sob a turbina; passou para x -80, entre as anteparas M e N.
+- Além da escada de emergência, a sala dos dínamos tinha duas portas estanques: uma para a turbina e outra para o túnel. As duas foram construídas.
+- O piso da sala da turbina subia até 2 m em direção à popa e encobria o visitante até a cintura. Causa: chapa única deformada pelo ajuste ao casco.
+
+## Próximo passo
+
+1. Refrigeração a bombordo das máquinas, bombas da turbina e eixos na sala dos dínamos.
+2. Fundo duplo no Blueprint (água doce e lastro).
+3. Scotland Road com a extensão real e suas ramificações.
+4. Copas, hospitais e escada dos camareiros.
+
+Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
