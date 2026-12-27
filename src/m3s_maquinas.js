@@ -150,7 +150,7 @@ enrich('suite',g=>clkAdd(g,-3.432,1.522,0,PI/2,.068,'suite'));
 enrich('travE',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,-1.1,-6,PI/2,.62,.22,.4,0x6b4426,{k:1});});
 enrich('travF',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,1.1,-7.4,-PI/2,.6,.24,.38,0x4a3a2a,{k:2});});
 enrich('corrA',g=>dtHose(g,0,-.8,0));
-enrich('escEF',g=>{for(let k=0;k<3;k++)dtHose(g,3.4,1.45,PI).position.y=k*2.5+1.6;});
+enrich('escEF',g=>{for(let k=0;k<3;k++)dtHose(g,k===1?1.7:3.4,1.45,PI).position.y=k*2.5+1.6;});
 /* escada da quadra: raquete encostada na parede e bola de borracha, no nível da quadra */
 enrich('escDE',g=>{dtHose(g,3.4,1.45,PI).position.y=4.1;});
 enrich('escSq',g=>{for(let k=1;k<3;k++)dtHose(g,3.4,1.45,PI).position.y=k*2.5+1.6;const wd=0xb98a4a,x=3.2,z=1.02,r=.022;dtMv(g,(()=>{const L=[[new T.TorusGeometry(.105,.009,8,28),wd,0,.56,0],[fnC(.011,.014,.44,12),wd,0,.235,0],[fnC(.017,.017,.16,12),0x3a2113,0,.08,0]];for(let i=-3;i<=3;i++){const l=2*Math.sqrt(.0104-i*i*.00078);L.push([fnC(.0012,.0012,l,4),0xf1ead8,i*.028,.56,0],[fnC(.0012,.0012,l,4),0xf1ead8,0,.56+i*.028,0,0,0,PI/2]);}return L;})(),x+.35,0,1.36).rotation.x=.17;

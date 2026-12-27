@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v210.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v211.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -72,6 +72,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Cômodos pequenos ao lado do refeitório dos maquinistas e duas escadas junto dos ramais do casco | Falta | planta de 1911 | nomes e destinos ilegíveis na imagem; na v178 uma delas, a de ré, foi ligada ao convés D; a porta da casa das máquinas aparece na ponta de ré da caixa e no museu fica na de vante, onde está a escada de serviço do modelo |
 | Portas entre a passagem e as caixas das caldeiras | Parcial | A, planta de 1911 | v174: seis portas nas posições legíveis, fechadas; as escadas de saída lá dentro não foram feitas |
 | Segunda escadaria da 2ª classe, ligada à passagem de boreste | Pronto | A, planta de 1911 | já existia, do convés E ao B, com saída para o corredor da 2ª classe; na v174 a posição no mapa foi acertada pela planta |
+| Corredor de boreste, da caixa das máquinas à escadaria de vante (E) | Pronto | planta de 1911 | v211: 65 m, oito becos, portas nas posições legíveis, ligado à escadaria e ao trecho de vante; os vãos para o centro do navio e a ponta de ré aparecem escuros |
 | Portas de serviço para as máquinas e saídas de emergência (dínamos e túnel) | Pronto | A | ponto exato aproximado |
 | Escada larga da passagem para o salão da 3ª classe | Pronto | A | |
 | Corredores e cabines da 2ª e da 3ª classe, embarque | Pronto | A | módulos |
@@ -116,7 +117,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Escadas de fuga das salas nº 2 a nº 6, do convés E à grade do convés dos Botes | Parcial | depoimentos de Wilding e Lightoller; relatório britânico; planta de 1911 | v185; quatro lances por poço; falta a saída para o convés, que nenhuma fonte consultada mostra |
 | Escada de fuga da sala nº 1 | Falta | depoimento de Wilding | nenhuma porta legível perto dela no convés E; falta planta dos poços |
 | Guinchos de cinza nas salas nº 2, 3, 4 e 6 | Pronto | desenho de The Shipbuilder, 1911; salas por Samuel Halpern; planta do convés E | v181; máquina ao lado do poço é reconstrução |
-| Depósitos de cinza ("ash place") no convés E | Falta | planta do convés E, com porta no costado | o trecho de boreste do convés E, na altura da escadaria de vante, ainda não existe |
+| Depósitos de cinza ("ash place") no convés E | Falta | planta do convés E, com porta no costado | v211: o corredor de boreste já existe; o letreiro fica ao lado do beco perto da caixa das máquinas, mas nenhuma porta dele se lê na planta |
 | Duas máquinas de refrigeração, a bombordo das máquinas | Pronto | S | v164 |
 | Sala isolada dos evaporadores, logo acima | Parcial | S | v164: vista por fora; nenhuma fonte consultada dá a porta. Bombas de salmoura e tanques de retorno faltam |
 | Três evaporadores de água destilada, a boreste, no fim da sala da turbina | Pronto | The Shipbuilder, 1911 | v179; forma pela fotografia da revista |

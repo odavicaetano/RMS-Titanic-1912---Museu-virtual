@@ -509,3 +509,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Corrigido:* o mapa do museu marcava o corredor do convés B a vante da escadaria; ele sai dela para a ré.
   - *Reconstrução:* painéis, piso, luzes e folha da porta do corredor.
   - *Sem evidência:* móveis neste andar; nenhum foi colocado. As aberturas para o costado que aparecem na planta não puderam ser identificadas e não foram desenhadas.
+- Corredor de boreste do convés E, da caixa das máquinas à escadaria de vante (v211). Fonte, só consultada: planta do convés E da revista The Shipbuilder, 1911, Plate 4d, na reprodução de GG Archives.
+  - *Confirmado:* o corredor reto, os becos para o costado entre as cabines, o lado em que abrem as portas, as duas anteparas que o cruzam, a abertura para a escadaria e a continuação para vante.
+  - *Aproximado:* medidas e lugar exato das portas; os becos têm cerca de 0,75 m no desenho e foram feitos com 0,9 m. A escadaria do museu é um módulo próprio, e a saída dela para o corredor fica na parede de boreste.
+  - *Reconstrução:* folhas das portas, painéis, piso, luzes e molduras das anteparas. As portas estanques não foram montadas.
+  - *Alterado:* no trecho de vante do convés E, a escada que vem do D passou da ponta do corredor para a parede de dentro, e a ponta agora continua neste corredor. Na escadaria, a mangueira do convés E foi afastada para dar lugar à abertura.
+  - *Sem evidência:* a porta do depósito de cinza ("ash place") e o destino dos três vãos para o centro do navio, que aparecem escuros.

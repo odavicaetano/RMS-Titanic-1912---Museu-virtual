@@ -11,7 +11,7 @@
 /* corredor reto em x. doors: [x, lado (-1 = -z, 1 = +z)] ; ends: {E,W}: função que monta a passagem da ponta */
 function p3Corr(id,name,ph,o){const {L:len,w,h}=o,a=len/2,s=SETS[id]={n:name,ph,c:[0,1.2,0],r:len*.6,spawn:o.spawn||[a-1.6,0,0,PI/2],surf:[[-a+.32,a-.32,-w/2+.34,w/2-.34,0]],build(g){s.doors=[];const L=[],R=[],D=o.doors,c=o.c||CRW,ex={N:[],S:[]};
   crFlat(g,-a,a,-w/2,w/2,0,o.fl,1);crFlat(g,-a,a,-w/2,w/2,h,crM().ceil,-1);
-  [-1,1].forEach(q=>crSide(g,L,o.tx,c,-a,q*w/2,a,q*w/2,0,h,[0,-q],D.filter(d=>d[1]===q).map(d=>[d[0]+a,.56])));
+  [-1,1].forEach(q=>crSide(g,L,o.tx,c,-a,q*w/2,a,q*w/2,0,h,[0,-q],D.filter(d=>d[1]===q).map(d=>[d[0]+a,.56]).concat((o.pas||[]).filter(p=>p[1]===q).map(p=>[p[0]+a,.6]))));/* vãos abertos nas paredes compridas */(o.pas||[]).forEach(p=>p[2](g,s,p[0],p[1]*w/2,-p[1]));
   [[-1,'W'],[1,'E']].forEach(([q,k])=>{crSide(g,L,o.tx,c,q*a,-w/2,q*a,w/2,0,h,[-q,0],o.ends[k]?[[w/2,.6]]:[]);if(o.ends[k])o.ends[k](g,s,q*a);});
   D.forEach(d=>addDoor(g,s,d[0],0,d[1]*w/2,0,-d[1],d[2]||'cabines'));
   if(o.st3){/* 3ª classe: vaus de aço, canos junto ao forro, lambri em almofadas e corrimão */
@@ -36,8 +36,8 @@ p3Corr('corr3v','Corredor da 3ª classe (vante)','Titanic third class corridor c
    (perto das cabines E-5 e E-201, segundo o trajeto indicado para o projeto). Comprimento, número de portas e acabamento são reconstrução ---- */
 p3Corr('corrD','Corredor da 1ª classe (convés D, vante, boreste)','Titanic first class corridor D deck',{L:16,w:1.7,h:2.45,tx:whiteT,fl:carpetP,doors:[[-5,-1],[-1.6,-1],[1.8,-1],[5.2,-1],[-3.3,1],[.1,1],[3.5,1]],
  ends:{W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'escEF',{w:1.2,h:2.15,fl:linoT}),E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'escDE',{w:1.2,h:2.15,fl:linoT})},spawn:[-6.4,0,0,-PI/2]});
-p3Corr('corrE','Corredor da 1ª classe (convés E, vante, boreste)','Titanic first class corridor E deck',{L:13,w:1.7,h:2.4,tx:whiteT,fl:linoT,doors:[[-3.6,1],[-.4,1],[2.8,1],[-2,-1],[1.2,-1]],
- ends:{W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'escDE',{w:1.2,h:2.1,fl:linoT}),E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'escSq',{w:1.2,h:2.1,fl:linoT})},spawn:[-5,0,0,-PI/2]});
+p3Corr('corrE','Corredor da 1ª classe (convés E, vante, boreste)','Titanic first class corridor E deck',{L:13,w:1.7,h:2.4,tx:whiteT,fl:linoT,doors:[[-3.6,1],[-.4,1],[2.8,1],[-2,-1],[1.2,-1]],/* a escada que vem do convés D fica do lado do centro do navio; a ponta de ré continua no corredor de boreste (m3zz_corre.js) */pas:[[-4.3,-1,(g,s,x,z,n)=>crPass(g,s,x,0,z,0,n,'escDE',{w:1.1,h:2.1,fl:linoT})]],
+ ends:{W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'corrE1',{w:1.2,h:2.1,fl:linoT,L:9}),E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'escSq',{w:1.2,h:2.1,fl:linoT})},spawn:[-5,0,0,-PI/2]});
 DSTY.corr3=DSTY.corr3v={t:doorPineT,f:0xd8d4c6,m:0};DSTY.corr2={t:doorT,f:0xd8d2c2,m:0};
 /* ---- escadaria de ré da 2ª classe: do convés B ao E (seguia até o G) ---- */
 crStack('escAr2','Escadaria de ré da 2ª classe (conveses B a E)','Titanic second class aft staircase',4,2.6,{dado:1,tc:SCK,ri:SCD,spawn:[3.2,5.2,.5,PI/2],tx:[whiteT,whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT,linoT],gaps:[0,1,2,3].map(()=>[['E',.5]]),doors(g,s,H,X){
