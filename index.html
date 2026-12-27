@@ -1559,6 +1559,17 @@ function cbmStep(dt){if(S.visit||!S.walk||F.p.x<-24||F.p.x>66||F.p.y>9)return;CB
  g.add(new T.Mesh(mqMerge(V0),mIronG),new T.Mesh(mqMerge(I0),mIron),new T.Mesh(mqMerge(B0),mBright),new T.Mesh(mqMerge(K0),mBrass),new T.Mesh(mqMerge(C0),M(0xe9e4d2,{roughness:.6})));add('evapor',g,{ex:V(0,-28,0),layer:'maq',clip:false});}
 
 await mntVez();
+/* ---------- escadas de fuga das salas de caldeiras ----------
+   Edward Wilding, do estaleiro, ao inquérito britânico (perguntas 19919 e 19920): cada sala tinha escadas nos poços de ar das pontas das chaminés, do piso das
+   praças ao convés dos Botes, com uma porta de aço por poço no convés E, nunca trancada, para a "working passage". Frederick Barrett (1992 e 1993): escada de
+   ferro, inclinada por cima da caldeira. George Cavell (4229): atravessava-se por cima das caldeiras e subia-se a escada de fuga.
+   As portas no convés E vêm da planta de 1911 (SCO, em m3b_rooms.js; x do navio = 4 - x da passagem). A escolha da porta de cada sala é leitura nossa, pela
+   proximidade; na nº 1 nenhuma porta legível fica perto, e a escada dela não foi montada. Reconstrução: inclinação, largura, passarela, corrimãos e poço.
+   d: sentido da subida em x; z: vão entre duas caldeiras; xd: porta; xt: topo do lance de cima; xg: topo do lance de baixo; gal: galeria até a porta */
+const FUG=(()=>{const YG=6,YE=DY.E,K=.53,FL=CALNAV.FL,S=CALNAV.SP;return [[6,-1,0,55.8,55.18,59.25,56.6],[5,-1,-S/2,29.55,30.3,41.05],[4,-1,-S/2,18.6,19.3,23.55],[3,-1,-S/2,-1.57,-.9,6.05],[2,1,-S/2,-7.1,-7.75,-16.45]].map(([no,d,z,xd,xt,xg,gal])=>{
+ const xs=xt-d*(YE-YG)*K,at=y=>xs+d*(y-YG)*K;return {no,d,z,xd,xt,xg,gal,xs,xf:xg-d*(YG-FL)*K,YG,YE,/* abertura no teto da sala e poço */ho:at(8.1),hf:at(10.9),xe:d<0?Math.min(xt,xd)-.75:Math.max(xt,xd)+.6,ta:z-1.35,tb:z+.5,k:'fug'+no};});})();
+
+await mntVez();
 /* ===== MÓDULO 3 - ambientes internos visitáveis (reconstruções), montados sob demanda ===== */
 const tx=(t,rx,ry)=>{const c=t.clone();c.repeat.set(rx,ry);c.needsUpdate=true;return c;};
 /* almofadado das paredes: o mesmo desenho e as mesmas cores da primeira versão, agora em definição quatro vezes maior, com molduras de perfil (sombra em cima e à esquerda,
@@ -2397,8 +2408,8 @@ mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP
    conveses D a G, à vante; aqui estão reunidos ao longo do corredor para a visita. Disposição e medidas aproximadas. */
 /* Scotland Road na extensão do navio: cadastro das portas; o corredor é montado em m3zp_scotland.js. a sala está girada em relação ao navio: x da sala = 4 - x do navio, e +z é o lado do casco de bombordo.
    Quem anda para a proa vai para -x e tem o casco à esquerda, como na planta de 1911. f: portas fechadas dos alojamentos (casco) e das caixas das caldeiras (dentro), lidas nela */
-const SCO={x0:-78.5,x1:91.5,wt:[37,58,75.4],/* desvio ao lado da casa das máquinas: m3zx_maqref.js */dv:{a:37,b:58,d:3.6},p:{travE:{x:74,z:-1.26},maqE:{x:38.4,z:2.34},esc3:{x:0,z:-1.26},escEF:{x:-32,z:-1.26},escCam:{x:34,z:-1.26}},
- f:{casco:[-53.7,-50.75,-43.6,-34.95,-30.1,-24.9,-2.18,11.44,62.8],dentro:[-51.8,-25.55,-14.6,-9,5.57,11.1],dormG:-15.1},luz:null};
+const SCO={x0:-78.5,x1:91.5,wt:[37,58,75.4],/* desvio ao lado da casa das máquinas: m3zx_maqref.js */dv:{a:37,b:58,d:3.6},p:{travE:{x:74,z:-1.26},maqE:{x:38.4,z:2.34},esc3:{x:0,z:-1.26},escEF:{x:-32,z:-1.26},escCam:{x:34,z:-1.26},/* portas dos poços das escadas de fuga: m2e_fuga.js */...Object.fromEntries(FUG.map(q=>[q.k,{x:4-q.xd,z:-1.26}]))},
+ f:{casco:[-53.7,-50.75,-43.6,-34.95,-30.1,-24.9,-2.18,11.44,62.8],dentro:[-9],dormG:-15.1},luz:null};
 SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojamento',ph:'Titanic Scotland Road crew',c:[0,1.2,1.5],r:20,spawn:[-10.5,0,0,-PI/2],build(g){
  const H=2.45,paint=km(0xcfc8b6),steel=M(0x8d918e,{metalness:.5,roughness:.5}),pipeR=M(0x7a3a2a,{metalness:.3,roughness:.6}),iron=km(0x3a3d40),wd=km(0x8a5a32);
  const fl=(w,d,ox,oz,t)=>{const f=new T.Mesh(new T.PlaneGeometry(w,d),mT(t,w/1.2,d/1.2));f.rotation.x=-PI/2;f.position.set(ox,0,oz);g.add(f);const c=new T.Mesh(new T.PlaneGeometry(w,d),km(0xbfb8a6));c.rotation.x=PI/2;c.position.set(ox,H,oz);g.add(c);};
@@ -7550,6 +7561,9 @@ await mntVez();
    Um dormitório é visitável, o de 38 garçons do salão. O tamanho, o número de leitos e o lugar da porta vêm da planta; beliches, mesa, armários, roupas e cores são reconstrução. */
 Object.assign(DLBL,{dormG:'Dormitório dos garçons'});
 DOORS['dormG|tripulacao']=['aco',DKG,DKGF,'dormG',.35];
+/* portas dos poços das escadas de fuga (m2e_fuga.js) */
+FUG.forEach(q=>{const t='w:caldeiras:'+q.k;DOORS['tripulacao|'+t]=['aco',DKG,DKGF,t,.35];DLBL[t]='Escada de fuga (sala de caldeiras nº '+q.no+')';});
+enrich('tripulacao',(g,s)=>FUG.forEach(q=>addDoor(g,s,SCO.p[q.k].x,0,-1.26,0,1,'w:caldeiras:'+q.k,true)));
 /* portas fechadas nas duas paredes da passagem */
 function scFechadas(g){const L=[],D=[];[[SCO.f.casco,1.26,PI],[SCO.f.dentro,-1.26,0]].forEach(([X,z,ry])=>X.forEach(x=>{D.push([x,0,z,ry]);const n=ry?-1:1,p=(w,h,d,u,y,v)=>L.push([fnB(w,h,d),DKGF,x+u,y,z+n*v]);[-1,1].forEach(k=>p(.07,2.12,.05,k*.485,1.06,.015));p(1.04,.07,.05,0,2.15,.015);
  L.push([fnC(.03,.03,.012,14),0xb8924a,x+n*.36,1.045,z+n*.036,PI/2],[fnC(.01,.01,.05,8),0xb8924a,x+n*.36,1.045,z+n*.06,PI/2],[new T.SphereGeometry(.026,12,8),0xb8924a,x+n*.36,1.045,z+n*.09]);}));dkSerie(g,'aco',DKG,D);rfAdd(g,L,p3Mat());}
@@ -8989,6 +9003,9 @@ P.evapor={g:'m',n:'Evaporadores',en:'Evaporators',tag:'S',a:[-70.4,3.4,3.25],r:1
 P.bombasC={g:'m',n:'Bombas e ejetores das salas de caldeiras',en:'Boiler-room pumps and ash ejectors',tag:'R',a:[30.4,3.4,-2.1],r:20,walk:'caldeiras:bombasC',walkLabel:'Ir às bombas da sala nº 5',
  t:'As salas nº 2 a nº 6 tinham uma pequena casa de bombas num recuo da carvoeira de ré. A bomba dali empurrava água para os ejetores de cinza: a cinza caía numa tremonha e um jato a levava por um cano inclinado, para fora do casco. Nas salas 2, 3 e 5 ficavam também três das cinco bombas de lastro e porão, de 250 toneladas por hora. O relatório britânico de 1912 dá as bombas; o lugar vem de um estudo de Samuel Halpern. Medidas, tubos e desenho são reconstrução.',
  alias:'bomba bombas casa de bombas ejetor ejetores cinza cinzas lastro porao ash ejector pump room boiler room pumps ballast bilge'};
+P.fugas={g:'m',n:'Escadas de fuga das salas de caldeiras',en:'Boiler-room escape ladders',tag:'R',a:[36,8,-2.5],r:26,walk:'caldeiras:fuga',walkLabel:'Ir à escada da sala nº 5',
+ t:'As salas de caldeiras tinham escadas de ferro que passavam por cima das caldeiras e subiam pelos poços de ar ao lado das chaminés. Se as portas estanques fechassem, era por ali que os foguistas saíam. No convés E, uma porta de aço nunca trancada dava na Scotland Road. O foguista Frederick Barrett usou a da sala nº 5 na noite do naufrágio. O caminho vem dos depoimentos de 1912 e as portas, de uma planta de 1911. A ligação de cada porta com cada sala é leitura do museu. Inclinação, passarelas e corrimãos são reconstrução. As escadas seguiam até o convés dos Botes, trecho que não aparece aqui.',
+ alias:'escada de fuga escadas de fuga escada de emergencia fuga foguistas barrett fidley escape ladder ladders poco de ar'};
 P.dinamoE={g:'m',n:'Dínamos de emergência',en:'Emergency dynamos',tag:'R',a:[-62.5,17.2,0],r:20,
  t:'Dois conjuntos de 30 kW ficavam numa plataforma alta, no poço da turbina, no nível do convés D, cerca de 6 m acima da linha-d’água. Recebiam vapor de três salas de caldeiras por um cano próprio e mantinham parte das luzes se os dínamos principais parassem. A posição vem do relatório britânico de 1912; o desenho é reconstrução. Aparecem nas vistas de corte e de máquinas, sem visita a pé.',
  alias:'dinamo de emergencia dinamos de emergencia gerador reserva luz emergency dynamo generator'};
@@ -9010,7 +9027,7 @@ const CATS=[
 ['c2','2ª classe','284 passageiros. Conforto comparável à primeira classe de navios menores, com salão de jantar, biblioteca, sala de fumar e um elevador.',[['Cabine','visit','cabines:cab2','cab2'],['Salão de jantar','visit','jantar:jan2','z_jan2'],['Biblioteca','visit','biblioteca','z_bib2'],['Sala de fumar','visit','fumar2','z_fum2'],['Escadaria e elevador','visit','escada2','z_ent2'],['Escadaria de ré','visit','escAr2'],['Corredor das cabines','visit','corr2','z_cabE2'],['Portas de embarque','visit','travE','z_embE']],['z_cabF2']],
 ['c3','3ª classe','Cerca de 709 passageiros, muitos emigrantes da Irlanda, Escandinávia, Europa Central e Oriente Médio. Camarotes fechados, refeições incluídas e salas de convivência - padrão acima do comum na época. Homens sozinhos na proa; mulheres e famílias na popa.',[['Entrada e escada (popa)','walk','caldeiras:entrada3','popa3'],['Portas de embarque (vante)','visit','travF','z_embF'],['Portas de embarque (ré)','visit','travE','z_embE'],['Cabine','visit','cabines:cab3','cab3'],['Salão de jantar','visit','jantar:jan3','z_jan3'],['Corredor das cabines (vante)','visit','corr3v','z_cabF3'],['Corredor das cabines (ré)','visit','corr3','z_cabE3'],['Espaço aberto','visit','aberto3','z_ab3'],['Sala geral','visit','geral3','z_geral3'],['Sala de fumar','visit','fumar3','z_fum3']],['z_cabG3']],
 ['trip','Tripulação e carga','Foguistas, carvoeiros e marinheiros moravam na proa e chegavam às caldeiras por escadas em espiral e um túnel, sem passar pelas áreas de passageiros.',[['Scotland Road e alojamentos','visit','tripulacao','z_scot'],['Dormitório dos garçons','visit','dormG','z_dormG'],['Refeitório dos maquinistas','visit','refMaq','z_refMaq'],['Escada de serviço de bombordo','visit','escPB','z_escPB'],['Escada junto do hospital','visit','escHC','z_escHC'],['Alojamento dos foguistas','walk','caldeiras:alojFog','alojFog'],['Escadas e túnel dos foguistas','walk','caldeiras:escadaFog','tunelFog'],['Cozinha e refeitórios','walk','caldeiras:refeitorio','refeitorio'],['Sala das lanternas','walk','caldeiras:lanternas','lanternas'],['Molinete das âncoras','walk','caldeiras:molinete','molinete'],['Escovéns e hastes das âncoras','walk','caldeiras:escovens'],['Porão de carga','walk','caldeiras:porao2','porao2'],['Renault no porão','walk','caldeiras:renault','renault'],['Máquina do leme','walk','caldeiras:lemeMaq','lemeMaq'],['Cozinha da 1ª e da 2ª classes','visit','cozinha','z_coz'],['Copa da 1ª classe','visit','copa1','z_copa1'],['Copa do restaurante','visit','copaR','z_copaR'],['Cozinha do restaurante','visit','cozR','z_cozR'],['Copa da 2ª classe','visit','copa2','z_copa2'],['Passagens de serviço a ré da cozinha','visit','pasD','z_pasD'],['Açougue','visit','acoug','z_acoug'],['Padaria da 1ª e da 2ª classes','visit','padD','z_padD'],['Escada dos camareiros','visit','escCam','z_escCam'],['Hospital','visit','hosp','z_hosp'],['Cozinha da 3ª classe','visit','coz3','z_coz3'],['Copa da 3ª classe','visit','copa3','z_copa3'],['Padaria da 3ª classe','visit','pad3','z_pad3'],['Agência dos correios','visit','correio','z_correio'],['Porão postal e de bagagens','visit','malas','z_bag'],['Câmaras frigoríficas','visit','frig','z_frig'],['Depósito de provisões','visit','provis'],['Porão de carga refrigerada','visit','cargafr','z_cargafr']],['z_carga']],
-['maq','Máquinas e caldeiras','Do carvão ao movimento: 29 caldeiras, 159 fornalhas e mais de 600 t de carvão por dia alimentavam duas máquinas de tripla expansão, nos hélices laterais, e uma turbina no hélice central, movida pelo vapor que as máquinas já tinham usado.',[['Casa de máquinas','walk','maquinas','salaMaq'],['Salas de caldeiras','walk','caldeiras','salaCald'],['Sala dos dínamos','visit','dinamos'],['Túnel dos eixos','visit','tunel'],['Vista geral das máquinas','cam','maq'],['Vista geral das caldeiras','cam','cald']],['maquina','bielas','valvulas','turbina','rotor','condensador','eixo','dinamo','dinamoE','bombas','bombasC','evapor','refrig','telegrafoM','tubos','caldeira','fornalha','carvao','dutos']],
+['maq','Máquinas e caldeiras','Do carvão ao movimento: 29 caldeiras, 159 fornalhas e mais de 600 t de carvão por dia alimentavam duas máquinas de tripla expansão, nos hélices laterais, e uma turbina no hélice central, movida pelo vapor que as máquinas já tinham usado.',[['Casa de máquinas','walk','maquinas','salaMaq'],['Salas de caldeiras','walk','caldeiras','salaCald'],['Sala dos dínamos','visit','dinamos'],['Túnel dos eixos','visit','tunel'],['Vista geral das máquinas','cam','maq'],['Vista geral das caldeiras','cam','cald']],['maquina','bielas','valvulas','turbina','rotor','condensador','eixo','dinamo','dinamoE','bombas','bombasC','evapor','fugas','refrig','telegrafoM','tubos','caldeira','fornalha','carvao','dutos']],
 ['seg','Segurança e estrutura','Dezesseis compartimentos, portas estanques comandadas da ponte e 20 botes. O navio flutuava com dois compartimentos quaisquer alagados, ou com os quatro primeiros.',[['Simulação de alagamento','tab','flood']],['anteparas','portas','quadroWTD','fundo','tanques','quilha','cavername','conves','camarotes','foguetes','lampadaMorse']]
 ];
 /* palavras do dia a dia que levam às peças e aos lugares (busca): cada linha é [termos, ids]; vale também para inglês, espanhol e irlandês */
@@ -9213,7 +9230,7 @@ const BUSCA_OBJ={
  guardachuva:{w:['guarda chuva','guarda chuvas','umbrella','paraguas'],em:['@escAr2']},
  dinheiro:{w:['dinheiro','caixa forte','valores','money','dinero'],em:['z_suite']},
  incendio:{w:['mangueira','incendio','extintor','hidrante','balde','baldes de incendio','fire hose','bucket','manguera'],em:['z_scot','refeitorio','@corr2','@corr3','molinete']},
- emergencia:{w:['saida de emergencia','emergencia','alcapao','escada de mao','emergency exit','trapdoor','ladder'],em:['z_scot','@dinamos','@tunel']},
+ emergencia:{w:['saida de emergencia','emergencia','alcapao','escada de mao','emergency exit','trapdoor','ladder'],em:['fugas','z_scot','@dinamos','@tunel']},
  luz:{w:['dinamo','dinamos','gerador','geradores','usina','painel eletrico','dynamo'],em:['@dinamos','dinamo']},
  tunelEixo:{w:['tunel dos eixos','tunel do eixo','tunel de re','eixo','eixos','mancal','shaft tunnel','tunel de los ejes'],em:['@tunel','eixo']},
  provisao:{w:['provisoes','provisao','despensa','deposito de provisoes','mantimentos','stores','provisions','camara fria','porta do frigorifico'],em:['@provis','z_frig']},
@@ -9617,7 +9634,7 @@ let flT=0;function flash(t){const w=$('#where small');if(!w)return;w.textContent
    ângulo que estava e a peça ficava atrás do casco, debaixo da água ou fora do quadro */
 const FOC={casco:[.5,1.3,190],proa:[.85,1.22,62],popa:[-.85,1.22,62],quilha:[.55,1.72,120,0,1],cavername:[.9,1.3,80,0,1],anteparas:[.35,1.2,150,0,1],portas:[.3,1.2,60,0,1],conves:[.6,.85,110],fundo:[.7,1.15,90,0,1],superestrutura:[.45,1.15,120],chamine:[.7,1.2,95],chamine4:[-.6,1.2,95],
  mastro:[-.7,1.25,95],gavea:[1.0,1.2,26],antena:[.35,1.25,170],bote:[.25,1.2,34],ancora:[.9,1.25,34],corrente:[.8,.8,34],conves_eq:[-.5,1.0,60],apito:[1.1,1.2,46],lampadaMorse:[.5,1.15,16],cadeiras:[.05,1.2,11],foguetes:[.3,1.1,9],portaGavea:[1.35,1.25,9],sino:[1.35,1.2,9],leme:[-.65,1.42,46,0,1],helice:[-.55,1.42,36,0,1],ponte:[1.2,1.15,40],camarotes:[.2,1.2,60,0,1],ponteAtrac:[-.6,1.05,22],
- caldeira:[.5,1.15,46],fornalha:[1.25,1.35,20],carvao:[.5,1.15,60],dutos:[.35,1.2,70],salaCald:[.5,1.05,70],maquina:[.5,1.2,42],bielas:[.35,1.3,24],turbina:[.35,1.15,34],rotor:[.4,1.2,26],condensador:[.5,1.2,34],valvulas:[.5,1.1,28],salaMaq:[.5,1.1,66],telegrafoM:[.15,.95,15],dinamo:[.5,1.15,28],refrig:[-.6,1.2,20],bombas:[.5,1.1,46],bombasC:[.5,1.1,46],evapor:[.5,1.1,30],dinamoE:[.5,1.1,24],tanques:[.3,1.93,300],eixo:[-.4,1.2,52],tubos:[.4,1.15,70]};
+ caldeira:[.5,1.15,46],fornalha:[1.25,1.35,20],carvao:[.5,1.15,60],dutos:[.35,1.2,70],salaCald:[.5,1.05,70],maquina:[.5,1.2,42],bielas:[.35,1.3,24],turbina:[.35,1.15,34],rotor:[.4,1.2,26],condensador:[.5,1.2,34],valvulas:[.5,1.1,28],salaMaq:[.5,1.1,66],telegrafoM:[.15,.95,15],dinamo:[.5,1.15,28],refrig:[-.6,1.2,20],bombas:[.5,1.1,46],bombasC:[.5,1.1,46],evapor:[.5,1.1,30],fugas:[.5,1.1,46],dinamoE:[.5,1.1,24],tanques:[.3,1.93,300],eixo:[-.4,1.2,52],tubos:[.4,1.15,70]};
 /* peças dentro da casa do leme: por fora só se vê o teto; o botão leva o visitante até elas */
 const FOCW={telefones:'Ver de perto na casa do leme',quadroWTD:'Ver de perto na casa do leme',wtd:'Ver de perto na casa do leme',interiorComando:'Entrar na casa do leme',cadeiras:'Ver de perto no convés'};
 /* peças de máquinas com ambiente que se percorre a pé: além do enquadramento, a entrada */
@@ -11253,8 +11270,7 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
    (depoimento do foguista Barrett), teto, cavernas, longarinas, vaus, condutos de fumaça, lâmpadas e as portas estanques de corrediça
    vertical, que seguem a chave da casa do leme. Reconstrução aproximada: altura do teto (convés F), espaçamento das cavernas (0,91 m),
    posição das lâmpadas e das portas das carvoeiras, medidas das portas estanques e da passagem. A porta da antepara de ré da sala nº 1,
-   para a casa de máquinas, dá passagem para ela. As escadas de fuga de cada sala, citadas no
-   relatório britânico sem posição, não foram modeladas. */
+   para a casa de máquinas, dá passagem para ela. As escadas de fuga estão em m2e_fuga.js. */
 (function(){if(!GL||!WALK.caldeiras||!CMD.fog)return;
  const C=CALNAV,W=WALK.caldeiras,FL=C.FL,CE=10.6,DH=1.85,PH=4.4,cg=G();root.add(cg);cg.visible=false;
  const ss=(x,a,b)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u);},hbw=(x,y)=>hb(x,Math.max(FL,y));
@@ -11269,7 +11285,8 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
  C.rooms.forEach(r=>{const x0=r.x0,x1=r.x1,nu=Math.max(6,Math.round((x1-x0)/1.1));
   [-1,1].forEach(s=>grid(nu,NY,(u,v,i,j)=>{const x=x0+(x1-x0)*u,y=YS[j],e=Math.min(x-x0,x1-x);
    return [x,y,s*hbw(x,y),...tint(HUL,(.4+.6*ss(y,FL,FL+1.6))*(.6+.4*ss(e,0,1.5))*(.7+.3*ss(CE-y,0,1.4)))];},V(0,0,-s)));
-  grid(nu,10,(u,v)=>{const x=x0+(x1-x0)*u,h=hbw(x,CE),z=-h+2*h*v,e=Math.min(x-x0,x1-x);return [x,CE,z,...tint(CEL,(.62+.38*ss(e,0,1.4))*(.66+.34*ss(h-Math.abs(z),0,1.4)))];},V(0,-1,0));});
+  const fu=FUG.find(q=>q.no===r.no),teto=(xa,xb,za,zb,n,m)=>grid(n,m,(u,v)=>{const x=xa+(xb-xa)*u,h=hbw(x,CE),a=za===null?-h:za,b=zb===null?h:zb,z=a+(b-a)*v,e=Math.min(x-x0,x1-x);return [x,CE,z,...tint(CEL,(.62+.38*ss(e,0,1.4))*(.66+.34*ss(h-Math.abs(z),0,1.4)))];},V(0,-1,0));
+  if(!fu)teto(x0,x1,null,null,nu,10);else{/* teto com a abertura da escada de fuga */const a=Math.min(fu.ho,fu.hf),b=Math.max(fu.ho,fu.hf),p=fu.z-.5,q=fu.z+.5;teto(x0,x1,null,p,nu,5);teto(x0,x1,q,null,nu,5);teto(x0,a,p,q,4,1);teto(b,x1,p,q,4,1);}});
  FRN.forEach(f=>{const x=f.x+f.n*.002,col=f.j?HUL:BNK,kk=(y,z)=>(.4+.6*ss(y,FL,FL+1.6))*(.58+.42*ss(hbw(f.x,y)-Math.abs(z),0,1.4))*(f.nw&&y<f.nh+.4?.66+.34*ss(Math.abs(z)-f.nw,0,.9):1)*(.7+.3*ss(CE-y,0,1.4));
   const rb=f.n>0&&!f.j?CBM.de(f.x):null,NB=YS.indexOf(CBM.h);
   [-1,1].forEach(s=>{if(!rb||rb.s!==s)return grid(12,NY,(u,v,i,j)=>{const y=YS[j],h=hbw(f.x,y),z=s*(f.nw+(h-f.nw)*u);return [x,y,z,...tint(col,kk(y,z))];},V(f.n,0,0));
@@ -11282,8 +11299,6 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
   [-1,1].forEach(s=>grid(6,4,(u,v)=>{const x=xa+(xf-xa)*u,y=FL-.02+(PH-FL+.02)*v;return [x,y,s*.75,...tint(PAS,(.45+.55*ss(y,FL,FL+1.4))*(.78+.22*ss(PH-y,0,.7))*(.8+.2*ss(Math.abs(x-xb),.1,.6)))];},V(0,0,-s)));
   grid(6,2,(u,v)=>[xa+(xf-xa)*u,PH,-.75+1.5*v,...tint(CEL,.62+.2*Math.sin(v*PI))],V(0,-1,0));
   [-1,1].forEach(n=>grid(2,2,(u,v)=>[xb+n*.04,FL+DH+.12+(PH-FL-DH-.12)*v,-.75+1.5*u,...tint(HUL,.62+.18*v)],V(n,0,0)));});
- {const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(CO,3));ge.setIndex(IX);ge.computeVertexNormals();
-  cg.add(new T.Mesh(ge,new T.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:.22})));}
  /* estrutura em caixas instanciadas (uma chamada de desenho): cavernas, longarinas, vaus, sicordas, condutos, reforços, portas */
  const BX=[],box=(x,y,z,sx,sy,sz,c,q)=>BX.push([x,y,z,sx,sy,sz,c,q]),qA=(ax,a)=>new T.Quaternion().setFromAxisAngle(ax,a),AX=V(1,0,0),AZ=V(0,0,1);
  const FRC=[.27,.255,.235],STC=[.2,.195,.18],BMC=[.25,.24,.22],UPC=[.15,.145,.14],DRC=[.17,.175,.18],DKC=[.02,.02,.02],WTC=[.2,.21,.22];
@@ -11291,8 +11306,9 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
   for(let x=x0+.46;x<x1-.2;x+=.91)[-1,1].forEach(s=>{const zA=hbw(x,FL),zB=hbw(x,3.15),th=Math.atan2(zB-zA,3.15-FL),l=Math.hypot(zB-zA,3.15-FL);
    box(x,(FL+3.15)/2,s*((zA+zB)/2-.1),.07,l+.04,.2,FRC,qA(AX,s*th));box(x,(3.15+CE)/2,s*(hbw(x,6)-.1),.07,CE-3.15,.2,FRC);});
   [4.6,7.6].forEach(y=>[-1,1].forEach(s=>box(xm,y,s*(hbw(xm,y)-.17),L,.07,.34,STC)));
-  for(let x=x0+.46;x<x1-.2;x+=1.82)box(x,CE-.13,0,.12,.26,2*hbw(x,CE)-.06,BMC);
-  const zs=C.boilers.filter(b=>b.room===r.i).map(b=>b.z).sort((a,b)=>a-b);for(let k=0;k<zs.length-1;k++)box(xm,CE-.33,(zs[k]+zs[k+1])/2,L,.4,.16,BMC);});
+  const fu=FUG.find(q=>q.no===r.no),fa=fu?Math.min(fu.ho,fu.hf):0,fb=fu?Math.max(fu.ho,fu.hf):0;for(let x=x0+.46;x<x1-.2;x+=1.82){const h=hbw(x,CE)-.03;if(fu&&x>fa-.08&&x<fb+.08){const p=fu.z-.5,q=fu.z+.5;box(x,CE-.13,(p-h)/2,.12,.26,p+h,BMC);box(x,CE-.13,(q+h)/2,.12,.26,h-q,BMC);}else box(x,CE-.13,0,.12,.26,2*h,BMC);}
+  const zs=C.boilers.filter(b=>b.room===r.i).map(b=>b.z).sort((a,b)=>a-b);for(let k=0;k<zs.length-1;k++){const z=(zs[k]+zs[k+1])/2;if(fu&&Math.abs(z-fu.z)<.1){box((x0+fa)/2,CE-.33,z,fa-x0,.4,.16,BMC);box((fb+x1)/2,CE-.33,z,x1-fb,.4,.16,BMC);}else box(xm,CE-.33,z,L,.4,.16,BMC);}
+  if(fu){[fu.z-.5,fu.z+.5].forEach(z=>box((fa+fb)/2,CE-.2,z,fb-fa+.2,.4,.08,BMC));[fa,fb].forEach(x=>box(x,CE-.2,fu.z,.08,.4,1.08,BMC));}});
  /* condutos de fumaça: sobem da caixa de fumaça de cada frente, inclinam para o meio da caldeira e atravessam o teto */
  C.boilers.forEach(b=>{const ds=b.room===5?[1]:[1,-1];ds.forEach(d=>{const fx=b.x+d*(b.hl+.17),tx=b.x+d*.5,dx=tx-fx,dy=9.4-7.6,l=Math.hypot(dx,dy);
    box(fx,6.95,b.z,.34,1.3,3.5,UPC);box((fx+tx)/2,8.5,b.z,.34,l+.25,3.5,UPC,qA(AZ,Math.atan2(-dx,dy)));});
@@ -11311,6 +11327,29 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
  /* portas estanques: batentes, verga e guias de cada lado da antepara; a chapa corre na face de vante */
  /* recuos das bombas: cantoneiras do vão, piso livre e peças que não se atravessam (m2d_doce.js) */
  CBM.R.forEach(q=>{[CBM.z0,CBM.z1].forEach(z=>box(q.x0+.05,(FL+CBM.h)/2,q.s*z,.12,CBM.h-FL,.08,DRC));const a=q.s*CBM.z0,b=q.s*CBM.z1;W.surf.push([q.xb+1.3,q.x0+.4,Math.min(a,b)+.3,Math.max(a,b)-.3,FL]);[-1,1].forEach(e=>W.surf.blk.push([Math.min(q.ex,q.ex+q.en*.85),Math.max(q.ex,q.ex+q.en*.85),e*CBM.ze-.42,e*CBM.ze+.42,1.3,2.3]));});
+ /* escadas de fuga (m2e_fuga.js): lance sobre a caldeira, passarela, lance de cima e poço até a porta do convés E */
+ CMD.fugD=[];FUG.forEach(q=>{const {d,z,YG,YE,xs,xf,xg,xt,xe,ta,tb}=q,W0=.72,YT=17.4,RL=[.2,.19,.175],TR=[.26,.255,.245];
+  const ln=(xa,ya,xb,yb,w)=>{const n=Math.round((yb-ya)/.24),rx=(xb-xa)/n,ry=(yb-ya)/n,sl=Math.atan2(yb-ya,xb-xa),L=Math.hypot(yb-ya,xb-xa),Q=qA(AZ,sl);for(let i=0;i<n;i++)for(let k=-1;k<2;k++)box(xa+rx*(i+.5)+k*.07,ya+ry*(i+1)-.02,z,.045,.03,w-.05,TR);
+   [-1,1].forEach(s=>{const zz=z+s*w/2;box((xa+xb)/2,(ya+yb)/2-.02,zz,L,.18,.03,RL,Q);[[.95,.04],[.5,.026]].forEach(e=>box((xa+xb)/2,(ya+yb)/2+e[0],zz,L,e[1],e[1],RL,Q));for(let i=0;i<=n;i+=4)box(xa+rx*i,ya+ry*i+.47,zz,.034,.95,.034,RL);});
+   const sf=[Math.min(xa,xb)-.01,Math.max(xa,xb)+.01,z-w/2+.05,z+w/2-.05,({x})=>ya+(yb-ya)*Math.max(0,Math.min(1,(x-xa)/(xb-xa)))];sf.up=1;W.surf.push(sf);};
+  const gr=(xa,xb,za,zb,y)=>{const a=Math.min(xa,xb),b=Math.max(xa,xb);for(let x=a+.03;x<b;x+=.075)box(x,y-.015,(za+zb)/2,.024,.03,zb-za,TR);for(let v=za+.02;v<zb;v+=.3)box((a+b)/2,y-.03,v,b-a,.03,.02,RL);[za,zb].forEach(v=>box((a+b)/2,y-.07,v,b-a,.15,.04,RL));[a,b].forEach(x=>box(x,y-.07,(za+zb)/2,.04,.15,zb-za,RL));};
+  const rl=(xa,za,xb,zb,y)=>{const L=Math.hypot(xb-xa,zb-za),ax=Math.abs(xb-xa)>Math.abs(zb-za),n=Math.max(1,Math.round(L/1.3));for(let i=0;i<=n;i++)box(xa+(xb-xa)*i/n,y+.5,za+(zb-za)*i/n,.034,1,.034,RL);[[1,.04],[.5,.026]].forEach(e=>box((xa+xb)/2,y+e[0],(za+zb)/2,ax?L:e[1],e[1],ax?e[1]:L,RL));};
+  ln(xf,FL,xg,YG,W0);gr(xg,xs,z-W0/2,z+W0/2,YG);[-1,1].forEach(s=>rl(xg,z+s*W0/2,xs,z+s*W0/2,YG));W.surf.push([Math.min(xg,xs)-.01,Math.max(xg,xs)+.01,z-W0/2+.05,z+W0/2-.05,YG]);ln(xs,YG,xt,YE,W0);
+  /* embaixo do trecho baixo da primeira escada não se passa */{const X=h=>xf+d*h*(xg-xf)*d/(YG-FL),p=X(.85),e=X(1.9);W.surf.blk.push([Math.min(p,e),Math.max(p,e),z-W0/2,z+W0/2,1.3,2.1]);}
+  gr(xt,xe,ta,tb,YE);W.surf.push([Math.min(xt,xe)+.22*(d<0?1:0)-.01*(d>0?1:0),Math.max(xt,xe)-.22*(d>0?1:0)+.01*(d<0?1:0),ta+.22,tb-.14,YE]);
+  if(q.gal){gr(xt,q.gal,ta,z-.42,YE);rl(xt,z-.42,q.gal,z-.42,YE);rl(q.gal,z-.42,q.gal,ta,YE);W.surf.push([xt-.1,q.gal-.15,ta+.22,z-.5,YE]);}else rl(xt,ta,xt,z-.42,YE);
+  /* poço: paredes de chapa, fundo no convés F e o escuro para cima, onde as escadas seguiam até o convés dos Botes */
+  const a=Math.min(q.ho,xe),b=Math.max(q.ho,xe),pk=(y,e)=>(.45+.55*ss(y,CE,CE+1))*(.72+.28*ss(e,0,.6))*(1-.9*ss(y,15.4,YT));
+  [[ta,1],[tb,-1]].forEach(([v,n])=>grid(8,8,(u,w)=>{const x=a+(b-a)*u,y=CE+(YT-CE)*w;return [x,y,v,...tint(HUL,pk(y,Math.min(x-a,b-x)))];},V(0,0,n)));
+  [[a,1],[b,-1]].forEach(([x,n])=>grid(3,8,(u,w)=>{const v=ta+(tb-ta)*u,y=CE+(YT-CE)*w;return [x,y,v,...tint(HUL,pk(y,Math.min(v-ta,tb-v)))];},V(n,0,0)));grid(1,1,(u,w)=>[a+(b-a)*u,YT,ta+(tb-ta)*w,.01,.01,.01],V(0,-1,0));
+  const pl=(xa,xb,za,zb)=>grid(4,1,(u,w)=>[xa+(xb-xa)*u,CE+.03,za+(zb-za)*w,...tint(CEL,.5)],V(0,1,0)),hb1=Math.max(q.ho,q.hf),ha1=Math.min(q.ho,q.hf);pl(a,b,ta,z-.5);if(ha1>a)pl(a,ha1,z-.5,tb);if(hb1<b)pl(hb1,b,z-.5,tb);
+  for(let x=a+.35;x<b-.1;x+=.75)[[ta,1],[tb,-1]].forEach(([v,n])=>{if(n>0&&Math.abs(x-q.xd)<.62){box(x,(YE+2.3+YT)/2,v+n*.03,.05,YT-YE-2.3,.06,STC);box(x,(CE+YE-.2)/2,v+n*.03,.05,YE-.2-CE,.06,STC);}else box(x,(CE+YT)/2,v+n*.03,.05,YT-CE,.06,STC);});
+  /* porta de aço para a Scotland Road */const vo=pzVao(.9,2.05),Z=ta+.03;vo.position.set(q.xd,YE+1.025,Z);cg.add(vo);[-1,1].forEach(s=>box(q.xd+s*.5,YE+1.05,Z+.03,.09,2.14,.12,DRC));box(q.xd,YE+2.13,Z+.03,1.09,.09,.12,DRC);
+  const as='w:caldeiras:'+q.k,dk=dkNavio(cg,q.xd,YE,Z+.05,0,1,as,'tripulacao');(W.doors=W.doors||[]).push({p:[q.xd,YE,ta+.33],n:[0,1],t:'tripulacao',as,...dk});W.spots=W.spots||{};W.spots[q.k]=[[q.xd,YE,ta+.75],PI];CMD.fugD.push({c:V(q.xd,YE,ta+.1),n:[0,1],lp:'Scotland Road',lm:'Escada de fuga',lat:1.2});
+  LM.push([q.xe-d*.16,YE+2.05,z-.2],[q.ho+d*.16,CE+1.6,z+.28]);const l=new T.PointLight(0xffd9a0,1.0,9,1.6);l.position.set((xt+xe)/2-d*.5,YE+1.9,z-.3);l.visible=false;cg.add(l);LL.push(l);});
+ {const q=FUG.find(q=>q.no===5);W.spots.fuga=[[q.xf+.95,FL,q.z-.15],PI/2];}
+ {const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(CO,3));ge.setIndex(IX);ge.computeVertexNormals();
+  cg.add(new T.Mesh(ge,new T.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:.22})));}
  const WD=C.doors.concat([C.XB[6]]);
  WD.forEach((xb,i)=>{const j=i===WD.length-1,ox=j?.06:.19;[-1,1].forEach(s=>{box(xb+(j?.05:0),FL+(DH+.12)/2,s*.68,j?.1:.3,DH+.12,.16,WTC);box(xb+ox,(FL+PH)/2,s*.7,.08,PH-FL,.06,WTC);});box(xb+(j?.05:0),FL+DH+.06,0,j?.1:.3,.12,1.52,WTC);});
  {const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.78,metalness:.32}),BX.length),m=new T.Matrix4(),q0=new T.Quaternion(),c=new T.Color();
@@ -12194,7 +12233,7 @@ const HUDD={tgt:null,sh:null,t:0,cur:null,vk:null,vt:null};
 function hudDoorList(){
  if(S.walk==='ponte'&&!S.visit)return CMD.doors;
  if(S.visit&&SETS[S.visit]&&!S.strLock&&!S.pianoLock){const st=SETS[S.visit];if(HUDD.vk!==S.visit){HUDD.vk=S.visit;const O=st.O;HUDD.vt=O?(st.doors||[]).filter(d=>DLBL[d.t]).map(d=>({c:V(O.x+d.p[0],O.y+d.p[1],O.z+d.p[2]),n:d.n,lp:doorName(d.t),lm:doorName(d.t),lat:1.2})).concat((st.emb||[]).map(d=>({c:V(O.x+d.x,O.y+d.y,O.z+d.z),n:d.n,lp:'Porta de embarque: toque para abrir ou fechar',lat:1}))).concat((st.lbl||[]).map(d=>({c:V(O.x+d.p[0],O.y+d.p[1],O.z+d.p[2]),n:d.n,lp:d.lp,lm:d.lp,lat:2}))):[];}return HUDD.vt;}
- if(S.walk==='caldeiras'&&!S.visit&&CMD.lad&&!S.lad)return CMD.lad.hud||(CMD.lad.hud=[{c:V(100.27,21.35,0),n:[1,0],lp:'Gávea do mastro de proa',lm:'Gávea do mastro de proa',lat:.6}].concat(CMD.holdDoor?[{c:V(CMD.holdDoor.x,1.8,CMD.holdDoor.z),n:[0,1],lp:'Túnel dos foguistas',lm:'Porão de carga de vante',lat:1.2}]:[],CMD.maqDoor?[{c:CMD.maqDoor.c,n:[-1,0],lp:'Scotland Road',lm:'Casa de máquinas',lat:1.2}]:[],CMD.dinDoor?[{c:CMD.dinDoor.c,n:[1,0],lp:'Sala dos dínamos',lm:'Sala da turbina',lat:1.2}]:[],CMD.doors.filter(d=>d.int)));
+ if(S.walk==='caldeiras'&&!S.visit&&CMD.lad&&!S.lad)return CMD.lad.hud||(CMD.lad.hud=[{c:V(100.27,21.35,0),n:[1,0],lp:'Gávea do mastro de proa',lm:'Gávea do mastro de proa',lat:.6}].concat(CMD.holdDoor?[{c:V(CMD.holdDoor.x,1.8,CMD.holdDoor.z),n:[0,1],lp:'Túnel dos foguistas',lm:'Porão de carga de vante',lat:1.2}]:[],CMD.maqDoor?[{c:CMD.maqDoor.c,n:[-1,0],lp:'Scotland Road',lm:'Casa de máquinas',lat:1.2}]:[],CMD.dinDoor?[{c:CMD.dinDoor.c,n:[1,0],lp:'Sala dos dínamos',lm:'Sala da turbina',lat:1.2}]:[],CMD.fugD||[],CMD.doors.filter(d=>d.int)));
  return null;}
 /* clique numa porta do modelo (coordenadas do navio): abre se estiver fechada, fecha se estiver aberta */
 function cmdDoorClick(lp){let bd=null,bs=1.15;for(const d of CMD.doors){if(!d.h||(!S.walk&&!d.ext))continue;const r=Math.hypot(lp.x-d.c.x,lp.z-d.c.z);if(r<bs&&lp.y>d.c.y-.3&&lp.y<d.c.y+2.5){bs=r;bd=d;}}if(!bd)return false;const br=Math.hypot(F.p.x-bd.c.x,F.p.z-bd.c.z);bd.force=!(Math.abs(bd.a)>.5&&bd.force);bd.fecha=0;bd.wr=Math.max(5,br+1.5);if(!bd.force&&S.walk&&br<.5)bd.force=true;ac();tone(180,.12,'triangle',.04);/* por fora: o nome da porta tocada */if(!S.walk&&bd.lab)S.pick={p:V(bd.c.x,bd.c.y+2.1,bd.c.z),n:['Porta',bd.lab],z:null,t:performance.now()+5000};return true;}
@@ -12220,11 +12259,11 @@ function hudBase(){if(S.visit&&SETS[S.visit])return SETS[S.visit].n+'<small>Reco
 function calZone(){if(S.lad)return 'Escada do mastro de proa';/* F.p já está nas medidas do navio; converter de novo trocava proa e popa quando o navio tinha mudado de rumo */const {x,y,z}=F.p;
  if(x<-118.8&&y>20)return 'Popa · máquina do leme';if(x<-103.4&&y>20)return z>0?'Popa · sala geral da 3ª classe':'Popa · sala de fumar da 3ª classe';if(x<-96&&y>20)return 'Popa · entrada da 3ª classe';if(x<-96&&y>17.5)return 'Popa · escada da 3ª classe';
  if(x>122.5&&y>20.5)return 'Proa · escovéns das âncoras';if(x>112.4&&y>20.5)return 'Proa · máquinas do molinete';if(x>95&&x<99.2&&y>20.5&&z<-7.74)return 'Proa · sala das lanternas';if(x>95&&x<99.2&&y>20.5)return 'Proa · entrada sob o castelo';if(x>98&&y>20.5)return 'Proa · cozinha e refeitórios';if(x>102.8&&y>17)return 'Proa · alojamento dos foguistas';
- if(x<-33.3&&x>-72&&y<14)return (CMD.cald&&CMD.cald.tip)||(x<-54?'Sala da turbina':'Casa de máquinas');if(x>97.6&&y<20)return 'Proa · escadas em espiral';if(x>64&&Math.abs(z)<1)return 'Túnel dos foguistas';if(x>82&&x<98)return 'Porão de carga de vante';const r=CALNAV.room(x,y);if(!r)return 'Salas de caldeiras';return (CMD.cald&&CMD.cald.tip)||'Sala de caldeiras nº '+r.no;}
+ if(x<-33.3&&x>-72&&y<14)return (CMD.cald&&CMD.cald.tip)||(x<-54?'Sala da turbina':'Casa de máquinas');if(x>97.6&&y<20)return 'Proa · escadas em espiral';if(x>64&&Math.abs(z)<1)return 'Túnel dos foguistas';if(x>82&&x<98)return 'Porão de carga de vante';const r=CALNAV.room(x,y);if(!r&&y>9&&x>-13&&x<62){let b=null,m=1e9;FUG.forEach(q=>{const e=Math.abs(x-q.xt);if(e<m){m=e;b=q;}});return 'Escada de fuga · sala de caldeiras nº '+b.no;}if(!r)return 'Salas de caldeiras';return (CMD.cald&&CMD.cald.tip)||'Sala de caldeiras nº '+r.no;}
 /* nome do destino como ele é de fato: salão de jantar e camarotes dizem a classe para onde a porta leva */
 function doorName(t){const k=classRoom(t,null,S.visit);return k!==t&&SETS[k]?SETS[k].n:DLBL[t];}
 /* zona da caminhada (para mostrar só o que pode ser visto dali) */
-function calKey(x,y,z){if(S.lad)return 'mess';if(x<-96&&y>17.5)return 'popa';if(x>112.4&&y>20.5)return 'wind';if(x>95&&y>20.5)return 'mess';if(x>102.8&&y>17)return 'aloj';if(x>97.5)return 'esc';if(x>64&&Math.abs(z)<1.05)return 'tun';if(x>66)return 'hold';if(x<-33.3&&x>-72&&y<14)return 'maq';return x>-34&&y<10?'br':'out';}
+function calKey(x,y,z){if(S.lad)return 'mess';if(x<-96&&y>17.5)return 'popa';if(x>112.4&&y>20.5)return 'wind';if(x>95&&y>20.5)return 'mess';if(x>102.8&&y>17)return 'aloj';if(x>97.5)return 'esc';if(x>64&&Math.abs(z)<1.05)return 'tun';if(x>66)return 'hold';if(x<-33.3&&x>-72&&y<14)return 'maq';return x>-34&&(y<10||(x>-13&&x<62&&y<15))?'br':'out';}
 function calVis(k,n,x){if(k==='br')return n==='cg'||(n==='fog'&&x>44)||(n==='maq'&&x<-15);if(k==='maq')return n==='maq'||(n==='cg'&&x>-55);if(k==='popa')return n==='popa';if(k==='wind')return n==='mess'||n==='wind';if(k==='mess')return n!=='cg'&&n!=='maq'&&n!=='popa'&&n!=='hold';if(n==='maq'||n==='popa')return false;
  if(k==='tun')return n==='fog'||n==='cg'||(n==='hold'&&Math.abs(x-88.1)<9);/* a sala de caldeiras já está à vista desde a outra ponta do túnel: nada surge de repente */if(k==='esc')return n==='cg'?F.p.y<4.5:true;return n!=='cg';}
 /* desempenho: no passeio pelas caldeiras, as peças fixas de cada ambiente interno (túnel, porões, alojamento, refeitório, castelo, popa) são fundidas por material,

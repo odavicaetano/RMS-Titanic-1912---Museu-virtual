@@ -5,6 +5,9 @@
    Um dormitório é visitável, o de 38 garçons do salão. O tamanho, o número de leitos e o lugar da porta vêm da planta; beliches, mesa, armários, roupas e cores são reconstrução. */
 Object.assign(DLBL,{dormG:'Dormitório dos garçons'});
 DOORS['dormG|tripulacao']=['aco',DKG,DKGF,'dormG',.35];
+/* portas dos poços das escadas de fuga (m2e_fuga.js) */
+FUG.forEach(q=>{const t='w:caldeiras:'+q.k;DOORS['tripulacao|'+t]=['aco',DKG,DKGF,t,.35];DLBL[t]='Escada de fuga (sala de caldeiras nº '+q.no+')';});
+enrich('tripulacao',(g,s)=>FUG.forEach(q=>addDoor(g,s,SCO.p[q.k].x,0,-1.26,0,1,'w:caldeiras:'+q.k,true)));
 /* portas fechadas nas duas paredes da passagem */
 function scFechadas(g){const L=[],D=[];[[SCO.f.casco,1.26,PI],[SCO.f.dentro,-1.26,0]].forEach(([X,z,ry])=>X.forEach(x=>{D.push([x,0,z,ry]);const n=ry?-1:1,p=(w,h,d,u,y,v)=>L.push([fnB(w,h,d),DKGF,x+u,y,z+n*v]);[-1,1].forEach(k=>p(.07,2.12,.05,k*.485,1.06,.015));p(1.04,.07,.05,0,2.15,.015);
  L.push([fnC(.03,.03,.012,14),0xb8924a,x+n*.36,1.045,z+n*.036,PI/2],[fnC(.01,.01,.05,8),0xb8924a,x+n*.36,1.045,z+n*.06,PI/2],[new T.SphereGeometry(.026,12,8),0xb8924a,x+n*.36,1.045,z+n*.09]);}));dkSerie(g,'aco',DKG,D);rfAdd(g,L,p3Mat());}
