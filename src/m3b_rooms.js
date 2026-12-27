@@ -302,7 +302,7 @@ mkRoom('fumar3','Sala de fumar da 3ª classe (convés C, popa)',9,2.6,8,oak3T,re
 mkRoom('capitao','Aposentos do comandante (convés dos Botes)',8,2.6,4.2,whiteT,carpetB,(g,w,d,h)=>{pc(g,bx(.1,2.6,2.6),mT(whiteT,2,2),.6,1.3,-.8);stab(g,-1.6,-1.3,1.5,.8,MAHc);chair(g,-1.6,-.5,PI,GRN);sofa(g,-2.6,1.4,PI,GRN,2);rtab(g,-.8,1.1,.35,MAHc);shelf(g,-w/2+.2,-.3,PI/2,1.4);
  bed(g,2.6,-1.4,PI,0xf2efe6);lamp(-2,h-.3,0,g,.7,10);lamp(2.6,h-.3,0,g,.5,8);},[['W',1,'ponte']],'Titanic captain Smith cabin');
 mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP,(g,w,d,h)=>{const DD=[];for(let x=-11;x<=11;x+=2.75){[[-1,0],[1,PI]].forEach(q=>{if((Math.abs(x)<.1||Math.abs(x-5.5)<.1)&&q[0]<0)return;DD.push([x,0,q[0]*(d/2-.0),q[1]]);knob(g,x,1.045,q[0]*(d/2),Math.sin(q[1]),Math.cos(q[1]),.37,.026);});}dkSerie(g,'seis',DKW1,DD);
- for(let x=-10;x<=10;x+=5)lamp(x,h-.2,0,g,.5,8);crPass(g,SETS.corredor,-w/2,0,0,1,0,'escRe',{fl:carpetG});},[['E',0,'escadaria'],['N',0,'cabines'],['N',5.5,'suite']],'Titanic first class corridor');
+ for(let x=-10;x<=10;x+=5)lamp(x,h-.2,0,g,.5,8);crPass(g,SETS.corredor,-w/2,0,0,1,0,'escRe',{fl:carpetG});/* travessa que leva à escada dos camareiros (m3zq_copas.js) */crPass(g,SETS.corredor,-6.875,0,-d/2,0,1,'escCam',{fl:carpetP,w:1.1});},[['E',0,'escadaria'],['N',0,'cabines'],['N',5.5,'suite']],'Titanic first class corridor');
 /* Áreas da tripulação: o corredor de serviço do convés E a bombordo (“working passage”, apelidado Scotland Road), um refeitório
    e um alojamento de foguistas. No navio real o refeitório dos foguistas ficava no convés C, sob o castelo, e os alojamentos nos
    conveses D a G, à vante; aqui estão reunidos ao longo do corredor para a visita. Disposição e medidas aproximadas. */

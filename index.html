@@ -2450,7 +2450,7 @@ mkRoom('fumar3','Sala de fumar da 3ª classe (convés C, popa)',9,2.6,8,oak3T,re
 mkRoom('capitao','Aposentos do comandante (convés dos Botes)',8,2.6,4.2,whiteT,carpetB,(g,w,d,h)=>{pc(g,bx(.1,2.6,2.6),mT(whiteT,2,2),.6,1.3,-.8);stab(g,-1.6,-1.3,1.5,.8,MAHc);chair(g,-1.6,-.5,PI,GRN);sofa(g,-2.6,1.4,PI,GRN,2);rtab(g,-.8,1.1,.35,MAHc);shelf(g,-w/2+.2,-.3,PI/2,1.4);
  bed(g,2.6,-1.4,PI,0xf2efe6);lamp(-2,h-.3,0,g,.7,10);lamp(2.6,h-.3,0,g,.5,8);},[['W',1,'ponte']],'Titanic captain Smith cabin');
 mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP,(g,w,d,h)=>{const DD=[];for(let x=-11;x<=11;x+=2.75){[[-1,0],[1,PI]].forEach(q=>{if((Math.abs(x)<.1||Math.abs(x-5.5)<.1)&&q[0]<0)return;DD.push([x,0,q[0]*(d/2-.0),q[1]]);knob(g,x,1.045,q[0]*(d/2),Math.sin(q[1]),Math.cos(q[1]),.37,.026);});}dkSerie(g,'seis',DKW1,DD);
- for(let x=-10;x<=10;x+=5)lamp(x,h-.2,0,g,.5,8);crPass(g,SETS.corredor,-w/2,0,0,1,0,'escRe',{fl:carpetG});},[['E',0,'escadaria'],['N',0,'cabines'],['N',5.5,'suite']],'Titanic first class corridor');
+ for(let x=-10;x<=10;x+=5)lamp(x,h-.2,0,g,.5,8);crPass(g,SETS.corredor,-w/2,0,0,1,0,'escRe',{fl:carpetG});/* travessa que leva à escada dos camareiros (m3zq_copas.js) */crPass(g,SETS.corredor,-6.875,0,-d/2,0,1,'escCam',{fl:carpetP,w:1.1});},[['E',0,'escadaria'],['N',0,'cabines'],['N',5.5,'suite']],'Titanic first class corridor');
 /* Áreas da tripulação: o corredor de serviço do convés E a bombordo (“working passage”, apelidado Scotland Road), um refeitório
    e um alojamento de foguistas. No navio real o refeitório dos foguistas ficava no convés C, sob o castelo, e os alojamentos nos
    conveses D a G, à vante; aqui estão reunidos ao longo do corredor para a visita. Disposição e medidas aproximadas. */
@@ -4853,7 +4853,7 @@ enrich('cabines',(g,s)=>{/* 1ª classe */
 enrich('capitao',(g,s)=>{const w=8,d=4.2,h=2.6;rfTrim(g,s,w,h,d,{skip:'W'});stCeil(g);rfCurtains(g,[[-2.23,1.8,-d/2,0],[1.875,1.73,-d/2,0]],.62,1.17,0x2f4a3a,{pw:.24,ch:1.32});
  const k=rfPut(g,rfDesk(),-1.6,-1.35);k.position.y=0;rfPut(g,rfWardrobe(1.1,1.95,.5),3.3,1.83,PI);rfPut(g,rfWash(.8,.45),1.45,1.86,PI);
  /* guarnição do vão entre a sala e o quarto */const c=RFW,L=[[fnB(.16,2.58,.07),c,.6,1.29,.5],[fnB(.13,.15,2.6),c,.6,.075,-.8],[fnB(.14,.03,2.6),c,.6,.165,-.8],[fnB(.2,.1,2.6),c,.6,2.55,-.8]];rfAdd(g,L);});
-enrich('corredor',(g,s)=>{const w=26,h=2.5,d=1.9,ds=[];for(let x=-11;x<=11;x+=2.75)ds.push(x);rfTrim(g,s,w,h,d,{extra:{N:ds.filter(x=>Math.abs(x)>.1&&Math.abs(x-5.5)>.1),S:ds}});rfCeil(g,w,h,d,10,1);
+enrich('corredor',(g,s)=>{const w=26,h=2.5,d=1.9,ds=[];for(let x=-11;x<=11;x+=2.75)ds.push(x);rfTrim(g,s,w,h,d,{extra:{N:ds.filter(x=>Math.abs(x)>.1&&Math.abs(x-5.5)>.1).concat(-6.875),S:ds}});rfCeil(g,w,h,d,10,1);
  /* guarnição das portas fechadas das cabines */const L=[];ds.forEach(x=>[-1,1].forEach(k=>{if(k<0&&(Math.abs(x)<.1||Math.abs(x-5.5)<.1))return;const z=k*(d/2-.017);/* mesma guarnição das que abrem */[-1,1].forEach(q=>L.push([fnB(.1,2.15,.035),DKBW,x+q*.51,1.075,z]));L.push([fnB(1.16,.1,.035),DKBW,x,2.2,z]);}));rfAdd(g,L);});
 enrich('leitura',(g,s)=>{const w=12,h=3.4,d=9;rfTrim(g,s,w,h,d);rfCeil(g,w,h,d,4,3);rfCurtains(g,[-4,-1.5,1.5,4].map(x=>[x,2,d/2,PI]),1.2,2,0xa8566a,{pw:.34});rfCurtains(g,[[-w/2,2,0,PI/2]],3.2,2.4,0xa8566a,{pw:.5});});
 enrich('lounge',(g,s)=>{const w=18,h=3.7,d=14;rfTrim(g,s,w,h,d,{c:0x7a4c28});rfCeil(g,w,h,d,6,4);const W=[-5,-1,3,7];rfCurtains(g,W.map(x=>[x,2,-d/2,0]).concat(W.map(x=>[x,2,d/2,PI])),1.6,2.2,0x3a6a4a,{pw:.4});});
@@ -4990,7 +4990,7 @@ SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic a
   crSide(g,L,tx,tc,X,-Z,X,k===2?za:-zw,y,ch,[-1,0],k===0?[[Z-4.6,.85]]:[]);
   crWall(g,tx,xe,-zw,xe,zw,y,k===2?ch:H,[-1,0]);}
  /* corredor de bombordo do convés A: 20,8 m, encostado na caixa das máquinas; abre direto para a entrada, como na planta */
- {const y=yT(2);crFlat(g,X,xa,za,-zw,y,carpetP,1);crFlat(g,X,xa,za,-zw,y+ch,crM().ceil,-1);crSide(g,L,whiteT,CRW,X,za,xa,za,y,ch,[0,1]);crSide(g,L,whiteT,CRW,X,-zw,xa,-zw,y,ch,[0,-1]);crWall(g,whiteT,xa,za,xa,-zw,y,ch,[-1,0]);
+ {const y=yT(2);crFlat(g,X,xa,za,-zw,y,carpetP,1);crFlat(g,X,xa,za,-zw,y+ch,crM().ceil,-1);crSide(g,L,whiteT,CRW,X,za,xa,za,y,ch,[0,1]);/* porta da escada dos camareiros, na planta logo a ré da caixa das caldeiras (m3zq_copas.js) */crSide(g,L,whiteT,CRW,X,-zw,xa,-zw,y,ch,[0,-1],[[16.6-X,.56]]);addDoor(g,s,16.6,y,-zw,0,-1,'escCam');crWall(g,whiteT,xa,za,xa,-zw,y,ch,[-1,0]);
   for(let x=X+2.6;x<xa-1;x+=2.6)[-1,1].forEach(q=>L.push([fnB(.12,ch-.3,.03),0xe6e1d4,x,y+ch/2,q<0?za+.015:-zw-.015])),L.push([fnB(.09,.035,-zw-za-.09),CRW,x+1.3,y+ch-.018,(za-zw)/2]);
   crRevolve(g,s,xa,y,(za-zw)/2,-1,0,'lounge',{tx:oakT,fl:carpetG,c:SCK});stTulip(g,[8,13,18,23].map(x=>[x,y+ch-.02,(za-zw)/2]));[9,16,23].forEach(x=>crLight(g,x,y+ch-.55,(za-zw)/2,.5,9));}
  /* lances: o central desce para a popa; os laterais partem do patamar de vante */
@@ -5019,7 +5019,7 @@ DSTY.escRe={t:doorT,f:0x6e4a2a,m:0};
 const CRC={L:62,z:4.6,w:1.7,h:2.6};
 SETS.corrC={n:'Corredores da 1ª classe (convés C)',ph:'Titanic C deck first class corridor',c:[0,1.2,0],r:34,spawn:[CRC.L/2-1.6,0,CRC.z,PI/2],surf:[-1,1].map(q=>[-CRC.L/2+.32,CRC.L/2-.32,q*CRC.z-CRC.w/2+.32,q*CRC.z+CRC.w/2-.32,0]),build(g){const s=SETS.corrC,{L:W,z:zc,w,h}=CRC,L=[],R=[],DD=[],a=W/2;s.doors=[];
  [-1,1].forEach(q=>{const z0=q*zc-w/2,z1=q*zc+w/2,gp=[];for(let x=-a+2.4;x<a-1.6;x+=3.1)gp.push(x);crFlat(g,-a,a,z0,z1,0,carpetP,1);crFlat(g,-a,a,z0,z1,h,crM().ceil,-1);
-  crSide(g,L,whiteT,CRW,-a,z0,a,z0,0,h,[0,1],gp.map(x=>[x+a,.5]));crSide(g,L,whiteT,CRW,-a,z1,a,z1,0,h,[0,-1],gp.map(x=>[x+a,.5]));gp.forEach(x=>{DD.push([x,0,z0,0],[x,0,z1,PI]);R.push([fnB(.09,.035,w-.06),CRW,x+1.55,h-.018,q*zc]);});
+  crSide(g,L,whiteT,CRW,-a,z0,a,z0,0,h,[0,1],gp.map(x=>[x+a,.5]));crSide(g,L,whiteT,CRW,-a,z1,a,z1,0,h,[0,-1],gp.map(x=>[x+a,.5]).concat(q<0?[[a-17.75,.72]]:[]));/* bombordo: travessa que leva à escada dos camareiros */if(q<0)crPass(g,s,-17.75,0,z1,0,-1,'escCam',{fl:carpetP,w:1.1});gp.forEach(x=>{DD.push([x,0,z0,0],[x,0,z1,PI]);R.push([fnB(.09,.035,w-.06),CRW,x+1.55,h-.018,q*zc]);});
   crWall(g,whiteT,-a,z0,-a,z1,0,h,[1,0]);crWall(g,whiteT,a,z0,a,z1,0,h,[-1,0]);crPass(g,s,-a,0,q*zc,1,0,'escRe',{fl:carpetG});crPass(g,s,a,0,q*zc,-1,0,'entC',{fl:linoT});
   const T_=[];for(let x=-a+4;x<a;x+=6.2)T_.push([x,h-.02,q*zc]);stTulip(g,T_);[-22,0,22].forEach(x=>crLight(g,x,h-.5,q*zc,.75,19));});
  rfAdd(g,L,crM().wd);rfAdd(g,R,rfCeilMat());const L2=[];crCabDoors(g,L2,DD);rfAdd(g,L2,crM().wd);}};
@@ -7313,10 +7313,13 @@ await mntVez();
    Ordem no navio, pelo relatório britânico de 1912, da proa para a popa: salão da 1ª classe, copa da 1ª classe (56 pés), cozinha (45 pés), a escotilha da turbina
    com a copa da 2ª classe a bombordo e os quartos do hospital a boreste (54 pés), e o salão da 2ª classe. Thomas Andrews, nas notas da viagem inaugural do Olympic
    (1911), cita a escada dos camareiros da copa da 1ª classe até a passagem de serviço do convés E, e portas de serviço da copa para o salão. O relatório leva
-   essa escada até o convés dos Botes; aqui está montado só o trecho entre E e D. Nenhuma fonte consultada descreve o mobiliário: móveis e medidas são reconstrução,
+   essa escada até o convés dos Botes e diz que ela servia todos os conveses até o E. As plantas de 1911 da revista The Shipbuilder (Plates 3b, 4a, 4b e 4c) mostram
+   a escada atravessada, encostada na ponta de ré da caixa das caldeiras, nos conveses A, B, C e D; aqui ela vai do E ao A. Na planta dos Botes (3a) ela não aparece
+   nesse ponto, e o último lance não foi montado. Nenhuma fonte consultada descreve o mobiliário: móveis e medidas são reconstrução,
    com aparelhos comuns nas copas de navios da época. A planta de 1911 mostra as passagens que ligam estes espaços e o acesso ao hospital: m3zw_passd.js. */
 Object.assign(DOORS,{'copa1|jantar':['dupla',0xd6d3c6,0xe4dfd0,''],'copa1|cozinha':['dupla',0xd6d3c6,0xc9c5b6,''],
- 'copa1|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'escCam|tripulacao':['aco',DKG,DKGF,'escCam',.35]});
+ 'copa1|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'escCam|tripulacao':['aco',DKG,DKGF,'escCam',.35],
+ 'corrC|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'corredor|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'escCam|escRe':['quatro',0xd8d2c2,0xbdb8a8,'escCam']});
 Object.assign(DLBL,{copa1:'Copa da 1ª classe',copa2:'Copa da 2ª classe',escCam:'Escada dos camareiros',hosp:'Hospital'});
 /* aparador térmico: armário de portas de correr aquecido a vapor, tampo de trinchar com cubas de banho-maria e tampas. Comprido no eixo x, centrado, com as duas faces iguais */
 function cpEstufa(D,M,x0,x1,z){const w=x1-x0,c=(x0+x1)/2,n=Math.round(w/.95),cu=0xb4653a,br=0xc09a50,st=0xa6aaab;D.push([fnB(w-.1,.12,.8),0x2a2c2f,c,.06,z],[fnB(w,.74,.9),0x6f7472,c,.49,z]);M.push([fnB(w+.08,.04,1.0),st,c,.88,z],[fnB(w+.1,.012,1.02),0xc4c8c8,c,.905,z]);
@@ -7340,8 +7343,8 @@ mkRoom('copa2','Copa da 2ª classe (convés D)',8.6,2.7,6.4,bhSteelT,p3Til,(g,w,
  cpPrat(D,-3.6,.6,b,-1,[1.72,2.1],(q,y,j,x0,x1,z)=>(j?cpLouca:cpXic)(q,y,j,x0,x1,z));cpPia(D,M,3.35,b,-1);cpPrat(D,2.45,4.2,b,-1,[1.72],cpLouca);cpPrat(D,-3.6,3.6,a,1,[1.0,1.4,1.8,2.15],(q,y,j,x0,x1,z)=>(j%2?cpXic:cpLouca)(q,y,j,x0,x1,z));
  rfAdd(g,L,p3Mat());rfAdd(g,D,fnMat());rfAdd(g,M,czMet());[[-2.6,.6],[0,.6],[2.6,.6]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.8,9));
  SETS.copa2.surf.blk=[[-2.25,2.2,-2.05,-.55],[-3.8,.85,b-1.1,b],[2.4,4.3,b-.95,b],[-3.8,3.8,a,a+.62]];},/* a porta dá para a passagem de bombordo, como na planta de 1911 */[['S',1.4,'pasD']],'Olympic Titanic second class pantry');SETS.copa2.spawn=[-3.4,0,.6,-PI/2];
-/* ---- escada dos camareiros, do convés E ao D ---- */
-crStack('escCam','Escada dos camareiros (conveses D e E)','Titanic stewards staircase',2,2.5,{serv:1,st:0x9a7447,ri:0xc9c4b4,str:0x7c7a70,tc:0xd8d2c2,spawn:[-3.4,0,.5,-PI/2],tx:[bhSteelT,bhSteelT],fl:[linoT,linoT],gaps:[[['W',.6]],[['W',.6]]],doors(g,s,H,X){addDoor(g,s,-X,0,.6,1,0,'tripulacao');addDoor(g,s,-X,H,.6,1,0,'copa1');}});
+/* ---- escada dos camareiros, do convés E ao A. Nos conveses B e C, uma travessa aberta liga o corredor à porta da escada; no A, a porta dá para o corredor de bombordo ---- */
+crStack('escCam','Escada dos camareiros (conveses A a E)','Titanic stewards staircase',5,2.5,{serv:1,st:0x9a7447,ri:0xc9c4b4,str:0x7c7a70,tc:0xd8d2c2,spawn:[-3.4,0,.5,-PI/2],tx:Array(5).fill(bhSteelT),fl:Array(5).fill(linoT),gaps:Array(5).fill([['W',.6]]),doors(g,s,H,X){['tripulacao','copa1','corrC','corredor','escRe'].forEach((t,k)=>addDoor(g,s,-X,H*k,.6,1,0,t));}});
 /* na passagem de serviço */
 enrich('tripulacao',(g,s)=>addDoor(g,s,SCO.p.escCam.x,0,-1.26,0,1,'escCam',true));
 /* ---- hospital: um dos quartos, a boreste ---- */
@@ -8974,7 +8977,7 @@ const ZD=[
 ['z_hosp','D',-56.5,-40,2,13,'t','Hospital','Série de quartos a boreste da escotilha da turbina, para doentes e atendentes, segundo o relatório britânico de 1912. A planta de 1911 da revista The Shipbuilder mostra um corredor próprio, com entrada junto do salão da 2ª classe. Fontes secundárias falam em doze leitos e numa ala separada para doenças contagiosas. O museu mostra um quarto; qual deles, as medidas e os móveis são reconstrução.','R','hosp'],
 ['z_escHC','D',-54.6,-51.1,9.2,11,'t','Escada junto do hospital','Liga a passagem do hospital, no convés D, ao corredor de boreste da 1ª classe, no convés C. As plantas de 1911 da revista The Shipbuilder mostram uma escada no mesmo ponto nos dois conveses. O sentido da subida foi deduzido dos patamares; portas, degraus e corrimãos são reconstrução.','R','escHC'],
 ['z_corrCr','C',-55.7,-44.2,3.8,5.4,1,'Corredor de ré da 1ª classe','Continuação do corredor de boreste a ré da escadaria, até a antepara que separava a 1ª da 2ª classe. O traçado, a escada e duas portas de camarote seguem a planta de 1911 da revista The Shipbuilder, com medidas aproximadas. A porta para a entrada da 2ª classe aparece fechada; acabamento e luzes são reconstrução.','R','corrCr'],
-['z_escCam','E',-32,-28,-5.4,-2.4,'t','Escada dos camareiros','Ficava entre a casa das máquinas alternativas e a terceira chaminé e ia do convés dos Botes ao convés E. O museu mostra o trecho entre a Scotland Road e a copa da 1ª classe, citado por Thomas Andrews em 1911. Os lances de cima não foram montados; o desenho é reconstrução.','R','escCam'],
+['z_escCam','E',-32,-28,-5.4,-2.4,'t','Escada dos camareiros','Ficava entre a casa das máquinas alternativas e a terceira chaminé e ligava o convés dos Botes ao convés E. Era de serviço, mas o relatório britânico de 1912 diz que passageiros da 1ª classe dos conveses B e C podiam subir por ela até os botes. No museu ela vai da Scotland Road ao convés A, com saída em cada convés, conforme as plantas de 1911. O último lance, do A aos Botes, não foi montado: a planta dos Botes não mostra a escada naquele ponto. Desenho, medidas e portas são reconstrução.','R','escCam'],
 ['z_coz','D',-40,-26,-13.5,13.5,'t','Cozinhas','Uma única cozinha servia a 1ª e a 2ª classes, entre os dois salões. Uma revista técnica da época, The Shipbuilder, cita dois fogões enormes com 19 fornos, quatro grelhas, dois assadores, fornos e caldeirões a vapor, estufas, banhos-maria e máquinas elétricas de fatiar, picar e bater. A posição das peças, as ferragens e os alimentos são reconstrução.','D','cozinha'],
 ['z_jan2','D',-77.5,-56.5,-13,13,2,'Salão de jantar da 2ª classe','Painéis de carvalho, mesas longas e cadeiras giratórias fixas ao piso; 394 lugares.','D','jantar'],
 ['z_embD','D',35,40,-13.5,13.5,1,'Portas de embarque da 1ª classe','Nos dois bordos, ao lado da Grande Escadaria, vestíbulos com portas duplas no casco davam direto na sala de recepção. Uma grade de ferro forjado ficava à frente das portas. O relatório britânico de 1912 fala em duas portas próximas uma da outra em cada bordo; o museu mostra um vão de duas folhas por bordo. No museu elas abrem ao toque e mostram o mar; o desenho das folhas e da grade é reconstrução.','D','recepcao'],

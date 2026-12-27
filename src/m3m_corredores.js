@@ -70,7 +70,7 @@ SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic a
   crSide(g,L,tx,tc,X,-Z,X,k===2?za:-zw,y,ch,[-1,0],k===0?[[Z-4.6,.85]]:[]);
   crWall(g,tx,xe,-zw,xe,zw,y,k===2?ch:H,[-1,0]);}
  /* corredor de bombordo do convés A: 20,8 m, encostado na caixa das máquinas; abre direto para a entrada, como na planta */
- {const y=yT(2);crFlat(g,X,xa,za,-zw,y,carpetP,1);crFlat(g,X,xa,za,-zw,y+ch,crM().ceil,-1);crSide(g,L,whiteT,CRW,X,za,xa,za,y,ch,[0,1]);crSide(g,L,whiteT,CRW,X,-zw,xa,-zw,y,ch,[0,-1]);crWall(g,whiteT,xa,za,xa,-zw,y,ch,[-1,0]);
+ {const y=yT(2);crFlat(g,X,xa,za,-zw,y,carpetP,1);crFlat(g,X,xa,za,-zw,y+ch,crM().ceil,-1);crSide(g,L,whiteT,CRW,X,za,xa,za,y,ch,[0,1]);/* porta da escada dos camareiros, na planta logo a ré da caixa das caldeiras (m3zq_copas.js) */crSide(g,L,whiteT,CRW,X,-zw,xa,-zw,y,ch,[0,-1],[[16.6-X,.56]]);addDoor(g,s,16.6,y,-zw,0,-1,'escCam');crWall(g,whiteT,xa,za,xa,-zw,y,ch,[-1,0]);
   for(let x=X+2.6;x<xa-1;x+=2.6)[-1,1].forEach(q=>L.push([fnB(.12,ch-.3,.03),0xe6e1d4,x,y+ch/2,q<0?za+.015:-zw-.015])),L.push([fnB(.09,.035,-zw-za-.09),CRW,x+1.3,y+ch-.018,(za-zw)/2]);
   crRevolve(g,s,xa,y,(za-zw)/2,-1,0,'lounge',{tx:oakT,fl:carpetG,c:SCK});stTulip(g,[8,13,18,23].map(x=>[x,y+ch-.02,(za-zw)/2]));[9,16,23].forEach(x=>crLight(g,x,y+ch-.55,(za-zw)/2,.5,9));}
  /* lances: o central desce para a popa; os laterais partem do patamar de vante */
@@ -99,7 +99,7 @@ DSTY.escRe={t:doorT,f:0x6e4a2a,m:0};
 const CRC={L:62,z:4.6,w:1.7,h:2.6};
 SETS.corrC={n:'Corredores da 1ª classe (convés C)',ph:'Titanic C deck first class corridor',c:[0,1.2,0],r:34,spawn:[CRC.L/2-1.6,0,CRC.z,PI/2],surf:[-1,1].map(q=>[-CRC.L/2+.32,CRC.L/2-.32,q*CRC.z-CRC.w/2+.32,q*CRC.z+CRC.w/2-.32,0]),build(g){const s=SETS.corrC,{L:W,z:zc,w,h}=CRC,L=[],R=[],DD=[],a=W/2;s.doors=[];
  [-1,1].forEach(q=>{const z0=q*zc-w/2,z1=q*zc+w/2,gp=[];for(let x=-a+2.4;x<a-1.6;x+=3.1)gp.push(x);crFlat(g,-a,a,z0,z1,0,carpetP,1);crFlat(g,-a,a,z0,z1,h,crM().ceil,-1);
-  crSide(g,L,whiteT,CRW,-a,z0,a,z0,0,h,[0,1],gp.map(x=>[x+a,.5]));crSide(g,L,whiteT,CRW,-a,z1,a,z1,0,h,[0,-1],gp.map(x=>[x+a,.5]));gp.forEach(x=>{DD.push([x,0,z0,0],[x,0,z1,PI]);R.push([fnB(.09,.035,w-.06),CRW,x+1.55,h-.018,q*zc]);});
+  crSide(g,L,whiteT,CRW,-a,z0,a,z0,0,h,[0,1],gp.map(x=>[x+a,.5]));crSide(g,L,whiteT,CRW,-a,z1,a,z1,0,h,[0,-1],gp.map(x=>[x+a,.5]).concat(q<0?[[a-17.75,.72]]:[]));/* bombordo: travessa que leva à escada dos camareiros */if(q<0)crPass(g,s,-17.75,0,z1,0,-1,'escCam',{fl:carpetP,w:1.1});gp.forEach(x=>{DD.push([x,0,z0,0],[x,0,z1,PI]);R.push([fnB(.09,.035,w-.06),CRW,x+1.55,h-.018,q*zc]);});
   crWall(g,whiteT,-a,z0,-a,z1,0,h,[1,0]);crWall(g,whiteT,a,z0,a,z1,0,h,[-1,0]);crPass(g,s,-a,0,q*zc,1,0,'escRe',{fl:carpetG});crPass(g,s,a,0,q*zc,-1,0,'entC',{fl:linoT});
   const T_=[];for(let x=-a+4;x<a;x+=6.2)T_.push([x,h-.02,q*zc]);stTulip(g,T_);[-22,0,22].forEach(x=>crLight(g,x,h-.5,q*zc,.75,19));});
  rfAdd(g,L,crM().wd);rfAdd(g,R,rfCeilMat());const L2=[];crCabDoors(g,L2,DD);rfAdd(g,L2,crM().wd);}};

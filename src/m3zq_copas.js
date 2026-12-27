@@ -2,10 +2,13 @@
    Ordem no navio, pelo relatório britânico de 1912, da proa para a popa: salão da 1ª classe, copa da 1ª classe (56 pés), cozinha (45 pés), a escotilha da turbina
    com a copa da 2ª classe a bombordo e os quartos do hospital a boreste (54 pés), e o salão da 2ª classe. Thomas Andrews, nas notas da viagem inaugural do Olympic
    (1911), cita a escada dos camareiros da copa da 1ª classe até a passagem de serviço do convés E, e portas de serviço da copa para o salão. O relatório leva
-   essa escada até o convés dos Botes; aqui está montado só o trecho entre E e D. Nenhuma fonte consultada descreve o mobiliário: móveis e medidas são reconstrução,
+   essa escada até o convés dos Botes e diz que ela servia todos os conveses até o E. As plantas de 1911 da revista The Shipbuilder (Plates 3b, 4a, 4b e 4c) mostram
+   a escada atravessada, encostada na ponta de ré da caixa das caldeiras, nos conveses A, B, C e D; aqui ela vai do E ao A. Na planta dos Botes (3a) ela não aparece
+   nesse ponto, e o último lance não foi montado. Nenhuma fonte consultada descreve o mobiliário: móveis e medidas são reconstrução,
    com aparelhos comuns nas copas de navios da época. A planta de 1911 mostra as passagens que ligam estes espaços e o acesso ao hospital: m3zw_passd.js. */
 Object.assign(DOORS,{'copa1|jantar':['dupla',0xd6d3c6,0xe4dfd0,''],'copa1|cozinha':['dupla',0xd6d3c6,0xc9c5b6,''],
- 'copa1|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'escCam|tripulacao':['aco',DKG,DKGF,'escCam',.35]});
+ 'copa1|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'escCam|tripulacao':['aco',DKG,DKGF,'escCam',.35],
+ 'corrC|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'corredor|escCam':['quatro',0xd8d2c2,0xbdb8a8,'escCam'],'escCam|escRe':['quatro',0xd8d2c2,0xbdb8a8,'escCam']});
 Object.assign(DLBL,{copa1:'Copa da 1ª classe',copa2:'Copa da 2ª classe',escCam:'Escada dos camareiros',hosp:'Hospital'});
 /* aparador térmico: armário de portas de correr aquecido a vapor, tampo de trinchar com cubas de banho-maria e tampas. Comprido no eixo x, centrado, com as duas faces iguais */
 function cpEstufa(D,M,x0,x1,z){const w=x1-x0,c=(x0+x1)/2,n=Math.round(w/.95),cu=0xb4653a,br=0xc09a50,st=0xa6aaab;D.push([fnB(w-.1,.12,.8),0x2a2c2f,c,.06,z],[fnB(w,.74,.9),0x6f7472,c,.49,z]);M.push([fnB(w+.08,.04,1.0),st,c,.88,z],[fnB(w+.1,.012,1.02),0xc4c8c8,c,.905,z]);
@@ -29,8 +32,8 @@ mkRoom('copa2','Copa da 2ª classe (convés D)',8.6,2.7,6.4,bhSteelT,p3Til,(g,w,
  cpPrat(D,-3.6,.6,b,-1,[1.72,2.1],(q,y,j,x0,x1,z)=>(j?cpLouca:cpXic)(q,y,j,x0,x1,z));cpPia(D,M,3.35,b,-1);cpPrat(D,2.45,4.2,b,-1,[1.72],cpLouca);cpPrat(D,-3.6,3.6,a,1,[1.0,1.4,1.8,2.15],(q,y,j,x0,x1,z)=>(j%2?cpXic:cpLouca)(q,y,j,x0,x1,z));
  rfAdd(g,L,p3Mat());rfAdd(g,D,fnMat());rfAdd(g,M,czMet());[[-2.6,.6],[0,.6],[2.6,.6]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.8,9));
  SETS.copa2.surf.blk=[[-2.25,2.2,-2.05,-.55],[-3.8,.85,b-1.1,b],[2.4,4.3,b-.95,b],[-3.8,3.8,a,a+.62]];},/* a porta dá para a passagem de bombordo, como na planta de 1911 */[['S',1.4,'pasD']],'Olympic Titanic second class pantry');SETS.copa2.spawn=[-3.4,0,.6,-PI/2];
-/* ---- escada dos camareiros, do convés E ao D ---- */
-crStack('escCam','Escada dos camareiros (conveses D e E)','Titanic stewards staircase',2,2.5,{serv:1,st:0x9a7447,ri:0xc9c4b4,str:0x7c7a70,tc:0xd8d2c2,spawn:[-3.4,0,.5,-PI/2],tx:[bhSteelT,bhSteelT],fl:[linoT,linoT],gaps:[[['W',.6]],[['W',.6]]],doors(g,s,H,X){addDoor(g,s,-X,0,.6,1,0,'tripulacao');addDoor(g,s,-X,H,.6,1,0,'copa1');}});
+/* ---- escada dos camareiros, do convés E ao A. Nos conveses B e C, uma travessa aberta liga o corredor à porta da escada; no A, a porta dá para o corredor de bombordo ---- */
+crStack('escCam','Escada dos camareiros (conveses A a E)','Titanic stewards staircase',5,2.5,{serv:1,st:0x9a7447,ri:0xc9c4b4,str:0x7c7a70,tc:0xd8d2c2,spawn:[-3.4,0,.5,-PI/2],tx:Array(5).fill(bhSteelT),fl:Array(5).fill(linoT),gaps:Array(5).fill([['W',.6]]),doors(g,s,H,X){['tripulacao','copa1','corrC','corredor','escRe'].forEach((t,k)=>addDoor(g,s,-X,H*k,.6,1,0,t));}});
 /* na passagem de serviço */
 enrich('tripulacao',(g,s)=>addDoor(g,s,SCO.p.escCam.x,0,-1.26,0,1,'escCam',true));
 /* ---- hospital: um dos quartos, a boreste ---- */
