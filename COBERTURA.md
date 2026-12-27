@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v215.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v217.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -39,8 +39,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Portas no costado do convés C, junto dessa entrada | Sem prova | A | v172: o relatório cita as portas na descrição do convés, mas a lista de portas laterais do mesmo relatório (capítulo da estrutura) só traz as dos conveses D e E |
 | Escritório do comissário e informações (C) | Pronto | A | v170: função e entrada documentadas; lado e divisão de fonte secundária; interior reconstruído |
 | Corredores da 1ª classe e travessas (C) | Pronto | planta de 1911 | v208: os dois corredores entre as escadarias, com três travessas, e os dois de ré, com duas; portas de camarote nas posições legíveis, fechadas |
-| Barbearia da 1ª classe (C) | Parcial | planta de 1911, T | v209: lugar e tamanho da planta, móveis conforme a descrição de uma foto do Olympic; porta ilegível, visita pelo menu |
-| Refeitório das criadas e dos criados (C) | Falta | planta de 1911 | lugar legível, a boreste, junto da escadaria de ré; não existe foto conhecida e o único texto lido sobre os móveis diz ser suposição |
+| Barbearia da 1ª classe (C) | Pronto | planta de 1911, T | v209: lugar e tamanho da planta, móveis conforme a descrição de uma foto do Olympic; v216: porta lida na digitalização do Titanic-Verein Schweiz e ligada à escadaria de ré |
+| Refeitório das criadas e dos criados (C) | Pronto | planta de 1911 | v216. Fato: nome, lugar, tamanho e três portas. Proposta: mesas, cadeiras, louça, armário e luzes. Lacuna: nenhuma foto conhecida; a copa vizinha e a sala dos operadores da Marconi ficam fechadas |
 | Biblioteca da 2ª classe, salas da 3ª classe, máquina do leme | Pronto | A | |
 | Molinete, cozinha e refeitórios da tripulação | Pronto | A | |
 | Sala das lanternas (C, bombordo, sob o castelo) | Pronto | A | v171: lugar, porta para o convés e lanternas dos botes documentados; medidas, ponto exato da porta e equipamento reconstruídos |
@@ -57,7 +57,9 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Passagens de serviço entre a cozinha e o salão da 2ª classe | Pronto | planta de 1911 | v175: as duas passagens, o vestíbulo e o corredor do hospital, com as portas legíveis |
 | Açougue e padaria da 1ª e da 2ª classes | Pronto | planta de 1911 | v175: lugar, tamanho aproximado e portas da planta; interior reconstruído |
 | Escada pequena a bombordo, junto do salão da 2ª classe (D ao E) | Pronto | plantas de 1911 | v178: as plantas dos conveses D e E mostram uma escada no mesmo ponto; desce até o ramal da Scotland Road que vai ao casco; sentido da subida deduzido |
-| Escada pequena a boreste, junto do hospital (D ao C), e corredor de boreste do C até a antepara da 2ª classe | Pronto | plantas de 1911 | v178: mesma posição nas plantas dos conveses C e D; faltam o corredor de bombordo desse trecho e as travessas entre os blocos de camarotes |
+| Escada pequena a boreste, junto do hospital (D ao C) | Pronto | plantas de 1911 | v178: mesma posição nos dois conveses; v217: o topo dá para a cirurgia e, por uma porta na antepara (fechada no museu), para o lado da 2ª classe. A saída que o museu abria para o corredor da 1ª classe foi retirada: a digitalização mais nítida não mostra porta ali |
+| Hospital: quatro quartos comuns, atendente, isolamento (D) | Pronto | A, planta de 1911 | v217. Fato: nome, lugar, tamanho aproximado e porta de cada quarto. Proposta: três leitos por quarto (12 e 6 são totais de fonte secundária), beliches e móveis. Lacuna: portas dos dois banheiros e dos sanitários, ilegíveis; nenhuma foto conhecida |
+| Cirurgia do hospital (C) | Pronto | planta de 1911 | v217. Fato: nome, lugar, tamanho e porta para o patamar da escada. Proposta: todos os móveis |
 | Escada pequena a bombordo, na copa da 1ª classe | Falta | planta de 1911 | aparece no convés D, junto do costado; não encontramos escada no mesmo ponto nas plantas dos conveses C e E |
 | Hospitais, a boreste da escotilha da turbina | Parcial | A, planta de 1911 | v175: acesso a pé, pelo corredor próprio da planta; um quarto visitável. Faltam a ala de isolamento e os quartos dos atendentes, com nomes ilegíveis na imagem |
 | Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Pronto | L, depoimento de Ranger | v182: visita a pé pela escada da sala da turbina; antes, só nas vistas de corte, de máquinas e Blueprint |
@@ -151,8 +153,8 @@ Nas v213 e v214 os corredores de vante da 1ª classe nos conveses D (dois bordos
 
 1. Convés F: a passagem que cruza a antepara a boreste e contorna a quadra de squash até a escada do correio (sem prova de quem a usava), e as salas pequenas junto do casco, de letreiro ilegível.
 2. Convés E: a porta dos depósitos de cinza, a continuação do corredor de boreste ao lado da casa das máquinas e o destino dos três vãos dele para o centro do navio.
-3. Convés C: o interior do refeitório das criadas e dos criados e a porta da barbearia.
-4. Convés D: a ala de isolamento do hospital, os quartos dos atendentes e a escada pequena da copa da 1ª classe.
+3. Convés C: a copa das criadas e dos criados e a sala dos operadores da Marconi, vizinhas do refeitório (só o nome e a porta na planta).
+4. Convés D: os banheiros do hospital (sem porta legível) e a escada pequena da copa da 1ª classe.
 5. Órlope e porões: o interior das outras câmaras de provisões e dos demais porões; a planta dá o lugar e o nome, mas nenhuma fonte lida mostra como eram por dentro.
 6. Engenharia: escada de fuga da sala nº 1, saídas dos poços no convés dos Botes, destiladores e a porta da sala dos evaporadores.
 

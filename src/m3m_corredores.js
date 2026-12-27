@@ -66,8 +66,8 @@ SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic a
   crSide(g,L,tx,tc,-X,-Z,-X,Z,y,ch,[1,0],aft);crSide(g,L,tx,tc,-X,-Z,X,-Z,y,ch,[0,1]);crSide(g,L,tx,tc,-X,Z,X,Z,y,ch,[0,-1],k===2?[[X-2.6,.6]]:[]);
   crSide(g,L,tx,tc,xe,-zw,X,-zw,y,ch,[0,-1]);crSide(g,L,tx,tc,xe,zw,X,zw,y,ch,[0,1]);
   /* antepara de vante de cada bordo; no convés A, a bombordo, ela para no corredor */
-  crSide(g,L,tx,tc,X,zw,X,Z,y,ch,[-1,0],k<2?[[4.6-zw,.85]]:[]);
-  crSide(g,L,tx,tc,X,-Z,X,k===2?za:-zw,y,ch,[-1,0],k<2?[[Z-4.6,.85]]:[]);
+  crSide(g,L,tx,tc,X,zw,X,Z,y,ch,[-1,0],k===1?[[4.6-zw,.85]]:!k?[[3.35-zw,.56],[4.74-zw,.83]]:[]);
+  crSide(g,L,tx,tc,X,-Z,X,k===2?za:-zw,y,ch,[-1,0],k===1?[[Z-4.6,.85]]:!k?[[Z-3.35,.56],[Z-4.74,.83]]:[]);
   crWall(g,tx,xe,-zw,xe,zw,y,k===2?ch:H,[-1,0]);}
  /* corredor de bombordo do convés A: 20,8 m, encostado na caixa das máquinas; abre direto para a entrada, como na planta */
  {const y=yT(2);crFlat(g,X,xa,za,-zw,y,carpetP,1);crFlat(g,X,xa,za,-zw,y+ch,crM().ceil,-1);/* porta para o passeio de bombordo, em frente à da escada dos camareiros */crSide(g,L,whiteT,CRW,X,za,xa,za,y,ch,[0,1],[[16.6-X,.56]]);addDoor(g,s,16.6,y,za,0,1,'w:ponte:pasP');/* porta da copa do lounge, onde fica a escada dos camareiros, na planta logo a ré da caixa das caldeiras (m3zz_copal.js) */crSide(g,L,whiteT,CRW,X,-zw,xa,-zw,y,ch,[0,-1],[[16.6-X,.56]]);addDoor(g,s,16.6,y,-zw,0,-1,'copaL');crWall(g,whiteT,xa,za,xa,-zw,y,ch,[-1,0]);
@@ -84,7 +84,7 @@ SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic a
   crDome(g,cx,y,rx-.12,zw-.2);crLight(g,cx,y-.3,0,.75,12);}
  /* portas: salão de fumar (duas), restaurante e café; os corredores dos conveses B e C seguem abertos */
  const D=yT(2),B=yT(1);[-4.2,4.2].forEach(z=>addDoor(g,s,-X,D,z,1,0,'fumar'));addDoor(g,s,-2.6,D,Z,0,-1,'w:ponte:re_b');addDoor(g,s,-X,B,-2,1,0,'restaurante');addDoor(g,s,-X,B,5.2,1,0,'cafe');
- [1,-1].forEach(q=>crPass(g,s,X,B,q*4.6,-1,0,'corredor',{fl:carpetP,L:11}));[-1,1].forEach(q=>crPass(g,s,X,0,q*4.6,-1,0,'corrC',{fl:carpetP,L:11}));
+ [1,-1].forEach(q=>crPass(g,s,X,B,q*4.6,-1,0,'corredor',{fl:carpetP,L:11}));[-1,1].forEach(q=>crPass(g,s,X,0,q*4.74,-1,0,'corrC',{fl:carpetP,L:11}));/* refeitório dos criados a boreste e barbearia a bombordo, com a porta nesta antepara, como na planta */addDoor(g,s,X,0,3.35,-1,0,'criados');addDoor(g,s,X,0,-3.35,-1,0,'barbC');
  rfAdd(g,L,crM().ok);
  /* sofá encostado na antepara de ré do convés A (marcado na planta) e vime na recepção do restaurante */
  const up=(y,f)=>{const q=G();q.position.y=y;g.add(q);f(q);};up(D,q=>sofa(q,-X+.5,0,PI/2,0x2f5a3a,2.6));/* recepção do restaurante: móveis em m3zs_rest.js */up(B,q=>palm(q,-4.35,-5.9));

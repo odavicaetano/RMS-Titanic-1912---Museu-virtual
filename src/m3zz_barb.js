@@ -3,7 +3,7 @@
    encostada ao vestíbulo da escadaria de ré, com cerca de 4,5 m por 4,1 m.
    Móveis: seguem a descrição, na página Titanic Pages, da foto da barbearia do Olympic: duas cadeiras diante de uma pia, espelhos e bancada, assentos do outro lado da sala
    e, à venda, bonecas, ursos, cachimbos, canetas, relógios, carteiras e lembranças. A foto em si não foi vista. O piso de linóleo é citado por Nigel Bryant.
-   Forma das peças, cores, luzes e arrumação são reconstrução. A planta não deixa ler a porta: nenhuma foi desenhada, e a visita é pelo menu.
+   Forma das peças, cores, luzes e arrumação são reconstrução. A porta, na parede de ré, dá para o vestíbulo da escadaria: lida na digitalização do Titanic-Verein Schweiz (v216).
    x aponta para a proa e z para boreste; a parede do corredor fica em -z. */
 const BRB={x:2.25,z:2.05,h:2.6};
 /* cadeira de barbeiro voltada para +z: pé de ferro, assento e encosto estofados, apoio de cabeça e de pés */
@@ -19,7 +19,7 @@ function brbBon(L,x,y,z,ry,c,k){npAt(L,[[fnC(.022,.07,.11,16),c,0,.055,0],[fnC(.
 const brbPipe=(L,x,y,z,ry)=>npAt(L,[[fnC(.015,.012,.036,12),0x4a2614,0,.018,0],[fnC(.0045,.007,.09,8),0x4a2614,0,.014,.05,PI/2-.15],[fnC(.0035,.0045,.04,8),0x15100c,0,.024,.112,PI/2-.15]],x,y,z,ry);
 Object.assign(DLBL,{barbC:'Barbearia da 1ª classe'});
 SETS.barbC={n:'Barbearia da 1ª classe (convés C)',ph:'Olympic barber shop 1911',c:[0,1.1,0],r:6,spawn:[-1.7,0,-.45,-2.35],surf:[],build(g){const s=SETS.barbC,{x:X,z:Z,h}=BRB,L=[],P=[],q=PI/2,cr=CRW,ma=0xe4e1da,wd=0x5a3018,br=0xb8924a,ni=0xb9bdc0;s.doors=[];
- crFlat(g,-X,X,-Z,Z,0,linoT,1);crFlat(g,-X,X,-Z,Z,h,crM().ceil,-1);[[-X,-Z,-X,Z,[1,0]],[X,-Z,X,Z,[-1,0]],[-X,-Z,X,-Z,[0,1]],[-X,Z,X,Z,[0,-1]]].forEach(r=>crSide(g,L,whiteT,cr,r[0],r[1],r[2],r[3],0,h,r[4]));
+ crFlat(g,-X,X,-Z,Z,0,linoT,1);crFlat(g,-X,X,-Z,Z,h,crM().ceil,-1);[[-X,-Z,-X,Z,[1,0],[[.42+Z,.56]]],[X,-Z,X,Z,[-1,0]],[-X,-Z,X,-Z,[0,1]],[-X,Z,X,Z,[0,-1]]].forEach(r=>crSide(g,L,whiteT,cr,r[0],r[1],r[2],r[3],0,h,r[4],r[5]));addDoor(g,s,-X,0,.42,1,0,'escRe');
  /* bancada com tampo de mármore, pia e dois espelhos */const zb=Z-.27;P.push([fnB(3.5,.76,.44),wd,0,.42,zb+.03],[fnB(3.56,.04,.54),ma,0,.82,zb],[fnB(3.56,.16,.025),ma,0,.92,Z-.03],[fnB(3.4,.07,.4),0x24150c,0,.035,zb+.04]);
  for(let i=0;i<6;i++){const x=-1.45+i*.58;P.push([fnB(.5,.56,.014),0x6d3d20,x,.44,zb-.195],[fnB(.4,.46,.012),wd,x,.44,zb-.204],[brbS(.014),br,x+(i%2?-.2:.2),.5,zb-.215]);}
  P.push([fnTorn('brbPia',[[0,-.1],[.09,-.095],[.16,-.05],[.19,0],[.215,.012],[.215,.018],[.185,.014],[.15,-.035],[.08,-.075],[0,-.08]],28),0xf3f2ec,0,.835,zb-.01],[fnC(.018,.018,.008,14),br,0,.758,zb-.01]);[-.09,.09].forEach(u=>P.push([fnC(.013,.017,.09,12),br,u,.885,zb+.19],[fnB(.055,.012,.012),br,u,.935,zb+.19],[fnB(.012,.012,.055),br,u,.935,zb+.19],[fnC(.008,.008,.1,10),br,u*.75,.905,zb+.145,q-.35]));

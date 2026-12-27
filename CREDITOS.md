@@ -534,3 +534,14 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Bombas de salmoura e tanques de retorno (v215). Fonte: The Shipbuilder, 1911, capítulo da refrigeração, na transcrição de GG Archives (https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html), só consultada.
   - *Confirmado:* três bombas de salmoura verticais, duplex, no nível do órlope; tanques de retorno em nível mais alto, logo acima dos evaporadores; sistema de retorno aberto, com ida e volta separadas por circuito; tubos galvanizados.
   - *Reconstrução:* ponto exato e plataforma das bombas, forma e medidas, número de tanques (dois) e de retornos à vista (seis em cada um).
+- Refeitório das criadas e dos criados e porta da barbearia (v216). Fontes, só consultadas: planta do convés C da revista The Shipbuilder, 1911, na digitalização do Titanic-Verein Schweiz (http://titanicverein.ch/wp-content/uploads/2012/12/plancdeck.pdf), que avisa que as plantas não são totalmente corretas; e o texto do Titanic Belfast sobre criadas e valetes a bordo.
+  - *Confirmado:* nome, lugar e tamanho aproximado da sala; portas para o vestíbulo da escadaria de ré, para a copa e para a sala dos operadores da Marconi; porta da barbearia na parede de ré.
+  - *Fonte secundária:* argolas de guardanapo prateadas, gravadas SERVANTS, e o serviço por camareiros da White Star.
+  - *Conflito registrado:* o texto do Titanic Belfast fala em entrada junto da Grande Escadaria; a planta de 1911 mostra a escadaria de ré. O museu segue a planta.
+  - *Reconstrução:* número e forma das mesas, cadeiras, louça, armário, cores e luzes. Não existe foto conhecida. As argolas não têm a gravação desenhada.
+- Hospital completo e cirurgia (v217). Fontes, só consultadas: plantas dos conveses C e D da revista The Shipbuilder, 1911, na digitalização do Titanic-Verein Schweiz (http://titanicverein.ch/wp-content/uploads/2012/12/planddeck.pdf e plancdeck.pdf); relatório britânico de 1912.
+  - *Confirmado:* quatro quartos "hospital", um "attendant", dois "infectious hospital" com antecâmara, a "surgery" no convés C, e a porta de cada um.
+  - *Fonte secundária:* 12 leitos comuns e 6 de isolamento, números citados no dossiê do projeto.
+  - *Deduzido:* três leitos em cada quarto. Leitos sobrepostos entram porque três lado a lado não deixariam passagem.
+  - *Reconstrução:* todos os móveis, roupas de cama, frascos, luzes e cores.
+  - *Corrigido:* até a v216 o museu mostrava um quarto só, maior que os da planta, com a porta na parede errada, e abria a escada para o corredor da 1ª classe.
