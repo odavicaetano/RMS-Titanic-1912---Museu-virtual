@@ -5,7 +5,7 @@
    - no G, só o trecho do lado do eixo, no meio de um espaço único de bordo a bordo, com o letreiro "third class open berths" (beliches abertos da 3ª classe).
    Daí a disposição daqui: dois lances do E ao F e um só do F ao G, na mesma prumada. O sentido foi deduzido da largura das passagens: desce-se para vante nos dois trechos.
    A planta não desenha os beliches: número, arrumação e desenho são reconstrução, como degraus, corrimãos, portas, luzes, canos e cores. As duas passagens estreitas que
-   seguiam para bombordo no convés F não foram montadas e somem no escuro.
+   seguiam para bombordo no convés F e a que cruzava a antepara, a ré, levam às passagens das cabines (corr3f).
    x aponta para a proa e z para boreste, com a origem no centro da caixa da escada, no piso do convés F. */
 const E3F={H:2.5,h:2.3,x0:-1.52,x1:1.52,w:1.4,n:13,xa:-3.27,xb:3.76,xd:-7.6,zb:-2.85,zd:-1.8,zc:2.2,
  /* convés G: anteparas, eixo do navio, meia boca a ré e a vante, escotilha nº 2 */ga:-8.2,gb:5.5,cl:-6.3,b0:10.3,b1:7.6,hx:-2.6,hz:3.5};
@@ -23,7 +23,7 @@ SETS.esc3F={n:'Escada e beliches abertos da 3ª classe (conveses E, F e G)',ph:'
  /* ---- convés F: passagens em volta da caixa ---- */
  crFlat(g,xa,x0,zb,w,0,linoT,1);crFlat(g,x0,xb,zb,-w,0,linoT,1);crFlat(g,x1,xb,-w,zc,0,linoT,1);crFlat(g,xd,xa,zb,zd,0,linoT,1);
  crFlat(g,xa,x0,zb,w,h,ct,-1);crFlat(g,x0,xb,zb,-w,h,ct,-1);crFlat(g,x1,xb,-w,zc,h,ct,-1);crFlat(g,xd,xa,zb,zd,h,ct,-1);
- const BP=[-1.9,3.3];sd(xd,zb,xb,zb,0,h,[0,1],BP.map(x=>[x-xd,.42]));sd(xd,zd,xa,zd,0,h,[0,-1],[[-6.2-xd,.56]]);sd(xd,zb,xd,zd,0,h,[1,0]);sd(xa,zd,xa,w,0,h,[1,0],[[.35-zd,.56]]);sd(xa,w,x0,w,0,h,[0,-1],[[-2.4-xa,.56]]);
+ const BP=[-1.9,3.3];sd(xd,zb,xb,zb,0,h,[0,1],BP.map(x=>[x-xd,.42]));sd(xd,zd,xa,zd,0,h,[0,-1],[[-6.2-xd,.56]]);sd(xd,zb,xd,zd,0,h,[1,0],[[(zd-zb)/2,.45]]);sd(xa,zd,xa,w,0,h,[1,0],[[.35-zd,.56]]);sd(xa,w,x0,w,0,h,[0,-1],[[-2.4-xa,.56]]);
  sd(xb,zb,xb,zc,0,h,[-1,0],[[-1.75-zb,.56],[.5-zb,.56]]);sd(x1,zc,xb,zc,0,h,[0,-1]);sd(x1,w,x1,zc,0,h,[1,0]);
  /* caixa da escada: lado do eixo fechado, frente de ré com o vão da descida e a parte de fora fechada embaixo do lance de cima */
  crSide(g,L,tx,0xe6e2d6,x0,-w,x1,-w,0,h,[0,-1]);crSide(g,L,tx,0xe6e2d6,x0,0,x0,w,0,h,[-1,0]);
@@ -32,7 +32,7 @@ SETS.esc3F={n:'Escada e beliches abertos da 3ª classe (conveses E, F e G)',ph:'
  const lance=(xi,ya,xf,yb,z,W)=>crFlight(L,xi,ya,xf,yb,z,W-.05,n,{c:wd,r:0xb8b2a2,str:0x8c8a80,so:0xd2cdbf,nose:0xa8884a}),a=Math.atan2(-H,x1-x0),l=Math.hypot(H,x1-x0),
   mao=(ya,z,solto)=>{L.push([hrGeo(V(x0,ya+.9,z),V(x1,ya-H+.9,z),'b'),wd]);if(solto){L.push([fnC(.012,.012,l,8),ir,0,ya-H/2+.48,z,0,0,a-q]);for(let i=0;i<=4;i++){const t=.03+i*.235;L.push([fnC(.017,.017,.92,10),ir,x0+(x1-x0)*t,ya-H*t+.46,z]);}}else for(let i=0;i<4;i++){const t=.08+i*.28;L.push([fnC(.009,.009,.07,8),0xb8924a,x0+(x1-x0)*t,ya-H*t+.86,z+(z<0?-1:1)*.03,q]);}};
  [-1,1].forEach(k=>lance(x1,0,x0,H,k*w/2,w));mao(H,-w+.07);mao(H,0,1);mao(H,w-.07);lance(x1,-H,x0,0,-w/2,w);mao(0,-w+.05,1);mao(0,-.06,1);
- /* passagens para bombordo: escuras */BP.forEach(x=>{const o=pzVao(.8,2.05);o.position.set(x,1.025,zb+.012);g.add(o);[-1,1].forEach(k=>L.push([fnB(.07,2.1,.05),0xe6e2d6,x+k*.435,1.05,zb+.02]));L.push([fnB(.94,.09,.05),0xe6e2d6,x,2.1,zb+.02]);});
+ /* passagens para bombordo e, a ré, através da antepara; mesma ordem dos vãos em corr3f */const pv={w:.8,h:2.05,tx:pine3T,fl:linoT};BP.forEach(x=>crPass(g,s,x,0,zb,0,1,'corr3f',pv));crPass(g,s,xd,0,(zb+zd)/2,1,0,'corr3f',pv);BP.forEach(x=>{[-1,1].forEach(k=>L.push([fnB(.07,2.1,.05),0xe6e2d6,x+k*.435,1.05,zb+.02]));L.push([fnB(.94,.09,.05),0xe6e2d6,x,2.1,zb+.02]);});
  /* cabines fechadas em volta */addDoor(g,s,-6.2,0,zd,0,-1,'cabines');addDoor(g,s,xa,0,.35,1,0,'cabines');addDoor(g,s,-2.4,0,w,0,-1,'cabines');addDoor(g,s,xb,0,-1.75,-1,0,'cabines');addDoor(g,s,xb,0,.5,-1,0,'cabines');
  /* vaus e canos do convés F */for(let x=-7;x<xa;x+=1.4)L.push([fnB(.09,.1,zd-zb),0xe9e6db,x,h-.05,(zb+zd)/2]);for(let x=x0+.2;x<xb;x+=1.4)L.push([fnB(.09,.1,-w-zb),0xe9e6db,x,h-.05,(zb-w)/2]);P.push([fnC(.045,.045,xb-xd-.04,10),0xe8e4da,(xb+xd)/2,h-.16,zb+.14,0,0,q],[fnC(.03,.03,xb-xd-.04,10),0xb98a55,(xb+xd)/2,h-.16,zb+.27,0,0,q]);
  /* ---- convés G: espaço único de bordo a bordo ---- */

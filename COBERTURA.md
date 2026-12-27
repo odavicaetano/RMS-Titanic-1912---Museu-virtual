@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v204.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v205.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -75,6 +75,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Piscina, banhos turcos, quadra, correio, salão da 3ª classe | Pronto | A | |
 | Banhos elétricos da 1ª classe, duas salas (F) | Pronto | The Shipbuilder, 1911, texto, planta e Figs. 132 e 133 | v203: a bombordo, com passagem desde o pé da escadaria; aparelho pelas fotos, salas reconstruídas |
 | Banhos turcos: salas temperada, quente, de vapor e de massagem (F) | Pronto | The Shipbuilder, 1911, texto e planta | v204: arranjo pela planta; interior sem registro, por isso sem bancos nem bacias; mesas de massagem são reconstrução |
+| Passagens entre as cabines da 3ª classe, a vante (F) | Pronto | The Shipbuilder, 1911, planta | v205: três travessas e a passagem de bombordo, ligando as duas escadas; lado das portas pela planta |
 | Rouparia e ventiladores das caldeiras (F) | Parcial | A, planta de 1911 | v201: duas salas de rouparia, a bombordo, pelo menu; uma das salas de ventiladores, ligada ao alojamento dos camareiros. As outras salas com o letreiro "fans" não foram feitas |
 | Copa e cozinha da 3ª classe (F) | Pronto | A, E | v168: compartimento J-K documentado; divisão interna reconstruída. Uma das duas portas estanques da antepara J |
 | Padaria da 3ª classe (F) | Parcial | T | v168: visita pelo menu, sem fonte para a porta |
@@ -137,6 +138,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Convés F: as passagens entre cabines da 3ª classe que somem no escuro, a vante, e as salas pequenas junto do casco, entre o segundo alojamento de camareiros e a rouparia, com letreiros que não se leem com segurança (v203: só as portas, fechadas).
+1. Convés F: a passagem transversal a ré da quadra de squash e as cabines em volta da carcaça das caldeiras de vante, que ainda somem no escuro; e as salas pequenas junto do casco, entre o segundo alojamento de camareiros e a rouparia, com letreiros que não se leem com segurança (v203: só as portas, fechadas).
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.

@@ -472,3 +472,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Aproximado:* medidas; a leitura dos letreiros "steam" e "shampooing", que estão borrados na reprodução e foram entendidos pela lista de salas e pelo arranjo; e a posição das portas para a sala de repouso, ajustada ao móvel que já existia nela.
   - *Reconstrução:* azulejos e piso, os mesmos já usados na piscina do museu; vãos, portas, luminárias e as duas mesas de mármore das salas de massagem.
   - *Sem evidência:* bancos, bacias, chuveiros e aparelhos de calor. Nenhum foi posto. A sala de letreiro ilegível a ré, o cubículo junto da temperada e as divisões ao lado das salas de massagem ficaram fechados.
+- Passagens entre as cabines da 3ª classe, convés F, a vante (v205). Fonte, só consultada: planta do convés F da revista The Shipbuilder, 1911, Plate 5, na reprodução de GG Archives (https://www.ggarchives.com/OT/Titanic/01-PlanningBuildingLaunching/Decks-ComprehensiveDetails.html). Completa o que as notas da v199 e da v200 davam como não montado.
+  - *Confirmado:* as três travessas, a passagem de proa a popa a bombordo das escotilhas, o trecho a boreste que cruza a antepara e o lado em que abre a porta de cada cabine.
+  - *Aproximado:* medidas e lugar exato das portas; as travessas têm cerca de 0,7 m no desenho e foram feitas com 0,9 m. No minimapa, o conjunto segue a posição das duas escadas já montadas, alinhadas aos conveses de cima do modelo, que fica mais a vante do que a leitura da planta.
+  - *Reconstrução:* folhas das portas, molduras, luzes, canos, vaus, cores e a cabine que se abre à visita, que é o modelo de cabine da 3ª classe do museu.
+  - *Não montado:* a porta estanque da antepara, sem fonte sobre o tipo dela, e o bloco de cabines a ré da quadra de squash.
+  - *Corrigido:* na v200, uma porta de cabine fechava a passagem para vante, ao pé da escada de bombordo. A planta mostra que a passagem continuava.

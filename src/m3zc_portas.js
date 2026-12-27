@@ -24,7 +24,7 @@ const DOORS={
  'correio|escSq':['quatro',0xd8d2c2,0x8a6a48,'correio'],'escSq|squash':['lisa',0xa4a7a0,0x888c87,'escSq'],
  'capitao|ponte':['seis',DKW1,DKB,'capitao'],'ponte|radio':['quatro',DKW1,DKB,'radio'],'escadaria|ponte':['seis',DKW1,DKB,'escadaria'],'ginasio|ponte':['seis',DKW1,DKB,'ginasio']};
 /* a mesma sala pode ter mais de um nome (cabine ou salão de cada classe); aqui todos caem na mesma ficha */
-const dkSala=(k,o)=>/^cabines/.test(k)?'cabines':/^(corr3v|esc3F|esc3P)$/.test(k)&&/^cabines/.test(o||'')?'corr3':/^corr[DE]$/.test(k)&&/^cabines/.test(o||'')?'corredor':k==='jantar_2'||/^jantar/.test(k)&&(o==='escada2'||o==='escAr2')?'jantar_2':/^jantar/.test(k)?'jantar':k;
+const dkSala=(k,o)=>/^cabines/.test(k)?'cabines':/^(corr3v|corr3f|esc3F|esc3P)$/.test(k)&&/^cabines/.test(o||'')?'corr3':/^corr[DE]$/.test(k)&&/^cabines/.test(o||'')?'corredor':k==='jantar_2'||/^jantar/.test(k)&&(o==='escada2'||o==='escAr2')?'jantar_2':/^jantar/.test(k)?'jantar':k;
 const dkFalta=new Set();
 function dkFicha(sid,t){const a=dkSala(sid,t),b=dkSala(t,sid),k=[a,b].sort().join('|');let r=DOORS[k];if(!r){r=['quatro',DKW1,DKB,a<b?a:b];if(!dkFalta.has(k)){dkFalta.add(k);if(!/^(w:ponte)|\|w:ponte/.test(k))console.warn('Porta fora do cadastro: '+k);}}
  const du=/^dupla/.test(r[0]);const pt=r[6]||{},pa=pt[a]||[r[1],r[2]],pb=pt[b]||[r[1],r[2]];return {id:k,c1:pa[0],c2:pb[0],f1:pa[1],k:du?(r[0]==='dupla4'?'quatro':'vigia'):r[0],c:r[1],f:r[2],m:r[4]||0,du,/* a folha vem para dentro da sala de quem olha? */ca:r[3]===a,vai:!r[3],esp:r[5]?-1:1};}
