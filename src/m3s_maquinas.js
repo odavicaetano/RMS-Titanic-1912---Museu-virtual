@@ -147,7 +147,7 @@ enrich('escRe',g=>{const {H,xe}=CRE,y=H+H/2+1.5;clkAdd(g,xe-.104,y,0,-PI/2,.23,'
 enrich('suite',g=>clkAdd(g,-3.432,1.522,0,PI/2,.068,'suite'));
 /* passagens de embarque: mangueira e mala de um passageiro, que abre */
 enrich('travE',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,-1.1,-6,PI/2,.62,.22,.4,0x6b4426,{k:1});});
-enrich('travF',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,1.1,-6,-PI/2,.6,.24,.38,0x4a3a2a,{k:2});});
+enrich('travF',g=>{dtHose(g,-EMX.a+.05,-10.5,PI/2);npCase(g,1.1,-7.4,-PI/2,.6,.24,.38,0x4a3a2a,{k:2});});
 enrich('corrA',g=>dtHose(g,0,-.8,0));
 enrich('escEF',g=>{for(let k=0;k<3;k++)dtHose(g,3.4,1.45,PI).position.y=k*2.5+1.6;});
 /* escada da quadra: raquete encostada na parede e bola de borracha, no nível da quadra */

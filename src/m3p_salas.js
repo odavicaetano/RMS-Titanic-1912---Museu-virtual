@@ -13,7 +13,7 @@ function p3Corr(id,name,ph,o){const {L:len,w,h}=o,a=len/2,s=SETS[id]={n:name,ph,
   crFlat(g,-a,a,-w/2,w/2,0,o.fl,1);crFlat(g,-a,a,-w/2,w/2,h,crM().ceil,-1);
   [-1,1].forEach(q=>crSide(g,L,o.tx,c,-a,q*w/2,a,q*w/2,0,h,[0,-q],D.filter(d=>d[1]===q).map(d=>[d[0]+a,.56])));
   [[-1,'W'],[1,'E']].forEach(([q,k])=>{crSide(g,L,o.tx,c,q*a,-w/2,q*a,w/2,0,h,[-q,0],o.ends[k]?[[w/2,.6]]:[]);if(o.ends[k])o.ends[k](g,s,q*a);});
-  D.forEach(d=>addDoor(g,s,d[0],0,d[1]*w/2,0,-d[1],'cabines'));
+  D.forEach(d=>addDoor(g,s,d[0],0,d[1]*w/2,0,-d[1],d[2]||'cabines'));
   if(o.st3){/* 3ª classe: vaus de aço, canos junto ao forro, lambri em almofadas e corrimão */
    for(let x=-a+.7;x<a;x+=1.4)L.push([fnB(.09,.12,w),0xe9e6db,x,h-.06,0]);[[-w/2+.13,.045,0xe8e4da],[-w/2+.26,.03,0xb98a55]].forEach(q=>L.push([new T.CylinderGeometry(q[1],q[1],len-.1,10),q[2],0,h-.19,q[0],0,0,PI/2]));
    [-1,1].forEach(q=>{const free=x=>!D.some(d=>d[1]===q&&Math.abs(d[0]-x)<.95);for(let x=-a+.55;x<a-.3;x+=.86)if(free(x))L.push([fnB(.7,.78,.012),0xcfc8b6,x,.56,q*(w/2-.008)],[fnB(.58,.66,.02),0xf0ecdf,x,.56,q*(w/2-.012)]);
@@ -30,8 +30,8 @@ p3Corr('corr2','Corredor da 2ª classe (convés E, boreste)','Titanic second cla
  ends:{E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'travE',{w:1.3,h:2.1,fl:linoT}),W:(g,s,x)=>addDoor(g,s,x,0,0,1,0,'escAr2')}});
 p3Corr('corr3','Corredor da 3ª classe (convés E, ré)','Titanic third class corridor cabin',{L:18,w:2,h:2.4,tx:pine3T,fl:redFlT,c:0xe6e2d6,st3:1,doors:[[-6,-1],[-2,-1],[2,-1],[6,-1],[-4,1],[0,1],[4,1]],
  ends:{E:(g,s,x)=>addDoor(g,s,x,0,0,-1,0,'tripulacao'),W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'w:caldeiras:popaE',{w:1.3,h:2.1,tx:pine3T,fl:redFlT,st:1})}});
-p3Corr('corr3v','Corredor da 3ª classe (vante)','Titanic third class corridor cabin',{L:13,w:2,h:2.4,tx:pine3T,fl:linoT,c:0xe6e2d6,st3:1,spawn:[-5,0,0,-PI/2],doors:[[-3.4,-1],[.4,-1],[4.2,-1],[-1.5,1],[2.3,1]],
- ends:{W:(g,s,x)=>addDoor(g,s,x,0,0,1,0,'travF')},extra(g,L){p3Bag(L,6.02,-.4,PI/2,.8,.46,.42,0x4a3524);npCase(g,6.02,-.4,-PI/2,.55,.3,.3,0x7a5230,{y:.462,k:1,mx:1.5});}});
+p3Corr('corr3v','Corredor da 3ª classe (vante)','Titanic third class corridor cabin',{L:13,w:2,h:2.4,tx:pine3T,fl:linoT,c:0xe6e2d6,st3:1,spawn:[-5,0,0,-PI/2],doors:[[-3.4,-1],[.4,-1],[4.2,-1],[-1.5,1],[2.3,1],[5.7,-1,'aberto3']],
+ ends:{W:(g,s,x)=>addDoor(g,s,x,0,0,1,0,'travF')},extra(g,L){p3Bag(L,6.02,.42,PI/2,.8,.46,.42,0x4a3524);npCase(g,6.02,.42,-PI/2,.55,.3,.3,0x7a5230,{y:.462,k:1,mx:1.5});}});
 /* ---- caminho da quadra de squash, a boreste: corredor das cabines do convés D, a vante da Grande Escadaria, e o trecho do convés E entre as duas escadas
    (perto das cabines E-5 e E-201, segundo o trajeto indicado para o projeto). Comprimento, número de portas e acabamento são reconstrução ---- */
 p3Corr('corrD','Corredor da 1ª classe (convés D, vante, boreste)','Titanic first class corridor D deck',{L:16,w:1.7,h:2.45,tx:whiteT,fl:carpetP,doors:[[-5,-1],[-1.6,-1],[1.8,-1],[5.2,-1],[-3.3,1],[.1,1],[3.5,1]],
