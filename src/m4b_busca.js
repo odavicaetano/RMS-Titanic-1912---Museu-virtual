@@ -90,6 +90,7 @@ const BUSCA_OBJ={
  estanque:{w:['porta estanque','portas estanques','watertight door','puerta estanca'],em:['portas','@dinamos','@tunel']},
  vela:{w:['vela','castical','candelabro','candle','candelabra','lustre','lustres','chandelier'],em:['z_esc_b','z_recep','z_jan2','z_suite']},
  ferramenta:{w:['ferramenta','ferramentas','martelo','chave inglesa','tool','tools','herramienta','barril','barris','barrel','elo','manivela','cabo de aco','corda','cordas','rope'],em:['z_oficG','molinete','refeitorio']},
+ barbeiro:{w:['barbearia','barbeiro','cadeira de barbeiro','cabeleireiro','lembrancas','souvenir','souvenirs','barber','barber shop','barberia','bearbóir'],em:['z_barbC']},
  corredor3:{w:['corredor da 3','corredores da 3','corredor da terceira','corredores da terceira'],em:['z_cabF3','z_cabE3','z_c3F','z_c3G']},
  passagem3F:{w:['passagens da 3','passagem das cabines','passagens das cabines','travessa','travessas','third class passages'],em:['z_c3F','z_c3G']},
  blocoCald3:{w:['cabines em volta das caldeiras','cabines das caldeiras','carcaca das caldeiras','boiler casing'],em:['z_c3G']},

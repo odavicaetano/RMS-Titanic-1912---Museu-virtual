@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v208.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v209.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -37,6 +37,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Portas no costado do convés C, junto dessa entrada | Sem prova | A | v172: o relatório cita as portas na descrição do convés, mas a lista de portas laterais do mesmo relatório (capítulo da estrutura) só traz as dos conveses D e E |
 | Escritório do comissário e informações (C) | Pronto | A | v170: função e entrada documentadas; lado e divisão de fonte secundária; interior reconstruído |
 | Corredores da 1ª classe e travessas (C) | Pronto | planta de 1911 | v208: os dois corredores entre as escadarias, com três travessas, e os dois de ré, com duas; portas de camarote nas posições legíveis, fechadas |
+| Barbearia da 1ª classe (C) | Parcial | planta de 1911, T | v209: lugar e tamanho da planta, móveis conforme a descrição de uma foto do Olympic; porta ilegível, visita pelo menu |
+| Refeitório das criadas e dos criados (C) | Falta | planta de 1911 | lugar legível, a boreste, junto da escadaria de ré; não existe foto conhecida e o único texto lido sobre os móveis diz ser suposição |
 | Biblioteca da 2ª classe, salas da 3ª classe, máquina do leme | Pronto | A | |
 | Molinete, cozinha e refeitórios da tripulação | Pronto | A | |
 | Sala das lanternas (C, bombordo, sob o castelo) | Pronto | A | v171: lugar, porta para o convés e lanternas dos botes documentados; medidas, ponto exato da porta e equipamento reconstruídos |

@@ -496,3 +496,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Reconstrução:* folhas das portas, molduras, tapete, painéis, luzes e objetos.
   - *Sem evidência:* portas nas paredes de alguns sanitários e rouparias, que não se leem na planta e não foram desenhadas.
   - *Não montado:* o recanto curto a boreste, junto da rouparia, a barbearia e o refeitório das criadas e dos criados.
+- Barbearia da 1ª classe, convés C (v209). Fontes, só consultadas: planta do convés C da revista The Shipbuilder, 1911, Plate 4b, na reprodução de GG Archives; Titanic Pages (https://www.titanicpages.com/barbershop); Nigel Bryant (https://trmaarchive.com/articles/nigelbryant/interior.shtml).
+  - *Confirmado:* a sala existia nesse ponto, a bombordo, sem vigia; tamanho aproximado de 4,5 m por 4,1 m na planta.
+  - *Por descrição, não vista:* duas cadeiras diante de uma pia, espelhos e bancada, assentos do outro lado e o tipo de lembranças à venda. A descrição é de uma foto da barbearia do Olympic, citada de livro; a foto não foi vista. Uma almofada de alfinetes em forma de boia, comprada no navio, é citada na mesma página.
+  - *Citado sem fonte pelo autor:* piso de linóleo e pia de mármore; o mármore foi usado só no tampo da bancada.
+  - *Reconstrução:* forma das cadeiras e dos móveis, a parede de cada peça, frascos, brinquedos, cores e luzes. Nenhuma marca foi escrita nos objetos.
+  - *Sem evidência:* a porta não se lê na planta. Não foi desenhada, e a visita é pelo menu.
