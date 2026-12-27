@@ -88,7 +88,9 @@ const BUSCA_OBJ={
  lastro:{w:['lastro','agua doce','agua potavel','tanque','tanques','reservatorio','ballast','fresh water'],em:['tanques','evapor']},
  estanque:{w:['porta estanque','portas estanques','watertight door','puerta estanca'],em:['portas','@dinamos','@tunel']},
  vela:{w:['vela','castical','candelabro','candle','candelabra','lustre','lustres','chandelier'],em:['z_esc_b','z_recep','z_jan2','z_suite']},
- ferramenta:{w:['ferramenta','ferramentas','martelo','chave inglesa','oficina','tool','tools','herramienta','barril','barris','barrel','elo','manivela','cabo de aco','corda','cordas','rope'],em:['molinete','refeitorio']},
+ ferramenta:{w:['ferramenta','ferramentas','martelo','chave inglesa','tool','tools','herramienta','barril','barris','barrel','elo','manivela','cabo de aco','corda','cordas','rope'],em:['z_oficG','molinete','refeitorio']},
+ oficina:{w:['oficina','torno','bancada','esmeril','furadeira','workshop','taller','lathe','ceardlann'],em:['z_oficG']},
+ ventCald:{w:['ventilador das caldeiras','ventilador','ventiladores','stokehold fan','fans'],em:['z_vent3']},
  porta:{w:['porta','portas','door','puerta'],em:['z_embD','z_embE','z_embF','portas']},
  armario:{w:['armario','armarios','locker','gaveta','gavetas'],em:['z_scot','alojFog','z_oficiais']}
 };

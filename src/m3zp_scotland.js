@@ -12,7 +12,7 @@ function scCorta(R,u,v){return R.flatMap(q=>[[q[0],Math.min(q[1],u)],[Math.max(q
 const SCC=[[-.85,.07,1,34.55,58.42],[-.6,.05,0,34.35,58.55],[.7,.06,0,34.1,58.7],[.95,.04,1,33.9,58.85]];
 function scWalls(){const P=Object.values(SCO.p).filter(q=>q.z<0).map(q=>q.x).sort((a,b)=>a-b),R=[];let a=SCO.x0;P.forEach(x=>{R.push([a,x-.48]);a=x+.48;});R.push([a,SCO.x1]);return {P,R:scCorta(R,SCO.dv.a,SCO.dv.b)};}
 /* trechos sem porta, com folga f de cada lado do vão */
-function scLivre(s,f){const P=(s<0?scWalls().P.concat(SCO.f.dentro):[-6,6,SCO.f.dormG].concat(SCO.f.casco)).concat(SCO.wt),R=[];let a=SCO.x0+.05;P.sort((x,y)=>x-y).forEach(x=>{const k=SCO.wt.includes(x)?.12:f;R.push([a,x-k]);a=x+k;});R.push([a,SCO.x1-.05]);return s<0?scCorta(R,SCDV.wc,SCO.dv.b):scCorta(R,SCDV.xf,SCDV.xa);}
+function scLivre(s,f){const P=(s<0?scWalls().P.concat(SCO.f.dentro):[-6,6,SCO.f.dormG,SCO.cam3].concat(SCO.f.casco)).concat(SCO.wt),R=[];let a=SCO.x0+.05;P.sort((x,y)=>x-y).forEach(x=>{const k=SCO.wt.includes(x)?.12:x===SCO.cam3?f+.12:f;R.push([a,x-k]);a=x+k;});R.push([a,SCO.x1-.05]);return s<0?scCorta(R,SCDV.wc,SCO.dv.b):scCorta(R,SCDV.xf,SCDV.xa);}
 /* porta estanque horizontal, de correr: antepara com vão, chapa recolhida para dentro da parede, trilhos, cremalheira e a haste que sobe ao convés de cima */
 function scEstanque(L,x,H){const pt=0xcfc8b6,st=0x7d8286,ir=0x4b5054,br=0xb8924a,W=.62,T0=2.0,t=.07;
  [[-1.3,-W],[W,1.3]].forEach(q=>L.push([fnB(t,H,q[1]-q[0]),pt,x,H/2,(q[0]+q[1])/2]));L.push([fnB(t,H-T0,W*2),pt,x,(H+T0)/2,0],[fnB(.16,.07,2.6),ir,x,.035,0]);
@@ -27,7 +27,7 @@ function scEstanque(L,x,H){const pt=0xcfc8b6,st=0x7d8286,ir=0x4b5054,br=0xb8924a
 /* corredor inteiro: piso, teto, paredes e o que se repete */
 function scCorredor(g,H,paint,steel,pipeR,fl,wz,wx,pv){const {x0,x1}=SCO,W=scWalls(),B=[],R=[],S=[],K=[];
  [[x0,SCO.dv.a,4],[SCO.dv.b,x1,1]].forEach(([u,v,n])=>{const w=(v-u)/n;for(let i=0;i<n;i++)fl(w,2.6,u+w*(i+.5),0,redFlT);});scDesvio(g,H,fl,wz,wx,pv,B,R,S,K);
- W.R.forEach(q=>wz(q[0],q[1],-1.3));W.P.forEach(x=>pv(x,-1.3,.96));{const q=SCO.f.dormG;wz(x0,q-.48,1.3);wz(q+.48,SCDV.xf,1.3,[[-6,.9],[6,.9]]);wz(SCDV.xa,x1,1.3);pv(q,1.3,.96);}[x0,x1].forEach(x=>{wx(-1.3,-.48,x);wx(.48,1.3,x);pv(x,0,.96,1);});
+ W.R.forEach(q=>wz(q[0],q[1],-1.3));W.P.forEach(x=>pv(x,-1.3,.96));{const q=SCO.f.dormG;wz(x0,q-.48,1.3);wz(q+.48,SCDV.xf,1.3,[[-6,.9],[6,.9],[SCO.cam3,1.1]]);wz(SCDV.xa,x1,1.3);pv(q,1.3,.96);}[x0,x1].forEach(x=>{wx(-1.3,-.48,x);wx(.48,1.3,x);pv(x,0,.96,1);});
  for(let x=x0+.5;x<x1-.2;x+=.9)B.push([fnB(.12,.2,2.6),0x8d918e,x,H-.1,scDz(x)]);
  SCC.forEach(([z,r,m,ea,eb])=>{[[x0,ea],[eb,x1]].forEach(([u,v])=>(m?R:B).push([fnC(r,r,v-u,12),m?0x7a3a2a:0x8d918e,(u+v)/2,H-.32,z,0,0,PI/2]));for(let x=x0+3;x<x1-1;x+=5.4)if(x<ea-1||x>eb+.2)(m?R:B).push([fnC(r*1.5,r*1.5,.05,16),m?0x7a3a2a:0x8d918e,x,H-.32,z,0,0,PI/2],[fnB(.03,.2,.02),0x8d918e,x+.9,H-.2,z]);});
  [-1,1].forEach(s=>{const z=s*1.252;scLivre(s,.6).forEach(q=>{const c=(q[0]+q[1])/2,l=q[1]-q[0];if(l<.1)return;S.push([fnB(l,.12,.02),0x8f8a79,c,.06,z],[fnB(l,.035,.02),0x8f8a79,c,1.12,z]);for(let x=q[0]+.6;x<q[1]-.2;x+=1.5)K.push([fnB(.05,H,.016),0xc3bca9,x,H/2,z]);});});

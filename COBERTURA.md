@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v200.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v201.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -73,11 +73,11 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Corredores e cabines da 2ª e da 3ª classe, embarque | Pronto | A | módulos |
 | Refeitório dos maquinistas, alojamentos de marinheiros e carvoeiros, sanitários | Parcial | A, E | um refeitório e um alojamento representam o conjunto |
 | Piscina, banhos turcos, quadra, correio, salão da 3ª classe | Pronto | A | |
-| Rouparia, ventiladores das caldeiras (F) | Falta | A | |
+| Rouparia e ventiladores das caldeiras (F) | Parcial | A, planta de 1911 | v201: duas salas de rouparia, a bombordo, pelo menu; uma das salas de ventiladores, ligada ao alojamento dos camareiros. As outras salas com o letreiro "fans" não foram feitas |
 | Copa e cozinha da 3ª classe (F) | Pronto | A, E | v168: compartimento J-K documentado; divisão interna reconstruída. Uma das duas portas estanques da antepara J |
 | Padaria da 3ª classe (F) | Parcial | T | v168: visita pelo menu, sem fonte para a porta |
-| Alojamento dos camareiros da 3ª classe e escada para o convés E (F) | Falta | A | existência documentada; falta planta com a posição |
-| Depósitos e oficina dos maquinistas (G) | Falta | A | ao lado das máquinas |
+| Alojamento dos camareiros da 3ª classe e escada para o convés E (F) | Pronto | A, planta de 1911 | v201: o que fica a ré do salão, com a escada até a Scotland Road; interior reconstruído. Outro alojamento com letreiro parecido, a vante do salão, a bombordo, não foi feito |
+| Depósitos e oficina dos maquinistas (G) | Pronto | A, planta de 1911 | v201: a boreste, pelo menu, sem fonte para o acesso; máquinas e mobília reconstruídas |
 
 ## Órlope e porões
 
@@ -135,6 +135,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Convés F, a vante: a outra escada da 3ª classe entre o E e o F, a bombordo, logo a ré da que foi montada na v200, e as passagens entre cabines que somem no escuro.
+1. Convés F: as passagens entre cabines da 3ª classe que somem no escuro, a vante, e o segundo alojamento de camareiros da 3ª classe, com os cozinheiros ao lado, a vante do salão.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
