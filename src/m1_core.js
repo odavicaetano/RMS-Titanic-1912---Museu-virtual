@@ -188,10 +188,17 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
  const toGroup=(nm,k)=>{const o=grp[k];const M=new T.Matrix4().copy(rl(o)).invert();return M;};
  ['super','hdeck','hullP','hullS'].forEach(k=>meshesOf(k).forEach(m=>{const ge=m.geometry,names=Object.keys(ge.attributes),p=ge.attributes.position,ix=ge.index,n=(ix?ix.count:p.count)/3,M=rl(m),NM=new T.Matrix3().getNormalMatrix(M);
   const bb=new T.Box3().setFromBufferAttribute(p).applyMatrix4(M),hull=k==='hullP'||k==='hullS';if(!(bb.min.y<Y&&bb.max.y>Y)&&!(hull&&bb.min.z<Z&&bb.max.z>Z))return;
+  /* malha que nenhum plano de corte atravessa sai como entrou: confere antes de montar as listas */
+  {let tem=false;const w=new T.Vector3();for(let t=0;t<n&&!tem;t++){let y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;for(let j=0;j<3;j++){w.fromBufferAttribute(p,ix?ix.getX(t*3+j):t*3+j).multiplyScalar(nf(p)).applyMatrix4(M);const y=w.y-Y,z=w.z-Z;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;}tem=(y0<-1e-4&&y1>1e-4)||(hull&&z0<-1e-4&&z1>1e-4);}if(!tem)return;}
   const keep={};names.forEach(nm=>keep[nm]=[]);let changed=false;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),nrm=new T.Vector3();
   const get=i=>{const r={};names.forEach(nm=>{const A=ge.attributes[nm],f=nf(A),o=[];const G4=['getX','getY','getZ','getW'];for(let j=0;j<A.itemSize;j++)o.push(A[G4[j]](i)*f);r[nm]=o;});r._w=new T.Vector3().fromArray(r.position).applyMatrix4(M).toArray();return r;};
   const emit=(D,poly,world)=>{for(let i=1;i+1<poly.length;i++)[poly[0],poly[i],poly[i+1]].forEach(q=>names.forEach(nm=>{if(world&&nm==='position')D[nm].push(...q._w);else if(world&&nm==='normal'){const w=new T.Vector3().fromArray(q[nm]).applyMatrix3(NM).normalize();D[nm].push(w.x,w.y,w.z);}else D[nm].push(...q[nm]);}));};
-  for(let t=0;t<n;t++){const tri=[0,1,2].map(j=>get(ix?ix.getX(t*3+j):t*3+j));
+  /* posição no navio e valores de cada atributo, já convertidos: o triângulo que nenhum plano corta é copiado direto */
+  const nv=p.count,WP=new Float64Array(nv*3),fp=nf(p),AT=names.map(nm=>{const A=ge.attributes[nm],f=nf(A),s=A.itemSize,o=new Float64Array(nv*s),G4=['getX','getY','getZ','getW'];for(let j=0;j<s;j++){const g=G4[j];for(let i=0;i<nv;i++)o[i*s+j]=A[g](i)*f;}return[keep[nm],o,s];});
+  for(let i=0;i<nv;i++){a.set(p.getX(i)*fp,p.getY(i)*fp,p.getZ(i)*fp).applyMatrix4(M);WP[i*3]=a.x;WP[i*3+1]=a.y;WP[i*3+2]=a.z;}
+  for(let t=0;t<n;t++){{const i0=ix?ix.getX(t*3):t*3,i1=ix?ix.getX(t*3+1):t*3+1,i2=ix?ix.getX(t*3+2):t*3+2,y0=WP[i0*3+1]-Y,y1=WP[i1*3+1]-Y,y2=WP[i2*3+1]-Y,z0=WP[i0*3+2]-Z,z1=WP[i1*3+2]-Z,z2=WP[i2*3+2]-Z;
+    if(!(Math.min(y0,y1,y2)<-1e-4&&Math.max(y0,y1,y2)>1e-4)&&!(hull&&Math.min(z0,z1,z2)<-1e-4&&Math.max(z0,z1,z2)>1e-4)){for(const[D,o,s]of AT){for(let j=0;j<s;j++)D.push(o[i0*s+j]);for(let j=0;j<s;j++)D.push(o[i1*s+j]);for(let j=0;j<s;j++)D.push(o[i2*s+j]);}continue;}}
+   const tri=[0,1,2].map(j=>get(ix?ix.getX(t*3+j):t*3+j));
    const ys=tri.map(q=>q._w[1]-Y),zs=tri.map(q=>q._w[2]-Z),crossY=Math.min(...ys)<-1e-4&&Math.max(...ys)>1e-4,crossZ=hull&&Math.min(...zs)<-1e-4&&Math.max(...zs)>1e-4;
    if(!crossY&&!crossZ){emit(keep,tri,false);continue;}
    changed=true;nCut++;a.fromArray(tri[0]._w);b.fromArray(tri[1]._w);c.fromArray(tri[2]._w);nrm.subVectors(b,a).cross(new T.Vector3().subVectors(c,a)).normalize();
@@ -209,7 +216,7 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
     guinchos do castelo e do tombadilho subiam longe do próprio convés. Só o índice muda de malha (os vértices são compartilhados), sem custo de memória */
  {const ge_=G();ge_.name='G_superPontas';add('superestrutura',ge_,{ex:V(0,EXH,0),shell:true,layer:'super'});root.updateMatrixWorld(true);
   const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3();
-  const compBox=(ix,p,M,n)=>{/* caixa de cada peça solta da malha, por triângulo */const K=new Map(),par=[],id=[],f=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;},vi=i=>{if(id[i]!==undefined)return id[i];v.fromBufferAttribute(p,i).applyMatrix4(M);const q=Math.round(v.x*200)+','+Math.round(v.y*200)+','+Math.round(v.z*200);let w=K.get(q);if(w===undefined){w=par.length;K.set(q,w);par.push(w);}return id[i]=w;},I=(t,j)=>ix?ix[t*3+j]:t*3+j;
+  const compBox=(ix,p,M,n)=>{/* caixa de cada peça solta da malha, por triângulo */const K=new Map(),par=[],id=[],f=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;},vi=i=>{if(id[i]!==undefined)return id[i];v.fromBufferAttribute(p,i).applyMatrix4(M);const q=((Math.round(v.x*200)+60000)*65536+Math.round(v.y*200)+20000)*65536+Math.round(v.z*200)+20000;let w=K.get(q);if(w===undefined){w=par.length;K.set(q,w);par.push(w);}return id[i]=w;},I=(t,j)=>ix?ix[t*3+j]:t*3+j;
    for(let t=0;t<n;t++){const a=f(vi(I(t,0)));par[f(vi(I(t,1)))]=a;par[f(vi(I(t,2)))]=a;}const B=new Map();for(let t=0;t<n;t++)for(let j=0;j<3;j++){const i=I(t,j),r=f(id[i]);let b=B.get(r);if(!b)B.set(r,b=new T.Box3());b.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(M));}return t=>B.get(f(id[I(t,0)]));};
   const move=(k,to,test,okM,byC)=>{const src=NR(k);if(!src||!to)return;src.updateMatrixWorld(true);const L=[];src.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&!Array.isArray(m.material)&&(!okM||okM.test(m.material.name||'')))L.push(m);});
    L.forEach(m=>{const g=m.geometry,p=g.attributes.position,ix=g.index?g.index.array:null,n=(ix?ix.length:p.count)/3,M=rl(m),keep=[],go=[],bb=new T.Box3();
@@ -275,8 +282,15 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
  GLX.deckL=[[62,37,0],[24,37,0],[-12,37,0],[-48,37,0],[-98,30,0],[108,30,0]].map(p=>{const l=new T.PointLight(0xffd9a0,0,60,1.4);l.position.set(p[0],p[1],p[2]);root.add(l);return l;});
  GLX.puff=[];{const sm=new T.SpriteMaterial({map:dotT,color:0xffffff,transparent:true,opacity:0,depthWrite:false});for(let i=0;i<10;i++){const sp=new T.Sprite(sm.clone());sp.visible=false;sp.userData={l:1,f:i%2};root.add(sp);GLX.puff.push(sp);}}
  return true;}
-loadShip(function(GLS){
-const GL=GLS?shipFromGLB(GLS):false;
+/* a montagem do navio é longa: de tempos em tempos devolve a vez ao navegador, para a página não ser dada como travada. Enquanto ela dura, toques, teclas
+   e temporizadores esperam, e tudo continua acontecendo na mesma ordem de antes */
+const MNT={t:0,on:1,q:[],st:window.setTimeout,ct:window.clearTimeout,EV:['pointerdown','pointermove','pointerup','click','wheel','keydown','keyup','touchstart','touchmove','touchend','resize','blur','focusin','change','visibilitychange','pagehide','pageshow'],b:e=>e.stopImmediatePropagation()};
+MNT.EV.forEach(k=>window.addEventListener(k,MNT.b,true));
+function mntVez(){const t=performance.now();if(t-MNT.t<50)return null;return new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{MNT.t=performance.now();c.port1.close();r();};c.port2.postMessage(0);});}
+function mntIni(){let n=0;MNT.t=performance.now();window.setTimeout=(f,ms,...a)=>{const o={f,ms,a,id:'m'+(++n)};MNT.q.push(o);return o.id;};window.clearTimeout=i=>{const o=MNT.q.find(o=>o.id===i);if(o)o.f=null,MNT.ct.call(window,o.r);else MNT.ct.call(window,i);};}
+function mntFim(){if(!MNT.on)return;MNT.on=0;window.setTimeout=MNT.st;MNT.EV.forEach(k=>window.removeEventListener(k,MNT.b,true));MNT.q.forEach(o=>{if(o.f)o.r=setTimeout(o.f,o.ms,...o.a);});}
+loadShip(async function(GLS){mntIni();try{
+await mntVez();const GL=GLS?shipFromGLB(GLS):false;await mntVez();
 /* ================= CASCO E ESTRUTURA ================= */
 const BH=[114,98,82,66,47,29.6,12,-5.4,-22,-33,-54,-71.4,-88,-103,-116];           // 15 anteparas (A…P)
 const BHTOP=[18.6,15.9,13.2,13.2,13.2,13.2,13.2,13.2,13.2,15.9,15.9,15.9,15.9,15.9,15.9];
