@@ -70,7 +70,7 @@ SETS.suite={n:'Suíte de luxo com passeio privativo (convés B)',ph:'Titanic B d
 /* ---- cozinha da 1ª e da 2ª classes (D) ---- */
 const p3Til=ctex(128,128,(c,w)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=172+((i*5+j*3)%4)*5;c.fillStyle='rgb('+v+','+(v-5)+','+(v-16)+')';c.fillRect(i*w/4,j*w/4,w/4,w/4);}c.strokeStyle='#8d897c';c.lineWidth=2;for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*w/4,0);c.lineTo(i*w/4,w);c.moveTo(0,i*w/4);c.lineTo(w,i*w/4);c.stroke();}});
 mkRoom('cozinha','Cozinha da 1ª e da 2ª classes (convés D)',15,2.7,9.5,bhSteelT,p3Til,(g,w,d,h)=>{czRoom(g,w,d,h);/* fogões, bancadas, pias, panelas e alimentos: m3zd_cozinha.js */[[-4,0],[0,0],[4,0]].forEach(p=>lampCage(p[0],h-.1,p[1],g,.85,11));
- (SETS.cozinha.surf.blk=[]).push([-3.95,2.75,-2.45,-.95],[-3.95,2.75,.95,2.45],[-6.3,-.5,-4.75,-3.7],[1.9,6.5,3.7,4.75],[4.1,5.1,-3.4,-2.4],[-4.1,-.7,3.6,4.75],[5.8,7.5,-2.75,-1.45],[.05,2.6,-4.75,-3.75],[2.6,3.7,-4.75,-3.8],[-.35,1.45,3.75,4.75],[-6.9,-5,3.75,4.75],[-7.5,-6.65,-3.1,-1.6],[6.2,7.5,-4.4,-3.45]);},[['W',0,'copa1'],['E',0,'copa2']],'Titanic galley kitchen');
+ (SETS.cozinha.surf.blk=[]).push([-3.95,2.75,-2.45,-.95],[-3.95,2.75,.95,2.45],[-6.3,-.5,-4.75,-3.7],[1.9,6.5,3.7,4.75],[4.1,5.1,-3.4,-2.4],[-4.1,-.7,3.6,4.75],[5.8,7.5,-2.75,-1.45],[.05,2.6,-4.75,-3.75],[2.6,3.7,-4.75,-3.8],[-.35,1.45,3.75,4.75],[-6.9,-5,3.75,4.75],[-7.5,-6.65,-3.1,-1.6],[6.2,7.5,-4.4,-3.45]);},[['W',0,'copa1'],['E',0,'pasD']],'Titanic galley kitchen');
 /* ---- espaço aberto da 3ª classe (D, vante) ---- */
 /* sala, escotilhas e quarteto em m3t_quarteto.js; 20 x 16 m para caberem as duas escotilhas nas medidas reais */
 const htSteelT=ctex(8,8,(c,w)=>{c.fillStyle='#e9e6dc';c.fillRect(0,0,w,w);});

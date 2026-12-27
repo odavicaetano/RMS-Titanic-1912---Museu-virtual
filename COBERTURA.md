@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v174.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v175.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -44,8 +44,11 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Alojamento dos foguistas e escadas em espiral | Pronto | A | |
 | Espaço aberto da 3ª classe | Pronto | A | |
 | Quatro escadas desse espaço para C, E, F e G | Parcial | A | conferir uma a uma |
-| Copas da 1ª e da 2ª classe | Pronto | A, T | v167: posição documentada; tamanho reduzido e mobiliário reconstruído |
-| Hospitais, a boreste da escotilha da turbina | Parcial | A | v167: um quarto, com visita pelo menu; falta fonte para o acesso, a ala de isolamento e os quartos dos atendentes |
+| Copas da 1ª e da 2ª classe | Pronto | A, T, planta de 1911 | v167: tamanho reduzido e mobiliário reconstruído; v175: a porta da copa da 2ª classe dá para a passagem de bombordo. Na planta, a copa da 1ª classe envolve a caixa das máquinas e tem portas para o salão nos dois bordos; no museu ela é um cômodo só |
+| Passagens de serviço entre a cozinha e o salão da 2ª classe | Pronto | planta de 1911 | v175: as duas passagens, o vestíbulo e o corredor do hospital, com as portas legíveis |
+| Açougue e padaria da 1ª e da 2ª classes | Pronto | planta de 1911 | v175: lugar, tamanho aproximado e portas da planta; interior reconstruído |
+| Escada pequena a bombordo, junto do salão da 2ª classe | Falta | planta de 1911 | parece descer para o convés E, junto do depósito de batatas; falta confirmar o destino |
+| Hospitais, a boreste da escotilha da turbina | Parcial | A, planta de 1911 | v175: acesso a pé, pelo corredor próprio da planta; um quarto visitável. Faltam a ala de isolamento e os quartos dos atendentes, com nomes ilegíveis na imagem |
 | Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Parcial | L | v165: nas vistas de corte, de máquinas e Blueprint; sem visita, porque nenhuma fonte consultada descreve o acesso |
 
 ## Conveses E, F e G
@@ -115,7 +118,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Planta do convés D da revista The Shipbuilder (1911), localizada na v173: conferir copas, cozinha, hospital e salões.
+1. Copa da 1ª classe nas duas bandas da caixa das máquinas, como na planta do convés D, e a escada pequena a bombordo.
 2. Trecho da Scotland Road junto da casa das máquinas, com o refeitório dos maquinistas, pela planta do convés E.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.

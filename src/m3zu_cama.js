@@ -8,8 +8,8 @@ const CMA={H:2.6,xa:-16.55,x0:-15.55,xb:-14.02,xf:14.02,zi:3,zo:4.4,ze:8.75,/* p
 Object.assign(DLBL,{camA:'Camarotes do convés A',camA1:'Camarote de um leito',camA3:'Camarote de três leitos'});
 Object.assign(DOORS,{'camA|camA1':['seis',DKW1,DKBW,'camA1'],'camA|camA3':['seis',DKW1,DKBW,'camA3']});
 /* portas fechadas em qualquer das quatro direções: [x, z, rotação] */
-function cmaPortas(g,L,D){dkSerie(g,'seis',DKW1,D.map(q=>[q[0],0,q[1],q[2]]));D.forEach(q=>{const c=Math.cos(q[2]),n=Math.sin(q[2]),P=(ge,k,u,y,v,rx)=>{const a=[];npAt(a,[[ge,k,0,0,0,rx||0]],q[0]+u*c+v*n,y,q[1]-u*n+v*c,q[2]);L.push(...a);};
- [-1,1].forEach(k=>P(fnB(.1,2.1,.035),CRW,k*.5,1.05,.017));P(fnB(1.1,.1,.035),CRW,0,2.14,.017);P(fnC(.04,.045,.012,14),0xc9a24a,.37,1.045,.031,PI/2);P(fnC(.012,.012,.05,8),0xc9a24a,.37,1.045,.055,PI/2);P(new T.SphereGeometry(.03,10,8),0xc9a24a,.37,1.045,.09);});}
+function cmaPortas(g,L,D,k0,c0,f0){const CF=f0||CRW;dkSerie(g,k0||'seis',c0||DKW1,D.map(q=>[q[0],0,q[1],q[2]]));D.forEach(q=>{const c=Math.cos(q[2]),n=Math.sin(q[2]),P=(ge,k,u,y,v,rx)=>{const a=[];npAt(a,[[ge,k,0,0,0,rx||0]],q[0]+u*c+v*n,y,q[1]-u*n+v*c,q[2]);L.push(...a);};
+ [-1,1].forEach(k=>P(fnB(.1,2.1,.035),CF,k*.5,1.05,.017));P(fnB(1.1,.1,.035),CF,0,2.14,.017);P(fnC(.04,.045,.012,14),0xc9a24a,.37,1.045,.031,PI/2);P(fnC(.012,.012,.05,8),0xc9a24a,.37,1.045,.055,PI/2);P(new T.SphereGeometry(.03,10,8),0xc9a24a,.37,1.045,.09);});}
 SETS.camA={n:'Camarotes de vante da 1ª classe (convés A)',ph:'Titanic A deck first class staterooms corridor',c:[0,1.2,0],r:19,spawn:[-14.9,0,3.7,-PI/2],surf:[],build(g){const {H,xa,x0,xb,xf,zi,zo,ze,ps,tv,zp,z1,z2,z3,x3,xc}=CMA,s=SETS.camA,L=[],D=[],c=CRW,sd=(a,b,p,q,n,gp)=>crSide(g,L,whiteT,c,a,b,p,q,0,H,n,gp);s.doors=[];
  crFlat(g,xa,xf,-ze,ze,0,carpetP,1);crFlat(g,xa,xf,-ze,ze,H,crM().ceil,-1);
  /* costas dos elevadores e centro do navio: banhos, caixa das caldeiras, serviços */

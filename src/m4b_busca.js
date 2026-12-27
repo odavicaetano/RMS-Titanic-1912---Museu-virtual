@@ -64,7 +64,7 @@ const BUSCA_OBJ={
  toalha:{w:['toalha','towel','sabonete','sabao','perfume'],em:['z_suite','z_pisc']},
  vinho:{w:['vinho','vinhos','wine','vino','champanhe','champagne','garrafa','cerveja','beer','bebida','bebidas','drink'],em:['z_frig','porao2','z_fum3','z_fum2']},
  fumo:{w:['cachimbo','cinzeiro','fumaca de cigarro','pipe','ashtray','pipa','cigar'],em:['z_fum3','z_fum2','z_fumar']},
- padaria:{w:['pao','paes','padaria','padeiro','padeiros','forno de pao','bread','bakery','baker','farinha','masseira'],em:['z_pad3','z_coz','refeitorio']},
+ padaria:{w:['pao','paes','padaria','padeiro','padeiros','forno de pao','bread','bakery','baker','farinha','masseira'],em:['z_padD','z_pad3','z_coz','refeitorio']},
  pao:{w:['pan','arán','faca','cutelo','knife','fruta','frutas','legumes','verdura','hortalicas','carne','meat','carne crua','cenoura'],em:['z_coz','refeitorio','z_frig','z_coz3']},
  queijo:{w:['queijo','leite','manteiga','cheese','milk','queso','leche'],em:['z_frig']},
  louca:{w:['prato','pratos','copo','taca','talher','talheres','caneca','plate','glass','cutlery'],em:['z_jan1','z_rest','z_jan3','refeitorio']},

@@ -1,0 +1,51 @@
+/* ================= PASSAGENS DE SERVIÇO A RÉ DA COZINHA, AÇOUGUE E PADARIA (convés D) =================
+   Planta do convés D da revista The Shipbuilder, 1911 (Plate 4c). Entre a cozinha e o salão da 2ª classe havia duas passagens, uma em cada bordo, ligadas a ré por um vestíbulo:
+   a de bombordo passava pela padaria, pelo açougue e pela copa da 2ª classe; a de boreste, junto da caixa da turbina, corria ao lado do corredor dos quartos do hospital.
+   Da planta vêm o traçado, o lugar das portas legíveis e o tamanho dos dois cômodos, lidos numa imagem de baixa resolução (cerca de 0,3 m por ponto): são aproximados.
+   As portas que a imagem não deixa ler, uma pequena escada a bombordo, sem destino legível, e os sanitários ficaram de fora. Mobília, canos, luzes e cores são reconstrução.
+   Como nas copas, x aponta para a popa e z para bombordo; x do navio = -47,35 - x. */
+Object.assign(DLBL,{pasD:'Passagem de serviço (convés D)',acoug:'Açougue',padD:'Padaria'});
+Object.assign(DOORS,{'cozinha|pasD':['dupla',0xd6d3c6,0xc9c5b6,''],'jantar_2|pasD':['dupla',0x6a3f20,0xd6d3c6,''],'copa2|pasD':['quatro',0xd8d2c2,0xbdb8a8,'copa2'],'acoug|pasD':['quatro',0xd8d2c2,0xbdb8a8,'acoug'],'padD|pasD':['quatro',0xd8d2c2,0xbdb8a8,'padD'],'hosp|pasD':['quatro',0xe2dccb,0xd0cab8,'hosp']});
+const PSD={H:2.55,x0:-7.35,xt:6.04,xp:7.35,xl:9.95,xa:5.39,/* passagem de bombordo */b0:7,b1:8.8,/* de boreste */s0:-6.2,s1:-7.5,/* corredor do hospital */h0:-7.65,h1:-8.95,hf:-6.44,zh:13.6,ps:[[-6.44,-5.6],[-1.8,-.7],[2.85,3.75]],zf:-13.4,zr:-9.1,xr:7.5};
+SETS.pasD={n:'Passagens de serviço a ré da cozinha',ph:'Olympic Titanic deck D plan pantry hospital butcher baker',c:[0,1.2,0],r:17,spawn:[-6.4,0,7.9,-PI/2],surf:[],build(g){const {H,x0,xt,xp,xl,xa,b0,b1,s0,s1,h0,h1,hf,zh,ps,zf,zr,xr}=PSD,s=SETS.pasD,L=[],P=[],D=[],c=0x9a9484,fr=0xbdb8a8,sd=(a,b,p,q,n,gp)=>crSide(g,L,bhSteelT,c,a,b,p,q,0,H,n,gp);s.doors=[];
+ crFlat(g,x0,xl,b0,zh,0,p3Til,1);crFlat(g,xp,xl,h0,b0,0,p3Til,1);crFlat(g,x0,xp,zf,s0,0,p3Til,1);crFlat(g,xp,xl,zr,h0,0,p3Til,1);const ct=km(0xd9d4c6);crFlat(g,x0,xl,b0,zh,H,ct,-1);crFlat(g,xp,xl,zr,b0,H,ct,-1);crFlat(g,x0,xp,zf,s0,H,ct,-1);
+ /* bombordo */sd(x0,b0,xp,b0,[0,1],[[4.35-x0,.56],[-1.15-x0,.56],[-5.5-x0,.56],[6.75-x0,.5]]);sd(x0,b1,xa,b1,[0,-1],[[4.35-x0,.56],[-5.1-x0,.56]]);sd(x0,b0,x0,b1,[1,0],[[.9,.85]]);sd(xa,b1,xa,zh,[1,0]);sd(xa,zh,xl,zh,[0,-1]);
+ D.push([-1.15,b0,0],[-5.5,b0,0],[6.75,b0,0]);
+ /* vestíbulo, junto do salão da 2ª classe */sd(xl,h0,xl,zh,[-1,0],[[4.2-h0,.85],[-4.4-h0,.56]]);D.push([xl,-4.4,-PI/2]);sd(xp,s0,xp,b0,[1,0]);sd(xr,h0,xl,h0,[0,1]);sd(xr,zr,xr,h0,[-1,0]);sd(xt,zr,xr,zr,[0,1]);
+ /* boreste */sd(x0,s0,xp,s0,[0,-1],[.71,-1.63,-4.1,-6.5].map(x=>[x-x0,.56]));[.71,-1.63,-4.1,-6.5].forEach(x=>D.push([x,s0,PI]));sd(x0,s1,xt,s1,[0,1]);sd(x0,s1,x0,s0,[1,0],[[.65,.56]]);D.push([x0,(s0+s1)/2,PI/2]);
+ /* corredor do hospital e as travessas entre os quartos */sd(hf,h0,xt,h0,[0,-1]);sd(hf,zf,hf,h0,[1,0]);let a=hf;ps.forEach(p=>{if(p[0]>a+.02)sd(a,h1,p[0],h1,[0,1]);a=p[1];});sd(a,h1,xt,h1,[0,1]);
+ ps.forEach((p,i)=>{if(i)sd(p[0],zf,p[0],h1,[1,0]);sd(p[1],zf,p[1],h1,[-1,0],i===1?[[-10.55-zf,.56]]:0);sd(p[0],zf,p[1],zf,[0,1]);});
+ /* parede com os dois vãos, na boca da passagem e do corredor */[[s0,s1],[h0,h1]].forEach(([u,v])=>{const m=(u+v)/2;[-1,1].forEach(q=>P.push([fnB(.1,H,.17),0xe4e0d4,xt,H/2,m+q*.565],[fnB(.14,2.12,.06),fr,xt,1.06,m+q*.47]));P.push([fnB(.1,H-2.12,1.3),0xe4e0d4,xt,(H+2.12)/2,m],[fnB(.14,.07,1.0),fr,xt,2.12,m],[fnB(.2,.02,.9),0x8d918e,xt,.01,m]);});P.push([fnB(.1,H,Math.abs(h0-s1)),0xe4e0d4,xt,H/2,(h0+s1)/2],[fnB(.1,H,Math.abs(zr-h1)),0xe4e0d4,xt,H/2,(zr+h1)/2]);
+ addDoor(g,s,x0,0,(b0+b1)/2,1,0,'cozinha');addDoor(g,s,4.35,0,b0,0,1,'copa2');addDoor(g,s,4.35,0,b1,0,-1,'acoug');addDoor(g,s,-5.1,0,b1,0,-1,'padD');addDoor(g,s,xl,0,4.2,-1,0,'jantar_2');addDoor(g,s,-.7,0,-10.55,-1,0,'hosp');
+ cmaPortas(g,L,D,'quatro',0xd8d2c2,fr);
+ /* vaus, canos com braçadeiras e tomadas de incêndio */
+ for(let x=x0+.6;x<xl;x+=.95){P.push([fnB(.09,.12,b1-b0),0xcfcaba,x,H-.06,(b0+b1)/2]);if(x<xp)P.push([fnB(.09,.12,s0-h1),0xcfcaba,x,H-.06,(s0+h1)/2]);if(x>xa)P.push([fnB(.09,.12,zh-b1),0xcfcaba,x,H-.06,(zh+b1)/2]);}for(let z=s0+.3;z<b0;z+=.95)P.push([fnB(xl-xp,.12,.09),0xcfcaba,(xl+xp)/2,H-.06,z]);
+ [[b0+.22,.045,0xb9b19c],[b0+.4,.03,0x7a3a2a],[s0-.2,.045,0xb9b19c],[s0-.36,.03,0x7a3a2a]].forEach(q=>{P.push([fnC(q[1],q[1],xl-x0-(q[0]<0?2.6:0),12),q[2],(x0+xl)/2-(q[0]<0?1.3:0),H-.2,q[0],0,0,PI/2]);for(let x=x0+1;x<xp;x+=2.7)P.push([fnC(q[1]*1.4,q[1]*1.4,.045,16),0x8d918e,x,H-.2,q[0],0,0,PI/2]);});
+ trpMang(P,1.6,b0+.01,1);trpMang(P,8.6,h0+.01,1);[[8.2,zh-.3],[8.6,zh-.3],[9.0,zh-.3]].forEach(q=>trpBalde(P,q[0],0,q[1],0x9a2a22));
+ rfAdd(g,L,fnMat());rfAdd(g,P,p3Mat());
+ /* vigias do vestíbulo, no costado de bombordo */[6.4,7.7].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,zh-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,zh-.025);o.rotation.y=PI;g.add(o);});
+ [[-4.6,7.9],[1.2,7.9],[7.6,8.6],[8.65,.4],[8.4,-5.6],[2,-6.85],[-4,-6.85],[2,-8.3],[-3.6,-8.3],[-1.25,-11.4]].forEach(p=>lampCage(p[0],H-.14,p[1],g,.62,9));}};
+{const {x0,xt,xp,xl,xa,b0,b1,s0,s1,h0,h1,hf,zh,ps,zf,zr,xr}=PSD,m=.33,R=(a,b,u,v)=>SETS.pasD.surf.push([a,b,u,v,0]);R(x0+m,xl-m,b0+m,b1-m);R(xa+m,xl-m,b0+m,zh-.7);R(xp+m,xl-m,h0+m,b1-m);R(xt-.4,xl-m,s1+m,s0-m);R(x0+m,xt,s1+m,s0-m);R(xt+m,xr-m,zr+m,s0-m);R(hf+m,xt+.6,h1+m,h0-m);ps.forEach(p=>R(p[0]+m,p[1]-m,zf+m,h1+m+.1));}
+/* ---- açougue ---- */
+mkRoom('acoug','Açougue (convés D)',4.6,2.55,4.9,bhSteelT,p3Til,(g,w,d,h)=>{const D=[],M=[],F=[],W=[],L=[],a=-d/2,b=d/2,st=0xa6aaab,ir=0x26282b,y=.916;cpCasca(g,w,d,h,L);
+ /* bancada do corte, junto do costado */{const z=b-.5;czBench(D,M,-1.9,1.9,z,-1);npAt(D,czBrd(.72,.46),-1.4,y,z);npAt(F,czRib(0),-1.5,y+.03,z,.15);for(let k=0;k<3;k++)npAt(F,czSteak(),-1.13,y+.032+k*.024,z+.05,.5*k);npAt(M,czTray(.62,.36,st),-.55,y,z);npAt(F,czSaus(8),-.55,y+.012,z);npAt(D,czBrd(.6,.36),.2,y,z);npAt(F,czHam('cru'),.18,y+.03,z,-.2);M.push([fnB(.3,.0025,.03),0xc9cdce,-1.3,y+.034,z-.2,0,.06],[fnB(.2,.1,.004),0xc9cdce,.62,y+.06,z-.1,0,.3,.1]);D.push([fnPad(.11,.016,.022,.004),0x3a2113,-1.505,y+.038,z-.21,0,.06],[fnPad(.14,.02,.026,.004),0x3a2113,.46,y+.05,z-.05,0,.3]);
+  /* balança de pratos */M.push([fnC(.1,.12,.03,24),0x2f3335,1.35,y+.015,z],[fnC(.014,.014,.24,12),0xc09a50,1.35,y+.14,z],[fnB(.36,.014,.02),0xc09a50,1.35,y+.26,z],...[-.17,.17].flatMap(e=>[[fnC(.1,.07,.025,26),0xc09a50,1.35+e,y+.2,z],[fnC(.003,.003,.06,6),0xc09a50,1.35+e,y+.235,z]]));}
+ /* cepo de corte sobre pés de ferro, com cutelo */{const x=.1,z=-.1;D.push([fnC(.36,.36,.42,34),0xb08a56,x,.62,z],[fnC(.366,.366,.03,34),ir,x,.52,z],[fnC(.366,.366,.03,34),ir,x,.74,z]);[0,1,2].forEach(i=>D.push([fnB(.08,.42,.08),0x8a6638,x+.24*Math.cos(i*2.1),.21,z+.24*Math.sin(i*2.1)]));M.push([fnB(.2,.1,.005),0xc9cdce,x+.05,.88,z,0,.5]);D.push([fnPad(.14,.022,.026,.005),0x3a2113,x-.1,.9,z+.085,0,.5]);npAt(F,czSteak(),x+.12,.833,z-.16);}
+ /* trilho com ganchos, na antepara de vante */M.push([fnC(.022,.022,4.2,12),st,-w/2+.42,h-.24,-.1,PI/2]);[-1.9,-.1,1.7].forEach(z=>M.push([fnC(.012,.012,.22,8),st,-w/2+.42,h-.12,z]));[-1.75,-1.15,-.5,.15,.8].forEach((z,i)=>npAt(F,[czLamb(0),czWrap(1),czLamb(1),czWrap(2),czLamb(0)][i],-w/2+.42,h-.28,z,.4*i+PI/2));
+ cpPia(D,M,-.75,a,1);cpPrat(D,-1.6,.1,a,1,[1.72],(q,y1,j,x0,x1,z)=>{for(let i=0;i<5;i++)npAt(M,czTray(.3,.24,st),x0+.85,y1+.02*i,z);});
+ /* barrica da salmoura no canto */c3Barr(D,1.75,.75,0);
+ [-.9,.9].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,b-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,b-.025);o.rotation.y=PI;g.add(o);});
+ rfAdd(g,L,p3Mat());rfAdd(g,D,fnMat());rfAdd(g,M,czMet());rfAdd(g,F,czFM());[[-.6,1.1],[.9,-1.1]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.9,9));
+ SETS.acoug.surf.blk=[[-2.1,2.1,b-1.1,b],[-.45,.65,-.65,.45],[-2.3,-1.4,-2.2,1.5],[-1.75,.25,a,a+.95],[1.4,2.3,.4,1.1]];},[['N',1.25,'pasD']],'Olympic Titanic butcher shop');SETS.acoug.spawn=[1.25,0,-1.6,PI-.5];
+/* ---- padaria ---- */
+mkRoom('padD','Padaria (convés D)',8,2.55,4.9,bhSteelT,p3Til,(g,w,d,h)=>{const D=[],M=[],F=[],L=[],a=-d/2,b=d/2,wd=0xb08a56,fl=0xf1ead8,y=.916,vira=(f,x,z,ry)=>{const d2=[],m2=[];f(d2,m2,0,0);npAt(D,d2,x,0,z,ry);npAt(M,m2,x,0,z,ry);};cpCasca(g,w,d,h,L);
+ /* dois fornos na antepara de vante */[-1.05,1.28].forEach(z=>vira(pdForno,-w/2+.62,z,PI));
+ pdMasseira(D,F,-.4,b-.5);pdGrade(M,F,1.2,b-.42);
+ /* divisória da planta: separa o canto de ré, para a farinha e os pães prontos */L.push([fnB(.07,h,3.85),0xe4e0d4,1.95,h/2,b-1.925],[fnB(.1,h,.06),0xbdb8a8,1.95,h/2,b-3.85]);
+ {const z=a+.45;czBench(D,M,-1.0,1.6,z,1);D.push([fnC(.36,.36,.0025,30),fl,-.4,y+.002,z],[fnC(.028,.028,.34,16),0xc19a62,-.2,y+.03,z+.22,0,.3,PI/2],[fnC(.012,.012,.52,10),0x8a6638,-.2,y+.03,z+.22,0,.3,PI/2]);for(let i=0;i<4;i++)F.push([new T.SphereGeometry(.085,20,12).scale(1.2,.62,.9),0xeadbb8,-.65+i*.18,y+.05,z-.1,0,i]);for(let i=0;i<5;i++){M.push([fnB(.13,.09,.3),0x6f7476,.45+i*.16,y+.046,z-.1]);F.push([fnPad(.115,.05,.28,.02),0xeadbb8,.45+i*.16,y+.1,z-.1]);}
+  cpPrat(D,-1.0,1.6,a,1,[1.7],(q,y1,j,x0,x1,zz)=>{for(let i=0;i<6;i++)npAt(F,czLoaf(i%3===1?'campo':'forma'),x0+.25+i*.42,y1,zz,i%3===1?0:PI/2);});}
+ {const S=[];[[2.45,b-.5,.74,1],[2.95,b-.45,.7,2],[3.5,b-.5,.76,3],[2.65,b-1.05,.7,4],[3.45,b-1.05,.68,0]].forEach((p,i)=>sacAdd(S,p[0],p[1],p[2],p[3],i*1.3));rfAdd(g,S,fnMat());}pdGrade(M,F,3.3,a+.42);c3Barr(D,3.6,.35,1);
+ [-1.6,.2].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,b-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,b-.025);o.rotation.y=PI;g.add(o);});
+ rfAdd(g,L,p3Mat());rfAdd(g,D,fnMat());rfAdd(g,M,czMet());rfAdd(g,F,czFM());[[-1.6,-.2],[.9,-.2],[3,.2]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.85,9));
+ SETS.padD.surf.blk=[[-4,-2.45,-2.45,2.45],[-1.7,1.95,b-1.05,b],[-1.2,1.8,a,a+1.1],[1.75,2.15,b-4,b],[2.1,4,b-1.5,b],[2.6,4,a,a+1.0],[3.2,4,0,.75]];},[['N',-1.9,'pasD']],'Olympic Titanic bakery');SETS.padD.spawn=[-1.9,0,-1.5,PI-.35];
+['pasD','acoug','padD'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-3400,0);});
