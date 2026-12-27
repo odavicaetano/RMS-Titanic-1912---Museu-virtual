@@ -4,7 +4,7 @@
    - convés E, ré: passagem transversal de cerca de 2,7 m de largura que terminava em portas de embarque nos dois bordos; o lado de bombordo servia à
      3ª classe e o de boreste à 2ª, com uma porta entre as partes; a escadaria da 2ª classe ficava nessa passagem (relatório britânico de 1912);
    - convés E, vante: passagem transversal de 2,7 m nas pontas e 4,6 m no centro, também com portas no casco, na área de vante da 3ª classe (idem).
-   O relatório cita ainda portas de saída no convés C, na altura da entrada de vante; esse trecho não existe no museu, por isso ficaram de fora.
+   O relatório cita ainda portas de saída no convés C, na altura da entrada de vante, mas a lista de portas laterais dele mesmo não traz nenhuma nesse convés: ficaram de fora.
    Desenho das folhas, sentido de abertura, ferragens e grade são reconstrução. O visitante fica sempre do lado de dentro. */
 const EMB={k:0,all:[]};
 const embSeaM=o=>new T.ShaderMaterial({uniforms:{uT:EMB.uT,uN:EMB.uN,uV:EMB.uV,uB:{value:new T.Vector2(o.bow[0],o.bow[1])},uO:{value:new T.Vector3()},uH:{value:o.hw},uX:{value:new T.Vector2(o.n[0],o.n[1])}},
