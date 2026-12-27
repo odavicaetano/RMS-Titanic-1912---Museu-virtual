@@ -27,7 +27,7 @@ function scCorredor(g,H,paint,steel,pipeR,fl,wz,wx,pv){const {x0,x1}=SCO,n=6,w=(
  [-1,1].forEach(s=>{const z=s*1.252;scLivre(s,.6).forEach(q=>{const c=(q[0]+q[1])/2,l=q[1]-q[0];if(l<.1)return;S.push([fnB(l,.12,.02),0x8f8a79,c,.06,z],[fnB(l,.035,.02),0x8f8a79,c,1.12,z]);for(let x=q[0]+.6;x<q[1]-.2;x+=1.5)K.push([fnB(.05,H,.016),0xc3bca9,x,H/2,z]);});});
  rfAdd(g,B,steel);rfAdd(g,R,pipeR);rfAdd(g,S,km(0x8f8a79));rfAdd(g,K,km(0xc3bca9));
  const D=[];SCO.wt.forEach(x=>scEstanque(D,x,H));
- /* mangueiras e caixas de derivação ao longo do percurso, como as que já havia */[-66,-49,-27,20,43,62].forEach((x,i)=>i%2?trpMang(D,x,1.255,-1):trpMang(D,x,-1.255,1));
+ /* mangueiras e caixas de derivação ao longo do percurso, como as que já havia */[-66,-49,-23,20,43,62].forEach((x,i)=>i%2?trpMang(D,x,1.255,-1):trpMang(D,x,-1.255,1));
  [-68,-45,-20,25,48,70].forEach(x=>{D.push([fnPad(.26,.34,.1,.012),0x4b5054,x,1.52,-1.2],[fnB(.2,.28,.006),0x5d6367,x,1.52,-1.148],[fnC(.018,.018,.02,10),0xb08a45,x+.075,1.52,-1.14,PI/2]);[-.06,.06].forEach(e=>D.push([fnC(.011,.011,.76,8),0x7d8286,x+e,2.07,-1.22]));});
  rfAdd(g,D,p3Mat());scLuz(g,H);}
 /* luminárias em instâncias e seis luzes que acompanham o visitante: o número de luzes da sala não muda com o comprimento do corredor.

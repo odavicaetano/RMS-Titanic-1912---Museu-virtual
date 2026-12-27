@@ -1,10 +1,10 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v166.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v167.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
-**Fontes:** [acomodações e conveses](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) (A), [compartimentos estanques](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php) (E), [máquinas](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php) (M), [esgoto e lastro](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepPumping.php) (P), [eletricidade](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php) (L), [The Shipbuilder, refrigeração](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html) (S).
+**Fontes:** [acomodações e conveses](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) (A), [compartimentos estanques](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php) (E), [máquinas](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php) (M), [esgoto e lastro](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepPumping.php) (P), [eletricidade](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php) (L), [The Shipbuilder, refrigeração](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html) (S), [notas de Thomas Andrews na viagem inaugural do Olympic, 1911](https://markchirnside.co.uk/wp-content/uploads/2025/07/ThomasAndrewsOlympicMaidenVoyageNotes1911-v2025.pdf) (T).
 
 **Limite geral:** as salas são cenários separados, ligados por portas com um escurecimento rápido. O trecho entre caldeiras, máquinas e turbina, a proa, a popa e os conveses externos são contínuos. Corredores longos têm comprimento reduzido.
 
@@ -16,7 +16,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Entrada da 1ª classe e Grande Escadaria, três elevadores | Pronto | A | elevadores de A a E, não chegam aos Botes |
 | Ginásio, entrada da 2ª classe | Pronto | A | |
 | Leitura, lounge, salão de fumar, Verandah Café, escadaria de ré | Pronto | A | |
-| Escada dos camareiros, entre as chaminés 2 e 3, dos Botes ao convés E | Falta | A | |
+| Escada dos camareiros, entre a casa das máquinas alternativas e a chaminé 3, dos Botes ao convés E | Parcial | A, T | v167: trecho do E ao D; faltam C, B, A e Botes, sem planta com o ponto de saída em cada convés |
 | 34 camarotes do convés A | Falta | A | só o corredor |
 
 ## Conveses B e C
@@ -39,8 +39,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Alojamento dos foguistas e escadas em espiral | Pronto | A | |
 | Espaço aberto da 3ª classe | Pronto | A | |
 | Quatro escadas desse espaço para C, E, F e G | Parcial | A | conferir uma a uma |
-| Copas da 1ª e da 2ª classe | Falta | A | |
-| Hospitais, a boreste da escotilha da turbina | Falta | A | |
+| Copas da 1ª e da 2ª classe | Pronto | A, T | v167: posição documentada; tamanho reduzido e mobiliário reconstruído |
+| Hospitais, a boreste da escotilha da turbina | Parcial | A | v167: um quarto, com visita pelo menu; falta fonte para o acesso, a ala de isolamento e os quartos dos atendentes |
 | Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Parcial | L | v165: nas vistas de corte, de máquinas e Blueprint; sem visita, porque nenhuma fonte consultada descreve o acesso |
 
 ## Conveses E, F e G
@@ -99,9 +99,16 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 - Posição, no mapa e na vista Conveses, de quatro espaços do convés F, pela tabela de compartimentos do relatório: piscina entre as anteparas E e F, banhos turcos entre F e G, salão da 3ª classe entre G e J. A escada larga acompanha o salão, no meio do navio.
 - O refeitório e o alojamento montados ao lado da passagem continuam reunidos ali só para a visita; no navio ficavam em outros conveses.
 
+## Corrigido na v167
+
+- O salão da 1ª classe abria direto na cozinha, e a cozinha direto no salão da 2ª classe. Entre eles ficavam as copas; as portas agora passam por elas.
+- Posição da cozinha e do salão da 2ª classe no mapa e na vista Conveses, pelos comprimentos do relatório: cozinha de x -40 a -26 e salão de x -77,5 a -56,5.
+- Diferença conhecida: por esses comprimentos, a escotilha da turbina cairia entre x -56 e -40, mas no modelo a sala da turbina começa em x -54. A sala não foi movida.
+
 ## Próximo passo
 
-1. Copas, hospitais e escada dos camareiros.
-2. Alojamentos ao longo da Scotland Road, se for encontrada uma planta com as portas.
+1. Cozinha e copa da 3ª classe, no convés F.
+2. Recepção, copa e cozinha do restaurante, no convés B.
+3. Alojamentos ao longo da Scotland Road, se for encontrada uma planta com as portas.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.

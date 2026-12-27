@@ -307,7 +307,7 @@ mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP
    e um alojamento de foguistas. No navio real o refeitório dos foguistas ficava no convés C, sob o castelo, e os alojamentos nos
    conveses D a G, à vante; aqui estão reunidos ao longo do corredor para a visita. Disposição e medidas aproximadas. */
 /* Scotland Road na extensão do navio: cadastro das portas; o corredor é montado em m3zp_scotland.js. x da sala = x do navio - 4 */
-const SCO={x0:-91.5,x1:78.5,wt:[-75.4,-58,-37],p:{travE:{x:-74,z:-1.26},maqE:{x:-38.4,z:-1.26},esc3:{x:0,z:-1.26},escEF:{x:32,z:-1.26}},luz:null};
+const SCO={x0:-91.5,x1:78.5,wt:[-75.4,-58,-37],p:{travE:{x:-74,z:-1.26},maqE:{x:-38.4,z:-1.26},esc3:{x:0,z:-1.26},escEF:{x:32,z:-1.26},escCam:{x:-28,z:-1.26}},luz:null};
 SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojamento',ph:'Titanic Scotland Road crew',c:[0,1.2,1.5],r:20,spawn:[-10.5,0,0,-PI/2],build(g){
  const H=2.45,paint=km(0xcfc8b6),steel=M(0x8d918e,{metalness:.5,roughness:.5}),pipeR=M(0x7a3a2a,{metalness:.3,roughness:.6}),iron=km(0x3a3d40),wd=km(0x8a5a32);
  const fl=(w,d,ox,oz,t)=>{const f=new T.Mesh(new T.PlaneGeometry(w,d),mT(t,w/1.2,d/1.2));f.rotation.x=-PI/2;f.position.set(ox,0,oz);g.add(f);const c=new T.Mesh(new T.PlaneGeometry(w,d),km(0xbfb8a6));c.rotation.x=PI/2;c.position.set(ox,H,oz);g.add(c);};
@@ -337,7 +337,7 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
  });
  wrap('tripulacao',(g,s)=>{addDoor(g,s,SCO.p.esc3.x,0,-1.26,0,1,'esc3',true);addDoor(g,s,SCO.x1-.04,0,0,-1,0,'travF',true);});
  wrap('cabines',(g,s)=>{addDoor(g,s,.35,0,13.6,0,-1,'corr3');addDoor(g,s,2.5,0,1,-1,0,'corredor');addDoor(g,s,1.5,0,7.6,-1,0,'corr2');});
- wrap('jantar',(g,s)=>{addDoor(g,s,-6,0,24,1,0,'esc3');addDoor(g,s,6,0,13,-1,0,'escada2');addDoor(g,s,-6,0,13,1,0,'escAr2');addDoor(g,s,6,0,15.9,-1,0,'cozinha');addDoor(g,s,7,0,2.5,-1,0,'cozinha');});}
+ wrap('jantar',(g,s)=>{addDoor(g,s,-6,0,24,1,0,'esc3');addDoor(g,s,6,0,13,-1,0,'escada2');addDoor(g,s,-6,0,13,1,0,'escAr2');addDoor(g,s,6,0,15.9,-1,0,'copa2');addDoor(g,s,7,0,2.5,-1,0,'copa1');});}
 if(GL){SETS.ponte={n:'Ponte de comando',ship:true};
  /* pisos caminháveis: ponte de navegação e asas; os dois recantos ao lado da casa do leme; a casa do leme, atrás do timão principal */
  WALK.ponte={spawn:[73.3,29.62,0,-PI/2],surf:[[72.45,76.45,-11.8,11.8,29.62],[69.45,72.5,-6.75,-3.75,29.62],[69.45,72.5,3.75,6.75,29.62],[68.5,70.45,-2.9,2.9,29.62]],doors:[]};
