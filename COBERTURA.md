@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v163.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v164.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -73,12 +73,13 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 |---|---|---|---|
 | Caldeiras, carvoeiras, túnel dos foguistas | Pronto | A | |
 | Máquinas alternativas, turbina, condensadores | Pronto | M | |
-| Sala dos dínamos e porta estanque para a turbina (antepara M) | Pronto | E, L | porta na v163; os eixos que cruzavam esta sala ainda faltam |
+| Sala dos dínamos e porta estanque para a turbina (antepara M) | Pronto | E, L | porta na v163; os eixos que cruzavam esta sala não aparecem: atravessariam o quadro elétrico e fechariam a passagem existente |
 | Túnel dos eixos, dois compartimentos, portas nas anteparas N e O | Pronto | E | v163 |
 | Bombas de circulação, de ar, de lastro e de porão | Falta | M | quantidades documentadas |
-| Duas máquinas de refrigeração, evaporadores e bombas de salmoura | Falta | S | a bombordo das máquinas |
+| Duas máquinas de refrigeração, a bombordo das máquinas | Pronto | S | v164 |
+| Sala isolada dos evaporadores, logo acima | Parcial | S | v164: vista por fora; nenhuma fonte consultada dá a porta. Bombas de salmoura e tanques de retorno faltam |
 | Evaporadores e destiladores de água doce | Falta | M | conferir posição |
-| Fundo duplo: 46 compartimentos, seis só de água doce | Falta | P | mostrar em corte no Blueprint, sem portas nem gente; lastro e água doce em cores distintas |
+| Fundo duplo: 46 compartimentos, seis só de água doce | Pronto | P | v164, só no Blueprint; a posição dos seis é esquemática |
 
 ## Verificado e corrigido na v163
 
@@ -89,8 +90,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Refrigeração a bombordo das máquinas, bombas da turbina e eixos na sala dos dínamos.
-2. Fundo duplo no Blueprint (água doce e lastro).
+1. Bombas de circulação, de ar, de lastro e de porão.
+2. Dínamos de emergência na casa da turbina.
 3. Scotland Road com a extensão real e suas ramificações.
 4. Copas, hospitais e escada dos camareiros.
 
