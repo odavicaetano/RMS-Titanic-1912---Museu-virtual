@@ -24,11 +24,15 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   /* convés A: porta da entrada de ré para o passeio (planta do convés A); o lugar exato segue a face cega do modelo */
   {k:'re_b',t:'escRe',lab:'Escadaria de ré',out:'Passeio do convés A',x:-36.9,z:8.06,y:25.57,n:[0,1],d:[-1,0],op:1.6},
   /* casas dos tanques, ao lado da caixa das máquinas: uma porta de cada bordo, perto da ponta de ré (planta de 1911); a bombordo, no espaço livre entre a janela do modelo e a grade */
-  ...Object.keys(EGC.P).map(k=>{const [s,x]=EGC.P[k];return {k,t:'w:caldeiras:'+k,lab:'Casa de máquinas',x,z:s*6.91,y:EGC.YT,n:[0,s],d:[-1,0],op:s>0?2.7:1.6};})],EW=.86,EH=1.86,ES=.03;/* folha rente à parede e quase rente ao convés: só a folga de 3 cm para a água correr, sem degrau e sem moldura saliente */
+  ...Object.keys(EGC.P).map(k=>{const [s,x]=EGC.P[k];return {k,t:'w:caldeiras:'+k,lab:'Casa de máquinas',x,z:s*6.91,y:EGC.YT,n:[0,s],d:[-1,0],op:s>0?2.7:1.6};}),
+  /* escada coberta de bombordo (m3zz_escob.js): porta do corredor do convés A para o passeio e portas da casinha nos dois conveses. nc: parede montada aqui, sem recorte no modelo */
+  {k:'pasP',t:'escRe',lab:'Corredor do convés A',out:'Passeio do convés A',x:-17.8,z:-4.42,y:25.57,n:[0,-1],d:[1,0],op:1.6},
+  {k:'cobA',t:'escPA',lab:'Escada coberta',out:'Passeio do convés A',x:EPA.X,z:EPA.dA,y:EPA.yA,n:[-1,0],d:[0,1],op:1.6,nc:1},
+  {k:'cobB',t:'escPA',lab:'Escada coberta',x:EPA.X,z:EPA.dB,y:EPA.yB,n:[-1,0],d:[0,1],op:1.6}],EW=.86,EH=1.86,ES=.03;/* folha rente à parede e quase rente ao convés: só a folga de 3 cm para a água correr, sem degrau e sem moldura saliente */
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});
  /* sala das lanternas: porta própria para o convés, a bombordo, entre o par de portas do castelo e o costado, fora da linha do cabeço de amarração */const LZ=-8.3;cut(95.9,98.6,BF-.02,BF+DH+.02,LZ-.4,LZ+.4);
- EN.forEach(e=>{const w=EW/2+.02,q=(v,n)=>n>0?[v-1.65,v+.5]:[v-.5,v+1.65],/* o recorte vai até o fundo do vão: nenhum pedaço do modelo sobra lá dentro */c=e.n[0]?[...q(e.x,e.n[0]),e.z-w,e.z+w]:[e.x-w,e.x+w,...q(e.z,e.n[1])];cut(c[0],c[1],e.y+ES-.02,e.y+ES+EH+.02,c[2],c[3]);});
- const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<12){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
+ EN.forEach(e=>{if(e.nc)return;const w=EW/2+.02,q=(v,n)=>n>0?[v-1.65,v+.5]:[v-.5,v+1.65],/* o recorte vai até o fundo do vão: nenhum pedaço do modelo sobra lá dentro */c=e.n[0]?[...q(e.x,e.n[0]),e.z-w,e.z+w]:[e.x-w,e.x+w,...q(e.z,e.n[1])];cut(c[0],c[1],e.y+ES-.02,e.y+ES+EH+.02,c[2],c[3]);});
+ const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<16){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
  const U=A.cut={inv:{value:new T.Matrix4()},on:{value:1}},bb=BX.map((b,i)=>new T.Box3(lo[i],hi[i]));
  root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),mats=new Map();
  items.filter(i=>i.id==='casco'||i.id==='superestrutura').forEach(it=>it.o.traverse(o=>{if(!o.isMesh||!o.geometry||Array.isArray(o.material))return;
@@ -36,12 +40,14 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   if(!m){m=old.clone();const pv=old.onBeforeCompile,pk=old.customProgramCacheKey&&old.customProgramCacheKey();
    m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.uniforms.uDbInv=U.inv;sh.uniforms.uDbOn=U.on;sh.uniforms.uDbLo={value:lo};sh.uniforms.uDbHi={value:hi};
     if(!/vCutW/.test(sh.vertexShader))sh.vertexShader='varying vec3 vCutW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvCutW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[12];uniform vec3 uDbHi[12];\n'+
-     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<12;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
+    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[16];uniform vec3 uDbHi[16];\n'+
+     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<16;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
    m.customProgramCacheKey=()=>(pk||'')+'dbx';m.clippingPlanes=old.clippingPlanes;mats.set(old,m);}
   if(o.userData.real===old)o.userData.real=m;o.material=m;}));
  const wh=new T.MeshStandardMaterial({color:0xeeebe2,roughness:.6,metalness:.1,clippingPlanes:CLIP}),pnt=M(0xd8d2c2,{roughness:.86,side:DS}),flo=new T.MeshStandardMaterial({map:plateT,metalness:.4,roughness:.6,color:0xa6aaad}),blk=new T.MeshBasicMaterial({color:0x000000});
  const box=(p,x0,x1,y0,y1,z0,z1,m)=>{const b=new T.Mesh(new T.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),m);b.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);b.userData.noEdge=true;p.add(b);return b;};
+ /* casinha do convés A, a bombordo da terceira chaminé (planta de 1911), rente à parede de ré do lounge; a do convés dos Botes é do próprio modelo */
+ {const {X,xf,zo,zi,yA,yt,dA}=EPA,m=new T.MeshStandardMaterial({color:0xcecece,roughness:.6,metalness:0,clippingPlanes:CLIP}),y0=yA-.04,w=EW/2+.02,y1=yA+ES+EH+.02,b=(...a)=>box(ag,...a,m);b(X,xf+.05,y0,yt,zo,zo+.06);b(X,X+.06,y0,yt,zo+.06,dA-w);b(X,X+.06,y0,yt,dA+w,zi+.02);b(X,X+.06,y1,yt,dA-w,dA+w);}
  /* junta geometrias numa só malha: uma chamada de desenho por folha. fn(posição, normal) devolve uv; col = cor por peça */
  const join=(L,fn)=>{const P=[],N=[],U=[],C=[],c=new T.Color();L.forEach(q=>{const g=q[0].index?q[0].toNonIndexed():q[0],p=g.attributes.position,n=g.attributes.normal;c.setHex(q[1]||0xffffff);const bs=q[2]?c.clone():null;for(let i=0;i<p.count;i++){if(bs)c.copy(bs).multiplyScalar(q[2](p.getX(i)));P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));const u=fn?fn(p.getY(i),n.getZ(i),p.getZ(i)):.5;U.push(.5,u);C.push(c.r,c.g,c.b);}g.dispose();});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g;};

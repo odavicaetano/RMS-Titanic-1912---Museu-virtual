@@ -3,12 +3,12 @@
    assets/models/conves_nav.js (tools/gerar-navegacao.mjs): grade de 25 cm em coordenadas locais do navio; em cada coluna, os pisos
    com pé-direito livre e, em cada piso, as ligações com os vizinhos (degrau até 47 cm, sem parede, balaústre ou bote no caminho).
    Carregada só quando o visitante começa a caminhar. Os pisos retangulares da ponte (WALK.ponte.surf) continuam valendo. */
-const NAV={d:null,ld:false,cbs:[]};
+const NAV={d:null,ld:false,cbs:[],blk:[]};/* blk: volumes montados sobre o convés depois da grade [x0,x1,z0,z1,piso] */
 function navLoad(cb){if(NAV.d){cb&&cb();return;}if(cb)NAV.cbs.push(cb);if(NAV.ld)return;NAV.ld=true;
  const fail=()=>{NAV.ld=false;NAV.cbs.splice(0).forEach(f=>f());};
  const fin=()=>{const r=window.CONVES_NAV;if(!r){fail();return;}const b=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;};
   const cnt=b(r.cnt),yb=b(r.y),off=new Uint32Array(cnt.length+1);for(let i=0;i<cnt.length;i++)off[i+1]=off[i]+cnt[i];
-  NAV.d={x0:r.x0,z0:r.z0,h:r.h,nx:r.nx,nz:r.nz,off,y:new Int16Array(yb.buffer,0,yb.length/2),e:b(r.e)};delete window.CONVES_NAV;NAV.cbs.splice(0).forEach(f=>f());};
+  NAV.d={x0:r.x0,z0:r.z0,h:r.h,nx:r.nx,nz:r.nz,off,y:new Int16Array(yb.buffer,0,yb.length/2),e:b(r.e)};/* as células dentro dos volumes de NAV.blk saem do piso caminhável */NAV.blk.forEach(([bx0,bx1,bz0,bz1,by])=>{const D=NAV.d,I=v=>Math.floor((v-D.x0)/D.h),J=v=>Math.floor((v-D.z0)/D.h);for(let i=I(bx0);i<=I(bx1);i++)for(let j=J(bz0);j<=J(bz1);j++)for(const [di,dj,k] of [[0,0,15],[-1,0,1],[1,0,2],[0,-1,4],[0,1,8]]){const c=(i+di)*D.nz+j+dj;for(let n=D.off[c];n<D.off[c+1];n++)if(Math.abs(D.y[n]/100-by)<.6)D.e[n]&=~k;}});delete window.CONVES_NAV;NAV.cbs.splice(0).forEach(f=>f());};
  if(window.CONVES_NAV){fin();return;}const s=document.createElement('script');s.src='assets/models/conves_nav.js';s.onload=fin;s.onerror=fail;document.head.appendChild(s);}
 const NAV_STEP=.47;
 /* folga dos olhos: ao ar livre, afasta só a câmera (não os pés) de anteparas e bordas, para a vista nunca entrar na chapa.
