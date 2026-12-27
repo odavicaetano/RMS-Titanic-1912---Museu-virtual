@@ -554,3 +554,8 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Deduzido:* o sentido da escada e o ponto da porta de correr para a carga refrigerada.
   - *Reconstrução:* alturas, forros, isolamento, estantes, garrafas, latas, sacos, barris e luzes. Rótulos em branco.
   - *Corrigido:* até a v218 o museu punha as câmaras frias no órlope; a planta as mostra no convés G.
+- Salas da proa e da popa ajustadas ao casco (v220): posições lidas nas plantas dos conveses da revista The Shipbuilder, 1911, na digitalização do Titanic-Verein Schweiz, só consultada e não publicada; larguras tiradas do próprio modelo 3D do casco.
+  - *Confirmado:* o lugar, no comprimento do navio, do espaço aberto da 3ª classe, das passagens de embarque de vante, da quadra de squash, do correio, das bagagens, dos beliches abertos do convés G, das escadas da 3ª classe, dos túneis dos eixos e das salas da 3ª classe na popa. As escotilhas nº 2 e nº 3 caem no mesmo ponto na planta e no modelo.
+  - *Aproximado:* a folga de 0,5 m entre a chapa e o forro (cavernas e isolamento) e a curva de cada parede, que segue a tabela de larguras do modelo e não uma planta de linhas do estaleiro.
+  - *Vigias:* as da tripulação, dos hospitais, da padaria, do açougue, das copas, da rouparia e da piscina foram para o vão mais próximo das vigias do costado do modelo, quase todas a menos de 0,4 m. No dormitório dos garçons e na copa da 1ª classe a diferença chega a 0,7 m, para não cair em cima de um beliche ou de uma caverna.
+  - *Pendente:* os corredores dos conveses B, C, D e E do museu têm teto de 3,1 a 3,2 m, de 0,3 a 0,5 m mais alto que a distância entre os conveses do modelo. As salas são montadas separadas e nada se atravessa no passeio.

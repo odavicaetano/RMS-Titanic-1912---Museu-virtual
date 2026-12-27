@@ -65,7 +65,7 @@ function trpDesce(id){id=id||'dinamos';const E=TRPE[id],O=SETS.tripulacao.O,x=O.
 function trpChega(id,E){trpTroca(id,O=>{F.p.set(O.x+E.lx,O.y+E.h,O.z+E.lz);F.yaw=-PI/2;F.pitch=-.2;let k1=-1;
   tqRun('trpChega',3.8,t=>{if(S.visit!==id)return;const v=Math.min(1,t/2.8),b=tqE(Math.max(0,Math.min(1,(t-2.7)/1.1)));F.p.set(O.x+E.lx-.75*b,O.y+E.h*(1-v),O.z+E.lz);F.ys=F.p.y;F.yaw=-PI/2-PI*b;F.pitch=-.2+.2*b;const k=Math.floor(v*9);if(v<1&&k!==k1){k1=k;trpDegrau();}},()=>{if(S.visit===id){F.p.y=O.y;F.ys=undefined;}});});}
 /* ---- casa da máquina do leme: alçapão da saída de emergência do túnel de ré. Lugar no piso, braçola e tampa são reconstrução (m2g_saidas.js) ---- */
-const LMA={x:-119.5,z:1.35,E:{lx:7.77,lz:-1.7,h:2.6}};
+const LMA={x:-119.5,z:1.35,E:{lx:1.82,lz:-1.4,h:2.6}};
 (function(){if(!CMD.popa||!WALK.caldeiras)return;const W=WALK.caldeiras,y=21.303,{x,z}=LMA,L=[],st=0x5a5f63,br=0xb8924a,r=.33,q=.3,d=fnDark(st,1.15),g=G();g.position.set(x,y,z);g.rotation.y=PI/2;CMD.popa.g.add(g);/* z local aponta para a antepara de vante */
  L.push([fnB(r*2,.004,q*2),0x050607,0,.006,0]);[-1,1].forEach(e=>L.push([fnB(r*2+.08,.17,.04),st,0,.085,e*(q+.02)],[fnB(r*2+.1,.02,.07),d,0,.175,e*(q+.02)],[fnB(.04,.17,q*2),st,e*(r+.02),.085,0],[fnB(.07,.02,q*2+.08),d,e*(r+.02),.175,0]));
  [[.13,0x4a4d50],[.09,0x303336],[.05,0x1b1d1f]].forEach(p=>[-1,1].forEach(e=>L.push([fnB(r*2,.045,.004),p[1],0,p[0],e*(q-.002)],[fnB(.004,.045,q*2),p[1],e*(r-.002),p[0],0])));

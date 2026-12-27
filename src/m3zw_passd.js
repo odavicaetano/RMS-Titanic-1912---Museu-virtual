@@ -24,7 +24,7 @@ SETS.pasD={n:'Passagens de serviço a ré da cozinha',ph:'Olympic Titanic deck D
  [[b0+.22,.045,0xb9b19c],[b0+.4,.03,0x7a3a2a],[s0-.2,.045,0xb9b19c],[s0-.36,.03,0x7a3a2a]].forEach(q=>{P.push([fnC(q[1],q[1],xl-x0-(q[0]<0?2.6:0),12),q[2],(x0+xl)/2-(q[0]<0?1.3:0),H-.2,q[0],0,0,PI/2]);for(let x=x0+1;x<xp;x+=2.7)P.push([fnC(q[1]*1.4,q[1]*1.4,.045,16),0x8d918e,x,H-.2,q[0],0,0,PI/2]);});
  trpMang(P,1.6,b0+.01,1);trpMang(P,8.6,h0+.01,1);[[8.2,zh-.3],[8.6,zh-.3],[9.0,zh-.3]].forEach(q=>trpBalde(P,q[0],0,q[1],0x9a2a22));
  rfAdd(g,L,fnMat());rfAdd(g,P,p3Mat());
- /* vigias do vestíbulo, no costado de bombordo */[6.4,7.7].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,zh-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,zh-.025);o.rotation.y=PI;g.add(o);});
+ /* vigias do vestíbulo, no costado de bombordo */[5.72,7.5].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,zh-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,zh-.025);o.rotation.y=PI;g.add(o);});
  [[-4.6,7.9],[1.2,7.9],[7.6,8.6],[8.65,.4],[8.4,-5.6],[8.4,11.9],[2,-6.85],[-4,-6.85],[2,-8.3],[-3.6,-8.3],[-1.25,-11.4]].forEach(p=>lampCage(p[0],H-.14,p[1],g,.62,9));}};
 {const {x0,xt,xp,xl,xa,b0,b1,s0,s1,h0,h1,hf,zh,ps,zf,zr,xr}=PSD,m=.33,R=(a,b,u,v)=>SETS.pasD.surf.push([a,b,u,v,0]);R(x0+m,xl-m,b0+m,b1-m);R(xa+m,xl-m,b0+m,zh-.7);R(xp+m,xl-m,h0+m,b1-m);R(xt-.4,xl-m,s1+m,s0-m);R(x0+m,xt,s1+m,s0-m);R(xt+m,xr-m,zr+m,s0-m);R(hf+m,xt+.6,h1+m,h0-m);ps.forEach(p=>R(p[0]+m,p[1]-m,zf+m,h1+m+.1));(SETS.pasD.surf.blk=SETS.pasD.surf.blk||[]).push([PSD.eb[0]-.3,xl,PSD.eb[1]-.3,PSD.eb[2]+.25]);}
 /* ---- açougue ---- */
@@ -35,7 +35,7 @@ mkRoom('acoug','Açougue (convés D)',4.6,2.55,4.9,bhSteelT,p3Til,(g,w,d,h)=>{co
  /* trilho com ganchos, na antepara de vante */M.push([fnC(.022,.022,4.2,12),st,-w/2+.42,h-.24,-.1,PI/2]);[-1.9,-.1,1.7].forEach(z=>M.push([fnC(.012,.012,.22,8),st,-w/2+.42,h-.12,z]));[-1.75,-1.15,-.5,.15,.8].forEach((z,i)=>npAt(F,[czLamb(0),czWrap(1),czLamb(1),czWrap(2),czLamb(0)][i],-w/2+.42,h-.28,z,.4*i+PI/2));
  cpPia(D,M,-.75,a,1);cpPrat(D,-1.6,.1,a,1,[1.72],(q,y1,j,x0,x1,z)=>{for(let i=0;i<5;i++)npAt(M,czTray(.3,.24,st),x0+.85,y1+.02*i,z);});
  /* barrica da salmoura no canto */c3Barr(D,1.75,.75,0);
- [-.9,.9].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,b-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,b-.025);o.rotation.y=PI;g.add(o);});
+ [-1,.9].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,b-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,b-.025);o.rotation.y=PI;g.add(o);});
  rfAdd(g,L,p3Mat());rfAdd(g,D,fnMat());rfAdd(g,M,czMet());rfAdd(g,F,czFM());[[-.6,1.1],[.9,-1.1]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.9,9));
  SETS.acoug.surf.blk=[[-2.1,2.1,b-1.1,b],[-.45,.65,-.65,.45],[-2.3,-1.4,-2.2,1.5],[-1.75,.25,a,a+.95],[1.4,2.3,.4,1.1]];},[['N',1.25,'pasD']],'Olympic Titanic butcher shop');SETS.acoug.spawn=[1.25,0,-1.6,PI-.5];
 /* ---- padaria ---- */
@@ -46,7 +46,7 @@ mkRoom('padD','Padaria (convés D)',8,2.55,4.9,bhSteelT,p3Til,(g,w,d,h)=>{const 
  {const z=a+.45;czBench(D,M,-1.0,1.6,z,1);D.push([fnC(.36,.36,.0025,30),fl,-.4,y+.002,z],[fnC(.028,.028,.34,16),0xc19a62,-.2,y+.03,z+.22,0,.3,PI/2],[fnC(.012,.012,.52,10),0x8a6638,-.2,y+.03,z+.22,0,.3,PI/2]);for(let i=0;i<4;i++)F.push([new T.SphereGeometry(.085,20,12).scale(1.2,.62,.9),0xeadbb8,-.65+i*.18,y+.05,z-.1,0,i]);for(let i=0;i<5;i++){M.push([fnB(.13,.09,.3),0x6f7476,.45+i*.16,y+.046,z-.1]);F.push([fnPad(.115,.05,.28,.02),0xeadbb8,.45+i*.16,y+.1,z-.1]);}
   cpPrat(D,-1.0,1.6,a,1,[1.7],(q,y1,j,x0,x1,zz)=>{for(let i=0;i<6;i++)npAt(F,czLoaf(i%3===1?'campo':'forma'),x0+.25+i*.42,y1,zz,i%3===1?0:PI/2);});}
  {const S=[];[[2.45,b-.5,.74,1],[2.95,b-.45,.7,2],[3.5,b-.5,.76,3],[2.65,b-1.05,.7,4],[3.45,b-1.05,.68,0]].forEach((p,i)=>sacAdd(S,p[0],p[1],p[2],p[3],i*1.3));rfAdd(g,S,fnMat());}pdGrade(M,F,3.3,a+.42);c3Barr(D,3.6,.35,1);
- [-1.6,.2].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,b-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,b-.025);o.rotation.y=PI;g.add(o);});
+ [-.9,1].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,b-.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,b-.025);o.rotation.y=PI;g.add(o);});
  rfAdd(g,L,p3Mat());rfAdd(g,D,fnMat());rfAdd(g,M,czMet());rfAdd(g,F,czFM());[[-1.6,-.2],[.9,-.2],[3,.2]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.85,9));
  SETS.padD.surf.blk=[[-4,-2.45,-2.45,2.45],[-1.7,1.95,b-1.05,b],[-1.2,1.8,a,a+1.1],[1.75,2.15,b-4,b],[2.1,4,b-1.5,b],[2.6,4,a,a+1.0],[3.2,4,0,.75]];},[['N',-1.9,'pasD']],'Olympic Titanic bakery');SETS.padD.spawn=[-1.9,0,-1.5,PI-.35];
 ['pasD','acoug','padD'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-3400,0);});

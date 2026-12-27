@@ -66,7 +66,7 @@ let _fkC=null;const fkCeil=(g,w,d,y,oz)=>{const o=new T.Mesh(new T.PlaneGeometry
 function fkMug(L,x,y,z,c,k){L.push([fnTorn('cane',[[0,.002],[.034,0],[.0375,.004],[.0385,.04],[.0405,.084],[.0425,.0865],[.041,.0885],[.0385,.086],[.037,.04],[.035,.008],[0,.007]],22),c||0xe8ebea,x,y,z],[fnC(.0382,.0378,.002,20),k||0x3a2010,x,y+.074,z],[new T.TorusGeometry(.0415,.0016,6,26).rotateX(PI/2),0x2f4a6a,x,y+.0875,z],[dtTube('can',[[.039,.07],[.056,.074],[.068,.06],[.066,.036],[.053,.022],[.038,.024]],.0038,16),0x2f4a6a,x,y,z]);}
 function fkBook(L,x,y,z,ry,c){L.push([fnB(.13,.004,.19),c,x,y+.002,z,0,ry],[fnB(.124,.022,.182),0xe9e0c8,x,y+.015,z,0,ry],[fnB(.13,.004,.19),c,x,y+.028,z,0,ry]);}
 const FKC={cap(L,x,y,z,c){npAt(L,npHat('boina',c),x,y,z,.35);}};
-['travE','travF'].forEach(id=>enrich(id,g=>{fkCeil(g,EMX.a*2,EMX.Z*2,EMX.h-.004);if(id==='travF'){const w=EMX.c-EMX.a,q=G();q.position.x=EMX.a+w/2;fkCeil(q,w,EMX.cz*2,EMX.h-.004);g.add(q);}}));
+['travE','travF'].forEach(id=>enrich(id,g=>{fkCeil(g,EMX.a*2,(id==='travF'?EMX.ZF:EMX.ZE)*2,EMX.h-.004);if(id==='travF'){const w=EMX.c-EMX.a,q=G();q.position.x=EMX.a+w/2;fkCeil(q,w,EMX.cz*2,EMX.h-.004);g.add(q);}}));
 enrich('geral3',(g,s)=>{const L=[],y=.781,h=2.6;fkCeil(g,11,9,h-.026);
  /* mesa 1: damas; mesa 2: costura; mesa 3: cartas para casa; mesa 4: chá e livros */
  {const x=-1.75,z=-2.15;damBoard(L,x,y,z);fkMug(L,x+.46,y,z-.2);fkMug(L,x-.48,y,z+.2);ngTable('dam',tqSpot(g,x,y+.025,z,.42,.06,.42,()=>ngOpen('dam')),{set:'geral3',x,z,fs:[0,PI],sy:.0153,v:{w:.45,d:.58},hide:[damRest(g,x,z)]});}

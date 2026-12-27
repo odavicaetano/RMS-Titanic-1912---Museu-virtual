@@ -62,8 +62,8 @@ function embStep(dt,time){const s=S.visit&&SETS[S.visit],L=s&&s.g&&s.emb;EMB.k=0
  for(const R of L){const go=(v,t,r)=>v<t?Math.min(t,v+dt*r):Math.max(t,v-dt*r),e=v=>v*v*(3-2*v);if(R.want){if(R.gl.length)R.b=go(R.b,1,1.3);if(!R.gl.length||R.b>.55)R.a=go(R.a,1,.75);}else{R.a=go(R.a,0,.9);if(R.a<.45)R.b=go(R.b,0,1.3);}
   R.lv.forEach(q=>q[0].rotation.y=q[1]*e(R.a)*1.5);R.gl.forEach(q=>q[0].rotation.y=q[1]*e(R.b)*1.75);const on=R.a>.004;if(R.sea.visible!==on)R.sea.visible=R.lum.visible=on;if(on){R.sea.getWorldPosition(R.m.uniforms.uO.value);R.m.uniforms.uO.value.y=s.O.y+R.y;R.lum.material.opacity=e(R.a)*(.42-.39*S.nf);const r=Math.hypot(F.p.x-s.O.x-R.x,F.p.z-s.O.z-R.z);EMB.k=Math.max(EMB.k,e(R.a)/(1+r*.35));}}}
 /* passagem transversal do convés E: x para a proa, z para boreste */
-const EMX={a:1.37,Z:13.1,h:2.5,c:3.2,cz:3.4};
-function embPass(id){const v=id==='travF';return g=>{const s=SETS[id],{a,Z,h,c,cz}=EMX,L=[],D=[];s.doors=[];s.emb=[];
+const EMX={a:1.37,/* metade do comprimento: até a porta ficar no costado do modelo */ZE:12.35,ZF:12.65,h:2.5,c:3.2,cz:3.4};
+function embPass(id){const v=id==='travF';return g=>{const s=SETS[id],{a,h,c,cz}=EMX,Z=v?EMX.ZF:EMX.ZE,L=[],D=[];s.doors=[];s.emb=[];
  crFlat(g,-a,a,-Z,Z,0,linoT,1);crFlat(g,-a,a,-Z,Z,h,crM().ceil,-1);if(v){crFlat(g,a,c,-cz,cz,0,linoT,1);crFlat(g,a,c,-cz,cz,h,crM().ceil,-1);}
  const W=(x0,z0,x1,z1,n,gp)=>crSide(g,L,whiteT,CRW,x0,z0,x1,z1,0,h,n,gp);
  W(-a,-Z,a,-Z,[0,1],[[a,.85]]);W(-a,Z,a,Z,[0,-1],[[a,.85]]);
@@ -74,13 +74,13 @@ function embPass(id){const v=id==='travF';return g=>{const s=SETS[id],{a,Z,h,c,c
  /* vaus, tubos junto ao forro e corrimão */
  for(let z=-Z+.6;z<Z;z+=1.2)L.push([fnB(a*2,.12,.09),0xe9e6db,0,h-.06,z]);[[-a+.14,.045,0xd8d2c2],[-a+.27,.03,0xb9b2a0]].forEach(q=>L.push([new T.CylinderGeometry(q[1],q[1],Z*2-.1,10),q[2],q[0],h-.2,0,PI/2]));
  const rl=(x,z0,z1,q)=>{L.push([new T.CylinderGeometry(.02,.02,z1-z0,10),CROD,x-q*.07,.95,(z0+z1)/2,PI/2]);for(let z=z0+.3;z<z1;z+=1.4)L.push([fnB(.07,.02,.02),0x8a7a55,x-q*.035,.94,z]);};
- if(v){rl(-a,-5.2,12,-1);rl(a,-12,-6.55,1);rl(a,-4.85,-3.8,1);}else{rl(-a,4.5,7,-1);rl(-a,9,12,-1);rl(a,-6.9,-3.4,1);rl(a,-2,12,1);}
+ if(v){rl(-a,-5.2,Z-.6,-1);rl(a,.6-Z,-6.55,1);rl(a,-4.85,-3.8,1);}else{rl(-a,4.5,7,-1);rl(-a,9,Z-.6,-1);rl(a,-6.9,-3.4,1);rl(a,-2,Z-.6,1);}
  rfAdd(g,L,crM().wd);[-10.4,-5.2,0,5.2,10.4].forEach(z=>lampCage(0,h,z,g,.62,8));
  const o={hw:v?3.8:2.7,bow:[1,0]};embDoor(g,s,0,0,-Z,0,1,o);embDoor(g,s,0,0,Z,0,-1,o);
  addDoor(g,s,v?-a:a,0,-8,v?1:-1,0,'tripulacao');if(v){addDoor(g,s,a,0,8,-1,0,'corr3v');crPass(g,s,c,0,0,-1,0,'aberto3',{w:1.3,h:2.1,fl:linoT,st:1});}else{addDoor(g,s,-a,0,3.4,1,0,'escada2');crPass(g,s,-a,0,8,1,0,'corr2',{w:1.3,h:2.1,fl:linoT});}};}
-SETS.travE={n:'Passagem de embarque da 2ª e da 3ª classe (convés E, ré)',ph:'Titanic E deck gangway door',c:[0,1.2,0],r:16,spawn:[0,0,7.2,PI],surf:[[-1.02,1.02,-2.72,12.55,0],[-1.02,1.02,-12.55,-3.28,0],[-.36,.36,-3.5,-2.5,0]],build:embPass('travE')};
+SETS.travE={n:'Passagem de embarque da 2ª e da 3ª classe (convés E, ré)',ph:'Titanic E deck gangway door',c:[0,1.2,0],r:16,spawn:[0,0,7.2,PI],surf:[[-1.02,1.02,-2.72,EMX.ZE-.55,0],[-1.02,1.02,.55-EMX.ZE,-3.28,0],[-.36,.36,-3.5,-2.5,0]],build:embPass('travE')};
 SETS.travE.surf.blk=[[.4,.6,-3,-1.95]];
-SETS.travF={n:'Passagem de embarque da 3ª classe (convés E, vante)',ph:'Titanic E deck gangway door',c:[0,1.2,0],r:16,spawn:[0,0,-6.6,0],surf:[[-1.02,1.02,-12.55,12.55,0],[.9,2.85,-3.05,3.05,0]],build:embPass('travF')};
+SETS.travF={n:'Passagem de embarque da 3ª classe (convés E, vante)',ph:'Titanic E deck gangway door',c:[0,1.2,0],r:16,spawn:[0,0,-6.6,0],surf:[[-1.02,1.02,.55-EMX.ZF,EMX.ZF-.55,0],[.9,2.85,-3.05,3.05,0]],build:embPass('travF')};
 SETS.travF.surf.blk=[-1,1].map(q=>[1.17,1.57,q*1.8-.2,q*1.8+.2]);
 ['travE','travF'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-2000,0);DSTY[id]={t:doorPineT,f:0xd8d4c6,m:0};});
 Object.assign(DLBL,{travE:'Passagem de embarque (convés E, ré)',travF:'Passagem de embarque (convés E, vante)'});

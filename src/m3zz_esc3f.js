@@ -8,7 +8,7 @@
    seguiam para bombordo no convés F e a que cruzava a antepara, a ré, levam às passagens das cabines (corr3f).
    x aponta para a proa e z para boreste, com a origem no centro da caixa da escada, no piso do convés F. */
 const E3F={H:2.5,h:2.3,x0:-1.52,x1:1.52,w:1.4,n:13,xa:-3.27,xb:3.76,xd:-7.6,zb:-2.85,zd:-1.8,zc:2.2,
- /* convés G: anteparas, eixo do navio, meia boca a ré e a vante, escotilha nº 2 */ga:-8.2,gb:5.5,cl:-6.3,b0:10.3,b1:7.6,hx:-2.6,hz:3.5};
+ /* convés G: anteparas, eixo do navio, meia boca a ré e a vante, escotilha nº 2 */ga:-8.2,gb:5.5,cl:-6.3,b0:10.3,b1:7.2,hx:-2.6,hz:3.5};
 Object.assign(DLBL,{esc3F:'Escada para os conveses F e G'});
 DOORS['cabines|esc3F']=['pinho',DKP,DKPF,'cabines'];DSTY.esc3F=DSTY.corr3v;
 /* beliche de ferro de dois leitos, leve: comprimento em x */
@@ -58,6 +58,9 @@ SETS.esc3F={n:'Escada e beliches abertos da 3ª classe (conveses E, F e G)',ph:'
  [-1,1].forEach(q=>[-7.35,-5.05,-2.75].forEach(x=>{const e=b0+(b1-b0)*(x+.4-ga)/(gb-ga)-1.25;X(x-.98,x+.98,Math.min(cl+q*(e-1.15),cl+q*(e+1.3)),Math.max(cl+q*(e-1.15),cl+q*(e+1.3)));if(x<-3)X(x-.98,x+.98,Math.min(cl+q*hz,cl+q*(hz+2.2)),Math.max(cl+q*hz,cl+q*(hz+2.2)));}));
  [-12.75,-10.9,-8.8,-6.7,-4.6,-2.5].forEach(z=>X(gb-2.2,gb,z-.98,z+.98));[-9.9,-7.4,-4.9].forEach(z=>X(-1.05,1.25,z-.98,z+.98));[[2.4,cl-3.6],[2.4,cl],[2.4,cl+3.4]].forEach(p=>X(p[0]-.3,p[0]+.3,p[1]-.3,p[1]+.3));
  /* embaixo do lance não se passa; o pé dele, a vante, fica livre */X(x0-.2,x1-.35,-w-.2,.2);K[K.length-1][5]=-H+.18;}
+/* os costados do convés G abrem para cima e se curvam como o casco */
+enrich('esc3F',g=>{const {ga,gb,b0,b1,cl,H,h}=E3F,b=x=>b0+(b1-b0)*(x-ga)/(gb-ga);csCurva(g,{X:97.35,y0:DY.F+2.75-H,cl,half:b,z0:x=>b(x)-.75,z1:x=>b(x)-.2,h:H-.2,yb:-H,lados:[-1,1]});});
 SETS.esc3F.O=V(1200,-3400,0);SETS.esc3F.spB={z_cabG3:[2.6,-2.5,.2,.9],_:SETS.esc3F.spawn};
 /* no corredor das cabines do convés E, a passagem para esta escada fica na ponta de vante; as malas que estavam ali foram para junto da parede */
 enrich('corr3v',(g,s)=>crPass(g,s,6.5,0,0,-1,0,'esc3F',{w:1.3,h:2.1,tx:pine3T,fl:linoT}));SETS.corr3v.surf.blk=(SETS.corr3v.surf.blk||[]).concat([[3.75,4.75,.36,1]]);
+csRemates();

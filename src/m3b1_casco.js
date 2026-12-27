@@ -1,0 +1,54 @@
+/* ================= AS SALAS SEGUEM O CASCO =================
+   As salas da proa e da popa são montadas à parte, mas têm de caber no navio. Aqui ficam as ferramentas que leem a meia largura do casco do modelo (tabela HT, tirada do próprio modelo 3D,
+   já com 0,5 m de cavernas e forro) e dão às paredes, pisos, tetos e obstáculos a mesma curva, o mesmo afunilamento e a mesma abertura para cima do costado.
+   O lugar de cada sala no comprimento do navio vem das plantas dos conveses da revista The Shipbuilder, 1911 (digitalização do Titanic-Verein Schweiz, só consultada), na escala do modelo:
+   as escotilhas nº 2 e nº 3 caem no mesmo ponto na planta e no modelo. */
+/* meia largura útil no x e no y do navio; não depende de o modelo 3D já ter sido carregado */
+function csMeia(x,y){const ys=HT.ys;y=Math.max(ys[0],Math.min(y,ys[ys.length-1]));let j=0;while(j<ys.length-2&&y>ys[j+1])j++;const t=(y-ys[j])/(ys[j+1]-ys[j]);return Math.max(.1,htS(HT.tab[j],x)*(1-t)+htS(HT.tab[j+1],x)*t-.5);}
+/* corta um triângulo (vértices com todos os atributos em fila) por um nível da função f */
+function csCorta(P,f,v){const A=[],B=[],n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],p=f(a)-v,q=f(b)-v;if(p<=0)A.push(a);if(p>=0)B.push(a);if(p<0&&q>0||p>0&&q<0){const t=p/(p-q),c=a.map((e,k)=>e+(b[k]-e)*t);A.push(c);B.push(c);}}return [A,B];}
+/* Curva o lado de fora de uma sala já montada. o: X, k (x do navio = X + k·x), y0 (altura do piso no navio), cl (z da sala na linha de centro do navio), lados (1 boreste, -1 bombordo),
+   half: meia largura montada; z0 e z1: até z0 nada muda, entre os dois o vão estica, de z1 para fora tudo acompanha o casco inteiro (podem ser funções lineares de x); h: pé-direito;
+   fora(objeto): o que não deve ser mexido; mg: folga a mais sobre a meia largura útil. Peças soltas junto da parede andam com ela e giram para ficar paralelas ao costado. */
+function csCurva(g,o){const fn=v=>typeof v==='function'?v:()=>v,H_=fn(o.half),Z0=fn(o.z0),Z1=fn(o.z1),k=o.k||1,cl=o.cl||0,mg=o.mg||0,yb=o.yb||0,y1=yb+o.h,cy=y=>Math.max(0,Math.min(o.h,y-yb));
+ const cs_=new Map(),dl=(x,y)=>{const c=cy(y),q=Math.round(x*500)*100003+Math.round(c*500);let r=cs_.get(q);if(r===undefined)cs_.set(q,r=csMeia(o.X+k*x,o.y0+c)+mg);return r-H_(x);},I=new T.Matrix4(),M=new T.Matrix4(),N=new T.Matrix3(),v=new T.Vector3(),bb=new T.Box3(),alt=y=>y>yb-.35&&y<y1+.4;g.updateMatrixWorld(true);I.copy(g.matrixWorld).invert();
+ const cx=a=>{bb.makeEmpty();a.traverse(m=>{if(!m.geometry||!m.geometry.attributes||!m.geometry.attributes.position)return;const p=m.geometry.attributes.position;M.multiplyMatrices(I,m.matrixWorld);for(let i=0;i<p.count;i++)bb.expandByPoint(v.fromBufferAttribute(p,i).applyMatrix4(M));});return bb;};
+ for(const s of o.lados){const out=(x,z)=>s*(z-cl)-Z0(x),
+  /* desloca um ponto da sala; devolve quanto andou e quanto esticou */
+  mv=(x,y,z)=>{const q=s*(z-cl),a=Z0(x),b=Z1(x);if(q<=a||!alt(y))return [0,1,0];const D=q>H_(x)+.03?dl(x,y)+H_(x)-q/* o que sobrava por trás da parede recolhe-se até ela */:dl(x,y),t=q>=b?1:(q-a)/(b-a);return [s*D*t,q>=b?1:1+D/(b-a),t];};
+  g.children.slice().forEach(c=>{if(o.fora&&o.fora(c))return;
+   if(c.isLight){const q=mv(c.position.x,c.position.y,c.position.z);c.position.z+=q[0];return;}
+   if(c.isInstancedMesh){const m=new T.Matrix4();c.updateMatrix();for(let i=0;i<c.count;i++){c.getMatrixAt(i,m);const e=m.elements,q=mv(e[12]+c.position.x,Math.min(y1,Math.max(yb,e[13]+c.position.y)),e[14]+c.position.z);if(q[0]){e[14]+=q[0];c.setMatrixAt(i,m);}}c.instanceMatrix.needsUpdate=true;return;}
+   const b=cx(c).clone();if(b.isEmpty()||!alt((b.min.y+b.max.y)/2))return;const xm=(b.min.x+b.max.x)/2,zm=(b.min.z+b.max.z)/2,ze=s>0?b.max.z:b.min.z,zi=s>0?b.min.z:b.max.z;if(out(b.min.x,ze)<=0&&out(b.max.x,ze)<=0)return;
+   if(b.max.x-b.min.x<4.3&&b.max.z-b.min.z<1.7&&out(xm,zm)>0&&(c.isGroup||b.max.x-b.min.x>b.max.z-b.min.z-.05||c.userData.mv||!c.isMesh)||c.userData.mv){/* peça solta */const y=(b.min.y+b.max.y)/2,q=mv(xm,y,s>0?Math.max(zm,cl+Z1(xm)):Math.min(zm,cl-Z1(xm))),e=.4,sl=s*(dl(xm+e,y)+H_(xm+e)-dl(xm-e,y)-H_(xm-e))/(2*e),a=c.userData.mv&&c.userData.tap?0:-Math.atan(sl),dx=c.position.x-xm,dz=c.position.z-zm;
+    c.position.x=xm+dx*Math.cos(a)+dz*Math.sin(a);c.position.z=zm+q[0]-dx*Math.sin(a)+dz*Math.cos(a);c.rotation.order='YXZ';c.rotation.y+=a;return;}
+   c.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh)deforma(m);});});
+  function deforma(m){const ge=m.geometry;if(!ge.attributes.position||m.userData.csNao)return;M.multiplyMatrices(I,m.matrixWorld);const Mi=new T.Matrix4().copy(M).invert(),N2=new T.Matrix3().getNormalMatrix(Mi),ns=['position',...Object.keys(ge.attributes).filter(q=>q!=='position')],W=ns.map(q=>ge.attributes[q].itemSize),of=[0];W.forEach((w,i)=>of.push(of[i]+w));const nT=of[of.length-1],iu=ns.indexOf('uv'),in_=ns.indexOf('normal');
+   N.getNormalMatrix(M);const nv=ge.attributes.position.count,V_=[];for(let i=0;i<nv;i++){const r=new Array(nT);ns.forEach((q,j)=>{const a=ge.attributes[q];for(let w=0;w<W[j];w++)r[of[j]+w]=a.array[i*W[j]+w];});v.set(r[0],r[1],r[2]).applyMatrix4(M);r[0]=v.x;r[1]=v.y;r[2]=v.z;V_.push(r);}
+   const ix=ge.index?ge.index.array:null,nt=(ix?ix.length:nv)/3,OUT=[],J=[],gr=ge.groups.length>1;if(gr)return;const novo=new Map(),leva=i=>{let q=novo.get(i);if(q===undefined){q=OUT.length;OUT.push(V_[i].slice());novo.set(i,q);}return q;};let mexeu=false;
+   for(let t=0;t<nt;t++){const a=ix?ix[t*3]:t*3,b=ix?ix[t*3+1]:t*3+1,c=ix?ix[t*3+2]:t*3+2,A=V_[a],B=V_[b],C=V_[c];
+    if(Math.max(out(A[0],A[2]),out(B[0],B[2]),out(C[0],C[2]))<=0||!alt((A[1]+B[1]+C[1])/3)){J.push(leva(a),leva(b),leva(c));continue;}mexeu=true;
+    /* a textura continua com o mesmo tamanho: gradiente dela em z neste triângulo */let gu=0,gw=0;if(iu>=0){const o_=of[iu],e1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],e2=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],d11=e1[0]*e1[0]+e1[1]*e1[1]+e1[2]*e1[2],d12=e1[0]*e2[0]+e1[1]*e2[1]+e1[2]*e2[2],d22=e2[0]*e2[0]+e2[1]*e2[1]+e2[2]*e2[2],D=d11*d22-d12*d12;if(D>1e-12){const p=(d22*e1[2]-d12*e2[2])/D,q=(d11*e2[2]-d12*e1[2])/D;gu=(B[o_]-A[o_])*p+(C[o_]-A[o_])*q;gw=(B[o_+1]-A[o_+1])*p+(C[o_+1]-A[o_+1])*q;}}
+    let S_=[[A,B,C]];const mx=Math.min(A[0],B[0],C[0]),Mx=Math.max(A[0],B[0],C[0]),my=Math.min(A[1],B[1],C[1]),My=Math.max(A[1],B[1],C[1]),mz=Math.min(A[2],B[2],C[2]),Mz=Math.max(A[2],B[2],C[2]);
+    if(Mz-mz>.25)[Z0,Z1].forEach(Z=>{S_=S_.flatMap(p=>csCorta(p,r=>s*(r[2]-cl)-Z(r[0]),0)).filter(p=>p.length>2);});
+    if(Mx-mx>1.2)for(let x=Math.ceil(mx+.01);x<Mx-.01;x++)S_=S_.flatMap(p=>csCorta(p,r=>r[0],x)).filter(p=>p.length>2);if(My-my>1.2){const y=(Math.max(yb,my)+Math.min(y1,My))/2;S_=S_.flatMap(p=>csCorta(p,r=>r[1],y)).filter(p=>p.length>2);}
+    S_.forEach(p=>{const id=p.map(r=>{const q=r.slice(),x=q[0],y=q[1],z=q[2],d=mv(x,y,z);if(d[2]>0){q[2]+=d[0];if(iu>=0){q[of[iu]]+=gu*d[0];q[of[iu]+1]+=gw*d[0];}if(in_>=0){const e=.3,sx=s*d[2]*(dl(x+e,y)-dl(x-e,y))/(2*e),sy=s*d[2]*(dl(x,y+e)-dl(x,y-e))/(2*e),o_=of[in_];v.set(q[o_],q[o_+1],q[o_+2]).applyMatrix3(N).normalize();const nz=v.z/Math.max(.2,d[1]);v.set(v.x-sx*nz,v.y-sy*nz,nz).normalize();v.applyMatrix3(N2).normalize();q[o_]=v.x;q[o_+1]=v.y;q[o_+2]=v.z;}}OUT.push(q);return OUT.length-1;});for(let i=1;i<id.length-1;i++)J.push(id[0],id[i],id[i+1]);});}
+   if(!mexeu)return;const G_=new T.BufferGeometry(),n=OUT.length,ar=ns.map((q,j)=>new Float32Array(n*W[j]));OUT.forEach((r,i)=>{v.set(r[0],r[1],r[2]).applyMatrix4(Mi);ar[0][i*3]=v.x;ar[0][i*3+1]=v.y;ar[0][i*3+2]=v.z;for(let j=1;j<ns.length;j++)for(let w=0;w<W[j];w++)ar[j][i*W[j]+w]=r[of[j]+w];});
+   ns.forEach((q,j)=>G_.setAttribute(q,new T.BufferAttribute(ar[j],W[j])));G_.setIndex(J);G_.name=ge.name;m.geometry=G_;}}
+ return dl;}
+/* tiras de piso caminhável entre a parede antiga e o casco. m: distância do casco em que se para */
+function csPisos(S_,o,x0,x1,za,m,y){for(let x=x0;x<x1-.05;x+=1){const b=Math.min(x1,x+1),e=Math.min(csMeia(o.X+(o.k||1)*x,o.y0),csMeia(o.X+(o.k||1)*b,o.y0))+(o.mg||0)-m;for(const s of o.lados){const a=(o.cl||0)+s*za,c=(o.cl||0)+s*e;if(e>za+.1)S_.push([x-.02,b+.02,Math.min(a,c),Math.max(a,c),y||0]);}}}
+/* Costado visto por dentro, em toda a altura, com piso e teto na mesma linha: para compartimentos que ocupam o fundo do casco. q: X, k, y0, x0, x1, h, lim (meia largura máxima), tx, pi */
+const csLim=(q,x,y)=>Math.min(q.lim||99,csMeia(q.X+(q.k||1)*x,q.y0+y));
+function csCasco(g,q){const nx=Math.ceil((q.x1-q.x0)/.9),ny=8,ge=(f,a,b)=>{const P=[],U=[],I=[];for(let i=0;i<=a;i++)for(let j=0;j<=b;j++){const r=f(i/a,j/b);P.push(r[0],r[1],r[2]);U.push(r[3],r[4]);if(i<a&&j<b){const n=i*(b+1)+j;I.push(n,n+1,n+b+1,n+1,n+b+2,n+b+1);}}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('uv',new T.Float32BufferAttribute(U,2));o.setIndex(I);o.computeVertexNormals();return o;},X=u=>q.x0+(q.x1-q.x0)*u,
+ mt=(t,n)=>{const m=mT(t,1,1);m.side=n;return m;},put=(o,m)=>g.add(new T.Mesh(o,m));
+ put(ge((u,v)=>{const x=X(u),y=q.h*v;return [x,y,csLim(q,x,y),x/1.2,y/1.6];},nx,ny),mt(q.tx,T.FrontSide));put(ge((u,v)=>{const x=X(u),y=q.h*(1-v);return [x,y,-csLim(q,x,y),x/1.2,y/1.6];},nx,ny),mt(q.tx,T.FrontSide));
+ put(ge((u,v)=>{const x=X(u),z=(v*2-1)*csLim(q,x,0);return [x,0,z,x/.8,z/.8];},nx,2),mt(q.pi,DS));put(ge((u,v)=>{const x=X(u),z=(1-v*2)*csLim(q,x,q.h);return [x,q.h,z,x/1.2,z/1.2];},nx,2),mt(q.tx,DS));}
+/* caverna do casco acompanhando a seção, em pedaços retos */
+function csCav(L,q,x,c,b){const n=6;for(const s of [-1,1])for(let i=0;i<n;i++){const a=q.h*i/n,e=q.h*(i+1)/n,za=csLim(q,x,a)-b/2,ze=csLim(q,x,e)-b/2,l=Math.hypot(e-a,ze-za);L.push([fnB(.08,l+.03,b),c,x,(a+e)/2,s*(za+ze)/2,s*Math.atan2(ze-za,e-a)]);}}
+/* obstáculos em fatias: ninguém entra na curva do costado */
+function csFora(K,q,x0,x1,y,m){for(let x=x0;x<x1-.01;x+=.6){const b=Math.min(x1,x+.6),e=Math.min(csLim(q,x,y),csLim(q,b,y))-m;for(const s of [-1,1])K.push(s>0?[x,b,e,e+9]:[x,b,-e-9,-e]);}}
+/* bloco de zona do modo Conveses: a planta retangular se estreita onde o casco se estreita */
+function csZona(m,z){const L=z[3]-z[2],n=Math.max(1,Math.ceil(L/2)),y=DY[z[1]]+1.2,fora=x=>Math.max(-z[4],z[5])>csMeia(x,y)+.4;let f=false;for(let i=0;i<=n;i++)f=f||fora(z[2]+L*i/n);if(!f)return;const ge=new T.BoxGeometry(L,2.3,z[5]-z[4],n,1,1),p=ge.attributes.position,xc=(z[2]+z[3])/2,zc=(z[4]+z[5])/2;for(let i=0;i<p.count;i++){const l=csMeia(xc+p.getX(i),y)+.4;p.setZ(i,Math.max(-l,Math.min(l,p.getZ(i)+zc))-zc);}ge.computeBoundingSphere();m.geometry.dispose();m.geometry=ge;}
+/* soleira entre a sala e o passeio da suíte, e canto do piso no pé da escada da 3ª classe: fechavam mal com o piso vizinho */
+function csRemates(){enrich('suite',g=>{const m=new T.Mesh(fnB(1.14,.024,.2),km(0x6a4526));m.position.set(0,.004,2.57);g.add(m);});enrich('esc3F',g=>crFlat(g,2.9,3.75,1.9,2.24,-.004,linoT,1));}

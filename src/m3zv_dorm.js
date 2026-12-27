@@ -28,6 +28,6 @@ mkRoom('dormG','Dormitório de 38 garçons do salão',8.2,2.45,8.5,bhSteelT,redF
  npRack(L,2.1,1.74,d/2-.05,PI,1.5,[{coat:{t:'paleto',c:0xe9e6dc,s:1}},{coat:{t:'paleto',c:0x24272e,s:2}},{coat:{t:'paleto',c:0xe4e0d4,s:3}},{hat:'boina',c:0x2f2c28,tilt:.1},{coat:{t:'paleto',c:0x33383f,s:2}}]);
  rfAdd(g,L,p3Mat());
  /* vigias nos corredores entre os beliches */
- [-2.76,0,2.76].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,-d/2+.03);g.add(r);const gl=seaGlass(new T.CircleGeometry(.175,24));gl.position.set(x,1.62,-d/2+.025);g.add(gl);});
+ [-3,.05,3].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,-d/2+.03);g.add(r);const gl=seaGlass(new T.CircleGeometry(.175,24));gl.position.set(x,1.62,-d/2+.025);g.add(gl);});
  lampCage(0,h-.14,2.9,g,.8,10);lampCage(-2.76,h-.14,-1.4,g,.55,7);lampCage(2.76,h-.14,-1.4,g,.55,7);},[['S',-.8,'tripulacao']],'Titanic crew quarters E deck stewards dormitory');
 SETS.dormG.spawn=[-.8,0,3.1,.12];SETS.dormG.O=V(880,-3200,0);

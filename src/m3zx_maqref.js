@@ -18,7 +18,7 @@ function scDesvio(g,H,fl,wz,wx,pv,B,R,S,K){const {a,b,d}=SCO.dv,q=SCDV,m=SCO.p.m
  /* vaus nas partes largas e nos ramais */[[q.xf,a,1.3,q.zm],[b,q.xa,1.3,q.za]].forEach(r=>{for(let x=r[0]+.4;x<r[1]-.1;x+=.9)B.push([fnB(.12,.2,r[3]-r[2]),0x8d918e,x,H-.1,(r[2]+r[3])/2]);});[[q.xf,q.xr,q.zm],[b,q.xs,q.za]].forEach(r=>{for(let z=r[2]+.5;z<q.zc;z+=.9)B.push([fnB(r[1]-r[0],.2,.12),0x8d918e,(r[0]+r[1])/2,H-.1,z]);});
  /* os quatro canos seguem o desvio, sem se cruzar */
  SCC.forEach(([z,r,k,ea,eb])=>{const c=k?0x7a3a2a:0x8d918e,P=k?R:B,y=H-.32;P.push([fnC(r,r,eb-ea,12),c,(ea+eb)/2,y,z+d,0,0,PI/2]);[ea,eb].forEach(x=>P.push([fnC(r,r,d,12),c,x,y,z+d/2,PI/2],[new T.SphereGeometry(r*1.3,14,10),c,x,y,z],[new T.SphereGeometry(r*1.3,14,10),c,x,y,z+d]));for(let x=a+2.2;x<b-1;x+=5.4)P.push([fnC(r*1.5,r*1.5,.05,16),c,x,y,z+d,0,0,PI/2],[fnB(.03,.2,.02),0x8d918e,x+.9,H-.2,z+d]);});
- /* vigias nas pontas dos ramais */[(q.xf+q.xr)/2,(b+q.xs)/2].forEach(x=>scVigia(g,x,1.6,q.zc-.045));}
+ /* vigias nas pontas dos ramais */[(q.xf+q.xr)/2+.2,(b+q.xs)/2+.17].forEach(x=>scVigia(g,x,1.6,q.zc-.045));}
 function scVigia(g,x,y,z){const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,y,z-.005);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,y,z);o.rotation.y=PI;g.add(o);}
 enrich('tripulacao',(g,s)=>{addDoor(g,s,SCDV.r0+.04,0,SCDV.porta,1,0,'refMaq',true);});
 /* piso da passagem com o desvio, em lugar da faixa reta */
@@ -35,6 +35,6 @@ mkRoom('refMaq','Refeitório dos maquinistas (convés E)',9.1,2.45,4.8,bhSteelT,
  /* estante baixa com livros e um banco encostado */{const x=-1.7,z=a+.17;L.push([fnB(1.3,.03,.3),wd,x,1.0,z],[fnB(1.3,.03,.3),wd,x,.55,z],[fnB(1.3,.03,.3),wd,x,.1,z],[fnB(.03,1.0,.3),dk,x-.65,.5,z],[fnB(.03,1.0,.3),dk,x+.65,.5,z],[fnB(1.3,1.0,.012),dk,x,.5,a+.02]);for(let j=0;j<2;j++){let u=x-.6;for(let i=0;i<15&&u<x+.5;i++){const e=.03+.012*(i*7%4),k=.24+.03*(i*5%4);L.push([fnB(e,k,.19),[0x5a1f22,0x24384a,0x3a4a2c,0x6a4a2a][(i*3+j)%4],u+e/2,(j?.565:.115)+k/2,z]);u+=e+.003;}}}
  /* radiador a vapor sob as vigias */for(let i=0;i<9;i++)L.push([fnPad(.052,.62,.13,.02),0x8d8a7c,-.8+i*.07,.42,b-.14]);L.push([fnC(.016,.016,.7,10),0x8d8a7c,-.52,.16,b-.14,0,0,PI/2],[fnC(.016,.016,.16,10),br,-.13,.08,b-.14]);
  /* cavernas do costado */for(let x=-4.2;x<4.4;x+=1.05)L.push([fnB(.06,h,.09),0xcfcabb,x,h/2,b-.045]);
- rfAdd(g,L,p3Mat());[-3.15,-1.05,1.05,3.15].forEach(x=>scVigia(g,x+.52,1.6,b-.03));[[-2.6,.35],[.4,.35],[3.3,-.4]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.8,9));
+ rfAdd(g,L,p3Mat());/* entre as cavernas, nos vãos mais próximos das vigias do costado */[-2.625,-1.575,.525,2.625].forEach(x=>scVigia(g,x,1.6,b-.03));[[-2.6,.35],[.4,.35],[3.3,-.4]].forEach(p=>lampCage(p[0],h-.14,p[1],g,.8,9));
  SETS.refMaq.surf.blk=[...T1.map(([x,z])=>[x-1.75,x+1.75,z-1.2,z+1.2]),[-4.55,-3.75,-1.3,1.7],[-2.6,-.8,a,a+.65],[-1.1,.05,b-.5,b]];},[['E',-1.7,'tripulacao']],'Olympic engineers mess E deck');
 SETS.refMaq.spawn=[3.4,0,-1.7,PI/2-.35];SETS.refMaq.O=V(80,-3400,0);

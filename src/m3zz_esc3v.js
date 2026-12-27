@@ -56,4 +56,10 @@ enrich('aberto3',(g,s)=>{const {zc,w,f0,f1,r0,r1,C,E,hC,hE,n,cx,ex,rx,dC,dE}=E3V
   s.surf.push([cx+m,f0+.02,z0,z1,C],[rx+m,r0+.02,z0,z1,E]);if(q>0)s.surf.push([f1-.02,ex-m,z0,z1,E]);});}
 /* passagem de embarque de vante: um vão de cada lado para o pé das escadas de ré */
 enrich('travF',(g,s)=>[-1,1].forEach(q=>crPass(g,s,EMX.a,0,q*5.7,-1,0,'aberto3',{w:1.3,h:2.1,tx:pine3T,fl:linoT})));
+/* o espaço ia de bordo a bordo: paredes, piso, forro, vaus e bancos das laterais seguem o casco. Os músicos, os jogos e as escadas ficam onde estavam */
+const E3C={X:89.75,y0:DY.D+2.75,half:8,z0:6.6,z1:7.05,h:2.6,lados:[-1,1],fora:o=>o===QT.g||FK&&o===FK.g||o.userData.csNao};
+enrich('aberto3',g=>csCurva(g,E3C));csPisos(SETS.aberto3.surf,E3C,-9.65,9.65,7.6,.85);
 SETS.aberto3.spB={z_e3v:[9.3,0,3.2,2.35],_:SETS.aberto3.spawn};
+/* popa, convés C: a sala geral (boreste) e a de fumar (bombordo) iam do eixo do navio até o costado, que se fecha para ré */
+const G3C={X:-111,y0:DY.C+2.75,cl:-4.5,half:9,z0:7.95,z1:8.3,h:2.6,lados:[1]},FM3C={X:-110,y0:DY.C+2.75,cl:4,half:8,z0:6.85,z1:7.25,h:2.6,lados:[-1]};
+enrich('geral3',g=>csCurva(g,G3C));enrich('fumar3',g=>csCurva(g,FM3C));
