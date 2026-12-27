@@ -4,6 +4,8 @@
    com pé-direito livre e, em cada piso, as ligações com os vizinhos (degrau até 47 cm, sem parede, balaústre ou bote no caminho).
    Carregada só quando o visitante começa a caminhar. Os pisos retangulares da ponte (WALK.ponte.surf) continuam valendo. */
 const NAV={d:null,ld:false,cbs:[],blk:[]};/* blk: volumes montados sobre o convés depois da grade [x0,x1,z0,z1,piso] */
+/* ponta de ré: a grade deixava atravessar as duas escadas de ferro (convés A) e a balaustrada do convés dos Botes, em x -70,75 */
+NAV.blk.push([-71.3,-70.7,6.6,7.3,25.77],[-71.3,-70.7,-7.3,-6.6,25.77],[-70.9,-70.6,-9.6,9.6,28.69]);
 function navLoad(cb){if(NAV.d){cb&&cb();return;}if(cb)NAV.cbs.push(cb);if(NAV.ld)return;NAV.ld=true;
  const fail=()=>{NAV.ld=false;NAV.cbs.splice(0).forEach(f=>f());};
  const fin=()=>{const r=window.CONVES_NAV;if(!r){fail();return;}const b=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;};
@@ -37,7 +39,7 @@ function navOpen(c,y){const d=NAV.d;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)
 function navNear(x,y,z,r){const d=NAV.d;if(!d)return null;let best=null,bd=1e9;const R=Math.ceil((r||3)/d.h),ci=Math.floor((x-d.x0)/d.h),cj=Math.floor((z-d.z0)/d.h);
  for(let i=ci-R;i<=ci+R;i++)for(let j=cj-R;j<=cj+R;j++){if(i<0||j<0||i>=d.nx||j>=d.nz)continue;const c=i*d.nz+j;for(let n=d.off[c];n<d.off[c+1];n++){if(d.e[n]!==15||!navOpen(c,d.y[n]/100))continue;const px=d.x0+(i+.5)*d.h,pz=d.z0+(j+.5)*d.h,py=d.y[n]/100;if(Math.abs(py-y)>1.2)continue;const q=Math.hypot(px-x,pz-z)+Math.abs(py-y)*3;if(q<bd){bd=q;best=[px,py,pz];}}}return best;}
 /* pontos de partida no convés (aproximados; ajustados ao piso real ao carregar) */
-const NAV_SPOTS={ponte:null,bussolaPadrao:[[3.25,29.85,0],-PI/2],botes:[[48,29,12.4],-PI/2],cadeiras:[[7.4,29,11.3],PI/2-.32],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],escVante:[[77.75,24,9.6],PI/2],popa:[[-112,24.5,3],PI/2],passeioA:[[30,26,11],-PI/2],passeioB:[[30,23.3,11],-PI/2],passeioC:[[-70,20.3,12],PI/2],passeioAre:[[-47,23,11],PI/2]};
+const NAV_SPOTS={ponte:null,bussolaPadrao:[[3.25,29.85,0],-PI/2],botes:[[48,29,12.4],-PI/2],cadeiras:[[7.4,29,11.3],PI/2-.32],proa:[[112,25.5,2.5],-PI/2],pontaProa:[[131.7,25.7,1.55],-1.0],escVante:[[77.75,24,9.6],PI/2],popa:[[-112,24.5,3],PI/2],escAre:[[-73.1,25.78,6.9],-PI/2],passeioA:[[30,26,11],-PI/2],passeioB:[[30,23.3,11],-PI/2],passeioC:[[-70,20.3,12],PI/2],passeioAre:[[-47,23,11],PI/2]};
 /* regiões, só para o letreiro do canto (ordem importa) */
 /* ambientes internos da casa dos oficiais e do ginásio (pisos retangulares de WALK.ponte), para o letreiro indicar o ambiente de chegada */
 const NAV_ROOMS=[[18.4,30.6,2.9,8.4,'Ginásio'],[41.6,50,-3.4,-.4,'Estação Marconi'],[41.4,64.4,-5.35,-3.4,'Corredor dos oficiais'],[64.45,68.75,-6.7,-3.6,'Sala de cartas'],[64.45,68.75,3.6,6.7,'Sala de navegação'],[56.7,64.4,2.95,6.6,'Aposentos do comandante'],[68.3,71.35,-3.25,3.25,'Casa do leme']];
