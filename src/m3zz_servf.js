@@ -18,18 +18,20 @@ const srVent=()=>fnGet('srVent',()=>{const L=[],k=0x2c3135,m=0x3b4145,s=0x8f979b
  [-.045,.745].forEach(x=>{L.push([new T.TorusGeometry(R-.02,.022,8,44,PI),s,x,Y,0,0,q,0]);[-1,1].forEach(e=>L.push([fnB(.03,Y,.05),s,x,Y/2,e*(R-.03)]));});for(let i=0;i<=14;i++){const a=PI*i/14;L.push([fnC(.013,.013,.02,8),0xb5bcc0,-.06,Y+Math.sin(a)*(R-.09),Math.cos(a)*(R-.09),0,0,q]);}for(let i=0;i<12;i++){const a=2*PI*i/12;L.push([fnC(.011,.011,.02,8),0xb5bcc0,-.066,Y+Math.sin(a)*.5,Math.cos(a)*.5,0,0,q]);}
  /* motor em base própria */L.push([fnC(.35,.35,.52,36),m,-.48,Y,0,0,0,q],[fnC(.24,.35,.13,36),m,-.8,Y,0,0,0,q],[fnC(.09,.13,.12,24),s,-.92,Y,0,0,0,q],[fnC(.045,.045,.5,14),s,-.18,Y,0,0,0,q],[fnB(.5,.5,.46),k,-.48,.36,0],[fnB(.78,.11,.74),0x1f2326,-.5,.055,0]);[-.68,-.28].forEach(x=>L.push([new T.TorusGeometry(.355,.014,8,36),s,x,Y,0,0,q,0]));[-.58,-.38].forEach(x=>L.push([new T.TorusGeometry(.045,.012,8,18),s,x,Y+.4,0,0,q,0]));
  /* setor e alavanca da comporta */L.push([fnB(.02,.75,.06),s,-.07,.62,.72],[new T.TorusGeometry(.2,.014,6,20,PI*.6),s,-.075,1.0,.6,0,q,0],[fnC(.012,.012,.42,8),0xb8924a,-.1,1.05,.6,.7]);return L;});
+/* escada de um lance dos camareiros: pé em xc, no convés F, e patamar de xl a xa, no E, aberto para a Scotland Road; c traz as medidas */
+function srLance(g,s,L,c){const {H,h,xl,xa,xc,s0,s1,n}=c,tx=bhSteelT,ct=crM().ceil,q=PI/2,tE=H+h,zc=(s0+s1)/2;crFlat(g,xa,xc,s0,s1,0,redFlT,1);
+ [s0,s1].forEach((z,i)=>{crWall(g,tx,xl,z,xc,z,i?H:0,i?h:tE,[0,i?-1:1]);});crWall(g,tx,xa,s1,xc,s1,0,H,[0,-1]);crWall(g,tx,xc,s0,xc,s1,h,tE-h,[-1,0]);crWall(g,tx,xl,s0,xl,s1,H,h,[1,0]);crFlat(g,xl,xa,s0,s1,H,linoT,1);crFlat(g,xl,xc,s0,s1,tE,ct,-1);L.push([fnB(.06,.22,s1-s0),0x9a9484,xa-.02,H-.11,zc],[fnB(.05,.2,s1-s0),0x9a9484,xc,h+.1,zc]);
+ crPass(g,s,(xl+xa)/2,H,s1,0,-1,'tripulacao',{w:1.1,h:2.05,tx:bhSteelT,fl:redFlT});
+ crFlight(L,xc,0,xa,H,zc,s1-s0-.06,n,{c:0x6a4c32,r:0xa9a698,str:0x7c7a70,so:0xb8b4a6,nose:0x9aa0a2});{const a=Math.atan2(H,xa-xc);[s0+.08,s1-.08].forEach((z,j)=>{L.push([hrGeo(V(xc,.9,z),V(xa,H+.9,z),'b'),0x7a5a3a]);for(let i=0;i<4;i++){const t=.08+i*.28;L.push([fnC(.009,.009,.08,8),0xb8924a,xc+(xa-xc)*t,H*t+.86,z+(j?1:-1)*.035,q]);}});}}
 {const C={H:2.5,h:2.3,w:2.3,zh:-11.1,b0:-6,b1:-3.9,xb:4.2,xa:4.4,xc:7.4,xd:9.2,s0:-4.4,s1:-3.1,xl:3,zf:6.3,ze:3,n:13},Bk=[];for(let i=0;i<8;i++)Bk.push([-1.3,-10.55+i*.92]);for(let i=0;i<5;i++)Bk.push([1.3,-10.55+i*.92]);Bk.push([1.3,-3.3],[1.3,-2.38]);
 SETS.cam3={n:'Alojamento dos camareiros da 3ª classe e ventiladores (convés F)',ph:'Titanic stewards quarters third class F deck',c:[0,1,-3],r:11,spawn:[0,0,-1.1,.02],surf:[],build(g){const s=SETS.cam3,{H,h,w,zh,b0,b1,xb,xa,xc,xd,s0,s1,xl,zf,ze,n}=C,L=[],P=[],tx=bhSteelT,cr=0xc9c4b4,st=0x8d918e,ir=0x55585a,ct=crM().ceil,q=PI/2,tE=H+h,zc=(s0+s1)/2;s.doors=[];
  const sd=(a,b,p,r,m,gp)=>crSide(g,L,tx,cr,a,b,p,r,0,h,m,gp),pl=(...r)=>{crFlat(g,...r,0,redFlT,1);crFlat(g,...r,h,ct,-1);};
- pl(-w,w,zh,zf);pl(w,xb,b0,b1);pl(xb,xc,b0,s0);pl(xc,xd,b0,ze);crFlat(g,xa,xc,s0,s1,0,redFlT,1);
+ pl(-w,w,zh,zf);pl(w,xb,b0,b1);pl(xb,xc,b0,s0);pl(xc,xd,b0,ze);
  /* alojamento, com o recanto a vante */sd(-w,zh,-w,zf,[1,0]);sd(-w,zh,w,zh,[0,1]);sd(w,zh,w,b0,[-1,0]);sd(w,b1,w,zf,[-1,0]);sd(w,b0,xb,b0,[0,1]);sd(w,b1,xb,b1,[0,-1]);srVao(g,L,tx,cr,'x',xb,b0,b1,-5.65,-4.75,h);
  srVao(g,L,tx,cr,'z',0,-w,w,-1.8,-.95,h);sd(-w,zf,w,zf,[0,-1]);
  /* passagem até a transversal, com duas portas fechadas */sd(xb,b0,xd,b0,[0,1],[[5.5-xb,.56],[8.3-xb,.56]]);srFecha(g,L,5.5,b0+.012,0);srFecha(g,L,8.3,b0+.012,0);crSide(g,L,tx,cr,xb,s0,xc,s0,0,h,[0,-1]);sd(xd,b0,xd,ze,[-1,0]);sd(xc,s1,xc,ze,[1,0]);sd(xc,ze,xd,ze,[0,-1],[[(xd-xc)/2,.62]]);
  {const o=pzVao(1.1,2.05);o.position.set((xc+xd)/2,1.025,ze-.012);o.rotation.y=PI;g.add(o);[-1,1].forEach(k=>L.push([fnB(.07,2.1,.05),cr,(xc+xd)/2+k*.585,1.05,ze-.02]));L.push([fnB(1.24,.09,.05),cr,(xc+xd)/2,2.1,ze-.02]);}
- /* escada até o convés E: pé na passagem transversal, chegada ao lado da Scotland Road */
- [s0,s1].forEach((z,i)=>{crWall(g,tx,xl,z,xc,z,i?H:0,i?h:tE,[0,i?-1:1]);});crWall(g,tx,xa,s1,xc,s1,0,H,[0,-1]);crWall(g,tx,xc,s0,xc,s1,h,tE-h,[-1,0]);crWall(g,tx,xl,s0,xl,s1,H,h,[1,0]);crFlat(g,xl,xa,s0,s1,H,linoT,1);crFlat(g,xl,xc,s0,s1,tE,ct,-1);L.push([fnB(.06,.22,s1-s0),0x9a9484,xa-.02,H-.11,zc],[fnB(.05,.2,s1-s0),0x9a9484,xc,h+.1,zc]);
- crPass(g,s,(xl+xa)/2,H,s1,0,-1,'tripulacao',{w:1.1,h:2.05,tx:bhSteelT,fl:redFlT});
- crFlight(L,xc,0,xa,H,zc,s1-s0-.06,n,{c:0x6a4c32,r:0xa9a698,str:0x7c7a70,so:0xb8b4a6,nose:0x9aa0a2});{const a=Math.atan2(H,xa-xc);[s0+.08,s1-.08].forEach((z,j)=>{L.push([hrGeo(V(xc,.9,z),V(xa,H+.9,z),'b'),0x7a5a3a]);for(let i=0;i<4;i++){const t=.08+i*.28;L.push([fnC(.009,.009,.08,8),0xb8924a,xc+(xa-xc)*t,H*t+.86,z+(j?1:-1)*.035,q]);}});}
+ /* escada até o convés E: pé na passagem transversal, chegada ao lado da Scotland Road */srLance(g,s,L,C);
  /* 15 beliches de dois leitos: 30 lugares, como no letreiro da planta */
  [0,1,2].forEach(k=>{const Q=Bk.filter((_,i)=>i%3===k),im=new T.InstancedMesh(leiCrew(k),p3Mat(),Q.length),m=new T.Matrix4();Q.forEach((b,i)=>im.setMatrixAt(i,m.makeRotationY(b[0]>0?PI:0).setPosition(b[0],0,b[1])));im.frustumCulled=false;g.add(im);});
  for(let i=0;i<4;i++){const z=-3.15+i*.44;P.push([fnB(.46,1.8,.42),0x6b7a6a,-w+.25,.9,z],[fnB(.012,1.62,.36),0x74836f,-w+.487,.95,z],[fnB(.014,.07,.03),0xb08a45,-w+.5,1,z+.12]);[1.52,1.58,1.64,.32,.38].forEach(y=>P.push([fnB(.008,.012,.2),0x2c332b,-w+.495,y,z]));}
@@ -44,6 +46,24 @@ SETS.cam3={n:'Alojamento dos camareiros da 3ª classe e ventiladores (convés F)
 SETS.cam3.O=V(1200,-3800,0);SETS.cam3.spB={z_vent3:[-1.2,0,.9,-2.4],_:SETS.cam3.spawn};}
 DOORS['cam3|tripulacao']=['aco',DKG,DKGF,'cam3',.35];
 enrich('tripulacao',(g,s)=>crPass(g,s,SCO.cam3,0,1.262,0,-1,'cam3',{w:1.1,h:2.02,tx:bhSteelT,fl:redFlT}));
+/* ---- camareiros da 3ª classe e cozinheiros, a vante do salão: "42 3rd class stewards" e "16 cooks", com a escada encostada na antepara do salão ---- */
+{const C={H:2.5,h:2.3,xl:-6.5,xa:-5.3,xc:-2.6,s0:-1.05,s1:0,n:13,zh:-7.2,xm:-1.75,xp:-.1,xf:5.4},B4=[],B5=[[-4.85,-6.1,1],[-4.85,-4.14,1],[-4.85,-2.18,1]];[-.76,1.825,4.41].forEach(x=>{for(let i=0;i<7;i++)B4.push([x,-6.78+i*.87,x>3?2:0]);});for(let i=0;i<5;i++)B5.push([-2.75,-6.78+i*.9,2]);
+SETS.cam4={n:'Alojamentos dos camareiros da 3ª classe e dos cozinheiros (convés F)',ph:'Titanic stewards cooks quarters F deck',c:[0,1,-3.5],r:10,spawn:[.54,0,-.55,0],surf:[],build(g){const s=SETS.cam4,{H,h,xa,xc,s0,s1,zh,xm,xp,xf}=C,L=[],P=[],tx=bhSteelT,cr=0xc9c4b4,q=PI/2,ct=crM().ceil;s.doors=[];const sd=(a,b,p,r,m,gp)=>crSide(g,L,tx,cr,a,b,p,r,0,h,m,gp);
+ [[xa,xf,zh,s0],[xc,xf,s0,s1]].forEach(r=>{crFlat(g,...r,0,redFlT,1);crFlat(g,...r,h,ct,-1);});
+ sd(xa,zh,xf,zh,[0,1]);sd(xf,zh,xf,s1,[-1,0]);sd(xa,zh,xa,s0,[1,0]);sd(xm-.03,zh,xm-.03,s0,[-1,0]);sd(xm+.03,zh,xm+.03,s0,[1,0]);sd(xa,s0-.03,xc,s0-.03,[0,-1]);sd(xc,s1,xf,s1,[0,-1],[[4.1-xc,.56]]);
+ srVao(g,L,tx,cr,'z',s0,xc,xp,-2.6,-1.82,h);srVao(g,L,tx,cr,'x',xp,s0,s1,-.93,-.12,h);/* porta desenhada na planta, do lado da caixa da caldeira: fechada */srFecha(g,L,4.1,s1-.012,PI);
+ srLance(g,s,L,C);
+ [0,1,2].forEach(k=>{const Q=B4.concat(B5).filter((_,i)=>i%3===k),im=new T.InstancedMesh(leiCrew(k),p3Mat(),Q.length),m=new T.Matrix4();Q.forEach((b,i)=>im.setMatrixAt(i,m.makeRotationY(b[2]*q).setPosition(b[0],0,b[1])));im.frustumCulled=false;g.add(im);});
+ /* armários dos cozinheiros e cabides */for(let i=0;i<3;i++){const x=-4.05+i*.44,z=s0-.27;P.push([fnB(.42,1.8,.42),0x6b7a6a,x,.9,z],[fnB(.36,1.62,.012),0x74836f,x,.95,z-.215],[fnB(.03,.07,.014),0xb08a45,x+.12,1,z-.225]);[1.52,1.58,1.64,.32,.38].forEach(y=>P.push([fnB(.2,.012,.008),0x2c332b,x,y,z-.222]));}
+ [.9,2.5].forEach((x,i)=>npRack(P,x,1.74,s1-.05,PI,1.1,[{coat:{t:'paleto',c:i?0xe4e0d4:0xe9e6dc,s:1+i}},{coat:{t:'paleto',c:0x24272e,s:2}},{coat:{t:'paleto',c:0xe9e6dc,s:3-i}}]));
+ for(let z=zh+.6;z<s0;z+=1)L.push([fnB(xf-xa,.12,.08),0xdcd8cc,(xa+xf)/2,h-.06,z]);L.push([fnB(xf-xp,.12,.08),0xdcd8cc,(xp+xf)/2,h-.06,-.5]);[[-.62,.045,0xb9b19c],[-.8,.03,0x9a5a3a]].forEach(r=>L.push([fnC(r[1],r[1],-zh-.05,10),r[2],xf+r[0],h-.17,zh/2,q]));
+ [-4.08,.54,3.11].forEach(x=>{const r=new T.Mesh(new T.TorusGeometry(.18,.03,8,24),mBrass);r.position.set(x,1.62,zh+.03);g.add(r);const o=seaGlass(new T.CircleGeometry(.175,24));o.position.set(x,1.62,zh+.025);g.add(o);});
+ rfAdd(g,L,crM().wd);rfAdd(g,P,p3Mat());[[.54,-4.6],[3.11,-2.6],[-3.6,-3.6]].forEach(p=>lampCage(p[0],h-.12,p[1],g,.75,8));lampCage(-1.2,h-.02,-.52,g,.4,4);lampCage(-5.9,H+h-.03,-.52,g,.4,5);}};
+{const {H,xl,xa,xc,s0,s1,n,zh,xm,xp,xf}=C,m=.26,F_=SETS.cam4.surf;F_.push(Object.assign([xa,xc,s0+.24,s1-.24,crStep(xc,0,xa,H,n)],{up:1}),[xl+m,xa+.02,s0+m,s1-m,H],[xc-.02,xp-m,s0+m,s1-m,0],[-2.4,-2.02,s0-m-.02,s0+m+.02,0],[xp-m-.02,xp+m+.02,-.73,-.32,0],[xa+m,xm-m,zh+m,s0-m,0],[xm+m,xf-m,zh+m,s0-m,0],[xp+m,xf-m,s0-m-.02,s1-m,0]);
+ F_.blk=[[xm,.32,zh,-.9,-.2,1.5],[.75,2.9,zh,-.9,-.2,1.5],[3.32,xf,zh,-.9,-.2,1.5],[xa,-4.32,zh,-1.1,-.2,1.5],[-3.84,xm,zh,-2.65,-.2,1.5],[-4.35,-2.85,-1.65,-1.1,-.2,1.9]];}
+SETS.cam4.O=V(1200,-4000,0);SETS.cam4.spB={z_coziF:[-3.0,0,-1.95,.62],_:SETS.cam4.spawn};}
+DOORS['cam4|tripulacao']=['aco',DKG,DKGF,'cam4',.35];DLBL.cam4='Camareiros e cozinheiros (convés F)';
+enrich('tripulacao',(g,s)=>crPass(g,s,SCO.cam4,0,1.262,0,-1,'cam4',{w:1.1,h:2.02,tx:bhSteelT,fl:redFlT}));
 /* ---- rouparia ---- */
 {const W_=2.7,Z=7.3,p=1.2,h=2.3;SETS.roupa={n:'Rouparia (convés F, bombordo)',ph:'Titanic linen room',c:[0,1,-3],r:8,spawn:[-1.35,0,-1,0],surf:[[-W_+.72,-.72,-Z+.3,-.28,0],[.72,W_-.72,-Z+.3,-.28,0],[-W_+.3,W_-.3,.28,p-.28,0],[-1.6,-1.1,-.3,.3,0],[1.1,1.6,-.3,.3,0]],build(g){const s=SETS.roupa,L=[],P=[],tx=bhSteelT,cr=0xc9c4b4,wd=0xa8875c,q=PI/2,ct=crM().ceil;s.doors=[];const sd=(a,b,c,d,m,gp)=>crSide(g,L,tx,cr,a,b,c,d,0,h,m,gp);
  crFlat(g,-W_,W_,-Z,p,0,linoT,1);crFlat(g,-W_,W_,-Z,p,h,ct,-1);sd(-W_,-Z,-W_,p,[1,0]);sd(W_,-Z,W_,p,[-1,0],[[Z+p/2,.45]]);sd(-W_,-Z,W_,-Z,[0,1]);sd(-W_,p,W_,p,[0,-1]);sd(-.03,-Z,-.03,0,[-1,0]);sd(.03,-Z,.03,0,[1,0]);srVao(g,L,tx,cr,'z',0,-W_,0,-1.8,-.9,h);srVao(g,L,tx,cr,'z',0,0,W_,.9,1.8,h);

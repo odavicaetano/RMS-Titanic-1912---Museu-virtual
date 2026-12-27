@@ -44,6 +44,7 @@ const BUSCA_OBJ={
  andrews:{w:['andrews','thomas andrews','projetista'],em:['z_fumar','relogio']},
  mccawley:{w:['mccawley','instrutor de ginastica'],em:['z_gin']},
  padeiro:{w:['joughin','charles joughin','padeiro','cozinheiro','baker','chef'],em:['z_coz']},
+ cozinheiros:{w:['cozinheiros','quarto dos cozinheiros','cooks','cocineros'],em:['z_coziF','z_coz']},
  /* assentos: onde a pessoa pode de fato se sentar */
  banco:{w:['banco','bancos','banco de madeira','banco de teca','bench','benches','banca','binse','banquinho','assento','assentos'],em:['>Convés dos Botes|walk|ponte:botes','z_ab3','z_geral3','>Passeio do convés A|walk|ponte:passeioA','refeitorio','z_scot']},
  sentar:{w:['sentar','sentar se','descansar','cadeira','cadeiras','poltrona','poltronas','sofa','sofas','sit','sit down','chair','armchair','couch','silla','sillon','sentarse','cathaoir'],em:['z_lounge','z_recep','z_fumar','z_cafe','z_palm','z_leitura','cadeiras']},
