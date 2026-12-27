@@ -455,10 +455,13 @@ function pianoCam(){const a=PNO.cur;if(!a)return;a.updateMatrixWorld(true);
  const ey=portrait?1.36:1.28,eye=a.localToWorld(new T.Vector3(0,ey,.235+dz)),fr=new T.Vector3(0,0,1).transformDirection(a.matrixWorld);
  /* no retrato a câmera recua para dentro da sala: o que ficar entre ela e a banqueta sai do quadro */PNO.corte=portrait&&dz>1.7?dz-.71:0;
  F.p.set(eye.x,eye.y-1.62,eye.z);F.ys=F.p.y;F.yaw=Math.atan2(fr.x,fr.z);F.pitch=Math.atan2(.76-ey,dz);F.fovT=fov;}
- function pianoEnter(a){if(!a||S.pianoLock)return;sitOff(true);if(typeof waitArm==='function')waitArm();PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
+ /* ida e volta ao teclado: a câmera desliza da posição em que estava, em vez de trocar de lugar num quadro só */
+function pnoDesliza(){PNO.gl=S.fp&&S.visit?{p:cam.position.clone(),q:cam.quaternion.clone(),k:0,v:S.visit}:null;}
+function pnoCam(dt){const g=PNO.gl;if(!g)return;if(g.v!==S.visit){PNO.gl=null;return;}if(!g.ms){const d=g.p.distanceTo(cam.position);if(d>16||d<.02&&g.q.angleTo(cam.quaternion)<.02){PNO.gl=null;return;}g.ms=520+Math.min(560,d*75);}g.k=Math.min(1,g.k+Math.min(dt,.05)*1000/g.ms);const e=tqE(g.k),p=g.a||(g.a=new T.Vector3()),q=g.b||(g.b=new T.Quaternion());p.copy(g.p).lerp(cam.position,e);q.copy(g.q).slerp(cam.quaternion,e);cam.position.copy(p);cam.quaternion.copy(q);if(g.k>=1)PNO.gl=null;}
+function pianoEnter(a){if(!a||S.pianoLock)return;pnoDesliza();sitOff(true);if(typeof waitArm==='function')waitArm();PNO.cur=a;PNO.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;
  if(S.tab)closeSheet();S.fp=true;S.pianoLock=true;PNO.oct=0;pianoCam();document.body.classList.add('pnoOn');applyLook();pianoUI('lock');trkUI();}
 function pianoExit(quiet,keep){if(!S.pianoLock)return;if(!keep)pianoSongStop();PNO.acts.clear();S.pianoLock=false;document.body.classList.remove('pnoOn');pianoUI(null);const p=PNO.prev;PNO.act=null;
- if(!quiet&&p){F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
+ if(!quiet&&p){pnoDesliza();F.p.copy(p.p);F.yaw=p.yaw;F.pitch=p.pitch;F.fovT=p.fov;F.ys=undefined;S.fp=p.fp;applyLook();}trkUI();}
 /* toque/arrasto nas teclas enquanto travado */
 const _pr=new T.Raycaster(),_pn=new T.Vector2();
 function pianoRay(e){const r=cv.getBoundingClientRect();_pn.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);_pr.setFromCamera(_pn,cam);const h=_pr.intersectObjects(PNO.cur.userData.keys,false)[0];return h&&h.instanceId!==undefined?[h.object,h.instanceId]:null;}

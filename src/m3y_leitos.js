@@ -17,7 +17,7 @@ function leiPil(a,b,h,s,lo){const n=lo?7:12,P=[],I=[];[1,-1].forEach((f,k)=>{for
 function leiSet(o){o=Object.assign({l:1.84,W:.66,h:.13,mc:0xd8cfb6,cc:0x74634f,xb:-.28,drop:.1,np:1,pc:0xf1ede2,s:0,fd:.15},o);const L=[],x1=o.l/2,fc=o.fc||fnDark(o.cc,1.16),R={lo:o.lo,s:o.s,fl:o.fl,g:o.g,a:o.a};L.push([leiMat(o.l,o.W,o.h,o.lo),o.mc,0,0,0]);
  if(!o.lo)[-1,1].forEach(q=>L.push([fnB(o.l*.9,.005,.005),fnDark(o.mc,.8),0,o.h*.5,q*(o.W/2-.001)]));if(o.st)for(let i=-3;i<=3;i++)L.push([fnB(o.l/2+o.xb-.1,.0022,.01),o.st,(o.xb-o.l/2)/2+.02,o.h-.0005,i*o.W*.122]);
  L.push([leiRug(o.xb,x1,o.W,o.h,o.drop,Object.assign({foot:1},R)),o.cc]);L.push([leiRug(o.xb-.012,o.xb+o.fd,o.W,o.h+.009,o.drop*.86,Object.assign({t:.011},R,{s:o.s+1.7,g:(o.g||.013)+.002})),fc]);if(o.bd)[.17,.23].forEach(d=>L.push([leiRug(x1-d-.024,x1-d,o.W,o.h+.0012,o.drop*.7,Object.assign({t:.004},R)),o.bd]));
- if(!o.solo)leiPils(o).forEach(p=>L.push(p));return L;}
+ if(!o.solo)leiPils(o).forEach(p=>L.push(p));return mtrTag(L,{_:'la',[o.mc]:'linho',[fnDark(o.mc,.8)]:'linho',[o.pc]:'linho',[o.st||0]:'linho'});}
 function leiPils(o){const n=o.np||1,b=(o.W-.04)/n-(n>1?.03:.06),ph=o.ph||.12,pl=o.pl||.36;return Array.from({length:n},(_,i)=>[leiPil(pl,b,ph,o.s+i*2.1,o.lo),o.pc||0xf1ede2,-o.l/2+pl/2+.035,o.h+ph*.33,(i-(n-1)/2)*(b+.03),0,.03*Math.sin(o.s*3+i),.05]);}
 
 /* ---- beliche de ferro da tripulação (Scotland Road): colunas com pés e tampões, cantoneiras, grade na cabeceira, tela de arame e degraus ---- */

@@ -6,7 +6,7 @@
    detalhe e alongada de 10,8 para 12,5 m para alcançar o centro da escotilha nº 2. Uso do guindaste nesta escotilha, caixote e linga: reconstrução. */
 const CG={H:10.4,R:5.2,floor:-10.09,D:49,uN:{value:1}};
 /* caixote de tábuas com cantoneiras, travessas, diagonais e pregos */
-function cgCrate(){const L=[],w=1.24,h=.86,d=.96,C=[0xb98a55,0xae8049,0xc2945e,0xa87a45],n=5;for(let i=0;i<n;i++){const y=-h/2+h*(i+.5)/n,c=C[(i*3)%4];[-1,1].forEach(s=>L.push([fnB(w-.05,h/n-.012,.022),c,0,y,s*(d/2-.03)],[fnB(.022,h/n-.012,d-.05),C[(i*3+s+4)%4],s*(w/2-.03),y,0]));}
+function cgCrate(){return mtrTag(cgCrat0(),{_:'madeira',[0x4a4844]:0});}function cgCrat0(){const L=[],w=1.24,h=.86,d=.96,C=[0xb98a55,0xae8049,0xc2945e,0xa87a45],n=5;for(let i=0;i<n;i++){const y=-h/2+h*(i+.5)/n,c=C[(i*3)%4];[-1,1].forEach(s=>L.push([fnB(w-.05,h/n-.012,.022),c,0,y,s*(d/2-.03)],[fnB(.022,h/n-.012,d-.05),C[(i*3+s+4)%4],s*(w/2-.03),y,0]));}
  for(let i=0;i<6;i++)[-1,1].forEach(s=>L.push([fnB(w-.02,.024,d/6-.012),C[(i+s+4)%4],0,s*(h/2-.012),-d/2+d*(i+.5)/6]));L.push([fnB(w-.12,h-.08,d-.12),0x2a1c10,0,0,0]);const k=0x94683a;
  [-1,1].forEach(a=>{[-1,1].forEach(b=>L.push([fnB(.1,h,.026),k,a*(w/2-.05),0,b*(d/2-.006)],[fnB(.026,h,.1),k,a*(w/2-.006),0,b*(d/2-.05)],[fnB(w-.2,.09,.026),k,0,a*(h/2-.045),b*(d/2-.006)],[fnB(.026,.09,d-.2),k,b*(w/2-.006),a*(h/2-.045),0]));L.push([fnB(Math.hypot(w-.2,h-.18),.085,.022),k,0,0,a*(d/2-.008),0,0,a*Math.atan2(h-.18,w-.2)]);
   [-1,1].forEach(b=>[-.3,-.1,.1,.3].forEach(y=>L.push([fnC(.006,.006,.004,6),0x4a4844,b*(w/2-.05),y,a*(d/2+.008),PI/2])));L.push([fnB(.09,.06,d),0x7a5630,a*.4,-h/2-.03,0]);});return L;}

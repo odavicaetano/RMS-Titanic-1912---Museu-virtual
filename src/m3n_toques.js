@@ -8,6 +8,8 @@ const TQ={an:[],ship:[],busy:new Set(),on:{},dial:null,dk:new Map()};
 function tqTap(o,fn,ok){o.userData.tap=fn;if(ok)TQ.ship.push({o,ok});return o;}
 function tqRun(id,dur,f,end){if(TQ.an.some(a=>a.id===id))return false;TQ.an.push({id,dur,f,end,t:0});return true;}
 function tqStep(dt){dt=Math.min(dt,.05);for(let i=TQ.an.length-1;i>=0;i--){const a=TQ.an[i];a.t+=dt;const e=a.t>=a.dur;a.f(e?a.dur:a.t,e?1:a.t/a.dur);if(e){TQ.an.splice(i,1);if(a.end)a.end();}}tqPoolStep(dt);}
+/* giro com arranque e parada suaves: fração do ângulo total no instante u (0 a 1); a = parte do tempo gasta em cada rampa */
+const tqGiro=(u,a)=>u<=0?0:u>=1?1:u<a?u*u/(2*a*(1-a)):u>1-a?1-(1-u)*(1-u)/(2*a*(1-a)):(u-a/2)/(1-a);
 const tqE=u=>u*u*(3-2*u),tqSwing=(t,w,k)=>Math.exp(-t*k)*Math.sin(t*w);
 /* sobe, fica e volta: 0 → 1 → 0 */
 const tqUpDn=(t,a,b,c)=>t<a?tqE(t/a):t<a+b?1:t<a+b+c?1-tqE((t-a-b)/c):0;

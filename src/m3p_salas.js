@@ -23,7 +23,7 @@ function p3Corr(id,name,ph,o){const {L:len,w,h}=o,a=len/2,s=SETS[id]={n:name,ph,
   if(o.extra)o.extra(g,L);rfAdd(g,L,crM().wd);if(R.length)rfAdd(g,R,rfCeilMat());}};return s;}
 /* mala de viagem e baú, simples e leves */
 /* a luz de preenchimento acompanha a cor da peça: o preto continua preto e a madeira escura não fica acinzentada */
-let _p3M=null;function p3Mat(){if(_p3M)return _p3M;_p3M=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0x2f2c29,side:DS});_p3M.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor;');};return _p3M;}
+let _p3M=null;function p3Mat(){if(_p3M)return _p3M;_p3M=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0x2f2c29,side:DS});mtrHook(_p3M,'totalEmissiveRadiance*=diffuseColor.rgb;');return _p3M;}
 function p3Bag(L,x,z,ry,w,h,d,c,y){npAt(L,npBag(w,h,d,c),x,y||0,z,ry);}
 DLBL.volta='Corredor';
 p3Corr('corr2','Corredor da 2ª classe (convés E, boreste)','Titanic second class corridor stateroom',{L:18,w:1.9,h:2.4,tx:whiteT,fl:carpetB,doors:[[-6,-1],[-2,-1],[2,-1],[6,-1],[-4,1],[0,1],[4,1]],

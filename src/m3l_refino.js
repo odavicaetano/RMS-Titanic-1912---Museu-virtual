@@ -2,7 +2,7 @@
    Cortinas pregueadas, rodapés, cornijas, guarnições, nervuras de forro e móveis de cabine em volume, no lugar das caixas simples.
    Cada conjunto vira uma malha única com cor por vértice: detalhe sem pesar. Medidas, cores e padrões são reconstrução no estilo da época. */
 let _rfM=null,_rfC=null;
-const rfMat=()=>_rfM||(_rfM=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0x1c1a16,side:DS})),rfCeilMat=()=>_rfC||(_rfC=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,emissive:0x54504a}));
+const rfMat=()=>_rfM||(_rfM=mtrHook(new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0x1c1a16,side:DS}))),rfCeilMat=()=>_rfC||(_rfC=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,emissive:0x54504a}));
 const RFW=0xf0ede4;
 function rfAdd(g,L,m){const o=new T.Mesh(fnMerge(L),m||rfMat());g.add(o);return o;}
 /* pano pregueado; tie: altura (0 a 1) da braçadeira que junta o tecido para o lado sd; sem tie, cai reto */
