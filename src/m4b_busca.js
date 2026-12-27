@@ -81,6 +81,7 @@ const BUSCA_OBJ={
  tunelEixo:{w:['tunel dos eixos','tunel do eixo','tunel de re','eixo','eixos','mancal','shaft tunnel','tunel de los ejes'],em:['@tunel','eixo']},
  provisao:{w:['provisoes','provisao','despensa','deposito de provisoes','mantimentos','stores','provisions','camara fria','porta do frigorifico'],em:['@provis','z_frig']},
  bombas:{w:['bomba','bombas','bomba de porao','pump','pumps'],em:['bombas','bombasC','tanques']},
+ cinzas:{w:['cinza','cinzas','guincho','guinchos','ash hoist','ashes','ash','ceniza','cenizas'],em:['guinchos','bombasC']},
  dinEmerg:{w:['dinamo de emergencia','gerador de emergencia','luz de emergencia','emergency dynamo'],em:['dinamoE','dinamo']},
  refrigeracao:{w:['refrigeracao','maquina de gelo','salmoura','refrigeration','brine'],em:['refrig','z_frig']},
  lastro:{w:['lastro','agua doce','agua potavel','tanque','tanques','reservatorio','ballast','fresh water'],em:['tanques','evapor']},

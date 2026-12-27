@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v180.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v181.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -99,7 +99,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Ejetores de cinza, um por bordo nas salas nº 2 a nº 6 | Pronto | M | v179; praças por Samuel Halpern; desenho é reconstrução |
 | Escadas de fuga das salas nº 2 a nº 6 até a Scotland Road | Pronto | depoimentos de Wilding, Barrett e Cavell; planta de 1911 | v180; a porta de cada sala é leitura do museu; desenho é reconstrução |
 | Escada de fuga da sala nº 1 e trecho das escadas do convés E ao convés dos Botes | Falta | depoimento de Wilding | nenhuma porta legível perto da nº 1; falta planta dos poços |
-| Guinchos de cinza | Falta | M | conferir posição e desenho |
+| Guinchos de cinza nas salas nº 2, 3, 4 e 6 | Pronto | desenho de The Shipbuilder, 1911; salas por Samuel Halpern; planta do convés E | v181; máquina ao lado do poço é reconstrução |
+| Depósitos de cinza ("ash place") no convés E | Falta | planta do convés E, com porta no costado | o trecho de boreste do convés E, na altura da escadaria de vante, ainda não existe |
 | Duas máquinas de refrigeração, a bombordo das máquinas | Pronto | S | v164 |
 | Sala isolada dos evaporadores, logo acima | Parcial | S | v164: vista por fora; nenhuma fonte consultada dá a porta. Bombas de salmoura e tanques de retorno faltam |
 | Três evaporadores de água destilada, a boreste, no fim da sala da turbina | Pronto | The Shipbuilder, 1911 | v179; forma pela fotografia da revista |
@@ -126,6 +127,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Guinchos de cinza das salas de caldeiras: reunir fontes antes de construir.
+1. Escadas de fuga da sala dos dínamos, dos túneis e da sala da turbina: reunir fontes antes de construir.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
