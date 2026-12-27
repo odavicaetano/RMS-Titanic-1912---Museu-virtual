@@ -560,7 +560,7 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
    condensadores (x −54 a −71,4). Portas estanques verticais na linha de centro ligam as caldeiras às máquinas e as máquinas à turbina.
    Costado pela forma do casco (hb), cavernas, vaus, anteparas reforçadas, galerias de grade ao longo do costado com escadas, lâmpadas e os postos
    de manobra. Reconstrução aproximada: altura do teto, posição das galerias, das escadas e dos postos de manobra. */
-const MAQV=new Set(['maquina','turbina','condensador','valvulas','salaMaq','telegrafoM','eixo','tubos','refrig']);
+const MAQV=new Set(['maquina','turbina','condensador','valvulas','salaMaq','telegrafoM','eixo','tubos','refrig','bombas']);
 (function(){if(!GL||!WALK.caldeiras||!CMD.cald)return;
  const W=WALK.caldeiras,FL=1.8,CE=15.0,XA=-33.12,XM=-54,XF=-71.3,DH=1.9,DW=.68,qg=G();root.add(qg);qg.visible=false;
  const hw=(x,y)=>hb(x,Math.max(FL,y))-.02,ss=(x,a,b)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u);};
@@ -573,7 +573,7 @@ const MAQV=new Set(['maquina','turbina','condensador','valvulas','salaMaq','tele
  {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();qg.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:.08,side:DS})));}
  /* piso contínuo até o costado: a chapa da vista técnica é retangular e deixava frestas junto ao casco */
  {const N=44,p=[],u=[],ix=[];for(let i=0;i<=N;i++){const x=XA+(XF-XA)*i/N,h=hw(x,FL)+.05;[-h,h].forEach(z=>{p.push(x,FL-.012,z);u.push((x+60.5)/55+.5,.5-z/25);});if(i){const a=i*2-2;ix.push(a,a+2,a+1,a+1,a+2,a+3);}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();qg.add(new T.Mesh(g,M(0xffffff,{map:plateT,side:DS})));}
- /* máquinas de refrigeração (m2b_agua.js): não se atravessam */RFG.X.forEach(x=>W.surf.blk.push([x-1.85,x+2.0,-11.4,-10.1,1.3,2.3]));
+ /* máquinas de refrigeração (m2b_agua.js): não se atravessam */RFG.X.forEach(x=>W.surf.blk.push([x-1.85,x+2.0,-11.4,-10.1,1.3,2.3]));/* bombas (m2c_bombas.js) */BMB.X.forEach(x=>W.surf.blk.push([x-.55,x+.55,10.35,11.4,1.3,2.3]));W.surf.blk.push([-55.32,-54.3,3.85,4.6]);[-60.2,-65].forEach(x=>[-1,1].forEach(s=>W.surf.blk.push([x-.68,x+.68,s*5.33-.36,s*5.33+.36])));
  /* estrutura e galerias em caixas instanciadas */
  const B=[],bx1=(x,y,z,a,b,c,k,r)=>B.push([x,y,z,a,b,c,k,r]),FR=[.5,.485,.42],DK=[.13,.135,.14],GRT=[.2,.21,.215],BR=[.62,.47,.2];
  for(let x=XA-.5;x>XF;x-=.91){if(Math.abs(x-XM)<.3)continue;[-1,1].forEach(s=>{for(let y=FL;y<CE-.1;y+=1.65){const y2=Math.min(CE,y+1.65),z1=hw(x,y)-.1,z2=hw(x,y2)-.1;bx1(x,(y+y2)/2,s*(z1+z2)/2,.07,Math.hypot(y2-y,z2-z1)+.03,.2,FR,[s*Math.atan2(z2-z1,y2-y),0,0]);}});}
@@ -650,7 +650,7 @@ const MAQV=new Set(['maquina','turbina','condensador','valvulas','salaMaq','tele
  b2(XM-.3,XM+.3,.45,13);b2(-57.6,-54.3,5.3,7.5);b2(XF,-57.6,5.7,7.1);b2(-68,-56.8,7.6,12);W.surf.blk.push([-69.4,-55.7,-3.2,3.2],[XF,-69.4,-1.3,1.3]);
  /* obstáculos do nível do piso e do primeiro nível valem só na altura deles */
  const b3=(x0,x1,z0,z1,yb)=>[-1,1].forEach(s=>bk6(x0,x1,s>0?z0:-z1,s>0?z1:-z0,FL-.5,yb));b3(-53.2,-34.6,4.0,8.75,GY-.8);b3(-36.4,-35.6,.8,1.6,FL+1);b3(-44.2,-42.8,3.2,4.0,FL+1);[-52.2,-47.4,-40.2,-35.4].forEach(x=>b3(x-.15,x+.15,3.7,4,FL+1));
- W.spots=W.spots||{};W.spots.refrig=[[-39.9,FL,-9.35],PI/2+.42];W.spots.maq=[[-37.2,FL,0],PI/2];W.spots.maqTopo=[[-36.2,Y3,3.2],PI/2+.25];W.spots.maqManivelas=[[-38.6,Y1,3.4],PI/2+.55];})();
+ W.spots=W.spots||{};W.spots.bombas=[[-68.4,FL,3.9],-PI/2-.32];W.spots.refrig=[[-39.9,FL,-9.35],PI/2+.42];W.spots.maq=[[-37.2,FL,0],PI/2];W.spots.maqTopo=[[-36.2,Y3,3.2],PI/2+.25];W.spots.maqManivelas=[[-38.6,Y1,3.4],PI/2+.55];})();
 /* escadas em espiral: dentro da torre o visitante anda sobre a própria hélice, sem esbarrar em nada. Avançar segue o sentido em que ele entrou (desce
    quem entrou por cima, sobe quem entrou por baixo), recuar volta; a câmera fica travada no rumo e gira com a volta da escada. O caminho é um
    só: trecho reto na entrada, a hélice, trecho reto na saída */

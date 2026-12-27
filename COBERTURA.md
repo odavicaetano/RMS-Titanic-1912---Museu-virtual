@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v164.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v165.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -41,7 +41,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Quatro escadas desse espaço para C, E, F e G | Parcial | A | conferir uma a uma |
 | Copas da 1ª e da 2ª classe | Falta | A | |
 | Hospitais, a boreste da escotilha da turbina | Falta | A | |
-| Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Falta | L | |
+| Dois dínamos de emergência de 30 kW, numa plataforma da casa da turbina | Parcial | L | v165: nas vistas de corte, de máquinas e Blueprint; sem visita, porque nenhuma fonte consultada descreve o acesso |
 
 ## Conveses E, F e G
 
@@ -75,7 +75,9 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Máquinas alternativas, turbina, condensadores | Pronto | M | |
 | Sala dos dínamos e porta estanque para a turbina (antepara M) | Pronto | E, L | porta na v163; os eixos que cruzavam esta sala não aparecem: atravessariam o quadro elétrico e fechariam a passagem existente |
 | Túnel dos eixos, dois compartimentos, portas nas anteparas N e O | Pronto | E | v163 |
-| Bombas de circulação, de ar, de lastro e de porão | Falta | M | quantidades documentadas |
+| Bombas da turbina: quatro de circulação, quatro de ar, uma de porão e dois tanques de alimentação | Pronto | M | v165 |
+| Bombas da casa de máquinas: duas de lastro e duas de porão | Pronto | M | v165; a boreste, posição do museu |
+| Três bombas de lastro e porão em salas de caldeiras; bombas dos ejetores de cinza | Falta | M | o relatório não diz em quais salas ficavam as três |
 | Duas máquinas de refrigeração, a bombordo das máquinas | Pronto | S | v164 |
 | Sala isolada dos evaporadores, logo acima | Parcial | S | v164: vista por fora; nenhuma fonte consultada dá a porta. Bombas de salmoura e tanques de retorno faltam |
 | Evaporadores e destiladores de água doce | Falta | M | conferir posição |
@@ -90,9 +92,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Bombas de circulação, de ar, de lastro e de porão.
-2. Dínamos de emergência na casa da turbina.
-3. Scotland Road com a extensão real e suas ramificações.
-4. Copas, hospitais e escada dos camareiros.
+1. Scotland Road com a extensão real e suas ramificações.
+2. Copas, hospitais e escada dos camareiros.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.

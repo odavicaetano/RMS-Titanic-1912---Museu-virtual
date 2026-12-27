@@ -78,6 +78,8 @@ const BUSCA_OBJ={
  luz:{w:['dinamo','dinamos','gerador','geradores','usina','painel eletrico','dynamo'],em:['@dinamos','dinamo']},
  tunelEixo:{w:['tunel dos eixos','tunel do eixo','tunel de re','eixo','eixos','mancal','shaft tunnel','tunel de los ejes'],em:['@tunel','eixo']},
  provisao:{w:['provisoes','provisao','despensa','deposito de provisoes','mantimentos','stores','provisions','camara fria','porta do frigorifico'],em:['@provis','z_frig']},
+ bombas:{w:['bomba','bombas','bomba de porao','pump','pumps'],em:['bombas','tanques']},
+ dinEmerg:{w:['dinamo de emergencia','gerador de emergencia','luz de emergencia','emergency dynamo'],em:['dinamoE','dinamo']},
  refrigeracao:{w:['refrigeracao','maquina de gelo','salmoura','refrigeration','brine'],em:['refrig','z_frig']},
  lastro:{w:['lastro','agua doce','agua potavel','tanque','tanques','reservatorio','ballast','fresh water'],em:['tanques']},
  estanque:{w:['porta estanque','portas estanques','watertight door','puerta estanca'],em:['portas','@dinamos','@tunel']},
