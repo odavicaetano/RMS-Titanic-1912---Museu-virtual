@@ -502,3 +502,10 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Citado sem fonte pelo autor:* piso de linóleo e pia de mármore; o mármore foi usado só no tampo da bancada.
   - *Reconstrução:* forma das cadeiras e dos móveis, a parede de cada peça, frascos, brinquedos, cores e luzes. Nenhuma marca foi escrita nos objetos.
   - *Sem evidência:* a porta não se lê na planta. Não foi desenhada, e a visita é pelo menu.
+- Entrada da 1ª classe no convés B (v210). Fonte, só consultada: planta do convés B da revista The Shipbuilder, 1911, Plate 4a, na reprodução de GG Archives. Completa a nota da v170, em que a escada passava do C direto para o A.
+  - *Confirmado:* o vestíbulo com o letreiro "first class entrance", a escadaria no meio, três elevadores e corredores a ré e a vante nos dois bordos.
+  - *Aproximado:* o tamanho e o desenho da escada, que repetem os da entrada do convés C deste museu.
+  - *Simplificado:* os elevadores ficam a bombordo, como nos outros andares do museu; na planta ficam atrás da escada. O corredor do convés B sai agora deste vestíbulo; a porta que o ligava direto ao convés A continua no lugar, fechada, porque esse atalho entre dois conveses não existia.
+  - *Corrigido:* o mapa do museu marcava o corredor do convés B a vante da escadaria; ele sai dela para a ré.
+  - *Reconstrução:* painéis, piso, luzes e folha da porta do corredor.
+  - *Sem evidência:* móveis neste andar; nenhum foi colocado. As aberturas para o costado que aparecem na planta não puderam ser identificadas e não foram desenhadas.
