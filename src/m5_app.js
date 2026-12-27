@@ -424,7 +424,7 @@ function scr(v,w,h){tv.copy(v);root.localToWorld(tv);tv.project(cam);if(tv.z>1||
 function labelsUpdate(){const w=cv.clientWidth,h=cv.clientHeight;pickTag(w,h);const g=LG[S.mode]||'',wide=w>=900,placed=[],off=S.visit||S.fp||S.tab==='flood'||S.tab==='sink';
  const cand=[];lbls.forEach(l=>{const p=l.p,sel=!S.pick&&S.sel.indexOf(l.id)>=0;let on=!off&&((S.labels&&g.indexOf(p.g)>=0)||sel);if(on&&p.g==='z'&&(S.mode!=='conveses'||p.deck!==S.deck))on=false;
   if(on&&!sel&&p.it&&p.it.inner&&!p.it.o.visible)on=false;if(on&&!sel&&S.cut&&p.it&&clip.distanceToPoint(p.av)<-.5)on=false;const s=on?scr(anchor(p),w,h):null;if(!s){l.b.style.display='none';return;}cand.push({l:l,s:s,sel:sel,z:p.g==='z'});});
- cand.sort((a,b)=>(b.sel-a.sel));
+ /* lb: escadas que só existem na visita a pé; cedem a etiqueta às peças que aparecem nesta vista */cand.sort((a,b)=>(b.sel-a.sel)||((a.l.p.lb||0)-(b.l.p.lb||0)));
  cand.forEach(c=>{const s=c.s;if(!c.sel)for(let i=0;i<placed.length;i++){const q=placed[i],dx=Math.abs(q[0]-s[0]),dy=Math.abs(q[1]-s[1]);if((wide||c.z)?(dx<(c.z&&!wide?64:110)&&dy<18):(dx<26&&dy<26)){c.l.b.style.display='none';return;}}
   placed.push(s);c.l.b.style.display='';c.l.b.style.transform='translate(-50%,-50%) translate('+s[0].toFixed(1)+'px,'+s[1].toFixed(1)+'px)';});
  wlab.forEach(l=>{if(!l.on||S.tab!=='sink'){l.e.style.display='none';return;}tv.copy(l.v).project(cam);if(tv.z>1||Math.abs(tv.x)>1.05||Math.abs(tv.y)>1.05){l.e.style.display='none';return;}l.e.style.display='';l.e.style.transform='translate(-50%,-50%) translate('+((tv.x*.5+.5)*w).toFixed(1)+'px,'+((-tv.y*.5+.5)*h).toFixed(1)+'px)';});
