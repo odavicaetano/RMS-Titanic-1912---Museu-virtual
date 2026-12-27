@@ -57,7 +57,7 @@ enrich('corrA',(g,s)=>{rfTrim(g,s,22.4,2.7,1.7);rfCeil(g,22.4,2.7,1.7,8,1);});SE
 /* ---- escadaria de ré (conveses A, B e C) e corredor de bombordo do convés A ---- */
 const CRE={H:2.9,n:8,xf:-.6,xl:1.8,xe:3,c:1.35,s0:1.5,s1:2.7,zw:2.78,X:4.9,Z:6.4,xa:25.7,za:-4.6};
 SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic aft grand staircase',c:[0,6,0],r:17,spawn:[-3.6,5.8,2.6,-PI/2+.5],surf:[],build(g){const {H,n,xf,xl,xe,c,s0,s1,zw,X,Z,xa,za}=CRE,s=SETS.escRe;s.doors=[];const L=[],yT=k=>k*H,ch=H-.14,oak=triMat(woodGrainT('#5c3414',1,1),.55,{roughness:.48,metalness:.04,color:0x94664a});
- for(let k=0;k<3;k++){const y=yT(k),tx=k===2?oakT:whiteT,tc=k===2?SCK:CRW,fl=k===2?linoT:carpetG;
+ for(let k=0;k<3;k++){const y=yT(k),tx=k===2?oakT:whiteT,tc=k===2?SCK:CRW,fl=k===2?linoT:k===1?p3Til:carpetG;
   /* pisos com o poço aberto acima do convés C; forros com a mesma abertura */
   if(!k)crFlat(g,-X,X,-Z,Z,y,fl,1);else{crFlat(g,-X,xf,-Z,Z,y,fl,1);crFlat(g,xf,X,-Z,-zw,y,fl,1);crFlat(g,xf,X,zw,Z,y,fl,1);}
   const cm=crM().ceil;crFlat(g,-X,xf,-Z,Z,y+ch,cm,-1);crFlat(g,xf,X,-Z,-zw,y+ch,cm,-1);crFlat(g,xf,X,zw,Z,y+ch,cm,-1);
@@ -87,8 +87,8 @@ SETS.escRe={n:'Escadaria de ré da 1ª classe (conveses A, B e C)',ph:'Titanic a
  crPass(g,s,X,B,4.6,-1,0,'corredor',{fl:carpetP,L:11});[-1,1].forEach(q=>crPass(g,s,X,0,q*4.6,-1,0,'corrC',{fl:carpetP,L:11}));
  rfAdd(g,L,crM().ok);
  /* sofá encostado na antepara de ré do convés A (marcado na planta) e vime na recepção do restaurante */
- const up=(y,f)=>{const q=G();q.position.y=y;g.add(q);f(q);};up(D,q=>sofa(q,-X+.5,0,PI/2,0x2f5a3a,2.6));up(B,q=>{[[-3.5,-4.9],[2.6,-4.9]].forEach(p=>{rtab(q,p[0],p[1],.34,0xe9e4d6);armch(q,p[0]-.85,p[1],PI/2,WICK);armch(q,p[0]+.85,p[1],-PI/2,WICK);});palm(q,-4.35,-5.9);});
- [0,1].forEach(k=>stTulip(g,[[-2.8,yT(k)+ch-.02,-3.2],[-2.8,yT(k)+ch-.02,3.2]]));stTulip(g,[[-2.8,D+ch-.02,-3.2],[-2.8,D+ch-.02,3.2]]);crLight(g,-2.8,B-.9,0,.7,11);crLight(g,-2.8,B+ch-.7,0,.75,11);crLight(g,-2.9,D+ch-.7,0,.5,10);}};
+ const up=(y,f)=>{const q=G();q.position.y=y;g.add(q);f(q);};up(D,q=>sofa(q,-X+.5,0,PI/2,0x2f5a3a,2.6));/* recepção do restaurante: móveis em m3zs_rest.js */up(B,q=>palm(q,-4.35,-5.9));
+ stTulip(g,[[-2.8,ch-.02,-3.2],[-2.8,ch-.02,3.2]]);stTulip(g,[[-2.8,D+ch-.02,-3.2],[-2.8,D+ch-.02,3.2]]);crLight(g,-2.8,B-.9,0,.7,11);crLight(g,-2.8,B+ch-.7,0,.75,11);crLight(g,-2.9,D+ch-.7,0,.5,10);}};
 {const {H,n,xf,xl,xe,c,s0,s1,zw,X,Z,xa,za}=CRE,Q=SETS.escRe.surf,m=.32;for(let k=0;k<3;k++){const y=k*H;Q.push([-X+m,xf,-Z+m,Z-m,y],[xf-.05,X-m,-Z+m,-zw-.24,y],[xf-.05,X-m,zw+.24,Z-m,y]);if(k>1)continue;Q.push(Object.assign([xf,xl,-c+.2,c-.2,crStep(xf,y,xl,y+H/2,n)],{up:1}),[xl-.02,xe-.3,-s1+.2,s1-.2,y+H/2]);[[s0+.18,s1-.18],[-s1+.18,-s0-.18]].forEach(z=>Q.push(Object.assign([xf,xl,z[0],z[1],crStep(xl,y+H/2,xf,y+H,n)],{up:1})));}
  Q.push([X-.4,xa-m,za+m,-zw-m,2*H]);
  /* corpo da escada no convés C, sofá do A e vime do B */

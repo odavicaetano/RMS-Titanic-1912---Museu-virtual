@@ -51,7 +51,7 @@ const BUSCA_OBJ={
  carro:{w:['carro','carros','automovel','renault','car','coche','carr','carro antigo','calhambeque','fusca'],em:['renault','porao2']},
  guindaste:{w:['guindaste','guindastes','grua','gancho','lanca','crane','cranes','grúa','crann togala','base do guindaste','cabine do guindaste'],em:['>Popa|walk|ponte:popa','>Proa|walk|ponte:proa','conves_eq']},
  escotilha:{w:['escotilha','escotilhas','hatch','caixote','ceu aberto'],em:['z_ab3','porao2']},
- copa:{w:['copa'],em:['z_copa1','z_copa2','z_copa3']},/* "as de copas" chega à busca só como "copas": mostra as copas e a mesa de cartas */copas:{w:['copas'],em:['z_copa1','z_copa2','z_copa3','z_ab3']},
+ copa:{w:['copa'],em:['z_copa1','z_copa2','z_copa3','z_copaR']},/* "as de copas" chega à busca só como "copas": mostra as copas e a mesa de cartas */copas:{w:['copas'],em:['z_copa1','z_copa2','z_copa3','z_copaR','z_ab3']},
  poker:{w:['poker','poquer','truco','buraco','canastra','as de copas','carteado'],em:['z_ab3','z_fum3','z_fum2']},
  xadrez:{w:['xadrez','chess','ajedrez'],em:['z_geral3']},
  brincar:{w:['brincar','jogar','diversao','divertir','play','jugar','minijogo','minijogos','mini game'],em:['z_ab3','z_fum3','z_geral3','z_squash','z_gin']},
