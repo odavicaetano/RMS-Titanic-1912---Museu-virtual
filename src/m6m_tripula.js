@@ -2,7 +2,7 @@
    Documentado (relatório britânico de 1912): a passagem de serviço do convés E e a saída de emergência que ligava a ela o compartimento dos dínamos,
    por escada de mão. Não achamos o ponto exato nem o desenho da boca na passagem: a escotilha com braçola junto à parede é aproximação histórica.
    Mobília, incêndio, água quente, ventilação e bagagem: tipos comuns de alojamento de tripulação da época, também aproximação. */
-const TRP={x:-10.4,z:.83},/* cada alçapão da passagem e a escada de mão do compartimento lá embaixo: x e z do visitante na escada, altura da chegada */TRPE={dinamos:{x:-10.4,z:.83,lx:6.82,lz:0,h:4.1,n:'sala dos dínamos'},tunel:{x:-11.1,z:-.83,lx:7.57,lz:-2.66,h:2.6,n:'túnel dos eixos'}};
+const TRP={x:-89.9,z:.83},/* cada alçapão da passagem e a escada de mão do compartimento lá embaixo: x e z do visitante na escada, altura da chegada */TRPE={dinamos:{x:-89.9,z:.83,lx:6.82,lz:0,h:4.1,n:'sala dos dínamos'},tunel:{x:-90.6,z:-.83,lx:7.57,lz:-2.66,h:2.6,n:'túnel dos eixos'}};
 /* balde de incêndio: cônico, com alça */
 function trpBalde(L,x,y,z,c){L.push([new T.CylinderGeometry(.13,.095,.24,20,1,true),c,x,y+.12,z],[new T.CylinderGeometry(.122,.09,.235,20,1,true).scale(-1,1,1),0x5a1712,x,y+.12,z],[fnC(.095,.095,.008,20),fnDark(c,.7),x,y+.004,z],[new T.TorusGeometry(.13,.006,6,24),fnDark(c,.8),x,y+.24,z,PI/2],[new T.TorusGeometry(.125,.0045,6,20,PI),0x777b7e,x,y+.245,z]);}
 /* tomada de incêndio: registro de latão, mangueira de lona dobrada no berço e esguicho */
@@ -40,7 +40,7 @@ enrich('tripulacao',(g,s)=>{const L=[],wd=0x8a5a32,dk=0x5f3c20,br=0xb08a45,st=0x
  trpMang(L,-4.7,-1.255,1);trpMang(L,8.3,1.255,-1);
  [[3.55,1.13],[3.9,1.13],[4.25,1.13]].forEach(q=>trpBalde(L,q[0],.99,q[1],0x9a2a22));L.push([fnB(1.12,.035,.29),dk,3.9,.97,1.12],[fnB(1.12,.05,.02),dk,3.9,1.0,.98]);[-.4,.4].forEach(x=>L.push([fnB(.03,.2,.03),dk,3.9+x,.86,1.2],[fnB(.03,.03,.24),dk,3.9+x,.94,1.12]));
  /* corrimão de ferro, caixas de derivação e eletrodutos */[[-5.3,2.9],[4.9,5.35]].forEach(([a,b])=>{L.push([fnC(.018,.018,b-a,10),st,(a+b)/2,.95,1.18,0,0,PI/2]);for(let x=a+.1;x<=b;x+=1.25)L.push([fnC(.01,.01,.08,8),st,x,.95,1.215,PI/2],[fnC(.028,.028,.01,12),st,x,.95,1.252,PI/2]);});
- [[1.7,1.55],[-9.7,1.5]].forEach(q=>{L.push([fnPad(.26,.34,.1,.012),0x4b5054,q[0],q[1],-1.2],[fnB(.2,.28,.006),0x5d6367,q[0],q[1],-1.148],[fnC(.018,.018,.02,10),br,q[0]+.075,q[1],-1.14,PI/2]);[-.06,.06].forEach(x=>L.push([fnC(.011,.011,2.45-q[1]-.17,8),st,q[0]+x,(2.45+q[1]+.17)/2,-1.22]));});
+ [[1.7,1.55],[-89.2,1.5]].forEach(q=>{L.push([fnPad(.26,.34,.1,.012),0x4b5054,q[0],q[1],-1.2],[fnB(.2,.28,.006),0x5d6367,q[0],q[1],-1.148],[fnC(.018,.018,.02,10),br,q[0]+.075,q[1],-1.14,PI/2]);[-.06,.06].forEach(x=>L.push([fnC(.011,.011,2.45-q[1]-.17,8),st,q[0]+x,(2.45+q[1]+.17)/2,-1.22]));});
  /* carrinho de bagagem de quatro rodas, com malas e um baú de porão: a passagem servia também para levar a bagagem */
  npAt(L,[[fnB(1.24,.05,.56),wd,0,.3,0],...[-.22,0,.22].map(z=>[fnB(1.24,.012,.012),dk,0,.327,z]),[fnB(1.16,.05,.05),dk,0,.25,.2],[fnB(1.16,.05,.05),dk,0,.25,-.2],...[[-.42,-.24],[.42,-.24],[-.42,.24],[.42,.24]].flatMap(p=>[[new T.TorusGeometry(.105,.018,8,24),0x33373a,p[0],.125,p[1]],[fnC(.028,.028,.05,12),st,p[0],.125,p[1],PI/2],...[0,1,2].map(k=>[fnB(.2,.014,.012),0x33373a,p[0],.125,p[1],0,0,k*PI/3])]),...[-.24,.24].map(z=>[fnC(.015,.015,.72,10),st,.6,.66,z]),[fnC(.017,.017,.5,10),wd,.6,1.02,0,PI/2],
   [fnB(.82,.42,.46),0x4a3626,-.16,.545,0],[fnB(.84,.03,.48),0x3a2a1c,-.16,.69,0],...[-.34,0,.34].map(x=>[fnB(.035,.43,.475),0x9c7a4a,-.16+x,.545,0]),...[-.2,.2].map(x=>[fnB(.05,.07,.012),br,-.16+x,.68,.243]),[fnPad(.56,.17,.36,.02),0x7a4a28,-.2,.845,0,.12],[fnB(.03,.175,.365),0x4a2c18,-.36,.845,.02,.12],[fnB(.03,.175,.365),0x4a2c18,-.05,.845,-.02,.12],[fnPad(.14,.44,.34,.02),0x2f3336,.42,.55,0]],10.1,0,.86,0);
@@ -51,7 +51,7 @@ enrich('tripulacao',(g,s)=>{const L=[],wd=0x8a5a32,dk=0x5f3c20,br=0xb08a45,st=0x
   L.push([fnB(r*2+.08,.64,.02),st,x,.53,1.222*sz,.04*sz]);[-.2,.2].forEach(e=>L.push([fnB(.05,.6,.018),fnDark(st,.85),x+e,.53,1.205*sz,.04*sz],[fnC(.018,.018,.1,10),br,x+e,.2,1.2*sz,0,0,PI/2]));[[-.3,.75],[.3,.75],[-.3,.35],[.3,.35]].forEach(p=>L.push([fnB(.03,.09,.02),br,x+p[0],p[1],1.196*sz]));L.push([new T.TorusGeometry(.05,.008,6,16),br,x,.7,1.19*sz]);
   tqSpot(g,x,.32,z,.8,.66,.72,()=>trpDesce(id));(s.lbl=s.lbl||[]).push({p:[x,0,z-.35*sz],n:[0,-sz],lp:'Saída de emergência: '+TRPE[id].n});});
  rfAdd(g,L,p3Mat());
- const B=s.surf.blk=s.surf.blk||[];B.push([TRP.x-.42,TRP.x+.42,.46,1.3],[TRPE.tunel.x-.42,TRPE.tunel.x+.42,-1.3,-.46],[9.35,10.85,.52,1.3],[-8.98,-7.85,1.3,1.95],[-4,-3,1.3,2.05],[5.55,6.55,3.15,3.95]);});
+ const B=s.surf.blk=s.surf.blk||[];SCO.wt.forEach(x=>B.push([x-.2,x+.34,.5,1.3],[x-.2,x+.34,-1.3,-.5]));B.push([TRP.x-.42,TRP.x+.42,.46,1.3],[TRPE.tunel.x-.42,TRPE.tunel.x+.42,-1.3,-.46],[9.35,10.85,.52,1.3],[-8.98,-7.85,1.3,1.95],[-4,-3,1.3,2.05],[5.55,6.55,3.15,3.95]);});
 /* passos no ferro da escada */
 function trpDegrau(){tqSnd([['n',.05,900,.1],['t',520,.1,'triangle',.03]]);}
 /* troca de sala no escuro, já com o visitante no lugar certo */

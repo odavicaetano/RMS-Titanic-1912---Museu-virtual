@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v165.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v166.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -47,7 +47,11 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 | Espaço | Situação | Fonte | Observação |
 |---|---|---|---|
-| Scotland Road ("working passage") | Parcial | A | comprimento reduzido, um só trecho |
+| Scotland Road ("working passage"), da passagem transversal de vante à antepara N | Pronto | A | v166: 170 m contínuos, ligações nas distâncias do modelo |
+| Portas estanques da passagem, anteparas K, L e M | Pronto | A | v166; a da antepara N coincide com a porta do corredor da 3ª classe e não foi desenhada à parte |
+| Alojamentos de suboficiais, camareiros e maquinistas, entre a passagem e o casco; refeitório dos maquinistas | Falta | A | existência documentada; falta planta com a posição das portas |
+| Saídas de emergência das salas de caldeiras para a passagem | Falta | A | citadas no relatório, sem posição |
+| Segunda escadaria da 2ª classe, ligada à passagem de boreste | Falta | A | |
 | Portas de serviço para as máquinas e saídas de emergência (dínamos e túnel) | Pronto | A | ponto exato aproximado |
 | Escada larga da passagem para o salão da 3ª classe | Pronto | A | |
 | Corredores e cabines da 2ª e da 3ª classe, embarque | Pronto | A | módulos |
@@ -90,9 +94,14 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 - Além da escada de emergência, a sala dos dínamos tinha duas portas estanques: uma para a turbina e outra para o túnel. As duas foram construídas.
 - O piso da sala da turbina subia até 2 m em direção à popa e encobria o visitante até a cintura. Causa: chapa única deformada pelo ajuste ao casco.
 
+## Corrigido na v166
+
+- Posição, no mapa e na vista Conveses, de quatro espaços do convés F, pela tabela de compartimentos do relatório: piscina entre as anteparas E e F, banhos turcos entre F e G, salão da 3ª classe entre G e J. A escada larga acompanha o salão, no meio do navio.
+- O refeitório e o alojamento montados ao lado da passagem continuam reunidos ali só para a visita; no navio ficavam em outros conveses.
+
 ## Próximo passo
 
-1. Scotland Road com a extensão real e suas ramificações.
-2. Copas, hospitais e escada dos camareiros.
+1. Copas, hospitais e escada dos camareiros.
+2. Alojamentos ao longo da Scotland Road, se for encontrada uma planta com as portas.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
