@@ -67,7 +67,7 @@ function embPass(id){const v=id==='travF';return g=>{const s=SETS[id],{a,Z,h,c,c
  crFlat(g,-a,a,-Z,Z,0,linoT,1);crFlat(g,-a,a,-Z,Z,h,crM().ceil,-1);if(v){crFlat(g,a,c,-cz,cz,0,linoT,1);crFlat(g,a,c,-cz,cz,h,crM().ceil,-1);}
  const W=(x0,z0,x1,z1,n,gp)=>crSide(g,L,whiteT,CRW,x0,z0,x1,z1,0,h,n,gp);
  W(-a,-Z,a,-Z,[0,1],[[a,.85]]);W(-a,Z,a,Z,[0,-1],[[a,.85]]);
- if(v){W(-a,-Z,-a,Z,[1,0],[[Z-8,.58]]);W(a,-Z,a,-cz,[-1,0],[[Z-5.7,.7]]);W(a,cz,a,Z,[-1,0],[[5.7-cz,.7],[8-cz,.58]]);W(c,-cz,c,cz,[-1,0],[[cz,.7]]);W(a,-cz,c,-cz,[0,1]);W(a,cz,c,cz,[0,-1]);[-1,1].forEach(q=>L.push([fnC(.075,.09,h,12),CRW,a,h/2,q*(cz-1.6)]));}
+ if(v){W(-a,-Z,-a,Z,[1,0],[[Z-8,.58]]);W(a,-Z,a,-cz,[-1,0],[[Z-5.7,.7]]);W(a,cz,a,Z,[-1,0],[[5.7-cz,.7],[8-cz,.58]]);W(c,-cz,c,cz,[-1,0],[[cz,.7]]);W(a,-cz,c,-cz,[0,1],[[.91,.7]]);W(a,cz,c,cz,[0,-1]);[-1,1].forEach(q=>L.push([fnC(.075,.09,h,12),CRW,a,h/2,q*(cz-1.6)]));}
  else{W(-a,-Z,-a,Z,[1,0],[[Z+3.4,.58],[Z+8,.7]]);W(a,-Z,a,Z,[-1,0],[[Z-8,.58]]);
   /* divisória entre a 3ª classe (bombordo) e a 2ª (boreste), com a porta aberta */
   [-1,1].forEach(q=>L.push([fnB(a-.47,h,.07),0xe6e1d4,q*(a+.47)/2,h/2,-3],[fnB(.07,2.1,.13),CRW,q*.47,1.05,-3]));L.push([fnB(.94,h-2.05,.07),0xe6e1d4,0,(h+2.05)/2,-3],[fnB(1.08,.08,.13),CRW,0,2.1,-3],[fnB(.045,2.02,.88),0xe9e5da,.5,1.02,-2.5],[new T.SphereGeometry(.026,10,8),0xb08d4a,.455,1,-2.15]);}

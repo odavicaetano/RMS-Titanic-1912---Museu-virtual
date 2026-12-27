@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v199.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v200.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -47,7 +47,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Recepção, salões de jantar da 1ª e da 2ª classe, cozinha | Pronto | A | |
 | Alojamento dos foguistas e escadas em espiral | Pronto | A | |
 | Espaço aberto da 3ª classe | Pronto | A | |
-| Quatro escadas desse espaço para C, E, F e G | Parcial | T, plantas de 1911 | v192: as quatro montadas; as de vante sobem ao C e a de boreste também desce ao E; as de ré descem ao E. v199: a de vante a boreste segue ao F e ao G, com os beliches abertos do convés G. Falta a continuação da de ré a bombordo para o F |
+| Quatro escadas desse espaço para C, E, F e G | Pronto | T, plantas de 1911 | v192: as quatro montadas; as de vante sobem ao C e a de boreste também desce ao E; as de ré descem ao E. v199: a de vante a boreste segue ao F e ao G, com os beliches abertos do convés G. v200: a de ré a bombordo segue ao F |
 | Copas da 1ª e da 2ª classe | Pronto | A, T, planta de 1911 | v167: tamanho reduzido e mobiliário reconstruído; v175: a porta da copa da 2ª classe dá para a passagem de bombordo; v177: a copa da 1ª classe vai de costado a costado, em volta das caixas das máquinas e das caldeiras, com uma porta para o salão em cada bordo. Faltam os cômodos pequenos de nome ilegível, que ficam fechados |
 | Passagens de serviço entre a cozinha e o salão da 2ª classe | Pronto | planta de 1911 | v175: as duas passagens, o vestíbulo e o corredor do hospital, com as portas legíveis |
 | Açougue e padaria da 1ª e da 2ª classes | Pronto | planta de 1911 | v175: lugar, tamanho aproximado e portas da planta; interior reconstruído |
@@ -135,6 +135,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Continuação para o convés F da escada de ré a bombordo do espaço aberto da 3ª classe, e as duas passagens para bombordo a vante no convés F.
+1. Convés F, a vante: a outra escada da 3ª classe entre o E e o F, a bombordo, logo a ré da que foi montada na v200, e as passagens entre cabines que somem no escuro.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
