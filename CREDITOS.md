@@ -526,4 +526,8 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Confirmado:* corredor reto em cada convés, becos para o costado entre as cabines, a travessa de vante do convés D e degraus desenhados do lado de dentro, na ponta de vante.
   - *Aproximado:* medidas, lugar exato das portas e largura dos becos, feitos com 0,9 m.
   - *Reconstrução:* folhas das portas, painéis, piso e luzes; a ligação de cada escada com os degraus desenhados na planta é interpretação do museu.
-  - *Simplificado:* a continuação da travessa do convés D para bombordo e os vãos para o centro aparecem escuros.
+  - *Simplificado:* os vãos para o centro aparecem escuros. A travessa do convés D foi completada na v214.
+- Corredor de vante de bombordo do convés D e as travessas (v214). Mesma fonte: Plate 4c, só consultada.
+  - *Confirmado:* o corredor de bombordo, com becos para o costado como os de boreste, e duas travessas de um bordo ao outro, uma atrás dos elevadores e outra na ponta de vante.
+  - *Aproximado:* medidas e lugar das portas. No centro foram desenhadas só as portas dos quatro camarotes de um leito; as dos banheiros e copas não se leem.
+  - *Sem ligação no museu:* a ponta de ré, que segue para a entrada da 1ª classe a bombordo, e os vãos para o centro aparecem escuros.
