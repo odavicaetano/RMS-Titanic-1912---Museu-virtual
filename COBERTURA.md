@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v178.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v179.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -95,10 +95,13 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Túnel dos eixos, dois compartimentos, portas nas anteparas N e O | Pronto | E | v163 |
 | Bombas da turbina: quatro de circulação, quatro de ar, uma de porão e dois tanques de alimentação | Pronto | M | v165 |
 | Bombas da casa de máquinas: duas de lastro e duas de porão | Pronto | M | v165; a boreste, posição do museu |
-| Três bombas de lastro e porão em salas de caldeiras; bombas dos ejetores de cinza | Falta | M | o relatório não diz em quais salas ficavam as três |
+| Casas de bombas das salas nº 2 a nº 6: bomba do ejetor em cada uma, e as três de lastro e porão nas salas 2, 3 e 5 | Pronto | M | v179; salas e bordos por Samuel Halpern; medidas e desenho são reconstrução |
+| Ejetores de cinza, um por bordo nas salas nº 2 a nº 6 | Pronto | M | v179; praças por Samuel Halpern; desenho é reconstrução |
+| Guinchos de cinza e escadas de fuga das salas de caldeiras | Falta | M | conferir posição e desenho |
 | Duas máquinas de refrigeração, a bombordo das máquinas | Pronto | S | v164 |
 | Sala isolada dos evaporadores, logo acima | Parcial | S | v164: vista por fora; nenhuma fonte consultada dá a porta. Bombas de salmoura e tanques de retorno faltam |
-| Evaporadores e destiladores de água doce | Falta | M | conferir posição |
+| Três evaporadores de água destilada, a boreste, no fim da sala da turbina | Pronto | The Shipbuilder, 1911 | v179; forma pela fotografia da revista |
+| Destiladores (condensadores de água doce) | Falta | M | nenhuma fonte lida dá número, forma ou ponto exato |
 | Fundo duplo: 46 compartimentos, seis só de água doce | Pronto | P | v164, só no Blueprint; a posição dos seis é esquemática |
 
 ## Verificado e corrigido na v163
@@ -121,6 +124,6 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Bombas que faltam nas salas das caldeiras, evaporadores e destiladores: reunir fontes antes de construir.
+1. Escadas de fuga das salas de caldeiras: reunir fontes antes de construir.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.

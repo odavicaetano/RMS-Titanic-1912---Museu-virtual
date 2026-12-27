@@ -3,17 +3,19 @@
    máquina composta própria), quatro bombas de ar Weir "Dual", duas por condensador, dois tanques de alimentação e uma bomba de porão. Máquinas
    alternativas: duas bombas de lastro e duas de porão. Dois conjuntos de 30 kW numa plataforma do poço da turbina, no nível do convés D.
    As salas são documentadas; o ponto exato de cada peça, as medidas e o desenho são reconstrução. */
-const BMB={m:[],X:[-41.6,-44.3,-47,-49.4],Z:10.75};
-{const g=G(),FL=1.8,V0=[],I0=[],B0=[],K0=[];
- const mv=(L,mat,x,y,z,o)=>{const m=new T.Mesh(mqMerge(L),mat);m.position.set(x,y,z);g.add(m);BMB.m.push(Object.assign({o:m,y},o));};
- /* bomba a vapor vertical de dois cilindros: vapor em cima, água embaixo, hastes à vista no meio */
- const dup=(X,Z,k,s,f)=>{const p=(L,geo,x,y,z,...r)=>L.push([geo,X+x*k,FL+y*k,Z+z*k*s,...r]),c=(r,h,n)=>mqC(r*k,r*k,h*k,n||20),b=(x,y,z)=>mqB(x*k,y*k,z*k);
+/* bomba a vapor de dois cilindros, também usada nas casas de bombas (m2d_doce.js) */
+function bmbDup({V0,I0,B0,K0},mv,X,Z,k,s,f){const FL=1.8;const p=(L,geo,x,y,z,...r)=>L.push([geo,X+x*k,FL+y*k,Z+z*k*s,...r]),c=(r,h,n)=>mqC(r*k,r*k,h*k,n||20),b=(x,y,z)=>mqB(x*k,y*k,z*k);
   p(I0,b(1.02,.09,.72),0,.045,0);p(V0,b(.9,.2,.56),0,.18,0);p(V0,b(.86,.3,.24),0,.62,-.2);
   [-.23,.23].forEach((x,i)=>{p(V0,c(.17,.52),x,.54,.06);p(I0,c(.2,.05),x,.81,.06);p(V0,c(.16,.46),x,1.62,.06);[1.4,1.86].forEach(y=>p(I0,c(.195,.05),x,y,.06));p(K0,c(.166,.03),x,1.63,.06);p(K0,c(.055,.07,12),x,.86,.06);p(K0,c(.055,.07,12),x,1.36,.06);
    for(let q=0;q<6;q++){const a=q*PI/3;p(B0,c(.014,.03,6),x+Math.cos(a)*.172,1.9,.06+Math.sin(a)*.172);}
    mv([[c(.026,.56,12),0,0,0],[b(.12,.06,.09),0,0,0]],mBright,X+x*k,FL+1.11*k,Z+.06*k*s,{t:'y',a:.09*k,w:2.6,f:f+i*PI/2});});
   [[-.42,-.14],[.42,-.14],[-.42,.22],[.42,.22]].forEach(q=>p(B0,c(.022,.62,10),q[0],1.1,q[1]));p(V0,b(.36,.2,.18),0,1.62,-.12);p(V0,mqC(.09*k,.11*k,.46*k,18),0,1.0,-.2);p(V0,new T.SphereGeometry(.09*k,16,8,0,PI*2,0,PI/2),0,1.23,-.2);
-  /* aspiração e descarga junto ao costado, com registros */[-.3,.3].forEach((x,i)=>{p(I0,c(.075,.5,14),x,.42,.42);p(K0,new T.TorusGeometry(.1*k,.013*k,8,22),x,.78,.42,PI/2);p(B0,c(.012,.14,8),x,.72,.42);p(I0,mqC(.075*k,.075*k,.34*k,14),x,.5,.28,PI/2);});};
+  /* aspiração e descarga junto ao costado, com registros */[-.3,.3].forEach((x,i)=>{p(I0,c(.075,.5,14),x,.42,.42);p(K0,new T.TorusGeometry(.1*k,.013*k,8,22),x,.78,.42,PI/2);p(B0,c(.012,.14,8),x,.72,.42);p(I0,mqC(.075*k,.075*k,.34*k,14),x,.5,.28,PI/2);});}
+const BMB={m:[],X:[-41.6,-44.3,-47,-49.4],Z:10.75};
+{const g=G(),FL=1.8,V0=[],I0=[],B0=[],K0=[];
+ const mv=(L,mat,x,y,z,o)=>{const m=new T.Mesh(mqMerge(L),mat);m.position.set(x,y,z);g.add(m);BMB.m.push(Object.assign({o:m,y},o));};
+ /* bomba a vapor vertical de dois cilindros: vapor em cima, água embaixo, hastes à vista no meio */
+ const dup=(...a)=>bmbDup({V0,I0,B0,K0},mv,...a);
  [1.05,1.05,.86,.86].forEach((k,i)=>dup(BMB.X[i],BMB.Z,k,1,i*.9));dup(-54.86,4.15,.84,1,.5);
  /* bombas de ar Weir "Dual": uma câmara úmida e uma seca, unidas por um balancim, com o cilindro de vapor por cima */
  [-1,1].forEach(s=>[-60.2,-65].forEach((X,j)=>{const Z=s*5.28,p=(L,geo,x,y,z,...r)=>L.push([geo,X+x,FL+y,Z+z*s,...r]),f=j*1.3+(s>0?.7:0);p(I0,mqB(1.36,.08,.62),0,.04,0);

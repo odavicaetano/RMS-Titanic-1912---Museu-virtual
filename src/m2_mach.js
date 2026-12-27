@@ -82,7 +82,7 @@ const dialT=ctex(64,64,(c,w,h)=>{c.fillStyle='#efe8d6';c.beginPath();c.arc(32,32
  [dr,lat,vent].forEach(o=>part(o,'fornalha'));CALD.door={dr,lat,vent,OL,OV};
  add('caldeira',g,{ex:V(0,-28,0),layer:'maq',clip:false});
  /* carvoeiras transversais junto às anteparas: uma de cada bordo, com a passagem da porta estanque entre elas (depoimento de Barrett) */
- const cb=G();[66,47,29.6,12,-5.4,-22].forEach((x,i)=>{[-1,1].forEach(d=>{if(i===0&&d>0)return;[-1,1].forEach(s=>{const ge=new T.BoxGeometry(1.5,6.4,10.25,2,2,7),p=ge.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)>2)p.setY(k,p.getY(k)-Math.random()*1.6);ge.computeVertexNormals();const m=new T.Mesh(ge,mCoal);m.position.set(x+d*1,5,s*5.875);cb.add(m);});});});
+ const cb=G();[66,47,29.6,12,-5.4,-22].forEach((x,i)=>{[-1,1].forEach(d=>{if(i===0&&d>0)return;[-1,1].forEach(s=>{/* o carvão deixa livre o recuo das bombas (m2d_doce.js) */const rc=d>0&&i>0&&s===(i===3?1:-1),ge=new T.BoxGeometry(1.5,6.4,rc?7.75:10.25,2,2,7),p=ge.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)>2)p.setY(k,p.getY(k)-Math.random()*1.6);ge.computeVertexNormals();const m=new T.Mesh(ge,mCoal);m.position.set(x+d*1,5,s*(rc?7.125:5.875));cb.add(m);});});});
  add('carvao',cb,{shell:true,layer:'int'});
  const up=G(),mu=M(0x2b2e31,{transparent:true,opacity:.5,side:DS,depthWrite:false});
  BRX.forEach((b,bi)=>{const fx=FX[bi>>1];[-6,0,6].forEach(z=>rod(V(b[0],7.2,z),V(fx+(b[0]>fx?1.2:-1.2),20,z*.25),1.1,1,mu,up,10));flows.flue.push([V(b[0],7.2,0),V(fx,20,0),V(fx-.3,DY.BT+3,0),funnelTops[bi>>1]]);});

@@ -1202,7 +1202,7 @@ const dialT=ctex(64,64,(c,w,h)=>{c.fillStyle='#efe8d6';c.beginPath();c.arc(32,32
  [dr,lat,vent].forEach(o=>part(o,'fornalha'));CALD.door={dr,lat,vent,OL,OV};
  add('caldeira',g,{ex:V(0,-28,0),layer:'maq',clip:false});
  /* carvoeiras transversais junto às anteparas: uma de cada bordo, com a passagem da porta estanque entre elas (depoimento de Barrett) */
- const cb=G();[66,47,29.6,12,-5.4,-22].forEach((x,i)=>{[-1,1].forEach(d=>{if(i===0&&d>0)return;[-1,1].forEach(s=>{const ge=new T.BoxGeometry(1.5,6.4,10.25,2,2,7),p=ge.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)>2)p.setY(k,p.getY(k)-Math.random()*1.6);ge.computeVertexNormals();const m=new T.Mesh(ge,mCoal);m.position.set(x+d*1,5,s*5.875);cb.add(m);});});});
+ const cb=G();[66,47,29.6,12,-5.4,-22].forEach((x,i)=>{[-1,1].forEach(d=>{if(i===0&&d>0)return;[-1,1].forEach(s=>{/* o carvão deixa livre o recuo das bombas (m2d_doce.js) */const rc=d>0&&i>0&&s===(i===3?1:-1),ge=new T.BoxGeometry(1.5,6.4,rc?7.75:10.25,2,2,7),p=ge.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)>2)p.setY(k,p.getY(k)-Math.random()*1.6);ge.computeVertexNormals();const m=new T.Mesh(ge,mCoal);m.position.set(x+d*1,5,s*(rc?7.125:5.875));cb.add(m);});});});
  add('carvao',cb,{shell:true,layer:'int'});
  const up=G(),mu=M(0x2b2e31,{transparent:true,opacity:.5,side:DS,depthWrite:false});
  BRX.forEach((b,bi)=>{const fx=FX[bi>>1];[-6,0,6].forEach(z=>rod(V(b[0],7.2,z),V(fx+(b[0]>fx?1.2:-1.2),20,z*.25),1.1,1,mu,up,10));flows.flue.push([V(b[0],7.2,0),V(fx,20,0),V(fx-.3,DY.BT+3,0),funnelTops[bi>>1]]);});
@@ -1479,17 +1479,19 @@ await mntVez();
    máquina composta própria), quatro bombas de ar Weir "Dual", duas por condensador, dois tanques de alimentação e uma bomba de porão. Máquinas
    alternativas: duas bombas de lastro e duas de porão. Dois conjuntos de 30 kW numa plataforma do poço da turbina, no nível do convés D.
    As salas são documentadas; o ponto exato de cada peça, as medidas e o desenho são reconstrução. */
-const BMB={m:[],X:[-41.6,-44.3,-47,-49.4],Z:10.75};
-{const g=G(),FL=1.8,V0=[],I0=[],B0=[],K0=[];
- const mv=(L,mat,x,y,z,o)=>{const m=new T.Mesh(mqMerge(L),mat);m.position.set(x,y,z);g.add(m);BMB.m.push(Object.assign({o:m,y},o));};
- /* bomba a vapor vertical de dois cilindros: vapor em cima, água embaixo, hastes à vista no meio */
- const dup=(X,Z,k,s,f)=>{const p=(L,geo,x,y,z,...r)=>L.push([geo,X+x*k,FL+y*k,Z+z*k*s,...r]),c=(r,h,n)=>mqC(r*k,r*k,h*k,n||20),b=(x,y,z)=>mqB(x*k,y*k,z*k);
+/* bomba a vapor de dois cilindros, também usada nas casas de bombas (m2d_doce.js) */
+function bmbDup({V0,I0,B0,K0},mv,X,Z,k,s,f){const FL=1.8;const p=(L,geo,x,y,z,...r)=>L.push([geo,X+x*k,FL+y*k,Z+z*k*s,...r]),c=(r,h,n)=>mqC(r*k,r*k,h*k,n||20),b=(x,y,z)=>mqB(x*k,y*k,z*k);
   p(I0,b(1.02,.09,.72),0,.045,0);p(V0,b(.9,.2,.56),0,.18,0);p(V0,b(.86,.3,.24),0,.62,-.2);
   [-.23,.23].forEach((x,i)=>{p(V0,c(.17,.52),x,.54,.06);p(I0,c(.2,.05),x,.81,.06);p(V0,c(.16,.46),x,1.62,.06);[1.4,1.86].forEach(y=>p(I0,c(.195,.05),x,y,.06));p(K0,c(.166,.03),x,1.63,.06);p(K0,c(.055,.07,12),x,.86,.06);p(K0,c(.055,.07,12),x,1.36,.06);
    for(let q=0;q<6;q++){const a=q*PI/3;p(B0,c(.014,.03,6),x+Math.cos(a)*.172,1.9,.06+Math.sin(a)*.172);}
    mv([[c(.026,.56,12),0,0,0],[b(.12,.06,.09),0,0,0]],mBright,X+x*k,FL+1.11*k,Z+.06*k*s,{t:'y',a:.09*k,w:2.6,f:f+i*PI/2});});
   [[-.42,-.14],[.42,-.14],[-.42,.22],[.42,.22]].forEach(q=>p(B0,c(.022,.62,10),q[0],1.1,q[1]));p(V0,b(.36,.2,.18),0,1.62,-.12);p(V0,mqC(.09*k,.11*k,.46*k,18),0,1.0,-.2);p(V0,new T.SphereGeometry(.09*k,16,8,0,PI*2,0,PI/2),0,1.23,-.2);
-  /* aspiração e descarga junto ao costado, com registros */[-.3,.3].forEach((x,i)=>{p(I0,c(.075,.5,14),x,.42,.42);p(K0,new T.TorusGeometry(.1*k,.013*k,8,22),x,.78,.42,PI/2);p(B0,c(.012,.14,8),x,.72,.42);p(I0,mqC(.075*k,.075*k,.34*k,14),x,.5,.28,PI/2);});};
+  /* aspiração e descarga junto ao costado, com registros */[-.3,.3].forEach((x,i)=>{p(I0,c(.075,.5,14),x,.42,.42);p(K0,new T.TorusGeometry(.1*k,.013*k,8,22),x,.78,.42,PI/2);p(B0,c(.012,.14,8),x,.72,.42);p(I0,mqC(.075*k,.075*k,.34*k,14),x,.5,.28,PI/2);});}
+const BMB={m:[],X:[-41.6,-44.3,-47,-49.4],Z:10.75};
+{const g=G(),FL=1.8,V0=[],I0=[],B0=[],K0=[];
+ const mv=(L,mat,x,y,z,o)=>{const m=new T.Mesh(mqMerge(L),mat);m.position.set(x,y,z);g.add(m);BMB.m.push(Object.assign({o:m,y},o));};
+ /* bomba a vapor vertical de dois cilindros: vapor em cima, água embaixo, hastes à vista no meio */
+ const dup=(...a)=>bmbDup({V0,I0,B0,K0},mv,...a);
  [1.05,1.05,.86,.86].forEach((k,i)=>dup(BMB.X[i],BMB.Z,k,1,i*.9));dup(-54.86,4.15,.84,1,.5);
  /* bombas de ar Weir "Dual": uma câmara úmida e uma seca, unidas por um balancim, com o cilindro de vapor por cima */
  [-1,1].forEach(s=>[-60.2,-65].forEach((X,j)=>{const Z=s*5.28,p=(L,geo,x,y,z,...r)=>L.push([geo,X+x,FL+y,Z+z*s,...r]),f=j*1.3+(s>0?.7:0);p(I0,mqB(1.36,.08,.62),0,.04,0);
@@ -1514,6 +1516,47 @@ function bmbStep(dt){if(S.visit||!S.walk||F.p.x>-33||F.p.x<-72)return;BMB.t=((BM
   const z=s*1.25,p=(L,geo,x,h,dz,...r)=>L.push([geo,X+x,y+.05+h,z+dz,...r]);p(I0,mqB(3.3,.16,.95),0,.08,0);p(V0,mqB(1.35,.5,.72),-.75,.4,0);[-1.05,-.45].forEach((x,i)=>{p(V0,mqC(i?.23:.17,i?.23:.17,.5,20),x,1.55,0);p(I0,mqC(i?.26:.2,i?.26:.2,.05,20),x,1.82,0);p(B0,mqC(.028,.028,.5,10),x,1.08,0);[-.24,.24].forEach(q=>p(V0,mqB(.09,.72,.08),x,.98,q));});
   p(B0,mqC(.46,.46,.11,28),.18,.72,0,0,0,PI/2);p(V0,new T.TorusGeometry(.48,.12,12,30),.8,.72,0,0,PI/2);p(V0,mqC(.36,.36,.34,24),.8,.72,0,0,0,PI/2);p(K0,mqC(.21,.21,.3,22),1.18,.72,0,0,0,PI/2);p(B0,mqC(.05,.05,2.3,12),.4,.72,0,0,0,PI/2);p(V0,mqB(.24,.56,.42),1.45,.42,0);});
  g.add(new T.Mesh(mqMerge(V0),mIronG),new T.Mesh(mqMerge(I0),mIron),new T.Mesh(mqMerge(B0),mBright),new T.Mesh(mqMerge(K0),mBrass));add('dinamoE',g,{ex:V(0,-10,0),layer:'maq',clip:false});}
+
+await mntVez();
+/* ---------- água doce e casas de bombas das salas de caldeiras ----------
+   Evaporadores: The Shipbuilder, 1911 (três, a boreste, no fim da sala da turbina, cada um com 60 t de água destilada por dia; a fotografia de dois deles
+   deu a forma: corpo vertical em duas seções, porta quadrada aparafusada, três hastes com volantes, manômetro e válvula no topo).
+   Casas de bombas e ejetores de cinza: relatório britânico de 1912 (uma bomba de ejetor em cada sala grande; bombas de lastro e porão de 250 t por hora em três
+   delas) e artigo de Samuel Halpern sobre a propulsão (recuo na carvoeira de ré, a bombordo nas salas 2, 3, 5 e 6 e a boreste na 4; as três bombas de lastro
+   nas salas 2, 3 e 5; ejetores nos dois bordos, nas praças 2, 4, 7, 8 e 10). São reconstrução: medidas, tubos, desenho dos ejetores e ponto exato de cada peça. */
+const CBM=(()=>{const C=CALNAV,R=[];C.rooms.forEach(r=>{if(r.single)return;const no=r.no,s=no===4?1:-1,ef=no===4?-1:1;R.push({no,s,x0:r.x0,xb:r.xa,big:no===2||no===3||no===5,ex:no===4?r.x1:r.x0,en:ef,r});});
+ return{R,z0:.95,z1:3.2,h:4.4,ze:7.75,m:[],t:0,de(x){return R.find(q=>Math.abs(q.x0-x)<.01);}};})();
+const EVP={X:-70.42,Z:[1.65,3.25,4.85]};
+{const g=G(),FL=1.8,L4={V0:[],I0:[],B0:[],K0:[]},{V0,I0,B0,K0}=L4;
+ const dupR=(X,Z,k,f)=>{const q={V0:[],I0:[],B0:[],K0:[]},mv=(L,mat,x,y,z,o)=>{const m=new T.Mesh(mqMerge(L),mat);m.rotation.y=PI/2;m.position.set(X+z,y,Z-x);g.add(m);CBM.m.push(Object.assign({o:m,y},o));};bmbDup(q,mv,0,0,k,1,f);
+  Object.keys(q).forEach(n=>{const ge=mqMerge(q[n]);ge.rotateY(PI/2);ge.translate(X,0,Z);L4[n].push([ge,0,0,0]);});};
+ const tubo=(L,r,a,b,n)=>{const d=b.clone().sub(a),l=d.length(),c=a.clone().add(b).multiplyScalar(.5),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));L.push([mqC(r,r,l,n||16),c.x,c.y,c.z,e.x,e.y,e.z]);};
+ CBM.R.forEach((q,i)=>{const s=q.s,X=q.xb+.78,zm=s*(CBM.z0+CBM.z1)/2;
+  /* no recuo: a bomba do ejetor; em três salas, também a de lastro e porão, maior */
+  if(q.big){dupR(X,s*1.6,.98,i*.8);dupR(X,s*2.68,.76,i*.8+1.4);}else dupR(X,zm,.86,i*.8);
+  /* coletor de aspiração na antepara, com registros, e o cano de vapor */const x=q.xb+.24;I0.push([mqC(.085,.085,2.1,16),x,FL+2.18,zm,PI/2]);(q.big?[-.72,-.24,.24,.72]:[-.5,.5]).forEach(d=>{I0.push([mqC(.05,.05,1.9,12),x,FL+1.2,zm+d]);K0.push([mqC(.07,.07,.12,14),x+.02,FL+1.75,zm+d],[new T.TorusGeometry(.085,.012,8,20),x+.17,FL+1.75,zm+d,0,PI/2]);B0.push([mqC(.012,.012,.16,8),x+.1,FL+1.75,zm+d,0,0,PI/2]);});
+  /* água sob pressão para os dois ejetores: corre pela frente das carvoeiras, acima da passagem */const yr=4.66,xr=q.x0+.2,zr=s*(CBM.z1-.18);tubo(I0,.045,V(X,FL+2.25,zr),V(xr,yr,zr));I0.push([new T.SphereGeometry(.055,12,8),xr,yr,zr]);
+  if(q.en>0)tubo(I0,.045,V(xr,yr,-CBM.ze+.5),V(xr,yr,CBM.ze-.5));else{tubo(I0,.045,V(xr,yr,zr),V(xr,10.7,zr));tubo(I0,.045,V(q.ex-.2,yr,-CBM.ze+.5),V(q.ex-.2,yr,CBM.ze-.5));tubo(I0,.045,V(q.ex-.2,yr,zr),V(q.ex-.2,10.7,zr));}
+  /* ejetores de cinza: tremonha com grade, jato de água embaixo e o cano inclinado que passava acima da linha-d’água */
+  [-1,1].forEach(e=>{const n=q.en,x=q.ex+n*.42,z=e*CBM.ze,zi=e*(CBM.ze-.5);I0.push([mqB(.62,.06,.66),x,FL+.03,z]);[-.24,.24].forEach(a=>[-.24,.24].forEach(b=>I0.push([mqB(.05,.62,.05),x+a,FL+.36,z+b])));
+   V0.push([mqC(.5,.17,.46,4),x,FL+.78,z,0,PI/4],[mqC(.17,.17,.3,18),x,FL+.45,z],[mqC(.17,.13,.42,18),x,FL+.36,z+e*.22,PI/2]);[-1,1].forEach(a=>{I0.push([mqB(.76,.07,.05),x,FL+1.02,z+a*.355],[mqB(.05,.07,.76),x+a*.355,FL+1.02,z]);});for(let k=-2;k<3;k++)B0.push([mqC(.011,.011,.68,8),x+k*.115,FL+1.0,z,PI/2]);
+   /* tampa aberta, encostada na frente da carvoeira */I0.push([mqB(.03,.7,.72),q.ex+n*.12,FL+1.42,z,0,0,-n*.1],[mqB(.05,.04,.3),q.ex+n*.15,FL+1.72,z]);
+   /* água: desce do cano, com registro e manômetro */tubo(I0,.035,V(q.ex+n*.2,yr,zi),V(q.ex+n*.2,FL+.4,zi));tubo(I0,.035,V(q.ex+n*.2,FL+.4,zi),V(x,FL+.4,z-e*.1));K0.push([mqC(.055,.055,.12,14),q.ex+n*.2,FL+1.15,zi],[new T.TorusGeometry(.08,.011,8,20),q.ex+n*.36,FL+1.15,zi,0,PI/2],[mqC(.075,.075,.04,22),q.ex+n*.24,FL+1.55,zi,0,0,PI/2]);B0.push([mqC(.011,.011,.16,8),q.ex+n*.28,FL+1.15,zi,0,0,PI/2],[mqC(.06,.06,.005,22),q.ex+n*.263,FL+1.55,zi,0,0,PI/2]);
+   const xt=q.ex+n*.3,A=V(x,FL+.38,z+e*.4),M1=V(xt,FL+.95,e*(CBM.ze+.62)),B=V(xt,11.2,e*(hb(xt,11.2)-.05));tubo(V0,.12,A,M1,18);V0.push([new T.SphereGeometry(.125,16,10),M1.x,M1.y,M1.z]);tubo(V0,.12,M1,B,18);[.14,.38,.62,.86].forEach(t=>{const p=M1.clone().lerp(B,t),d=B.clone().sub(M1).normalize();tubo(I0,.17,p.clone().addScaledVector(d,-.03),p.clone().addScaledVector(d,.03),18);});});});
+ g.add(new T.Mesh(mqMerge(V0),mIronG),new T.Mesh(mqMerge(I0),mIron),new T.Mesh(mqMerge(B0),mBright),new T.Mesh(mqMerge(K0),mBrass));add('bombasC',g,{ex:V(0,-28,0),layer:'maq',clip:false});}
+function cbmPose(t){CBM.m.forEach(q=>{q.o.position.y=q.y+Math.sin(t*q.w+q.f)*q.a;});}cbmPose(0);
+function cbmStep(dt){if(S.visit||!S.walk||F.p.x<-24||F.p.x>66||F.p.y>9)return;CBM.t=(CBM.t+Math.min(dt,.05))%6283.2;cbmPose(CBM.t);}
+/* evaporadores */
+{const g=G(),FL=1.8,V0=[],I0=[],B0=[],K0=[],C0=[];EVP.Z.forEach(Z=>{const X=EVP.X,p=(L,ge,x,y,z,...r)=>L.push([ge,X+x,FL+y,Z+z,...r]);
+ /* corpo: seção de baixo, cone e seção de cima, com cintas rebitadas */p(V0,mqC(.7,.7,1.12,40),0,.84,0);p(V0,mqC(.61,.7,.32,40),0,1.56,0);p(V0,mqC(.61,.61,1.06,40),0,2.28,0);p(V0,new T.SphereGeometry(.61,36,8,0,PI*2,0,PI/2).scale(1,.16,1),0,2.81,0);[[.735,.05,.29],[.725,.04,1.4],[.69,.07,1.75],[.63,.035,2.3],[.635,.05,2.8]].forEach(q=>p(I0,mqC(q[0],q[0],q[1],40),0,q[2],0));for(let k=0;k<28;k++){const a=k*PI/14;p(B0,mqC(.013,.013,.025,6),Math.cos(a)*.665,1.795,Math.sin(a)*.665);}
+ [-.42,.42].forEach(z=>[-.38,.38].forEach(x=>p(I0,mqB(.13,.3,.15),x,.15,z)));
+ /* porta quadrada das serpentinas, aparafusada, com plaqueta oval lisa */p(V0,mqB(.34,1.0,.98),.58,.86,-.02);p(I0,mqB(.05,1.08,1.06),.74,.86,-.02);p(V0,mqB(.07,.86,.88),.79,.86,-.02);for(let k=0;k<7;k++){const t=-.45+k*.15;[-.5,.5].forEach(e=>{p(B0,mqC(.017,.017,.04,6),.775,.86+e,-.02+t,0,0,PI/2);if(k&&k<6)p(B0,mqC(.017,.017,.04,6),.775,.86+t,-.02+e*.985,0,0,PI/2);});}p(K0,mqC(.085,.085,.012,28).scale(1,1,1.5),.83,.95,-.02,0,0,PI/2);
+ /* três registros no alto, com hastes até os volantes */p(V0,mqB(.2,.13,.62),.62,2.52,.34);[.12,.34,.56].forEach(z=>{p(I0,mqC(.1,.1,.05,20),.66,2.6,z);p(I0,mqC(.07,.08,.14,18),.66,2.42,z);p(B0,mqC(.014,.014,.62,10),.7,2.08,z);p(I0,new T.TorusGeometry(.085,.013,8,22),.7,1.86,z,PI/2);p(K0,mqC(.02,.02,.05,10),.7,1.86,z);});
+ /* manômetro com o cano em volta */p(K0,mqC(.095,.095,.05,26),.65,2.14,-.12,0,0,PI/2);p(C0,mqC(.078,.078,.006,26),.679,2.14,-.12,0,0,PI/2);p(I0,mqB(.004,.055,.01),.684,2.16,-.12,.5);p(K0,new T.TorusGeometry(.06,.009,8,22),.66,1.96,-.14,0,PI/2);
+ /* saída do vapor, com válvula de segurança */p(V0,mqC(.13,.13,.42,20),.1,2.72,.66);p(I0,mqC(.18,.18,.04,20),.1,2.95,.66);p(V0,mqC(.09,.11,.26,18),.1,3.08,.66);p(I0,new T.TorusGeometry(.09,.013,8,22),.1,3.27,.66,PI/2);p(B0,mqC(.014,.014,.12,8),.1,3.22,.66);p(V0,mqC(.1,.1,.3,18),.1,2.6,.6,PI/2);
+ /* regulador da água do mar e purga */p(V0,mqB(.24,.34,.2),.1,.98,.74);p(I0,mqB(.28,.05,.24),.1,1.16,.74);p(K0,mqC(.05,.05,.1,14),.24,.86,.82,0,0,PI/2);p(I0,mqC(.06,.06,.3,14),.45,.24,.62,PI/2);p(K0,mqC(.06,.06,.09,14),.45,.24,.7);p(B0,mqB(.2,.014,.03),.45,.32,.7);p(K0,mqC(.016,.016,.52,10),.6,1.22,-.56);[.98,1.46].forEach(y=>p(K0,mqC(.028,.028,.06,10),.6,y,-.56,0,0,PI/2));});
+ /* coletores: água do mar embaixo, junto da antepara, e vapor em cima, até o costado */const x=EVP.X-.62,a=EVP.Z[0]-.4,b=EVP.Z[2]+.88;I0.push([mqC(.06,.06,b-a,14),x,FL+.5,(a+b)/2,PI/2],[mqC(.1,.1,b-a,18),EVP.X+.1,FL+3.42,(a+b)/2,PI/2]);EVP.Z.forEach(z=>I0.push([mqC(.05,.05,.3,12),EVP.X+.1,FL+3.36,z+.66],[mqC(.04,.04,.4,12),x+.2,FL+.5,z+.8,0,0,PI/2]));
+ g.add(new T.Mesh(mqMerge(V0),mIronG),new T.Mesh(mqMerge(I0),mIron),new T.Mesh(mqMerge(B0),mBright),new T.Mesh(mqMerge(K0),mBrass),new T.Mesh(mqMerge(C0),M(0xe9e4d2,{roughness:.6})));add('evapor',g,{ex:V(0,-28,0),layer:'maq',clip:false});}
 
 await mntVez();
 /* ===== MÓDULO 3 - ambientes internos visitáveis (reconstruções), montados sob demanda ===== */
@@ -5786,7 +5829,7 @@ enrich('escEF',g=>{for(let k=0;k<3;k++)dtHose(g,3.4,1.45,PI).position.y=k*2.5+1.
 enrich('escDE',g=>{dtHose(g,3.4,1.45,PI).position.y=4.1;});
 enrich('escSq',g=>{for(let k=1;k<3;k++)dtHose(g,3.4,1.45,PI).position.y=k*2.5+1.6;const wd=0xb98a4a,x=3.2,z=1.02,r=.022;dtMv(g,(()=>{const L=[[new T.TorusGeometry(.105,.009,8,28),wd,0,.56,0],[fnC(.011,.014,.44,12),wd,0,.235,0],[fnC(.017,.017,.16,12),0x3a2113,0,.08,0]];for(let i=-3;i<=3;i++){const l=2*Math.sqrt(.0104-i*i*.00078);L.push([fnC(.0012,.0012,l,4),0xf1ead8,i*.028,.56,0],[fnC(.0012,.0012,l,4),0xf1ead8,0,.56+i*.028,0,0,0,PI/2]);}return L;})(),x+.35,0,1.36).rotation.x=.17;
  const o=dtMv(g,[[new T.SphereGeometry(r,14,10),0x1c1a18,0,0,0]],x,r,z),go=()=>{if(!tqRun('bolasq',4.2,t=>{const u=Math.min(t,3.4),e=Math.exp(-u*.75);o.position.y=r+.95*e*Math.abs(Math.sin(u*(4+u*1.1)))*(t<3.4?1:0);o.position.x=x-.5*Math.sin(Math.min(1,t/4.2)*PI);o.rotation.z=t*5;},()=>{o.position.set(x,r,z);o.rotation.z=0;}))return;for(let n=1;n<7;n++){const h=n*PI,u=(-4+Math.sqrt(16+4.4*h))/2.2;if(u<3.4)tqSnd([['n',.03,1200,.16*Math.exp(-u*.7),u],['t',310,.05,'sine',.09*Math.exp(-u*.7),u]]);}};tqTap(o,go);tqSpot(g,x+.2,.35,1.15,.6,.7,.45,go);});
-function maqStep(dt){clkStep();gyStep(dt);dyStep(dt);frStep(dt);tnStep(dt);rfgStep(dt);bmbStep(dt);scStep(dt);lunStep(dt);penStep();casStep(dt);bikStep(dt);sqhStep(dt);}
+function maqStep(dt){clkStep();gyStep(dt);dyStep(dt);frStep(dt);tnStep(dt);rfgStep(dt);bmbStep(dt);cbmStep(dt);scStep(dt);lunStep(dt);penStep();casStep(dt);bikStep(dt);sqhStep(dt);}
 
 await mntVez();
 /* ================= ESPAÇO ABERTO DA 3ª CLASSE (convés D, vante): SALA, ESCOTILHAS E QUARTETO =================
@@ -8940,6 +8983,12 @@ P.refrig={g:'m',n:'Máquinas de refrigeração',en:'Refrigerating machinery',tag
 P.bombas={g:'m',n:'Bombas da casa de máquinas',en:'Engine-room pumps',tag:'R',a:[-58,3.4,5.3],r:30,walk:'caldeiras:bombas',walkLabel:'Ir às bombas da turbina',
  t:'Na sala da turbina, quatro bombas centrífugas faziam a água do mar circular pelos condensadores, e quatro bombas de ar tiravam deles a água condensada. Dali ela seguia para dois tanques, antes de voltar às caldeiras. Junto às máquinas principais ficavam duas bombas de lastro e duas de porão. Quantidades e salas vêm do relatório britânico de 1912; o ponto exato e o desenho de cada bomba são reconstrução.',
  alias:'bomba bombas circulacao bomba de ar porao lastro esgoto weir centrifuga pump pumps bilge condensado tanque de alimentacao'};
+P.evapor={g:'m',n:'Evaporadores',en:'Evaporators',tag:'S',a:[-70.4,3.4,3.25],r:16,walk:'caldeiras:evapor',walkLabel:'Ir aos evaporadores',
+ t:'Três evaporadores ficavam a boreste, no fim da sala da turbina. Usavam vapor para ferver água do mar e produzir água destilada, que repunha a perda das caldeiras: 60 toneladas por dia cada um. Lugar, número e capacidade vêm da revista The Shipbuilder, de 1911, e a forma segue a fotografia publicada nela. Medidas, tubos e ponto exato são reconstrução.',
+ alias:'evaporador evaporadores agua destilada agua doce destilador destilacao evaporator evaporators distilled fresh water'};
+P.bombasC={g:'m',n:'Bombas e ejetores das salas de caldeiras',en:'Boiler-room pumps and ash ejectors',tag:'R',a:[30.4,3.4,-2.1],r:20,walk:'caldeiras:bombasC',walkLabel:'Ir às bombas da sala nº 5',
+ t:'As salas nº 2 a nº 6 tinham uma pequena casa de bombas num recuo da carvoeira de ré. A bomba dali empurrava água para os ejetores de cinza: a cinza caía numa tremonha e um jato a levava por um cano inclinado, para fora do casco. Nas salas 2, 3 e 5 ficavam também três das cinco bombas de lastro e porão, de 250 toneladas por hora. O relatório britânico de 1912 dá as bombas; o lugar vem de um estudo de Samuel Halpern. Medidas, tubos e desenho são reconstrução.',
+ alias:'bomba bombas casa de bombas ejetor ejetores cinza cinzas lastro porao ash ejector pump room boiler room pumps ballast bilge'};
 P.dinamoE={g:'m',n:'Dínamos de emergência',en:'Emergency dynamos',tag:'R',a:[-62.5,17.2,0],r:20,
  t:'Dois conjuntos de 30 kW ficavam numa plataforma alta, no poço da turbina, no nível do convés D, cerca de 6 m acima da linha-d’água. Recebiam vapor de três salas de caldeiras por um cano próprio e mantinham parte das luzes se os dínamos principais parassem. A posição vem do relatório britânico de 1912; o desenho é reconstrução. Aparecem nas vistas de corte e de máquinas, sem visita a pé.',
  alias:'dinamo de emergencia dinamos de emergencia gerador reserva luz emergency dynamo generator'};
@@ -8961,7 +9010,7 @@ const CATS=[
 ['c2','2ª classe','284 passageiros. Conforto comparável à primeira classe de navios menores, com salão de jantar, biblioteca, sala de fumar e um elevador.',[['Cabine','visit','cabines:cab2','cab2'],['Salão de jantar','visit','jantar:jan2','z_jan2'],['Biblioteca','visit','biblioteca','z_bib2'],['Sala de fumar','visit','fumar2','z_fum2'],['Escadaria e elevador','visit','escada2','z_ent2'],['Escadaria de ré','visit','escAr2'],['Corredor das cabines','visit','corr2','z_cabE2'],['Portas de embarque','visit','travE','z_embE']],['z_cabF2']],
 ['c3','3ª classe','Cerca de 709 passageiros, muitos emigrantes da Irlanda, Escandinávia, Europa Central e Oriente Médio. Camarotes fechados, refeições incluídas e salas de convivência - padrão acima do comum na época. Homens sozinhos na proa; mulheres e famílias na popa.',[['Entrada e escada (popa)','walk','caldeiras:entrada3','popa3'],['Portas de embarque (vante)','visit','travF','z_embF'],['Portas de embarque (ré)','visit','travE','z_embE'],['Cabine','visit','cabines:cab3','cab3'],['Salão de jantar','visit','jantar:jan3','z_jan3'],['Corredor das cabines (vante)','visit','corr3v','z_cabF3'],['Corredor das cabines (ré)','visit','corr3','z_cabE3'],['Espaço aberto','visit','aberto3','z_ab3'],['Sala geral','visit','geral3','z_geral3'],['Sala de fumar','visit','fumar3','z_fum3']],['z_cabG3']],
 ['trip','Tripulação e carga','Foguistas, carvoeiros e marinheiros moravam na proa e chegavam às caldeiras por escadas em espiral e um túnel, sem passar pelas áreas de passageiros.',[['Scotland Road e alojamentos','visit','tripulacao','z_scot'],['Dormitório dos garçons','visit','dormG','z_dormG'],['Refeitório dos maquinistas','visit','refMaq','z_refMaq'],['Escada de serviço de bombordo','visit','escPB','z_escPB'],['Escada junto do hospital','visit','escHC','z_escHC'],['Alojamento dos foguistas','walk','caldeiras:alojFog','alojFog'],['Escadas e túnel dos foguistas','walk','caldeiras:escadaFog','tunelFog'],['Cozinha e refeitórios','walk','caldeiras:refeitorio','refeitorio'],['Sala das lanternas','walk','caldeiras:lanternas','lanternas'],['Molinete das âncoras','walk','caldeiras:molinete','molinete'],['Escovéns e hastes das âncoras','walk','caldeiras:escovens'],['Porão de carga','walk','caldeiras:porao2','porao2'],['Renault no porão','walk','caldeiras:renault','renault'],['Máquina do leme','walk','caldeiras:lemeMaq','lemeMaq'],['Cozinha da 1ª e da 2ª classes','visit','cozinha','z_coz'],['Copa da 1ª classe','visit','copa1','z_copa1'],['Copa do restaurante','visit','copaR','z_copaR'],['Cozinha do restaurante','visit','cozR','z_cozR'],['Copa da 2ª classe','visit','copa2','z_copa2'],['Passagens de serviço a ré da cozinha','visit','pasD','z_pasD'],['Açougue','visit','acoug','z_acoug'],['Padaria da 1ª e da 2ª classes','visit','padD','z_padD'],['Escada dos camareiros','visit','escCam','z_escCam'],['Hospital','visit','hosp','z_hosp'],['Cozinha da 3ª classe','visit','coz3','z_coz3'],['Copa da 3ª classe','visit','copa3','z_copa3'],['Padaria da 3ª classe','visit','pad3','z_pad3'],['Agência dos correios','visit','correio','z_correio'],['Porão postal e de bagagens','visit','malas','z_bag'],['Câmaras frigoríficas','visit','frig','z_frig'],['Depósito de provisões','visit','provis'],['Porão de carga refrigerada','visit','cargafr','z_cargafr']],['z_carga']],
-['maq','Máquinas e caldeiras','Do carvão ao movimento: 29 caldeiras, 159 fornalhas e mais de 600 t de carvão por dia alimentavam duas máquinas de tripla expansão, nos hélices laterais, e uma turbina no hélice central, movida pelo vapor que as máquinas já tinham usado.',[['Casa de máquinas','walk','maquinas','salaMaq'],['Salas de caldeiras','walk','caldeiras','salaCald'],['Sala dos dínamos','visit','dinamos'],['Túnel dos eixos','visit','tunel'],['Vista geral das máquinas','cam','maq'],['Vista geral das caldeiras','cam','cald']],['maquina','bielas','valvulas','turbina','rotor','condensador','eixo','dinamo','dinamoE','bombas','refrig','telegrafoM','tubos','caldeira','fornalha','carvao','dutos']],
+['maq','Máquinas e caldeiras','Do carvão ao movimento: 29 caldeiras, 159 fornalhas e mais de 600 t de carvão por dia alimentavam duas máquinas de tripla expansão, nos hélices laterais, e uma turbina no hélice central, movida pelo vapor que as máquinas já tinham usado.',[['Casa de máquinas','walk','maquinas','salaMaq'],['Salas de caldeiras','walk','caldeiras','salaCald'],['Sala dos dínamos','visit','dinamos'],['Túnel dos eixos','visit','tunel'],['Vista geral das máquinas','cam','maq'],['Vista geral das caldeiras','cam','cald']],['maquina','bielas','valvulas','turbina','rotor','condensador','eixo','dinamo','dinamoE','bombas','bombasC','evapor','refrig','telegrafoM','tubos','caldeira','fornalha','carvao','dutos']],
 ['seg','Segurança e estrutura','Dezesseis compartimentos, portas estanques comandadas da ponte e 20 botes. O navio flutuava com dois compartimentos quaisquer alagados, ou com os quatro primeiros.',[['Simulação de alagamento','tab','flood']],['anteparas','portas','quadroWTD','fundo','tanques','quilha','cavername','conves','camarotes','foguetes','lampadaMorse']]
 ];
 /* palavras do dia a dia que levam às peças e aos lugares (busca): cada linha é [termos, ids]; vale também para inglês, espanhol e irlandês */
@@ -9168,10 +9217,10 @@ const BUSCA_OBJ={
  luz:{w:['dinamo','dinamos','gerador','geradores','usina','painel eletrico','dynamo'],em:['@dinamos','dinamo']},
  tunelEixo:{w:['tunel dos eixos','tunel do eixo','tunel de re','eixo','eixos','mancal','shaft tunnel','tunel de los ejes'],em:['@tunel','eixo']},
  provisao:{w:['provisoes','provisao','despensa','deposito de provisoes','mantimentos','stores','provisions','camara fria','porta do frigorifico'],em:['@provis','z_frig']},
- bombas:{w:['bomba','bombas','bomba de porao','pump','pumps'],em:['bombas','tanques']},
+ bombas:{w:['bomba','bombas','bomba de porao','pump','pumps'],em:['bombas','bombasC','tanques']},
  dinEmerg:{w:['dinamo de emergencia','gerador de emergencia','luz de emergencia','emergency dynamo'],em:['dinamoE','dinamo']},
  refrigeracao:{w:['refrigeracao','maquina de gelo','salmoura','refrigeration','brine'],em:['refrig','z_frig']},
- lastro:{w:['lastro','agua doce','agua potavel','tanque','tanques','reservatorio','ballast','fresh water'],em:['tanques']},
+ lastro:{w:['lastro','agua doce','agua potavel','tanque','tanques','reservatorio','ballast','fresh water'],em:['tanques','evapor']},
  estanque:{w:['porta estanque','portas estanques','watertight door','puerta estanca'],em:['portas','@dinamos','@tunel']},
  vela:{w:['vela','castical','candelabro','candle','candelabra','lustre','lustres','chandelier'],em:['z_esc_b','z_recep','z_jan2','z_suite']},
  ferramenta:{w:['ferramenta','ferramentas','martelo','chave inglesa','oficina','tool','tools','herramienta','barril','barris','barrel','elo','manivela','cabo de aco','corda','cordas','rope'],em:['molinete','refeitorio']},
@@ -9568,7 +9617,7 @@ let flT=0;function flash(t){const w=$('#where small');if(!w)return;w.textContent
    ângulo que estava e a peça ficava atrás do casco, debaixo da água ou fora do quadro */
 const FOC={casco:[.5,1.3,190],proa:[.85,1.22,62],popa:[-.85,1.22,62],quilha:[.55,1.72,120,0,1],cavername:[.9,1.3,80,0,1],anteparas:[.35,1.2,150,0,1],portas:[.3,1.2,60,0,1],conves:[.6,.85,110],fundo:[.7,1.15,90,0,1],superestrutura:[.45,1.15,120],chamine:[.7,1.2,95],chamine4:[-.6,1.2,95],
  mastro:[-.7,1.25,95],gavea:[1.0,1.2,26],antena:[.35,1.25,170],bote:[.25,1.2,34],ancora:[.9,1.25,34],corrente:[.8,.8,34],conves_eq:[-.5,1.0,60],apito:[1.1,1.2,46],lampadaMorse:[.5,1.15,16],cadeiras:[.05,1.2,11],foguetes:[.3,1.1,9],portaGavea:[1.35,1.25,9],sino:[1.35,1.2,9],leme:[-.65,1.42,46,0,1],helice:[-.55,1.42,36,0,1],ponte:[1.2,1.15,40],camarotes:[.2,1.2,60,0,1],ponteAtrac:[-.6,1.05,22],
- caldeira:[.5,1.15,46],fornalha:[1.25,1.35,20],carvao:[.5,1.15,60],dutos:[.35,1.2,70],salaCald:[.5,1.05,70],maquina:[.5,1.2,42],bielas:[.35,1.3,24],turbina:[.35,1.15,34],rotor:[.4,1.2,26],condensador:[.5,1.2,34],valvulas:[.5,1.1,28],salaMaq:[.5,1.1,66],telegrafoM:[.15,.95,15],dinamo:[.5,1.15,28],refrig:[-.6,1.2,20],bombas:[.5,1.1,46],dinamoE:[.5,1.1,24],tanques:[.3,1.93,300],eixo:[-.4,1.2,52],tubos:[.4,1.15,70]};
+ caldeira:[.5,1.15,46],fornalha:[1.25,1.35,20],carvao:[.5,1.15,60],dutos:[.35,1.2,70],salaCald:[.5,1.05,70],maquina:[.5,1.2,42],bielas:[.35,1.3,24],turbina:[.35,1.15,34],rotor:[.4,1.2,26],condensador:[.5,1.2,34],valvulas:[.5,1.1,28],salaMaq:[.5,1.1,66],telegrafoM:[.15,.95,15],dinamo:[.5,1.15,28],refrig:[-.6,1.2,20],bombas:[.5,1.1,46],bombasC:[.5,1.1,46],evapor:[.5,1.1,30],dinamoE:[.5,1.1,24],tanques:[.3,1.93,300],eixo:[-.4,1.2,52],tubos:[.4,1.15,70]};
 /* peças dentro da casa do leme: por fora só se vê o teto; o botão leva o visitante até elas */
 const FOCW={telefones:'Ver de perto na casa do leme',quadroWTD:'Ver de perto na casa do leme',wtd:'Ver de perto na casa do leme',interiorComando:'Entrar na casa do leme',cadeiras:'Ver de perto no convés'};
 /* peças de máquinas com ambiente que se percorre a pé: além do enquadramento, a entrada */
@@ -11222,7 +11271,11 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
    return [x,y,s*hbw(x,y),...tint(HUL,(.4+.6*ss(y,FL,FL+1.6))*(.6+.4*ss(e,0,1.5))*(.7+.3*ss(CE-y,0,1.4)))];},V(0,0,-s)));
   grid(nu,10,(u,v)=>{const x=x0+(x1-x0)*u,h=hbw(x,CE),z=-h+2*h*v,e=Math.min(x-x0,x1-x);return [x,CE,z,...tint(CEL,(.62+.38*ss(e,0,1.4))*(.66+.34*ss(h-Math.abs(z),0,1.4)))];},V(0,-1,0));});
  FRN.forEach(f=>{const x=f.x+f.n*.002,col=f.j?HUL:BNK,kk=(y,z)=>(.4+.6*ss(y,FL,FL+1.6))*(.58+.42*ss(hbw(f.x,y)-Math.abs(z),0,1.4))*(f.nw&&y<f.nh+.4?.66+.34*ss(Math.abs(z)-f.nw,0,.9):1)*(.7+.3*ss(CE-y,0,1.4));
-  [-1,1].forEach(s=>grid(12,NY,(u,v,i,j)=>{const y=YS[j],h=hbw(f.x,y),z=s*(f.nw+(h-f.nw)*u);return [x,y,z,...tint(col,kk(y,z))];},V(f.n,0,0)));
+  const rb=f.n>0&&!f.j?CBM.de(f.x):null,NB=YS.indexOf(CBM.h);
+  [-1,1].forEach(s=>{if(!rb||rb.s!==s)return grid(12,NY,(u,v,i,j)=>{const y=YS[j],h=hbw(f.x,y),z=s*(f.nw+(h-f.nw)*u);return [x,y,z,...tint(col,kk(y,z))];},V(f.n,0,0));
+   /* frente com o recuo das bombas: vão de altura igual à da passagem */const pt=(z0,z1,n,j0,j1)=>grid(n,j1-j0,(u,v,i,j)=>{const y=YS[j+j0],h=z1===null?hbw(f.x,y):z1,z=s*(z0+(h-z0)*u);return [x,y,z,...tint(col,kk(y,z))];},V(f.n,0,0));pt(f.nw,CBM.z0,1,0,NB);pt(CBM.z1,null,10,0,NB);pt(f.nw,null,12,NB,NY);
+   const X0=rb.xb+.1,X1=f.x+.002,za=CBM.z0,zb=CBM.z1,rk=(y,e)=>(.4+.6*ss(y,FL,FL+1.4))*(.75+.25*ss(CBM.h-y,0,.8))*(.7+.3*ss(e,0,.6));
+   [[za,1],[zb,-1]].forEach(([z,d])=>grid(4,NB,(u,v,i,j)=>{const X=X0+(X1-X0)*u;return [X,YS[j],s*z,...tint(PAS,rk(YS[j],X-X0))];},V(0,0,s*d)));grid(6,NB,(u,v,i,j)=>[X0,YS[j],s*(za+(zb-za)*u),...tint(PAS,rk(YS[j],Math.min(u,1-u)*(zb-za)))],V(1,0,0));grid(4,4,(u,v)=>[X0+(X1-X0)*u,CBM.h,s*(za+(zb-za)*v),...tint(CEL,.62)],V(0,-1,0));});
   if(f.nw)grid(2,5,(u,v)=>{const y=f.nh+(CE-f.nh)*v,z=-f.nw+2*f.nw*u;return [x,y,z,...tint(col,kk(y,z))];},V(f.n,0,0));});
  /* passagens entre as carvoeiras: paredes, forro e a antepara acima da porta (dos dois lados) */
  C.doors.forEach(xb=>{const xa=xb-C.BD,xf=xb+C.BD;
@@ -11247,7 +11300,7 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
  /* frentes das carvoeiras: reforços verticais, cantoneiras, portas (vão escuro, moldura, chapa erguida nas guias) e lâmpadas */
  const LM=[],LL=[];
  FRN.forEach(f=>{const x=f.x,n=f.n,hw=hbw(x,FL)-.35;if(f.j)return;const drs=C.bdoors.filter(b=>Math.abs(b.x-x)<.01);
-  for(let z=-hw+.2;z<hw;z+=.76){if(Math.abs(z)<f.nw+.12){box(x+n*.06,(f.nh+CE)/2,z,.12,CE-f.nh,.07,STC);continue;}
+  for(let z=-hw+.2;z<hw;z+=.76){if(Math.abs(z)<f.nw+.12||(f.n>0&&CBM.de(x)&&z*CBM.de(x).s>CBM.z0-.02&&z*CBM.de(x).s<CBM.z1+.05)){box(x+n*.06,(f.nh+CE)/2,z,.12,CE-f.nh,.07,STC);continue;}
    const d=drs.find(b=>Math.abs(b.z-z)<(b.big?.62:.5)),y0=d?FL+(d.big?2.4:1.9):FL;box(x+n*.06,(y0+CE)/2,z,.12,CE-y0,.07,STC);}
   [f.nh+.04,7.4].forEach(y=>box(x+n*.05,y,0,.1,.08,2*hbw(x,y)-.3,STC));
   drs.forEach(d=>{const w=d.big?.95:.7,h=d.big?1.05:.8,yb=FL+.1,xo=x+n*.035;
@@ -11256,6 +11309,8 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
   [2.4,7.2,11.2].forEach(a=>[-1,1].forEach(s=>{const z=s*a;if(Math.abs(z)>hbw(x,5)-.5||Math.abs(z)<f.nw+.3)return;LM.push([x+n*.2,5.0,z]);box(x+n*.07,5.0,z,.1,.26,.18,DRC);box(x+n*.14,5.13,z,.16,.03,.04,DRC);}));
   const xs=x+n*1.9;[-1,1].forEach(s=>{const l=new T.PointLight(0xffd9a0,1.05,12,1.6);l.position.set(xs,5.2,s*6.5);l.visible=false;cg.add(l);LL.push(l);});});
  /* portas estanques: batentes, verga e guias de cada lado da antepara; a chapa corre na face de vante */
+ /* recuos das bombas: cantoneiras do vão, piso livre e peças que não se atravessam (m2d_doce.js) */
+ CBM.R.forEach(q=>{[CBM.z0,CBM.z1].forEach(z=>box(q.x0+.05,(FL+CBM.h)/2,q.s*z,.12,CBM.h-FL,.08,DRC));const a=q.s*CBM.z0,b=q.s*CBM.z1;W.surf.push([q.xb+1.3,q.x0+.4,Math.min(a,b)+.3,Math.max(a,b)-.3,FL]);[-1,1].forEach(e=>W.surf.blk.push([Math.min(q.ex,q.ex+q.en*.85),Math.max(q.ex,q.ex+q.en*.85),e*CBM.ze-.42,e*CBM.ze+.42,1.3,2.3]));});
  const WD=C.doors.concat([C.XB[6]]);
  WD.forEach((xb,i)=>{const j=i===WD.length-1,ox=j?.06:.19;[-1,1].forEach(s=>{box(xb+(j?.05:0),FL+(DH+.12)/2,s*.68,j?.1:.3,DH+.12,.16,WTC);box(xb+ox,(FL+PH)/2,s*.7,.08,PH-FL,.06,WTC);});box(xb+(j?.05:0),FL+DH+.06,0,j?.1:.3,.12,1.52,WTC);});
  {const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.78,metalness:.32}),BX.length),m=new T.Matrix4(),q0=new T.Quaternion(),c=new T.Color();
@@ -11294,7 +11349,7 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
    condensadores (x −54 a −71,4). Portas estanques verticais na linha de centro ligam as caldeiras às máquinas e as máquinas à turbina.
    Costado pela forma do casco (hb), cavernas, vaus, anteparas reforçadas, galerias de grade ao longo do costado com escadas, lâmpadas e os postos
    de manobra. Reconstrução aproximada: altura do teto, posição das galerias, das escadas e dos postos de manobra. */
-const MAQV=new Set(['maquina','turbina','condensador','valvulas','salaMaq','telegrafoM','eixo','tubos','refrig','bombas']);
+const MAQV=new Set(['maquina','turbina','condensador','valvulas','salaMaq','telegrafoM','eixo','tubos','refrig','bombas','evapor']);
 (function(){if(!GL||!WALK.caldeiras||!CMD.cald)return;
  const W=WALK.caldeiras,FL=1.8,CE=15.0,XA=-33.12,XM=-54,XF=-71.3,DH=1.9,DW=.68,qg=G();root.add(qg);qg.visible=false;
  const hw=(x,y)=>hb(x,Math.max(FL,y))-.02,ss=(x,a,b)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u);};
@@ -11384,7 +11439,7 @@ const MAQV=new Set(['maquina','turbina','condensador','valvulas','salaMaq','tele
  b2(XM-.3,XM+.3,.45,13);b2(-57.6,-54.3,5.3,7.5);b2(XF,-57.6,5.7,7.1);b2(-68,-56.8,7.6,12);W.surf.blk.push([-69.4,-55.7,-3.2,3.2],[XF,-69.4,-1.3,1.3]);
  /* obstáculos do nível do piso e do primeiro nível valem só na altura deles */
  const b3=(x0,x1,z0,z1,yb)=>[-1,1].forEach(s=>bk6(x0,x1,s>0?z0:-z1,s>0?z1:-z0,FL-.5,yb));b3(-53.2,-34.6,4.0,8.75,GY-.8);b3(-36.4,-35.6,.8,1.6,FL+1);b3(-44.2,-42.8,3.2,4.0,FL+1);[-52.2,-47.4,-40.2,-35.4].forEach(x=>b3(x-.15,x+.15,3.7,4,FL+1));
- W.spots=W.spots||{};W.spots.bombas=[[-68.4,FL,3.9],-PI/2-.32];W.spots.refrig=[[-39.9,FL,-9.35],PI/2+.42];W.spots.maq=[[-37.2,FL,0],PI/2];W.spots.maqTopo=[[-36.2,Y3,3.2],PI/2+.25];W.spots.maqManivelas=[[-38.6,Y1,3.4],PI/2+.55];})();
+ EVP.Z.forEach(z=>W.surf.blk.push([XF,EVP.X+.95,z-.8,z+.85,1.3,2.3]));W.spots=W.spots||{};{const q=CBM.R.find(q=>q.no===5);W.spots.bombasC=[[q.x0+2.1,FL,-1.2],PI/2-.38];}W.spots.evapor=[[-67.2,FL,4.05],PI/2-.24];W.spots.bombas=[[-68.4,FL,3.9],-PI/2-.32];W.spots.refrig=[[-39.9,FL,-9.35],PI/2+.42];W.spots.maq=[[-37.2,FL,0],PI/2];W.spots.maqTopo=[[-36.2,Y3,3.2],PI/2+.25];W.spots.maqManivelas=[[-38.6,Y1,3.4],PI/2+.55];})();
 /* escadas em espiral: dentro da torre o visitante anda sobre a própria hélice, sem esbarrar em nada. Avançar segue o sentido em que ele entrou (desce
    quem entrou por cima, sobe quem entrou por baixo), recuar volta; a câmera fica travada no rumo e gira com a volta da escada. O caminho é um
    só: trecho reto na entrada, a hélice, trecho reto na saída */
@@ -12221,7 +12276,7 @@ function caldLights(){if(S.walk!=='caldeiras'||!CMD.fog)return;const all=CMD.poo
 function cmdStep(dt){caldLights();cutHideStep();const cw=S.walk==='caldeiras'&&!S.visit,zk=cw?calKey(F.p.x,F.p.y,F.p.z):null,ZV=n=>cw&&calVis(zk,n,F.p.x);
  if((cw||CMD.needMg)&&!CMD._mg){CMD._mg=1;const keep=new Set([CMD.fog&&CMD.fog.door,CMD.aloj&&CMD.aloj.h,CMD.holdDoor&&CMD.holdDoor.h,CMD.hold&&CMD.hold.car,CMD.hold&&CMD.hold.crate,POC.g,...(CMD.dkN||[])].filter(Boolean));CMD.mgN=['fog','hold','aloj','mess','wind','popa','maq'].map(k=>CMD[k]&&CMD[k].g?[k].concat(cmdMerge(CMD[k].g,keep)):null);}CMD.zk=zk;if(CMD.lpG)CMD.lpG.visible=S.walk==='caldeiras';
  /* zonas: nas salas de caldeiras, no túnel, no porão e nas escadas em espiral (ambientes fechados) só ficam à vista as caldeiras e o piso das salas; as peças do modelo das outras partes do navio somem */
- if(cw&&zk&&zk!=='out'){const kp=zk==='mess'?'mastro':zk==='wind'?'ancora':'';const cg=ZV('cg'),mq=ZV('maq');for(const it of items){const v=(cg&&(it.id==='caldeira'||it.id==='salaCald'))||(mq&&MAQV.has(it.id))||(!!kp&&it.id===kp);if(it.o.visible!==v){CMD.zh.add(it);it.o.visible=v;}}}
+ if(cw&&zk&&zk!=='out'){const kp=zk==='mess'?'mastro':zk==='wind'?'ancora':'';const cg=ZV('cg'),mq=ZV('maq');for(const it of items){const v=(cg&&(it.id==='caldeira'||it.id==='salaCald'||it.id==='bombasC'))||(mq&&MAQV.has(it.id))||(!!kp&&it.id===kp);if(it.o.visible!==v){CMD.zh.add(it);it.o.visible=v;}}}
  else if(CMD.zh.size){const back=cw;CMD.zh.clear();if(back)items.forEach(it=>{if(!it.shell&&it.layer!=='zone'&&it.layer!=='flood')it.o.visible=true;});else applyLook();}
  {const dT=(zk==='br'||zk==='tun')?1:zk==='maq'?.8:zk==='esc'?.75:zk==='hold'?.6:(zk==='aloj'||zk==='mess'||zk==='wind'||zk==='popa')?.7:0;CMD.dim=CMD._zk0===null&&zk?dT:(CMD.dim||0)+(dT-(CMD.dim||0))*Math.min(1,dt*2.5);CMD._zk0=zk;if(CMD.dim>.001&&S.tab!=='sink'){const d=CMD.dim;/* ambiente fechado: a luz de preenchimento perde o azul do céu (era ela que pintava de azul o lado sombreado das paredes) */_cWarm=_cWarm||{f:fillL.color.clone(),h:hemi.color.clone(),g:hemi.groundColor.clone(),w:new T.Color(0xffd6a6)};const q=Math.min(1,d*1.6);fillL.color.copy(_cWarm.f).lerp(_cWarm.w,q);hemi.color.copy(_cWarm.h).lerp(_cWarm.w,q);hemi.groundColor.copy(_cWarm.g).lerp(_cWarm.w,q*.6);CMD._wm=1;hemi.intensity*=1-.8*d;sun.intensity*=1-.94*d;fillL.intensity*=1-.8*d;}}
  if(CMD._wm&&_cWarm&&!(CMD.dim>.001)){CMD._wm=0;fillL.color.copy(_cWarm.f);hemi.color.copy(_cWarm.h);hemi.groundColor.copy(_cWarm.g);}
