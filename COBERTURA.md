@@ -1,10 +1,11 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v217.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v218.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
-**Fontes:** [acomodações e conveses](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) (A), [compartimentos estanques](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php) (E), [máquinas](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php) (M), [esgoto e lastro](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepPumping.php) (P), [eletricidade](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php) (L), [The Shipbuilder, refrigeração](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html) (S), [notas de Thomas Andrews na viagem inaugural do Olympic, 1911](https://markchirnside.co.uk/wp-content/uploads/2025/07/ThomasAndrewsOlympicMaidenVoyageNotes1911-v2025.pdf) (T).
+
+**Evidência**, nas linhas novas a partir da v217: *Fato* = lido em planta ou documento da época. *Proposta* = existência e função documentadas, forma reconstruída pelo museu. *Lacuna* = sem fonte legível; fica anotada e não se constrói.$1 [acomodações e conveses](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) (A), [compartimentos estanques](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php) (E), [máquinas](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php) (M), [esgoto e lastro](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepPumping.php) (P), [eletricidade](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php) (L), [The Shipbuilder, refrigeração](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html) (S), [notas de Thomas Andrews na viagem inaugural do Olympic, 1911](https://markchirnside.co.uk/wp-content/uploads/2025/07/ThomasAndrewsOlympicMaidenVoyageNotes1911-v2025.pdf) (T).
 
 **Limite geral:** as salas são cenários separados, ligados por portas com um escurecimento rápido. O trecho entre caldeiras, máquinas e turbina, a proa, a popa e os conveses externos são contínuos. Corredores longos têm comprimento reduzido.
 
@@ -121,7 +122,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Escadas de fuga das salas nº 2 a nº 6, do convés E à grade do convés dos Botes | Parcial | depoimentos de Wilding e Lightoller; relatório britânico; planta de 1911 | v185; quatro lances por poço; falta a saída para o convés, que nenhuma fonte consultada mostra |
 | Escada de fuga da sala nº 1 | Falta | depoimento de Wilding | nenhuma porta legível perto dela no convés E; falta planta dos poços |
 | Guinchos de cinza nas salas nº 2, 3, 4 e 6 | Pronto | desenho de The Shipbuilder, 1911; salas por Samuel Halpern; planta do convés E | v181; máquina ao lado do poço é reconstrução |
-| Depósitos de cinza ("ash place") no convés E | Falta | planta do convés E, com porta no costado | v211: o corredor de boreste já existe; o letreiro fica ao lado do beco perto da caixa das máquinas, mas nenhuma porta dele se lê na planta |
+| Depósitos de cinza ("ash place") no convés E | Parcial | planta de 1911; Samuel Halpern | v218: o da sala nº 3, a bombordo, visitável pelo menu. Fato: os quatro letreiros, o tamanho, a escada para o convés F e a porta no costado. Proposta: o círculo da planta como boca do poço, gola, roldana, sacos e pás. Lacuna: nenhuma porta para o corredor se lê na planta. Os outros três (nº 2 e nº 4 a boreste, nº 6 a bombordo) só na ficha |
 | Duas máquinas de refrigeração, a bombordo das máquinas | Pronto | S | v164 |
 | Sala isolada dos evaporadores, logo acima | Parcial | S | v164: vista por fora; nenhuma fonte consultada dá a porta |
 | Bombas de salmoura e tanques de retorno | Pronto | S | v215: três bombas verticais no nível do órlope e tanques abertos sobre a sala isolada; ponto exato, forma e número de tanques reconstruídos |

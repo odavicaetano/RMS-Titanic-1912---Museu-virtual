@@ -545,3 +545,7 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Deduzido:* três leitos em cada quarto. Leitos sobrepostos entram porque três lado a lado não deixariam passagem.
   - *Reconstrução:* todos os móveis, roupas de cama, frascos, luzes e cores.
   - *Corrigido:* até a v216 o museu mostrava um quarto só, maior que os da planta, com a porta na parede errada, e abria a escada para o corredor da 1ª classe.
+- Depósito de cinza do convés E (v218). Fontes, só consultadas: planta do convés E da revista The Shipbuilder, 1911, na digitalização do Titanic-Verein Schweiz (planedeck.pdf); artigo de Samuel Halpern sobre as salas de caldeiras.
+  - *Confirmado:* quatro salas "ash place", o tamanho desta, a escada para o convés F e a porta no costado.
+  - *Leitura do museu:* o círculo da planta como boca do poço do guincho.
+  - *Reconstrução:* poço, roldana, sacos, pás, corrimão, tubos, porta em detalhe, cores e luzes. Sem acesso pelo corredor, porque a planta não mostra porta.
