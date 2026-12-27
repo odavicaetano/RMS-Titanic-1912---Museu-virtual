@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v214.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v215.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -121,7 +121,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Guinchos de cinza nas salas nº 2, 3, 4 e 6 | Pronto | desenho de The Shipbuilder, 1911; salas por Samuel Halpern; planta do convés E | v181; máquina ao lado do poço é reconstrução |
 | Depósitos de cinza ("ash place") no convés E | Falta | planta do convés E, com porta no costado | v211: o corredor de boreste já existe; o letreiro fica ao lado do beco perto da caixa das máquinas, mas nenhuma porta dele se lê na planta |
 | Duas máquinas de refrigeração, a bombordo das máquinas | Pronto | S | v164 |
-| Sala isolada dos evaporadores, logo acima | Parcial | S | v164: vista por fora; nenhuma fonte consultada dá a porta. Bombas de salmoura e tanques de retorno faltam |
+| Sala isolada dos evaporadores, logo acima | Parcial | S | v164: vista por fora; nenhuma fonte consultada dá a porta |
+| Bombas de salmoura e tanques de retorno | Pronto | S | v215: três bombas verticais no nível do órlope e tanques abertos sobre a sala isolada; ponto exato, forma e número de tanques reconstruídos |
 | Três evaporadores de água destilada, a boreste, no fim da sala da turbina | Pronto | The Shipbuilder, 1911 | v179; forma pela fotografia da revista |
 | Destiladores (condensadores de água doce) | Falta | M | nenhuma fonte lida dá número, forma ou ponto exato |
 | Fundo duplo: 46 compartimentos, seis só de água doce | Pronto | P | v164, só no Blueprint; a posição dos seis é esquemática |
@@ -153,6 +154,8 @@ Nas v213 e v214 os corredores de vante da 1ª classe nos conveses D (dois bordos
 3. Convés C: o interior do refeitório das criadas e dos criados e a porta da barbearia.
 4. Convés D: a ala de isolamento do hospital, os quartos dos atendentes e a escada pequena da copa da 1ª classe.
 5. Órlope e porões: o interior das outras câmaras de provisões e dos demais porões; a planta dá o lugar e o nome, mas nenhuma fonte lida mostra como eram por dentro.
-6. Engenharia: escada de fuga da sala nº 1, saídas dos poços no convés dos Botes, destiladores, bombas de salmoura, tanques de retorno e a porta da sala dos evaporadores.
+6. Engenharia: escada de fuga da sala nº 1, saídas dos poços no convés dos Botes, destiladores e a porta da sala dos evaporadores.
+
+Busca de fontes feita na v215: o acervo dos National Museums NI lista plantas do estaleiro na escala 1/16 (conveses D, E e F, e do fundo do casco ao órlope), que devem resolver boa parte destes itens, mas a lista não traz as imagens. O site titanic-plan.de mostra só miniaturas, ilegíveis.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.

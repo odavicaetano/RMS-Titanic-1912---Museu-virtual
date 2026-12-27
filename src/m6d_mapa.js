@@ -39,3 +39,5 @@ function fsilSvg(){return mapaSvg(hull=>'<clipPath id="fsC"><path d="'+hull+'"/>
 /* botão de madeira do violino (o mesmo do painel do naufrágio): aparece na coluna lateral só na sala de recepção e abre o conjunto de cordas */
 {const b=document.createElement('button');b.type='button';b.id='rcV';b.title='Tocar com os músicos';b.setAttribute('aria-label','Tocar com os músicos');b.innerHTML=ic('violin');b.addEventListener('click',()=>{if(typeof strEnter==='function')strEnter();});
  const m=document.getElementById('musMini');if(m)m.before(b);}
+/* passarela de bombordo da casa de máquinas: os tanques de retorno da salmoura ficam encostados no casco, e o caminho segue livre pelo resto da largura */
+if(GL&&WALK.caldeiras){const L=WALK.caldeiras.surf,r=L.find(q=>q[0]===-53.5&&q[2]===-13);if(r){const c=(a,b)=>{const q=r.slice();q[0]=a;q[1]=b;return q;};L.push(c(-53.5,-51.25),c(-40.8,r[1]));r[2]=-11.75;}else console.warn('passarela de bombordo não encontrada');}

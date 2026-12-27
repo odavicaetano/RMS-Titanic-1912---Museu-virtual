@@ -531,3 +531,6 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Confirmado:* o corredor de bombordo, com becos para o costado como os de boreste, e duas travessas de um bordo ao outro, uma atrás dos elevadores e outra na ponta de vante.
   - *Aproximado:* medidas e lugar das portas. No centro foram desenhadas só as portas dos quatro camarotes de um leito; as dos banheiros e copas não se leem.
   - *Sem ligação no museu:* a ponta de ré, que segue para a entrada da 1ª classe a bombordo, e os vãos para o centro aparecem escuros.
+- Bombas de salmoura e tanques de retorno (v215). Fonte: The Shipbuilder, 1911, capítulo da refrigeração, na transcrição de GG Archives (https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html), só consultada.
+  - *Confirmado:* três bombas de salmoura verticais, duplex, no nível do órlope; tanques de retorno em nível mais alto, logo acima dos evaporadores; sistema de retorno aberto, com ida e volta separadas por circuito; tubos galvanizados.
+  - *Reconstrução:* ponto exato e plataforma das bombas, forma e medidas, número de tanques (dois) e de retornos à vista (seis em cada um).
