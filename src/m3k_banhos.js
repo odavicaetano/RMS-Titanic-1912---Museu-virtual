@@ -74,12 +74,12 @@ mkRoom('turco','Banhos turcos - sala de repouso (convés F)',9,3,7,panelTex('#7a
  const wal=(ax,s,L,skip)=>{const n=Math.round(L/1.5),st=L/n;for(let i=0;i<n;i++){const u=-L/2+st*(i+.5);if(skip&&skip.some(q=>u+st/2>q[0]&&u-st/2<q[1]))continue;const o=new T.Mesh(new T.PlaneGeometry(st-.2,1.55),pan);if(ax==='x'){o.position.set(s*(w/2-.02),1.78,u);o.rotation.y=-s*PI/2;}else{o.position.set(u,1.78,s*(d/2-.02));o.rotation.y=s>0?PI:0;}k.add(o);}
   for(let i=0;i<=n;i++){const u=-L/2+st*i;if(skip&&skip.some(q=>u>q[0]&&u<q[1]))continue;ax==='x'?pc(k,bx(.06,h-.3,.13),car,s*(w/2-.03),(h-.3)/2,u):pc(k,bx(.13,h-.3,.06),car,u,(h-.3)/2,s*(d/2-.03));}
   ax==='x'?pc(k,bx(.1,.26,L),gt,s*(w/2-.05),h-.28,0):pc(k,bx(L,.26,.1),gt,0,h-.28,s*(d/2-.05));};
- wal('x',-1,d,[[-2.65,-1.35]]);wal('x',1,d,[[-.8,.8]]);wal('z',1,w,[[-4.2,.05]]);
+ wal('x',-1,d,[[-2.65,-1.35],[.75,2.05]]);wal('x',1,d,[[-.8,.8],[-2.05,-.75]]);wal('z',1,w,[[-4.2,.05]]);
  /* cortina do Cairo: treliça entalhada, com a luz filtrada por trás */
  {const lt=bhLatT.clone();lt.needsUpdate=true;lt.repeat.set(14,3.5);const o=new T.Mesh(new T.PlaneGeometry(6,1.5),lzMat(new T.MeshStandardMaterial({map:lt,roughness:.6,emissiveMap:lt}),[0xb9a88c,0xffffff,.2],[0xa08a68,0xffb868,.05]));o.position.set(0,1.76,-d/2+.05);k.add(o);[-3.05,-1,1,3.05].forEach(x=>pc(k,bx(.14,h-.3,.1),car,x,(h-.3)/2,-d/2+.06));[.98,2.53].forEach(y=>pc(k,bx(6.2,.07,.1),tk,0,y,-d/2+.07));[-3.75,3.75].forEach(x=>{const p=new T.Mesh(new T.PlaneGeometry(1.2,1.55),pan);p.position.set(x,1.78,-d/2+.02);k.add(p);});pc(k,bx(w,.26,.1),gt,0,h-.28,-d/2+.05);}
  /* rodapé alto de teca com almofadas */
  const dado=(x0,x1,z,s)=>{for(let x=x0;x<x1-.1;x+=.75){const L=Math.min(.75,x1-x);pc(k,bx(L-.06,.62,.02),tkD,x+L/2,.5,z-s*.03);}pc(k,bx(x1-x0,.05,.07),tk,(x0+x1)/2,.95,z-s*.035);};dado(-w/2,w/2,-d/2,-1);dado(.1,w/2,d/2,1);
- [[-1,-1.3,3.5],[-1,-3.5,-2.7],[1,.85,3.5],[1,-3.5,-.85]].forEach(q=>{for(let z=q[1];z<q[2]-.1;z+=.72){const L=Math.min(.72,q[2]-z);pc(k,bx(.02,.62,L-.06),tkD,q[0]*(w/2-.03),.5,z+L/2);}pc(k,bx(.07,.05,q[2]-q[1]),tk,q[0]*(w/2-.035),.95,(q[1]+q[2])/2);});
+ [[-1,-1.3,.78],[-1,2.02,3.5],[-1,-3.5,-2.7],[1,.85,3.5],[1,-3.5,-2.02]].forEach(q=>{for(let z=q[1];z<q[2]-.1;z+=.72){const L=Math.min(.72,q[2]-z);pc(k,bx(.02,.62,L-.06),tkD,q[0]*(w/2-.03),.5,z+L/2);}pc(k,bx(.07,.05,q[2]-q[1]),tk,q[0]*(w/2-.035),.95,(q[1]+q[2])/2);});
  /* teto: vaus dourados nos dois sentidos sobre painéis vermelhos */
  for(let x=-3.6;x<=3.7;x+=1.2)pc(k,bx(.13,.17,d),gil,x,h-.09,0);[-1.2,1.0].forEach(z=>pc(k,bx(w,.2,.17),gt,0,h-.11,z));for(let x=-4.2;x<=4.3;x+=1.2)[-2.9,-1.9,-.1,1.7,2.7].forEach(z=>pc(k,bx(.8,.012,.5),red,x,h-.02,z));
  /* colunas revestidas de teca entalhada, com capitel */
@@ -108,6 +108,6 @@ mkRoom('turco','Banhos turcos - sala de repouso (convés F)',9,3,7,panelTex('#7a
  /* lanternas árabes de bronze pendentes dos painéis */
  const lg=glow(0xffc878,.95);[[-3,-1.9],[0,-1.9],[3,-1.9],[-1.2,-.1],[1.8,-.1]].forEach(p=>{const y=h-.62;cyl(.006,.006,.42,brz,p[0],h-.22,p[1],k,null,5);cyl(.02,.1,.12,brz,p[0],y+.2,p[1],k,null,8);cyl(.085,.085,.24,lg,p[0],y+.02,p[1],k,null,8);[-.1,.02,.14].forEach(o=>{const t=new T.Mesh(new T.TorusGeometry(.092,.01,5,8),brz);t.rotation.x=PI/2;t.position.set(p[0],y+o,p[1]);k.add(t);});for(let i=0;i<8;i++){const a=(i+.5)*PI/4;cyl(.006,.006,.25,brz,p[0]+Math.sin(a)*.09,y+.02,p[1]+Math.cos(a)*.09,k,null,4);}cyl(.08,.015,.1,brz,p[0],y-.15,p[1],k,null,8);});
  fuseMeshes(k);[[-2.4,.75],[2.2,.75]].forEach(q=>{const l=new T.PointLight(0xffcf90,q[1],11,1.4);l.position.set(q[0],h-.75,-.5);g.add(l);});
-},[['W',-2,'escEF']],'Titanic Turkish bath cooling room');
+},[['W',-2,'escEF'],['E',-1.4,'turcoQ'],['W',1.4,'turcoM']],'Titanic Turkish bath cooling room');
 SETS.turco.surf.blk=[[-4.5,.1,2.2,3.6],[-3.7,3.7,-3.5,-2.55],[3.9,4.5,1.95,3.05],[3.9,4.5,-3.05,-1.95],[-2.75,-2.45,.85,1.15],[.3,.6,.85,1.15],[2.95,3.25,.85,1.15]];
 ['piscina','turco'].forEach(id=>{const i=Object.keys(SETS).indexOf(id);SETS[id].O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);});
