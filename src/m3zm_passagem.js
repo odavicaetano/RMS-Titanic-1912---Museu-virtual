@@ -32,7 +32,7 @@ function pzGuia(dx,dz,f){if(S.walk&&!S.visit&&CMD.acc&&CMD.acc.sw)return true;co
   if(q.a<.72)return true;const k=Math.sign(l)*Math.min(Math.abs(l),L*.5),x=F.p.x-q.n[1]*k,z=F.p.z+q.n[0]*k;if(Math.abs(l)>.04&&!pzBarra(F.p.x,F.p.z,x,z)){const y=pzPiso(x,z);if(y!==null){F.p.x=x;F.p.z=z;F.p.y=y;}}return false;}return false;}
 function pzParou(){PZ.d=null;PZ.t=0;PZ.now=performance.now();}
 /* a folha segura o passo que chegaria perto demais dela; afastar-se é sempre permitido */
-function pzBarra(x0,z0,x1,z1){for(const q of PZ.L){if(!q.s||q.h.userData.pzo<.95)continue;const R=q.a>.8?.15:PZ_R;for(const s of q.s){const d=pzDist(s,x1,z1);if(d<R&&d<pzDist(s,x0,z0)-1e-5)return true;}}return false;}
+function pzBarra(x0,z0,x1,z1){for(const q of PZ.L){if(!q.s||q.h.userData.pzo<.95||q.h.userData.sv&&q.h.userData.sv!=='frio'&&q.a>.6)continue;const R=q.a>.8?.15:PZ_R;for(const s of q.s){const d=pzDist(s,x1,z1);if(d<R&&d<pzDist(s,x0,z0)-1e-5)return true;}}return false;}
 /* piso em (x, z) para quem está em F.p, em qualquer dos passeios */
 function pzPiso(x,z){const s=S.visit?SETS[S.visit]:WALK[S.walk];if(!s)return null;if(S.walk==='ponte'&&!S.visit&&NAV.d){for(const q of s.surf)if(q.up&&x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]){const h=q[4]({x,z});if(Math.abs(h-F.p.y)<=.45)return h;}const a=navMove(F.p.x,F.p.z,F.p.y,x,z);if(a!==null)return a;}return surfY(s.surf,S.visit?s.O:Z0,x,z,F.p.y);}
 /* folha em movimento junto ao visitante: ninguém sai do lugar. Ela fica translúcida enquanto passa rente à câmera e volta ao normal em seguida.
@@ -43,7 +43,7 @@ function pzVeu(h,o){let L=PZ_VE.get(h);if(o>.985){if(L){L.forEach(q=>q[0].materi
  L.forEach(q=>q[2].forEach(c=>c.opacity=c.userData.o*o));}
 function pzVeus(dt){if(!S.fp||S.lad){if(PZ_VE.size)[...PZ_VE.keys()].forEach(h=>pzVeu(h,1));return;}const L=pzPerto();
  [...PZ_VE.keys()].forEach(h=>{if(!L.some(q=>q.h===h))pzVeu(h,1);});
- L.forEach(q=>{if(q.d.rev)return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,mv?(d-.22)/.4:(d-.08)/.07));o=.07+.93*k*k*(3-2*k);}
+ L.forEach(q=>{if(q.d.rev||/^(esta|corr)$/.test(q.h.userData.sv))return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,mv?(d-.22)/.4:(d-.08)/.07));o=.07+.93*k*k*(3-2*k);}
   if(o<1||o0<1)pzVeu(q.h,o0+(o-o0)*Math.min(1,dt*(o<o0?16:7)));});}
 /* vão escuro para portas com parede logo atrás, onde não cabe o trecho de corredor: o mesmo degradê das outras (claro só junto ao batente), num plano */
 function pzVao(w,h){return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({fog:false,map:ctex(128,256,(c,W,H)=>{c.fillStyle='#000';c.fillRect(0,0,W,H);[[0,0,W*.3,0],[W,0,W*.7,0],[0,0,0,H*.12],[0,H,0,H*.8]].forEach(q=>{const g=c.createLinearGradient(...q);[[0,.62],[.35,.26],[.7,.06],[1,0]].forEach(e=>g.addColorStop(e[0],'rgba(74,66,54,'+e[1]+')'));c.fillStyle=g;c.fillRect(0,0,W,H);});})}));}

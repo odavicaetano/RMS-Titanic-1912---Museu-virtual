@@ -238,7 +238,7 @@ let rotor;const dynos=[];
   v.add(new T.Mesh(mqMerge(D),mIron),new T.Mesh(mqMerge(K),mBright),new T.Mesh(mqMerge(Y),mBrass));});
  add('valvulas',v,{ex:V(0,-28,0),layer:'maq',clip:false});
  /* piso, plataforma, repetidor do telégrafo, quadro de manômetros */
- const r=G();const fl=new T.Mesh(new T.BoxGeometry(55,.1,25),M(0xffffff,{map:plateT}));fl.position.set(-60.5,1.75,0);fl.userData.clipMe=true;r.add(fl);{const pl=G();r.add(pl);MQW.plat.push(pl);box(20,.08,3,M(0x30353a,{transparent:true,opacity:.6}),EX,7.6,0,pl);
+ const r=G();/* chapas em módulos: o ajuste ao casco (m5_app.js) levanta só a borda; numa peça única, ele inclinava o piso inteiro na direção da popa */const fl=new T.Mesh(new T.BoxGeometry(55,.1,25,28,1,25),M(0xffffff,{map:plateT}));fl.position.set(-60.5,1.75,0);fl.userData.clipMe=true;r.add(fl);{const pl=G();r.add(pl);MQW.plat.push(pl);box(20,.08,3,M(0x30353a,{transparent:true,opacity:.6}),EX,7.6,0,pl);
  const ra=[];rail(-53,-34,-1.5,7.64,ra);rail(-53,-34,1.5,7.64,ra);lines(ra,0xaab2b8,pl);}add('salaMaq',r,{ex:V(0,-33,0),layer:'maq',clip:false});
  /* telégrafos da casa de máquinas: mesma geometria e materiais do telégrafo da ponte, adaptados a receptor -
     um ponteiro repete a ordem vinda da ponte (e a campainha toca); a alavanca é a resposta do maquinista */
@@ -273,7 +273,7 @@ let rotor;const dynos=[];
  /* sala dos dínamos: 4 grupos de 400 kW */
  const d=G();[[-76,-4.5],[-76,4.5],[-83,-4.5],[-83,4.5]].forEach(p=>{box(2.4,2.6,1.6,mIronG,p[0]+1.6,3.2,p[1],d);cyl(1.25,1.25,1.8,M(0x2c4a3a),p[0]-.9,3.2,p[1],d,'x',20);const fw=G();fw.position.set(p[0]+.25,3.2,p[1]);cyl(1.1,1.1,.22,mIron,0,0,0,fw,'x',20);box(.24,.3,.3,mBrass,0,.9,0,fw);d.add(fw);dynos.push(fw);cyl(.25,.25,.5,mBrass,p[0]-2,3.2,p[1],d,'x');});
  const sb=new T.Mesh(new T.BoxGeometry(.2,3,9),M(0x2a2620));sb.position.set(-87.4,4,0);d.add(sb);for(let i=0;i<12;i++)cyl(.2,.2,.06,mBrass,-87.25,3.4+(i/6|0)*1.2,-3.8+(i%6)*1.5,d,'x',12);
- const f2=new T.Mesh(new T.BoxGeometry(16,.1,22),M(0xffffff,{map:plateT}));f2.position.set(-79.7,1.75,0);f2.userData.clipMe=true;d.add(f2);
+ const f2=new T.Mesh(new T.BoxGeometry(16,.1,22,8,1,22),M(0xffffff,{map:plateT}));f2.position.set(-79.7,1.75,0);f2.userData.clipMe=true;d.add(f2);
  add('dinamo',d,{ex:V(0,-28,0),layer:'maq',clip:false});}
 /* linhas de eixo */
 const spin=[];
