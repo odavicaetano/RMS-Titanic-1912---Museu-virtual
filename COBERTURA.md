@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v211.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v212.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -34,7 +34,8 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Recepção do restaurante (B) | Pronto | A, T | v169: patamar da escadaria de ré, conforme o desenho original de 1912; cores reconstruídas |
 | Copa e cozinha do restaurante (B) | Parcial | A, T | v169: existência documentada; posição a vante só em fonte secundária; porta e interior reconstruídos |
 | Entrada da 1ª classe no convés C | Pronto | A | v170: a escada para no C entre a recepção (D) e o convés B |
-| Entrada da 1ª classe no convés B | Parcial | planta de 1911 | v210: parada própria da Grande Escadaria, com elevadores e o corredor de ré de boreste; faltam os corredores de bombordo e os de vante, que aparecem escuros |
+| Entrada da 1ª classe no convés B | Pronto | planta de 1911 | v210: parada própria da Grande Escadaria, com elevadores; v212: ligada aos dois corredores de ré e ao de vante, a boreste |
+| Corredores da 1ª classe (B) | Pronto | planta de 1911 | v212: dois corredores e quatro travessas entre as escadarias; a vante, dois corredores, três travessas e becos; camarotes fechados, exceto um e a suíte |
 | Portas no costado do convés C, junto dessa entrada | Sem prova | A | v172: o relatório cita as portas na descrição do convés, mas a lista de portas laterais do mesmo relatório (capítulo da estrutura) só traz as dos conveses D e E |
 | Escritório do comissário e informações (C) | Pronto | A | v170: função e entrada documentadas; lado e divisão de fonte secundária; interior reconstruído |
 | Corredores da 1ª classe e travessas (C) | Pronto | planta de 1911 | v208: os dois corredores entre as escadarias, com três travessas, e os dois de ré, com duas; portas de camarote nas posições legíveis, fechadas |
@@ -144,6 +145,13 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Convés F: a passagem que cruza a antepara a boreste e contorna a quadra de squash até a escada do correio, que some no escuro por falta de prova de quem a usava; e as salas pequenas junto do casco, entre o segundo alojamento de camareiros e a rouparia, com letreiros que não se leem com segurança (v203: só as portas, fechadas).
+Ainda por medir na planta de 1911: os corredores de vante da 1ª classe nos conveses D e E, até a escada da quadra de squash, que no museu têm comprimento reconstruído. Os itens abaixo dependem de outra fonte, porque as imagens consultadas não mostram a porta, o nome ou o interior:
+
+1. Convés F: a passagem que cruza a antepara a boreste e contorna a quadra de squash até a escada do correio (sem prova de quem a usava), e as salas pequenas junto do casco, de letreiro ilegível.
+2. Convés E: a porta dos depósitos de cinza, a continuação do corredor de boreste ao lado da casa das máquinas e o destino dos três vãos dele para o centro do navio.
+3. Convés C: o interior do refeitório das criadas e dos criados e a porta da barbearia.
+4. Convés D: a ala de isolamento do hospital, os quartos dos atendentes e a escada pequena da copa da 1ª classe.
+5. Órlope e porões: o interior das outras câmaras de provisões e dos demais porões; a planta dá o lugar e o nome, mas nenhuma fonte lida mostra como eram por dentro.
+6. Engenharia: escada de fuga da sala nº 1, saídas dos poços no convés dos Botes, destiladores, bombas de salmoura, tanques de retorno e a porta da sala dos evaporadores.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.

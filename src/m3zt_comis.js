@@ -82,19 +82,19 @@ DSTY.entC={t:doorT,f:0x6e4a2a,m:0};
 /* ================= ENTRADA DA 1ª CLASSE NO CONVÉS B =================
    Planta do convés B da revista The Shipbuilder, 1911 (Plate 4a), na reprodução de GG Archives, só consultada: vestíbulo com o letreiro "first class entrance" em volta da Grande Escadaria,
    três elevadores atrás dela e corredores de camarotes a ré e a vante, nos dois bordos. A escada, os elevadores e o tamanho repetem os da entrada do convés C. Simplificações: os elevadores ficam a bombordo,
-   como nos outros andares do museu, e não atrás da escada; o museu só tem o corredor de ré de boreste, e os outros vãos somem no escuro. Nenhum móvel: nenhuma fonte consultada mostra este andar mobiliado. */
+   como nos outros andares do museu, e não atrás da escada; o vão de vante, a bombordo, cairia neles e não foi aberto. Nenhum móvel: nenhuma fonte consultada mostra este andar mobiliado. */
 Object.assign(DLBL,{entB:'Entrada da 1ª classe (convés B)'});
 SETS.entB={n:'Entrada da 1ª classe (convés B)',ph:'Olympic Titanic grand staircase B deck',c:[0,1.4,0],r:12,spawn:[-3.9,0,-1.6,-PI/2-.5],surf:[],build(g){const {H,xf,xe,zw,X,Z}=COM,s=SETS.entB,L=[],ch=H-.14,cm=crM().ceil,oak=triMat(woodGrainT('#5c3414',1,1),.55,{roughness:.48,metalness:.04,color:0x94664a});s.doors=[];
  [[0,linoT,1],[ch,cm,-1]].forEach(([y,t,u])=>{crFlat(g,-X,xf,-Z,Z,y,t,u);[-1,1].forEach(q=>crFlat(g,xf,X,q>0?zw:-Z,q>0?Z:-zw,y,t,u));});
- crSide(g,L,oakT,SCK,-X,-Z,-X,Z,0,ch,[1,0],[[Z-4.6,.65],[Z+4.6,.6]]);[-1,1].forEach(q=>{crSide(g,L,oakT,SCK,-X,q*Z,X,q*Z,0,ch,[0,-q]);crSide(g,L,oakT,SCK,xe,q*zw,X,q*zw,0,ch,[0,q]);crSide(g,L,oakT,SCK,X,q*zw,X,q*Z,0,ch,[-1,0],[[4.5-zw,q<0?1.42:.65]]);});
- /* corredor de boreste, a ré; o de bombordo e o de vante aparecem escuros, sem ligação */
- addDoor(g,s,-X,0,4.6,1,0,'corredor');{const k=s.doors.length;crPass(g,s,-X,0,-4.6,1,0,'corredor',{fl:carpetP,L:9,c:SCK});crPass(g,s,X,0,4.5,-1,0,'corredor',{fl:carpetP,L:9,c:SCK});s.doors.length=k;}
+ crSide(g,L,oakT,SCK,-X,-Z,-X,Z,0,ch,[1,0],[[Z-4.6,.65],[Z+4.6,.65]]);[-1,1].forEach(q=>{crSide(g,L,oakT,SCK,-X,q*Z,X,q*Z,0,ch,[0,-q]);crSide(g,L,oakT,SCK,xe,q*zw,X,q*zw,0,ch,[0,q]);crSide(g,L,oakT,SCK,X,q*zw,X,q*Z,0,ch,[-1,0],[[4.5-zw,q<0?1.42:.65]]);});
+ /* corredores: os dois de ré e o de vante, a boreste */
+ [1,-1].forEach(q=>crPass(g,s,-X,0,q*4.6,1,0,'corredor',{fl:carpetP,L:9,c:SCK}));crPass(g,s,X,0,4.5,-1,0,'corrBv',{fl:carpetP,L:9,c:SCK});
  {const q=G(),t={doors:[]};q.position.set(X,0,0);q.rotation.y=PI;g.add(q);[3.6,4.5,5.4].forEach(z=>{rcLiftGate(q,t,0,z);s.doors.push({p:[X,0,-z],n:[-1,0],t:'lift'});});q.traverse(o=>{if(o.isMesh&&o.material===km(0xe9e4d6))o.material=km(0x5a3317);});}
  entEsc(g,s,L,oak,'escadaria','entC');rfAdd(g,L,crM().ok);
  stTulip(g,[[-2.9,ch-.02,-4.2],[-2.9,ch-.02,0],[-2.9,ch-.02,4.6],[2,ch-.02,-4.7],[2,ch-.02,4.7]]);crLight(g,-2.9,ch-.6,0,.85,12);crLight(g,1.6,ch-.6,-4.7,.4,8);crLight(g,1.6,ch-.6,4.7,.4,8);crLight(g,.6,COM.yt-.4,0,.6,9);}};
-DOORS['corredor|entB']=DOORS['corredor|escadaria'];SETS.entB.surf=SETS.entC.surf.slice(0,11);SETS.entB.O=V(1360,-5000,0);SETS.entB.spB={_:SETS.entB.spawn};DSTY.entB=DSTY.entC;
+SETS.entB.surf=SETS.entC.surf.slice(0,11);SETS.entB.O=V(1360,-5000,0);SETS.entB.spB={_:SETS.entB.spawn};DSTY.entB=DSTY.entC;
 /* o corredor do convés B sai deste vestíbulo; a porta que o ligava direto ao convés A continua no lugar, fechada */
-enrich('corredor',(g,s)=>s.doors.forEach(d=>{if(d.t==='escadaria')d.t='entB';}));enrich('escadaria',(g,s)=>{s.doors=s.doors.filter(d=>d.t!=='corredor');});
+enrich('escadaria',(g,s)=>{s.doors=s.doors.filter(d=>d.t!=='corredor');});
 enrich('recepcao',(g,s)=>s.doors.forEach(d=>{if(d.t==='escadaria'||d.t==='corrC')d.t='entC';}));
 enrich('escadaria',(g,s)=>s.doors.forEach(d=>{if(d.t==='recepcao')d.t='entB';}));
 LIFT.forEach(q=>{if(q[0]==='C'){q[1]='Convés C - entrada, comissário e informações';q[2]='entC';}if(q[0]==='B'){q[1]='Convés B - entrada, corredor e camarotes';q[2]='entB';}});

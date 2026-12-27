@@ -515,3 +515,10 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Reconstrução:* folhas das portas, painéis, piso, luzes e molduras das anteparas. As portas estanques não foram montadas.
   - *Alterado:* no trecho de vante do convés E, a escada que vem do D passou da ponta do corredor para a parede de dentro, e a ponta agora continua neste corredor. Na escadaria, a mangueira do convés E foi afastada para dar lugar à abertura.
   - *Sem evidência:* a porta do depósito de cinza ("ash place") e o destino dos três vãos para o centro do navio, que aparecem escuros.
+- Corredores do convés B (v212). Fonte, só consultada: planta do convés B da revista The Shipbuilder, 1911, Plate 4a, na reprodução de GG Archives.
+  - *Confirmado:* entre as escadarias, um corredor de cada bordo e quatro travessas; a vante, dois corredores, três travessas e becos que saem para o costado; os cantos em que abrem os camarotes junto do casco.
+  - *Aproximado:* medidas e lugar exato das portas. Os corredores têm cerca de 1,2 m no desenho e foram feitos com 1,5 m; travessas e becos, com 0,9 a 1 m.
+  - *Trocado:* o corredor único de 26 m do museu deu lugar a estes, com as mesmas saídas para o camarote, a suíte, a escada dos camareiros e as duas escadarias. A porta que fechava a ponta de vante saiu, porque a planta mostra o corredor aberto para o vestíbulo.
+  - *Simplificado:* o vão de vante a bombordo aparece escuro, porque no museu os elevadores ficam naquele lado.
+  - *Reconstrução:* folhas das portas, painéis, tapete e luzes.
+  - *Sem evidência:* portas dos banheiros e das salas do centro, que não se leem e não foram desenhadas.
