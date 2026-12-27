@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v170.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v171.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -31,7 +31,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Escritório do comissário e informações (C) | Pronto | A | v170: função e entrada documentadas; lado e divisão de fonte secundária; interior reconstruído |
 | Biblioteca da 2ª classe, salas da 3ª classe, máquina do leme | Pronto | A | |
 | Molinete, cozinha e refeitórios da tripulação | Pronto | A | |
-| Sala das lanternas (C, bombordo, sob o castelo) | Falta | A | |
+| Sala das lanternas (C, bombordo, sob o castelo) | Pronto | A | v171: lugar, porta para o convés e lanternas dos botes documentados; medidas, ponto exato da porta e equipamento reconstruídos |
 
 ## Convés D
 
@@ -111,7 +111,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 ## Próximo passo
 
-1. Sala das lanternas, no convés C, a bombordo, sob o castelo.
+1. Portas no costado da entrada da 1ª classe, no convés C.
 2. Alojamentos ao longo da Scotland Road, se for encontrada uma planta com as portas.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
