@@ -250,10 +250,27 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
      sh.fragmentShader='uniform float uCutOn;uniform mat4 uCutInv;uniform vec3 uCutMn,uCutMx,uCutMn2,uCutMx2;varying vec3 vCutW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uCutOn>.5){vec3 cq=(uCutInv*vec4(vCutW,1.)).xyz;if((all(greaterThan(cq,uCutMn))&&all(lessThan(cq,uCutMx)))||(all(greaterThan(cq,uCutMn2))&&all(lessThan(cq,uCutMx2))))discard;}');};
     m.customProgramCacheKey=()=>pk+'cutGin2';if(o.userData.real===o.material)o.userData.real=m;o.material=m;});}}
  await mntVez();
+ /* ---- camarote do prático do porto: a porta central da antepara de ré da casa do leme (a do modelo) dava para ele, entre a sala de cartas e a de
+    navegação. A existência e a vizinhança são documentadas; as medidas e os móveis são interpretação, e por isso poucos e simples ---- */
+ {const B=new T.Box3(V(68.03,29.5,.645),V(68.15,31.43,1.368)),h=G();h.position.copy(toSup(V(68.09,Y0,.66)));sup.o.add(h);h.updateMatrixWorld(true);let n=0;supAll.forEach(m=>{if(m.parent&&rbox(m).intersectsBox(B)&&splitMesh(m,allIn(B),h))n++;});
+  if(!n)sup.o.remove(h);else{const L=[],x0=64.75,x1=68.02,z0=-1.5,z1=2.4,yc=31.785,w=.05,d0=.63,d1=1.39,hd=31.43;
+   [.24,1.62].forEach(y=>[-1,1].forEach(q=>rfAdd(h,[[fnC(.006,.006,.08,10),cqB,q*.022,y,-.002]],fnMat())));regD(h);
+   CMD.doors.push({h,a:0,open:-1.45,c:V(68.09,Y0,1.01),lab:'Camarote do prático',n:[1,0],lp:'Camarote do prático',lm:'Casa do leme',lat:.7});
+   {const b=slab(x0,68.1,Y0-.02,Y0,z0,z1,mF.clone());b.material.map=cmdLino.clone();b.material.map.needsUpdate=true;b.material.map.repeat.set(1.9,2.2);}slab(x0,x1,yc,yc+.03,z0,z1,mCl);
+   cqWall('z',x1-w/2,w,z0,z1,Y0,yc,[[d0,d1,Y0,hd]],mP,rg);cqWall('z',x0+w/2,w,z0,z1,Y0,yc,[],mP,rg);cqWall('x',z0+w/2,w,x0,x1,Y0,yc,[],mP,rg);cqWall('x',z1-w/2,w,x0,x1,Y0,yc,[],mP,rg);
+   cqCase(L,'z',x1-w,-1,d0,d1,Y0,hd,cqM,{w:.05});
+   const bar=(ax,f,d,a,b)=>[[Y0+.06,.12,.016,cqM],[Y0+.128,.016,.024,cqM],[yc-.025,.05,.028,cqP]].forEach(q=>{if(b-a<.03)return;L.push(ax==='x'?[fnB(b-a,q[1],q[2]),q[3],(a+b)/2,q[0],f+d*q[2]/2]:[fnB(q[2],q[1],b-a),q[3],f+d*q[2]/2,q[0],(a+b)/2]);});
+   bar('x',z0+w,1,x0+w,x1-w);bar('x',z1-w,-1,x0+w,x1-w);bar('z',x0+w,1,z0+w,z1-w);bar('z',x1-w,-1,z0+w,d0-.05);bar('z',x1-w,-1,d1+.05,z1-w);
+   for(let x=x0+.55;x<x1-.2;x+=1.05)L.push([fnB(.08,.06,z1-z0),cqP,x,yc-.03,(z0+z1)/2]);
+   cqSwitch(L,x1-w,Y0+1.32,1.62,-1,0);
+   /* cabides de latão na parede de boreste */L.push([fnB(.62,.075,.018),cqM,67.2,Y0+1.66,z1-w-.009]);[-.22,0,.22].forEach(o=>L.push([npTube([[67.2+o,Y0+1.665,z1-w-.018],[67.2+o,Y0+1.655,z1-w-.06],[67.2+o,Y0+1.685,z1-w-.085]],.006,8,6),cqB]));
+   rfAdd(rg,L,fnMat());const f=G();f.position.set(0,Y0,0);rg.add(f);sofa(f,65.28,.45,PI/2,0x3a2416,1.9);stab(f,66.7,-1.08,1.0,.6,0x5a2a18);chair(f,66.7,-.52,PI,0x3a2a1a);
+   CMD.lights.push(cqLamp(66.38,yc-.062,.45,rg,.6,5.5));}}
+ await mntVez();
  {const U=CMD.win={on:{value:0},inv:{value:new T.Matrix4()}},vg=WO.map(v=>`length(cq.xy-vec2(${v[0].toFixed(3)},${v[1].toFixed(3)}))<.2&&cq.z*${v[2]>0?'1.':'-1.'}>6.7`).join('||');
-  sup.o.traverse(o=>{const w=o.isMesh&&/^M_super_(76|79|82)$/.exec(o.name);if(!w)return;const m=o.material.clone(),pv=o.material.onBeforeCompile,pk=o.material.customProgramCacheKey();m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.uniforms.uWin=U.on;sh.uniforms.uWinI=U.inv;
+  sup.o.traverse(o=>{const w=o.isMesh&&/^M_super_(76|78|79|82)$/.exec(o.name);if(!w)return;const m=o.material.clone(),pv=o.material.onBeforeCompile,pk=o.material.customProgramCacheKey();m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.uniforms.uWin=U.on;sh.uniforms.uWinI=U.inv;
     sh.vertexShader='varying vec3 vWinW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWinW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader='uniform float uWin;uniform mat4 uWinI;varying vec3 vWinW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uWin>.5){vec3 cq=(uWinI*vec4(vWinW,1.)).xyz;'+(w[1]==='79'?'if(cq.y>30.2&&cq.y<31.95&&cq.x>56.&&((abs(cq.z)>6.85&&abs(cq.z)<7.&&cq.x<69.)||(cq.x>68.99&&cq.x<69.06&&abs(cq.z)>5.)))discard;':'')+/* bocas de ventilador do convés de cima que furavam o forro das salas */(w[1]==='76'?'if(cq.x>41.4&&cq.x<64.46&&cq.y>29.7&&cq.y<31.675&&cq.z>-4.52&&cq.z<-3.4)discard;if(cq.x>64.45&&cq.x<68.95&&cq.y>29.7&&cq.y<31.95&&abs(cq.z)>3.45&&abs(cq.z)<6.8)discard;':'')+'if(abs(cq.z)<7.12&&('+vg+'))discard;}');};
+    sh.fragmentShader='uniform float uWin;uniform mat4 uWinI;varying vec3 vWinW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uWin>.5){vec3 cq=(uWinI*vec4(vWinW,1.)).xyz;'+(w[1]==='76'||w[1]==='78'?'if(cq.x>64.69&&cq.x<68.02&&cq.y>29.7&&cq.y<31.81&&cq.z>-1.56&&cq.z<2.46)discard;':'')+(w[1]==='79'?'if(cq.y>30.2&&cq.y<31.95&&cq.x>56.&&((abs(cq.z)>6.85&&abs(cq.z)<7.&&cq.x<69.)||(cq.x>68.99&&cq.x<69.06&&abs(cq.z)>5.)))discard;':'')+/* bocas de ventilador do convés de cima que furavam o forro das salas */(w[1]==='76'?'if(cq.x>41.4&&cq.x<64.46&&cq.y>29.7&&cq.y<31.675&&cq.z>-4.52&&cq.z<-3.4)discard;if(cq.x>64.45&&cq.x<68.95&&cq.y>29.7&&cq.y<31.95&&abs(cq.z)>3.45&&abs(cq.z)<6.8)discard;':'')+'if(abs(cq.z)<7.12&&('+vg+'))discard;}');};
    m.customProgramCacheKey=()=>pk+'win'+w[1];if(o.userData.real===o.material)o.userData.real=m;o.material=m;});}
  regItem(add('interiorComando',rg,{ex:V(0,34.5,0),shell:true,layer:'super'}));
  CMD.lights.forEach(l=>l.visible=false);
@@ -264,6 +281,7 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
  [-1,1].forEach(s=>{const R=(x0,x1,a,b)=>W.surf.push([x0,x1,s>0?a:-b,s>0?b:-a,y]);
   R(72.45,76.1,4.5,6.2);R(72.45,75.4,6.2,7.4);R(72.4,74.75,7.4,8.4);R(72.1,74.15,8.4,9.4);R(71.95,73.55,9.4,14.35);
   R(69.45,72.6,3.75,6.75);R(69.45,70.3,3.0,3.85);R(68.3,68.85,3.0,3.7);R(64.65,68.75,3.65,6.6);});
+ /* camarote do prático */W.surf.push([65.75,67.75,-1.3,2.15,y],[64.95,65.75,1.5,2.15,y],[67.6,68.6,.83,1.19,y]);(W.surf.blk=W.surf.blk||[]).push([66.1,67.3,-1.5,-.62],[66.45,66.95,-.65,-.3]);
  W.surf.push([64.15,64.75,4.95,5.65,y],[56.75,64.2,3.0,6.5,y],[64.15,64.75,-4.3,-3.6,y],[41.6,64.3,-4.22,-3.68,y],[40.4,41.8,-4.19,-3.71,y],[58.4,58.8,-5.3,-4.1,y],[46.3,47.1,-3.75,-3.2,y],[41.6,49.8,-3.25,-.6,y],[18.4,30.6,3.25,7.95,28.925],[29.36,29.98,7.9,8.95,28.925]);(W.surf.blk=W.surf.blk||[]).push([26.5,28.8,3.6,5.1],[22.8,25.2,4.2,5.0],[19.5,21.8,4.0,5.2],[18.7,19.3,6.7,7.3],[30.3,30.6,6.55,7.55],[43.94,44.06,-2.45,-.35],[43.94,44.06,-3.45,-3.15],[47.54,47.66,-2.45,-.35],[47.54,47.66,-3.45,-3.15],[44.2,47.4,-1.25,-.35],/* sala de cartas: mesa, cadeira, armário e escaninho; sala de navegação: mesa com cadeiras e sofá, gaveteiro */[67.9,69,-6.9,-5],[67.3,67.95,-6.3,-5.6],[64.9,67.5,-6.9,-6.3],[64.4,65,-6.6,-4.85],[65.75,67.45,4.25,6.9],[68.05,69,4.25,5.75],[59.72,59.88,4.2,6.9],[56.75,58.9,5.3,6.9],[61.1,62.9,5.5,6.9],/* estante, guarda-roupa, sofá e mesinha do comandante */[56,56.98,3.98,5.3],[56.4,57.75,2.8,3.32],[62,64,2.8,3.72],[60.95,61.45,3.4,3.9]);
  /* convés dos Botes: as entradas laterais da casa da Grande Escadaria existiam, mas o modelo não mostra os vãos e a posição exata delas
     não foi confirmada; sem um vão no modelo, não há gatilho no convés (o visitante saía de uma parede). A escadaria fica no menu Explorar. */
@@ -298,7 +316,7 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
  /* sequenciador da lâmpada: unidade de 0,16 s (ritmo plausível de sinalização luminosa manual); ponto = 1, traço = 3, intervalo entre
     sinais = 1, entre letras = 3, entre palavras = 7. SOS vai como um só sinal (...---...), sem pausa entre as letras. Demonstração, não reprodução de um sinal do Titanic. */
  function lampSeq(groups){const u=.16,q=[];groups.forEach((w,wi)=>{if(wi)q.push([0,7*u]);w.forEach((ch,ci)=>{if(ci)q.push([0,3*u]);ch.split('').forEach((s,si)=>{if(si)q.push([0,u]);q.push([1,(s==='-'?3:1)*u]);});});});q.push([0,u]);return q;}
- function lampPlay(k){const sos='...---...',aa=MORSE.A+MORSE.A;MLAMP.q=k==='sos'?lampSeq([[sos],[sos]]):lampSeq([[aa],[aa],[aa]]);MLAMP.i=0;MLAMP.t=0;MLAMP.k=k;ac();
+ CMD.lampTap=()=>{if(MLAMP.q&&MLAMP.i<MLAMP.q.length)return;lampPlay('sos');};function lampPlay(k){const sos='...---...',aa=MORSE.A+MORSE.A;MLAMP.q=k==='sos'?lampSeq([[sos],[sos]]):lampSeq([[aa],[aa],[aa]]);MLAMP.i=0;MLAMP.t=0;MLAMP.k=k;ac();
   if(S.walk==='ponte')flash(k==='sos'?'Lâmpada: SOS  ···−−−···  (demonstração)':'Lâmpada: chamada geral AA AA AA  (demonstração)');}
  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-lamp]');if(b){e.preventDefault();lampPlay(b.dataset.lamp);}});
  MLAMP.step=lampStep;
@@ -1458,20 +1476,21 @@ function ladGo(dir){const L=CMD.lad;if(!L||S.lad||S.visit)return false;
 /* troca de ambiente no meio do tubo, sem mexer na câmera */
 function ladToWalk(){const A=S.lad,p=F.p.clone(),yw=F.yaw,pt=F.pitch;F.fovT=fpFov('deck');setMode('maq',true);S.walk='caldeiras';S.fp=true;F.p.copy(p);F.yaw=yw;F.pitch=pt;F.ys=undefined;S.lad=A;applyLook();}
 function ladToGavea(){const A=S.lad,p=F.p.clone(),yw=F.yaw,pt=F.pitch;setMode('navio',true);S.gavea=true;S.fp=true;F.p.copy(p);F.yaw=yw;F.pitch=pt;F.ys=undefined;S.lad=A;applyLook();}
-function ladAct(f){if(f==='walk'){ladToWalk();S.nestOpen=false;}else if(f==='top')ladToGavea();
+function ladAct(f){if(S.lad.teto){const A=S.lad;S.lad=null;F.yaw=Math.atan2(Math.sin(F.yaw),Math.cos(F.yaw));tetFim(A,f);}else if(f==='walk'){ladToWalk();S.nestOpen=false;}else if(f==='top')ladToGavea();
  else{S.lad=null;F.yaw=Math.atan2(Math.sin(F.yaw),Math.cos(F.yaw));if(f==='endUp'){S.nestOpen=false;if(ladFov0)F.fovT=ladFov0;applyLook();openTab('gavea');}else{F.pitch=0;applyLook();}}}
 function ladStep(dt){const A=S.lad;if(!A)return;A.t+=Math.min(dt,.1)*(A.fast?4:1);
  while(A.i<A.K.length-1&&A.t>=A.K[A.i+1].d){A.t-=A.K[A.i+1].d;A.i++;const k=A.K[A.i];F.p.set(k.e.x,k.e.y-1.62,k.e.z);F.yaw=k.yaw;F.pitch=k.pitch;F.ys=undefined;if(k.f){ladAct(k.f);if(S.lad!==A)return;}}
  const a=A.K[A.i],b=A.K[A.i+1];if(!b)return;const u=Math.min(1,A.t/b.d),e=u*u*(3-2*u);
  let y=a.e.y+(b.e.y-a.e.y)*e;const x=b.axis?ladAx(y)+LADO:a.e.x+(b.e.x-a.e.x)*e,z=a.e.z+(b.e.z-a.e.z)*e;
  if(b.axis){const q=Math.abs(y-a.e.y)/.6,n=Math.floor(q);y+=.012*Math.sin(q*2*PI);if(n!==A.n){A.n=n;if(S.snd&&AC)tone(620+(n%3)*70,.06,'triangle',.016);}if(A.dir<0&&y>35.4&&!S.nestOpen)S.nestOpen=true;}
+ if(b.bob){const q=Math.abs(y-a.e.y)/.35,n=Math.floor(q);y+=.01*Math.sin(q*2*PI);if(n!==A.n){A.n=n;if(S.snd&&AC)tone(620+(n%3)*70,.06,'triangle',.016);}}
  F.p.set(x,y-1.62,z);F.yaw=a.yaw+(b.yaw-a.yaw)*e;F.pitch=a.pitch+(b.pitch-a.pitch)*e;F.ys=undefined;}
 /* a cada quadro: anda a animação, mostra o interior quando ele pode ser visto e escolhe a ordem de desenho */
 const _lv2=new T.Vector3();
 function ladFrame(dt,cw,zk){const L=CMD.lad;ladStep(dt);if(S.lad&&S.walk==='caldeiras')cw=true,zk='mess';
- const LV=!!S.lad||(cw&&zk==='mess')||(S.mode==='navio'&&!S.walk&&!S.visit&&GLX.nestDoor.rotation.y>.02);
+ const LV=(!!S.lad&&!S.lad.teto)||(cw&&zk==='mess')||(S.mode==='navio'&&!S.walk&&!S.visit&&GLX.nestDoor.rotation.y>.02);
  if(L.g.visible!==LV)L.g.visible=LV;if(GLX.nestMask&&GLX.nestMask.visible!==LV)GLX.nestMask.visible=LV;
- let IN=false;if(S.lad){_lv2.set(F.p.x,F.p.y+1.62,F.p.z);root.localToWorld(_lv2);L.g.worldToLocal(_lv2);IN=_lv2.y>-.3&&_lv2.y<18&&Math.hypot(_lv2.x,_lv2.z)<L.rIn(_lv2.y)-.004;}
+ let IN=false;if(S.lad&&!S.lad.teto){_lv2.set(F.p.x,F.p.y+1.62,F.p.z);root.localToWorld(_lv2);L.g.worldToLocal(_lv2);IN=_lv2.y>-.3&&_lv2.y<18&&Math.hypot(_lv2.x,_lv2.z)<L.rIn(_lv2.y)-.004;}
  if(IN!==L.inside){L.inside=IN;L.liner.material.depthFunc=IN?T.AlwaysDepth:T.LessEqualDepth;L.liner.renderOrder=IN?1000:-2;L.ins.forEach(m=>{m.renderOrder=IN?1001:-2;});}
  if(S.lad)return '';/* subida e descida do mastro em tempo real, sem atalho para acelerar */
  return '';}
@@ -1480,7 +1499,7 @@ function ladFrame(dt,cw,zk){const L=CMD.lad;ladStep(dt);if(S.lad&&S.walk==='cald
    lado (lp: visitante do lado de n; lm: do outro lado), de modo que o nome nunca aparece do lado errado da antepara. ---- */
 const HUDD={tgt:null,sh:null,t:0,cur:null,vk:null,vt:null};
 function hudDoorList(){
- if(S.walk==='ponte'&&!S.visit)return CMD.doors;
+ if(S.walk==='ponte'&&!S.visit)return TET.hud?TET.hud():CMD.doors;
  if(S.visit&&SETS[S.visit]&&!S.strLock&&!S.pianoLock){const st=SETS[S.visit];if(HUDD.vk!==S.visit){HUDD.vk=S.visit;const O=st.O;HUDD.vt=O?(st.doors||[]).filter(d=>DLBL[d.t]).map(d=>({c:V(O.x+d.p[0],O.y+d.p[1],O.z+d.p[2]),n:d.n,lp:doorName(d.t),lm:doorName(d.t),lat:1.2})).concat((st.emb||[]).map(d=>({c:V(O.x+d.x,O.y+d.y,O.z+d.z),n:d.n,lp:'Porta de embarque: toque para abrir ou fechar',lat:1}))).concat((st.lbl||[]).map(d=>({c:V(O.x+d.p[0],O.y+d.p[1],O.z+d.p[2]),n:d.n,lp:d.lp,lm:d.lp,lat:2}))):[];}return HUDD.vt;}
  if(S.walk==='caldeiras'&&!S.visit&&CMD.lad&&!S.lad)return CMD.lad.hud||(CMD.lad.hud=[{c:V(100.27,21.35,0),n:[1,0],lp:'Gávea do mastro de proa',lm:'Gávea do mastro de proa',lat:.6}].concat(CMD.holdDoor?[{c:V(CMD.holdDoor.x,1.8,CMD.holdDoor.z),n:[0,1],lp:'Túnel dos foguistas',lm:'Porão de carga de vante',lat:1.2}]:[],CMD.maqDoor?[{c:CMD.maqDoor.c,n:[-1,0],lp:'Scotland Road',lm:'Casa de máquinas',lat:1.2}]:[],CMD.dinDoor?[{c:CMD.dinDoor.c,n:[1,0],lp:'Sala dos dínamos',lm:'Sala da turbina',lat:1.2}]:[],CMD.fugD||[],CMD.doors.filter(d=>d.int)));
  return null;}
@@ -1495,7 +1514,7 @@ function hudDoorStep(dt){const w=document.getElementById('where');if(!w)return;
    const an=Math.acos(Math.max(-1,Math.min(1,(dx*fx+dz*fz)/r)));if(an>(r<1.1?1.05:.6))continue;
    let sc=an+r*.3;if(d===HUDD.cur)sc*=.7;if(sc<bs){bs=sc;bd=d;bl=sd>0?d.lp:d.lm;}}
   HUDD.cur=bd;lab=bl||null;}else HUDD.cur=null;
- const base=hudBase(),want=lab?(base?String(base).replace(/<small>[\s\S]*$/,''):lab)+'<small>&#8594; '+lab+'</small>':base;if(want===null)return;
+ const base=hudBase(),fl=HUDD.fl&&now<HUDD.flt&&S.walk==='ponte'?HUDD.fl:null,want=fl&&base?String(base).replace(/<small>[\s\S]*$/,'')+'<small>'+fl+'</small>':lab?(base?String(base).replace(/<small>[\s\S]*$/,''):lab)+'<small>&#8594; '+lab+'</small>':base;if(want===null)return;
  /* troca suave: apaga, escreve o novo nome e acende (o catálogo de traduções reescreve o texto depois de cada troca) */
  /* tempo real: o dt do quadro é limitado e, em aparelhos lentos, a troca demoraria segundos */
  if(HUDD.t>0){if(now>=HUDD.t){HUDD.t=0;w.innerHTML=HUDD.tgt;HUDD.sh=undefined;w.style.opacity='';}return;}
@@ -1576,7 +1595,7 @@ function cmdStep(dt){caldLights();cutHideStep();{const k=1-(S.nf||0);MCEU.color.
  if(CMD.popa)CMD.popa.g.visible=ZV('popa');if(S.walk==='caldeiras'&&!S.visit){const zn=calZone();if(zn!==CMD._cz){CMD._cz=zn;const w=document.getElementById('where');if(w)w.textContent=zn;}}else CMD._cz=null;if(CMD.wind)CMD.wind.g.visible=ZV('wind');if(CMD.mess)CMD.mess.g.visible=ZV('mess');if(CMD.aloj){const A=CMD.aloj,on=S.walk==='caldeiras';A.g.visible=ZV('aloj');const r=on?Math.hypot(F.p.x-A.c.x,F.p.z-A.c.z):99,tg=dkAlvo(A,r,Math.abs(F.p.y-A.c.y),0)||r<.5&&A.a>.5?1:0;A.a+=(tg-A.a)*Math.min(1,dt*(tg?4:2.5));const e=A.a*A.a*(3-2*A.a);A.h.rotation.y=e*1.4;if(A.a<.7){A.blk[0]=A.c.x-.12;A.blk[1]=A.c.x+.13;A.blk[2]=-.5;A.blk[3]=.5;}else A.blk[0]=A.blk[1]=A.blk[2]=A.blk[3]=0;}if(CMD.hold)CMD.hold.g.visible=ZV('hold');if(CMD.fog){const U=CMD.fog,on=S.walk==='caldeiras';U.g.visible=ZV('fog');U.on.value=on?1:0;U.inv.value.copy(root.matrixWorld).invert();if(!on)U.lights.forEach(l=>{if(l.visible!==on)l.visible=on;});const tg=CMD.wtd&&CMD.wtd.closed?0:1;U.a+=(tg-U.a)*Math.min(1,dt*1.2);U.door.position.y=1.75+U.a*2.2;if(U.a<.85){U.blk[0]=65.6;U.blk[1]=66.4;U.blk[2]=-1;U.blk[3]=1;if(cw&&F.p.x>65.6&&F.p.x<66.4&&Math.abs(F.p.z)<1&&F.p.y<2.8)F.p.x=F.p.x<66?65.59:66.41;}else U.blk[0]=U.blk[1]=U.blk[2]=U.blk[3]=0;}if(CMD.cut){CMD.cut.inv.value.copy(root.matrixWorld).invert();CMD.cut.on.value=S.ex>.01?0:1;}if(CMD.ancCut){CMD.ancCut.inv.value.copy(root.matrixWorld).invert();CMD.ancCut.on.value=S.ex>.01?0:1;if(CMD.ancG)CMD.ancG.visible=!(S.ex>.01);}const now=performance.now(),k=Math.min(1,dt*7);if(MLAMP.step)MLAMP.step(dt);
  /* portas das casas do convés: abrem por toque (cmdDoorClick) ou por insistência (pzEmpurra); fecham devagar quando o visitante se afasta, nunca em cima dele */
  let tipS='';if(S.walk==='ponte'||S.walk==='caldeiras'){CMD.doors.forEach(d=>{if(!pzNavio(d))return;const r=Math.hypot(F.p.x-d.c.x,F.p.z-d.c.z);if(d.h){if(d.force&&(r>(d.wr||5)||Math.abs(F.p.y-d.c.y)>1.5||d.fecha&&now>d.fecha))d.force=d.fecha=0;const tg=d.force?d.open:r>.5||Math.abs(d.a)<.3?0:null;if(tg!==null)d.a+=(tg-d.a)*Math.min(1,dt*(tg?4:2.2));d.h.rotation.y=d.a;}});}
- if(typeof ptStep==='function')ptStep(dt);
+ if(typeof ptStep==='function')ptStep(dt);if(typeof tetStep==='function')tetStep(dt);
  if(S.walk!=='ponte')CMD.doors.forEach(d=>{if(d.ext&&d.force&&S.mode==='navio'&&!S.walk&&!S.visit){d.a+=(d.open-d.a)*Math.min(1,dt*4);d.h.rotation.y=d.a;}else if(d.h&&d.a&&!(S.walk&&pzNavio(d))){d.a+=(0-d.a)*k;d.h.rotation.y=d.a;}});
  if(CMD.lad)tipS=ladFrame(dt,cw,zk)||tipS;
  hudDoorStep(dt);

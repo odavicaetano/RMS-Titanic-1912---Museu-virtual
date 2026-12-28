@@ -64,8 +64,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  const band=b=>(y,nz,z)=>Math.max(.03,Math.min(.97,.5+(y-b)*.2));
  /* folha: x a partir da dobradiça, f = lado de fora em z local */
  const gC=new Map(),memo=(k,f)=>{if(!gC.has(k))gC.set(k,f());return gC.get(k);};
- const LW=.86,LH=1.94,steel=(f,b)=>memo('s'+f+b,()=>{/* junta de vedação: um filete escuro em volta da folha */const L=[[ext(rr(new T.Shape(),0,0,LW,LH,.13),.03,-.015)],[ext(rr(new T.Shape(),-.022,-.022,LW+.022,LH+.022,.15),.006,-f*.009-.003),0x4a4a4a]];
-  [[LW-.05,.3,0],[LW-.05,.97,0],[LW-.05,1.64,0],[.05,.62,0],[.05,1.32,0],[LW/2,.05,1],[LW/2,LH-.05,1]].forEach(q=>[-1,1].forEach(k=>{const v=q[2];L.push([bg(v?.028:.12,v?.12:.028,.018,q[0],q[1],k*.036),0xb4b4b4],[cg(.02,.036,q[0],q[1],k*.03,1),0x8c8c8c]);}));
+ const LW=.86,LH=1.94,steel=(f,b)=>memo('s'+f+b,()=>{/* junta de vedação: um filete escuro em volta da folha *//* a folha salta da antepara e tem aba reforçada em volta: a luz do dia desenha a porta sem depender só do filete */const aba=rr(new T.Shape(),.012,.012,LW-.012,LH-.012,.12);aba.holes.push(rr(new T.Path(),.085,.085,LW-.085,LH-.085,.075));const L=[[ext(rr(new T.Shape(),0,0,LW,LH,.13),.045,f>0?-.015:-.03),0xdcdcdc],[ext(aba,.028,f>0?.03:-.058)],[ext(rr(new T.Shape(),-.022,-.022,LW+.022,LH+.022,.15),.006,-f*.009-.003),0x4a4a4a]];
+  [[LW-.05,.3,0],[LW-.05,.97,0],[LW-.05,1.64,0],[.05,.62,0],[.05,1.32,0],[LW/2,.05,1],[LW/2,LH-.05,1]].forEach(q=>[-1,1].forEach(k=>{const v=q[2];const u=k*f>0?.032:0;L.push([bg(v?.03:.125,v?.125:.03,.02,q[0],q[1],k*(.036+u)),0x8c8c8c],[cg(.021,.04,q[0],q[1],k*(.03+u),1),0x5e5e5e]);}));
   [.3,1.64].forEach(y=>L.push([cg(.018,.13,0,y,f*.02),0x9a9a9a],[bg(.12,.04,.012,.06,y,f*.02),0xb4b4b4]));
   const bf=band(b);return join(L,(y,nz,z)=>z*f<-.0149?.9:bf(y));});
  /* quadro de aço com os dois vãos e o montante entre eles, embutido na antepara (sem saliência no piso) */
@@ -160,7 +160,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   const dk=dkNavio(CMD.maq.g,EGC.XP,EGC.YT,z,0,-s,as,t),l=dk.leaf;while(l.children.length)l.remove(l.children[0]);const w=G();w.position.set(.02,.01,-.022);[A.mk.wood,A.mk.brass].forEach((g,i)=>w.add(new T.Mesh(g,A.mk.mats()[i])));l.add(w);
   (Wc.doors=Wc.doors||[]).push({p:[EGC.XP,EGC.YT,s*(EGC.zb-.3)],n:[0,-s],t,as,...dk});Wc.spots[k]=[[EGC.XP,EGC.YT,s*(EGC.zb-1.15)],s>0?0:PI];});
  A.fn=V6;})();
-{const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[65.7,y,-4.7],-PI/2+.3],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-2.75],PI],ofc:[[43.2,y,-3.95],-PI/2],ofic:[[58.6,y,-3.95],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5]});
+{const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[65.7,y,-4.7],-PI/2+.3],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-2.75],PI],ofc:[[43.2,y,-3.95],-PI/2],ofic:[[58.6,y,-3.95],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5],pratico:[[67.4,y,1.1],PI/2-.25],tetoOficiais:[[72,32.16,1.5],PI/2]});
   (Wp.doors=Wp.doors||[]).push({p:[40.75,y,-3.95],n:[1,0],t:'escadaria',as:'w:ponte:ofc'},{p:[58.6,y,-5.2],n:[0,1],t:'oficial',as:'w:ponte:ofic'});}
 /* troca entre o passeio do convés e o dos ambientes internos, no mesmo ponto do navio: um piscar curto cobre a mudança de luz */
 /* d: a porta por onde se passa. A chegada é do outro lado dela, em piso livre; na proa, já em linha com a passagem interna */

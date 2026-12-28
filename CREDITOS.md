@@ -564,3 +564,8 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Espelhos:* os da suíte e da barbearia refletem a própria sala. É recurso visual do museu, com uma imagem capturada, e não reflexo em tempo real.
   - *Surpresas:* mesmas ativações, músicas e textos; só o movimento foi suavizado, inclusive a ida e a volta da câmera ao piano. As referências ao filme de 1997 seguem identificadas como homenagem.
   - *Corrigido:* na escada da 3ª classe entre os conveses E e F, a bombordo, a passagem de uma escada atravessava a caixa da outra.
+- Camarote do prático, tetos, escadas e portas de aço (v222):
+  - *Camarote do prático:* a porta central da antepara de ré da casa do leme passa a abrir. A existência do camarote, entre a sala de cartas e a sala de navegação, segue a descrição de https://en.wikipedia.org/wiki/Titanic_navigation_bridge e de https://www.titanicpages.com/officersquarters. O uso desta porta, as medidas, o sofá, a mesa, a cadeira e os cabides são reconstrução.
+  - *Tetos e escadas de mão:* só se sobe onde o modelo 3D já traz uma escada. O piso de cada teto foi medido no próprio modelo. O lugar exato e o uso de cada escada não foram confirmados em documento. A subida à 3ª chaminé passa por cima da braçola da casa que cerca a base; é aproximação. A 4ª chaminé não tem acesso: a base da escada fica sobre uma casa sem escada até ela.
+  - *Escadas externas:* degraus, longarinas e corrimãos eram faixas sem espessura e ganharam volume no mesmo lugar e na mesma medida. A cor de teca dos degraus é interpretação.
+  - *Portas de aço da proa e da popa:* mesmas portas, com relevo na folha, na aba e nos trincos. O desenho da folha é aproximado.
