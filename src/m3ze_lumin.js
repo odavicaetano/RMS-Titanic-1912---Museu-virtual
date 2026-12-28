@@ -5,7 +5,7 @@
    Medidas a partir do forro: y=0 é o teto. b: latão, bronze ou ferro; v: vidro aceso. Nenhuma luz nova: a luz da sala continua a mesma. */
 /* janelas do navio à noite (m6j_noite.js): valores divididos por todos os vidros, pelo halo e pelo reflexo no mar */
 const LVZ={k:{value:0},r:{value:0},h:{value:720},inv:{value:new T.Matrix4()},g:null};
-const LUMK={fumar:'lanterna',leitura:'georgiano',recepcao:'cristal',biblioteca:'globos',fumar2:'coroa',corredor:'galeria',palm:'globos',oficial:'opala',tripulacao:'prato'};
+const LUMK={fumar:'lanterna',leitura:'georgiano',recepcao:'cristal',biblioteca:'globos',fumar2:'coroa',corredor:'galeria',palm:'globos',palmB:'globos',oficial:'opala',tripulacao:'prato'};
 const LUMG={},lumL=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n||28);
 let _lumV=null;const lumV=()=>_lumV||(_lumV={o:new T.MeshStandardMaterial({color:0xf2e4c6,emissive:0xffd798,emissiveIntensity:.62,roughness:.28,side:DS}),a:new T.MeshStandardMaterial({color:0xb8701e,emissive:0xd0761e,emissiveIntensity:.6,roughness:.35,side:DS})});
 /* braço em S com arandela e tulipa voltada para cima ou para baixo */

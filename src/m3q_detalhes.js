@@ -100,12 +100,12 @@ enrich('fumar2',(g,s)=>{const w=11,h=2.9,d=9.5,L=[],y=.781;rfCurtains(g,[-3.6,0,
  const fall=()=>{if(!tqRun('domino',5,t=>D.forEach((o,i)=>{const u=t-.1-i*.085,f=u<=0?0:Math.min(1,u*u*34),b=Math.max(0,Math.min(1,(t-3.5-i*.06)/.35));o.rotation.z=-(i===n-1?PI/2:1.06)*f*(1-tqE(b));}),()=>D.forEach(o=>o.rotation.z=0)))return;for(let i=0;i<n;i++)tqSnd([['n',.025,2700+i*60,.13,.22+i*.085],['t',1250+i*30,.03,'triangle',.03,.22+i*.085]]);};
  dtShade(g,s,{w,h,d},[]);});
 /* ---- Verandah Café: serviço de café nas mesas e hera que farfalha ---- */
-enrich('palm',(g,s)=>{const L=[],y=.75,wt=0xf4f1e6;[[-2.7,-2],[-2.7,.3],[-2.7,2.4],[0,-1.9],[0,.9],[2.5,-2.2]].forEach((p,i)=>{const [x,z]=p;dtCup(L,x-.2,y,z+.08,wt);dtCup(L,x+.2,y,z-.1,wt);dtPot(L,x+.02,y,z+.2,i%2?0xc9cdcf:wt);L.push([fnC(.034,.026,.05,14),wt,x-.06,y+.025,z-.19]);
+['palm','palmB'].forEach((pid,pm)=>enrich(pid,(g,s)=>{const L=[],y=.75,wt=0xf4f1e6;PMT.map(p=>[p[0],pm?-p[1]:p[1]]).forEach((p,i)=>{const [x,z]=p;dtCup(L,x-.2,y,z+.08,wt);dtCup(L,x+.2,y,z-.1,wt);dtPot(L,x+.02,y,z+.2,i%2?0xc9cdcf:wt);L.push([fnC(.034,.026,.05,14),wt,x-.06,y+.025,z-.19]);
   if(i%2)L.push([fnC(.11,.1,.008,20),wt,x+.02,y+.09,z-.02],[fnC(.012,.03,.085,10),wt,x+.02,y+.044,z-.02],[fnC(.062,.062,.05,16),0x7a4a26,x+.02,y+.118,z-.02],[fnC(.064,.064,.012,16),0xf3dcd0,x+.02,y+.148,z-.02],[new T.SphereGeometry(.013,8,6),0xb0202a,x+.02,y+.162,z-.02]);
   else L.push([fnC(.026,.034,.11,12),0xc8d8dc,x+.02,y+.055,z-.02],[new T.SphereGeometry(.03,10,7),0xe7a6b0,x+.02,y+.14,z-.02],[new T.SphereGeometry(.024,10,7),0xf4e6d8,x-.02,y+.13,z],[new T.SphereGeometry(.022,10,7),0xc2526a,x+.05,y+.125,z+.015],[fnC(.003,.003,.05,5),0x3f6e34,x+.02,y+.11,z-.02]);
   tqSpot(g,x,y+.09,z,.66,.2,.62,()=>{tqSteam(g,x-.2,y+.07,z+.08,'cv'+i,{n:6,d:2.4,h:.42,s:.18});tqSteam(g,x+.2,y+.07,z-.1,'cw'+i,{n:6,d:2.6,h:.4,s:.18});tqSnd(TQS.clink.concat([['n',.8,1500,.02,.1]]));});});rfAdd(g,L,p3Mat());
  cafHera(g,[[-1.5,-3.75],[1.5,-3.75],[-1.5,3.75],[1.5,3.75]]);
- dtShade(g,s,{w:9,h:3,d:7.6},[[-4,-3.3,.5,.5],[-4,3.3,.5,.5],[3.9,-3.3,.5,.5],[3.9,3.3,.5,.5]]);});
+ dtShade(g,s,{w:9,h:3,d:7.6},[[-4,-3.3,.5,.5],[-4,3.3,.5,.5],[3.9,-3.3,.5,.5],[3.9,3.3,.5,.5]]);}));
 /* ---- suíte ---- */
 enrich('suite',(g,s)=>{g.children.forEach(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.x+PI/2)<.01&&o.geometry.parameters.width<8&&!o.userData.tapete)o.material=mT(suMoq(),7.5/1.1,5.05/1.1);});const L=[],y=.75,wt=0xf4f1e6,br=0xc9a24a;
  /* relógio e castiçais sobre a lareira */suRelogio(g,-3.53,1.35,0);[-.55,.55].forEach(z=>L.push([fnC(.045,.055,.02,16),br,-3.5,1.36,z],[fnC(.012,.018,.2,10),br,-3.5,1.46,z],[fnC(.03,.02,.02,12),br,-3.5,1.56,z],[fnC(.011,.011,.13,10),wt,-3.5,1.635,z]));tqSpot(g,-3.5,1.56,0,.26,.44,.46,()=>tqClock());

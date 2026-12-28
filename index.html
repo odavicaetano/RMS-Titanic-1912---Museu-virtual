@@ -406,15 +406,23 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 .btn.hot:hover{filter:brightness(1.12)}.btn.hot:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(60,35,5,.45),0 1px 2px rgba(0,0,0,.3)}.btn.hot .ic{width:15px;height:15px;flex:none}
 
 
-/* Caminhada: relevo dourado no atalho e ação azul nas fichas, com uma única passada animada. */
-#bWalk{background:radial-gradient(circle at 35% 28%,#f5dc9b 0%,#c99a45 54%,#8e6526 100%);color:#281906;border-color:#f0d08a;box-shadow:inset 0 1px 0 rgba(255,240,200,.48),inset 0 -2px 4px rgba(60,35,5,.3),0 2px 6px rgba(0,0,0,.35);transition:transform .18s ease,filter .18s,box-shadow .18s}
-#bWalk.on{background:radial-gradient(circle at 35% 28%,#fff0bf 0%,#e4b860 54%,#a4772f 100%);border-color:#fff0bf;box-shadow:inset 0 1px 0 rgba(255,245,210,.65),inset 0 -2px 4px rgba(60,35,5,.25),0 0 0 2px rgba(240,208,138,.32),0 2px 6px rgba(0,0,0,.35)}
-#bWalk .ic{width:23px;height:23px}
+/* Perspectivas: um botão que se abre em pílula para baixo; os vizinhos descem na mesma coluna */
+.pvw{position:relative;flex:none;width:40px;border-radius:21px;border:1px solid transparent;margin:-1px;box-sizing:content-box;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}.pvw.hide{display:none!important}
+#pvB{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,#46597a 0%,#1f2e49 48%,#0a1220 100%);border-color:rgba(170,205,240,.5);color:#d9b36a;box-shadow:inset 0 1px 0 rgba(200,225,255,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .15s ease}
+#pvB:active{transform:scale(.94)}@media(hover:hover){#pvB:hover{filter:brightness(1.12)}}#pvB svg,.pvo svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#pvB svg{width:23px;height:23px}
+.pvw.open{background:#152a3d;border-color:#63839a;box-shadow:0 6px 18px rgba(0,0,0,.4)}.pvw.open #pvB{background:none;border-color:transparent;box-shadow:none}
+#pvP{position:relative;width:40px;height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;visibility:hidden;transition:height .3s cubic-bezier(.3,.8,.3,1),visibility 0s .3s}.pvw.open #pvP{visibility:visible;transition:height .3s cubic-bezier(.3,.8,.3,1)}#pvP:before{content:'';flex:none;width:22px;height:1px;margin:0 0 3px;background:#466076}
+.pvo{flex:none;position:relative;width:34px;height:34px;margin:4px 0;padding:0;border:0;border-radius:50%;background:transparent;color:#d7e6ef;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translateY(-8px);transition:opacity .22s ease,transform .28s ease,background .2s ease,color .2s ease;-webkit-tap-highlight-color:transparent}.pvo[hidden]{display:none}.pvw.open .pvo{opacity:1;transform:none}.pvw.open .pvo:nth-child(2){transition-delay:.04s}.pvw.open .pvo:nth-child(3){transition-delay:.08s}.pvw.open .pvo:nth-child(4){transition-delay:.12s}
+.pvo svg{width:22px;height:22px}.pvo i{font:600 8.5px/1 'Barlow Condensed',Barlow,sans-serif;font-style:normal;margin-top:-5px;letter-spacing:.02em}.pvo[data-pv="360"] svg{width:23px;height:23px}@media(hover:hover){.pvo:hover{background:rgba(217,179,106,.18)}}.pvo[aria-pressed="true"],.pvo[aria-pressed="true"]:hover{background:#d9b36a;color:#101e2f}.pvo:focus-visible,#pvB:focus-visible{outline:2px solid #f0d08a;outline-offset:1px}
+@media(prefers-reduced-motion:reduce){.pvw,#pvP,.pvo,#pvB{transition:none!important}}
+/* modo 360°: só a cena; a folha invisível recebe o toque que devolve a interface */
+#v360{position:fixed;inset:0;z-index:58;touch-action:none;-webkit-user-select:none;user-select:none;background:transparent}#v360[hidden]{display:none}body.v360 #zenB,body.v360 #zenTip{display:none!important}#v360 p{position:absolute;left:0;right:0;bottom:calc(12% + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:84vw;padding:9px 16px;border-radius:12px;background:rgba(10,17,32,.55);color:#efe6cc;font:500 14px Barlow,system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .6s ease;pointer-events:none}#v360 p.on{opacity:1}
+/* Caminhada: ação azul nas fichas, com uma única passada animada. */
 .btn.walkAction{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;white-space:normal;line-height:1.15;background:linear-gradient(180deg,rgba(127,209,255,.18),rgba(64,137,196,.1));border-color:rgba(127,209,255,.65);color:var(--line);box-shadow:inset 0 1px 0 rgba(200,235,255,.2),inset 0 -2px 3px rgba(0,20,45,.25),0 2px 5px rgba(0,0,0,.2);transition:transform .18s ease,filter .18s}
 .btn.walkAction[aria-pressed="true"]{background:rgba(127,209,255,.24);border-color:var(--line)}
 .btn.walkAction .ic{width:20px;height:20px;margin:0}
-#bWalk:active,.btn.walkAction:active{transform:scale(.95)}
-@media(hover:hover){#bWalk:hover,.btn.walkAction:hover{filter:brightness(1.1)}}
+.btn.walkAction:active{transform:scale(.95)}
+@media(hover:hover){.btn.walkAction:hover{filter:brightness(1.1)}}
 .walkingIcon .legA,.walkingIcon .legB{transform-origin:12px 13px}
 .walkingIcon .armA,.walkingIcon .armB{transform-origin:11.5px 8.7px}
 .walkMotion .legA,.walkMotion .armB{animation:walkStride .64s ease-in-out 1}
@@ -423,7 +431,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 @keyframes walkStride{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-22deg)}62%{transform:rotate(17deg)}85%{transform:rotate(-4deg)}}
 @keyframes walkStrideBack{0%,100%{transform:rotate(0deg)}25%{transform:rotate(20deg)}62%{transform:rotate(-19deg)}85%{transform:rotate(4deg)}}
 @keyframes walkBob{0%,100%{transform:translateY(0)}30%,70%{transform:translateY(-.55px)}}
-@media(prefers-reduced-motion:reduce){.walkMotion .walkingIcon *{animation:none!important}#bWalk,.btn.walkAction{transition:none}}
+@media(prefers-reduced-motion:reduce){.walkMotion .walkingIcon *{animation:none!important}.btn.walkAction{transition:none}}
 
 .langPicker{padding:10px 12px;margin-bottom:16px;border:1px solid var(--line2);border-radius:12px;background:rgba(127,209,255,.05)}.langGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}.langOpt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:5px;padding:6px 0;background:none;border:0;color:var(--muted,var(--ink));cursor:pointer;border-radius:10px}.langFlag{display:block;width:clamp(30px,9vw,42px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 5px #0006;transition:transform .18s,box-shadow .18s}.langFlag svg{display:block;width:100%;height:100%}.langOpt.on .langFlag{box-shadow:0 0 0 2px var(--brass),0 0 0 5px rgba(217,179,106,.18)}.langOpt.on{color:var(--brass)}.langOpt:hover .langFlag{transform:translateY(-2px)}.langOpt:focus-visible{outline:2px solid var(--brass);outline-offset:1px}.langName{font-size:clamp(9px,2.6vw,11px);white-space:nowrap;line-height:1.2}
 /* ícones nos botões de ação */
@@ -448,14 +456,15 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 .refs .moreInfo{margin-top:0}.refs .moreInfo summary,.refs .moreInfo[open] summary{padding:10px 0}.refs ul{list-style:none;margin:0;padding:0 0 8px}.refs li{padding:7px 0;border-top:1px solid var(--line2);font:400 12.5px/1.4 Barlow,system-ui,sans-serif;color:var(--dim);overflow-wrap:anywhere}.refs li>b,.refs li>a{display:block;font-weight:600;font-size:13.5px}.refs li>b{color:var(--ink)}.refs li>span{display:block}.refs i{font-style:normal;margin-right:6px}.refs em{font:600 10.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:var(--brass);border:1px solid var(--line2);border-radius:8px;padding:2px 6px;display:inline-block}
 /* Bússola padrão */
 #lookKelvin{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:7px;min-height:42px;cursor:pointer}
-#kelvin{position:fixed;top:0;left:0;right:0;bottom:0;margin:auto;border:1px solid #475462;border-radius:24px;color:#f4eee1;width:min(440px,95vw);max-width:96vw;max-height:96vh;padding:14px 18px 20px;background:#101e2cf7;box-shadow:0 22px 70px #03091077;text-align:center;overscroll-behavior:contain}
-#kelvin::backdrop{background:rgba(5,12,19,.62);backdrop-filter:blur(5px)}
+#kelvin{position:fixed;top:0;left:0;right:0;bottom:0;margin:auto;border:1px solid rgba(217,179,106,.34);border-radius:26px;color:#f4eee1;width:min(620px,94vw,calc(94vh - 118px));max-width:96vw;max-height:96vh;padding:14px 18px 16px;background:radial-gradient(ellipse 80% 62% at 50% 46%,#1d3040 0%,#101d2a 70%,#0c1620 100%);box-shadow:0 24px 70px rgba(2,6,12,.6);text-align:center;overscroll-behavior:contain}
+#kelvin::backdrop{background:rgba(5,12,19,.5)}
+#kelvin .kv3{display:none}#kelvin.gl .kv3{display:block;border-radius:0;left:-3%;top:-3%;width:106%;height:106%}#kelvin.gl .kvc,#kelvin.gl .kvIndex,#kelvin.gl .kvAim svg,#kelvin.gl .kvRim:before,#kelvin.gl .kvRim:after{display:none}#kelvin.gl .kvRim{background:none;box-shadow:none}
 #kelvin header{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #kelvin h2{margin:0;text-align:left;font:600 20px/1.1 Barlow,system-ui,sans-serif}
 #kelvin button{flex:none;border-radius:50%;width:44px;height:44px;border:1px solid #ffffff33;background:#ffffff08;color:inherit;cursor:pointer}
 #kelvin button:focus{outline:2px solid #7fd1ff;outline-offset:2px}#kelvin button:focus:not(:focus-visible){outline:none}
 #kelvin{overflow-x:hidden}
-#kelvin .kvWrap{width:min(100%,calc(95vh - 213px));min-width:190px;margin:10px auto 18px;position:relative}
+#kelvin .kvWrap{width:min(100%,calc(95vh - 196px));min-width:190px;margin:4px auto 8px;position:relative}
 #kelvin .kvRim{position:relative;width:100%;padding-top:100%;border-radius:50%;isolation:isolate;background:conic-gradient(from 25deg,#886135,#e2c280 15%,#876334 26%,#c79b55 34%,#816034 53%,#d1b06f 73%,#f3d99c 81%,#886135);box-shadow:inset 1px 2px 3px #ffe3a0,inset -2px -3px 6px #472407,0 4px 10px #0006}
 #kelvin .kvRim:before,#kelvin .kvRim:after{content:"";position:absolute;top:3.3%;left:3.3%;right:3.3%;bottom:3.3%;border:1px solid #69502b;box-shadow:0 0 0 1px #fae2aa99;border-radius:50%;pointer-events:none}
 #kelvin .kvRim:before{background:#342a19}
@@ -464,18 +473,18 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 #kelvin .kvIndex{position:absolute;left:47%;width:6%;height:10%;top:.5%;z-index:1;background:#921f1c;clip-path:polygon(0 0,100% 0,56% 50%,50% 100%,44% 50%);pointer-events:none}
 #kelvin .kvAim{position:absolute;top:0;left:0;right:0;bottom:0;cursor:grab;touch-action:none;border-radius:50%;outline-offset:4px;clip-path:circle(50%)}
 #kelvin .kvAim:active{cursor:grabbing}
-#kelvin .kvRim:focus-within{outline:2px solid var(--line);outline-offset:3px}
+#kelvin .kvAim:focus{outline:none}#kelvin .kvAim:focus-visible{outline:2px solid var(--line);outline-offset:-3px}
 #kelvin .kvAim svg{width:100%;height:100%;pointer-events:none}
 #kelvin .kvValues{display:flex;justify-content:space-around;align-items:stretch}
 #kelvin .kvValues div{width:33.33%;display:grid;gap:3px;align-content:space-between}
 #kelvin .kvValues div+div{border-left:1px solid #ffffff22}
 #kelvin .kvValues span{color:#bed2dd;font:500 13px/1.1 Barlow,system-ui,sans-serif}
-#kelvin .kvValues b{font:600 24px/1.25 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#kelvin .kvValues b{font:600 21px/1.2 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #kelvin #kvMag{color:#f6d58b}
-#kelvin p{margin:15px 0 4px;font-size:14px}#kelvin .kvHint{margin:6px 0 8px;font-size:14px;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;color:#dfe8ef}
-#kelvin small{color:#a2b5c7;font-size:12px}
+#kelvin p{margin:9px 0 2px;font-size:13px;color:#bed2dd}#kelvin .kvHint{margin:2px 0 4px;font-size:15px;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere;color:#dfe8ef}
+#kelvin small{color:#a2b5c7;font-size:11.5px}
 @media(min-width:550px) and (max-height:540px){
- #kelvin[open]{display:grid;grid-template-columns:min(45vw,84vh) 1fr;gap:0 16px;align-items:center;width:min(740px,96vw);padding:12px}
+ #kelvin[open]{display:grid;grid-template-columns:min(52vw,88vh) 1fr;gap:0 16px;align-items:center;width:min(780px,96vw);padding:10px 14px}
  #kelvin .kvWrap{grid-area:1/1/3/2;width:100%;margin:auto}
  #kelvin header{align-self:start}
  #kelvin section{padding-bottom:28px}
@@ -502,7 +511,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
  <div id="where"></div>
  <div id="side">
   <button class="rb gold hide" id="bExit" title="Sair do ambiente" data-ic="x"></button>
-  <button class="rb gold hide" id="bWalk" title="Caminhar em primeira pessoa" aria-label="Caminhar em primeira pessoa" aria-pressed="false" data-ic="walk"></button>
+  <div class="pvw hide" id="bWalk"><button class="rb" id="pvB" type="button" title="Perspectivas" aria-label="Perspectivas" aria-expanded="false" aria-controls="pvP"></button><div id="pvP" role="group" aria-label="Perspectivas"></div></div>
   <div class="tkw" id="tkW"><button class="rb tk" id="bTk" title="Criar ingresso" data-ic="ticket"></button><div class="tkp"><b>Criar ingresso</b><small>Bilhete de 1912 com um passageiro histórico ou o seu nome</small><button class="btn on" id="tkGo">Abrir gerador</button></div></div>
   <button class="rb horn" id="bHorn" title="Apito do navio" data-ic="horn"></button>
     <button class="rb bell" id="bBell" title="Tocar o sino" data-ic="bell"></button>
@@ -4555,7 +4564,8 @@ function kelvinButton(w){
 }
 /* A rosa gira sob a linha de fé (fixa na direção da proa). Apenas a mira
    gira ao toque. O azimute lido por ela é magnético, como o da rosa. */
-function kelvinCard(canvas){
+/* seda=1: folha vazada no centro, como a rosa seca (o miolo é só fio de seda e agulhas) */
+function kelvinCard(canvas,seda){
  const ctx=canvas.getContext('2d'),ink='#20252a',red='#9b3829';
  canvas.width=canvas.height=1024;
  ctx.translate(512,512);
@@ -4571,7 +4581,7 @@ function kelvinCard(canvas){
  }
  const paper=ctx.createRadialGradient(-80,-110,10,0,0,516);
  paper.addColorStop(0,'#fffae8');paper.addColorStop(.84,'#f4e8c8');paper.addColorStop(1,'#cab993');
- ctx.fillStyle=paper;ctx.fillRect(-512,-512,1024,1024);
+ if(seda){ctx.beginPath();ctx.arc(0,0,510,0,PI*2);ctx.arc(0,0,230,0,PI*2,true);ctx.fillStyle=paper;ctx.fill();ctx.clip();}else{ctx.fillStyle=paper;ctx.fillRect(-512,-512,1024,1024);}
  ctx.textAlign='center';ctx.textBaseline='middle';
  for(const r of [390,397,462,502])ring(r,r===390?3:1.8,ink);
  for(let i=0;i<360;i++){
@@ -4594,7 +4604,7 @@ function kelvinCard(canvas){
   ctx.save();ctx.rotate(i*PI/16);
   const major=i%8===0,half=i%4===0,c=i===0?red:ink;
   const tip=major?259:half?274:i%2===0?288:309;
-  const base=half?45:i%2===0?160:226,w=major?34:half?24:i%2===0?18:13;
+  const base=seda?(half?232:236):half?45:i%2===0?160:226,w=major?34:half?24:i%2===0?18:13;
   if(!half)line(0,-base,0,-96,1.8,ink);
   flag(tip,-w,base,c,c);flag(tip,w,base,'#f8efd6',c);
   if(half){
@@ -4606,13 +4616,13 @@ function kelvinCard(canvas){
   }else line(0,-314,0,-359,2.4,ink);
   ctx.restore();
  }
- ring(53,7,ink);ring(47,5,'#f6e5b3');
+ if(seda){ring(232,5,ink);return;}ring(53,7,ink);ring(47,5,'#f6e5b3');
 }
 function kelvinDialog(){
  const box=document.createElement('dialog');
  box.id='kelvin';box.setAttribute('aria-labelledby','kelvinTitle');
- box.innerHTML='<header><h2 id="kelvinTitle">Bússola padrão Kelvin</h2><button aria-label="Fechar" type="button">'+ic('x')+'</button></header>'+
-  '<div class="kvWrap"><div class="kvRim"><canvas aria-hidden="true"></canvas><i class="kvIndex"></i>'+
+ box.innerHTML='<header><h2 id="kelvinTitle">Bússola Kelvin</h2><button aria-label="Fechar" type="button">'+ic('x')+'</button></header>'+
+  '<div class="kvWrap"><div class="kvRim"><canvas class="kv3" aria-hidden="true"></canvas><canvas class="kvc" aria-hidden="true"></canvas><i class="kvIndex"></i>'+
   '<div class="kvAim" tabindex="0" role="slider" aria-label="Mira de azimute" aria-valuemin="0" aria-valuemax="359">'+
   '<svg viewBox="0 0 400 400" aria-hidden="true"><g stroke="#533c20" stroke-width="1.7" fill="#c9a65d">'+
   '<path d="M200 12V387" stroke="#fff8dd" stroke-width="2.4"/><path d="M200 12V387" stroke="#722218" stroke-width="1.25"/>'+
@@ -4622,19 +4632,19 @@ function kelvinDialog(){
   '</g></svg></div></div></div>'+
   '<section><div class="kvValues">'+
    '<div><span>Magnético</span><b id="kvMag"></b></div><div><span>Verdadeiro</span><b id="kvTrue"></b></div><div><span>Azimute</span><b id="kvAz"></b></div>'+
-  '</div><p id="kvRel"></p><p class="kvHint">Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).</p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
+  '</div><p id="kvRel"></p><p class="kvHint"></p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
  document.body.appendChild(box);
  box.querySelector('button').onclick=()=>box.close();
- const card=KELVIN.card=box.querySelector('canvas'),aim=KELVIN.aim=box.querySelector('.kvAim');
+ const card=KELVIN.card=box.querySelector('.kvc'),aim=KELVIN.aim=box.querySelector('.kvAim');
  kelvinCard(card);
- let drag=null;
- const point=e=>{
-  const r=aim.parentNode.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
-  if(Math.hypot(x,y)<r.width*.06)return;
-  KELVIN.sight=bearing(Math.atan2(x,-y)*180/PI);kelvinRead();
- };
- aim.onpointerdown=e=>{if(drag!==null||e.button!==0)return;drag=e.pointerId;aim.setPointerCapture(drag);point(e);};
- aim.onpointermove=e=>{if(e.pointerId===drag)point(e);};
+ let drag=null,a0=null,anda=0;
+ /* a alidade gira o tanto que a mão gira em volta do centro, de onde quer que ela pegue; um toque parado leva a mira até o ponto */
+ const ang=e=>kv3Ang(e.clientX,e.clientY,aim.parentNode.getBoundingClientRect()),giro=(p,q)=>((p-q)%360+540)%360-180;
+ aim.onpointerdown=e=>{if(drag!==null||e.button!==0)return;drag=e.pointerId;aim.setPointerCapture(drag);a0=ang(e);anda=0;};
+ aim.onpointermove=e=>{const k=KELVIN.v3;if(k){const r=aim.getBoundingClientRect();k.vx=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));k.vy=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));}
+  if(e.pointerId!==drag)return;anda+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);const a=ang(e);if(a===null){a0=null;return;}if(a0!==null){KELVIN.sight=bearing(KELVIN.sight+giro(a,a0));kelvinRead();}a0=a;};
+ aim.onpointerleave=()=>{const k=KELVIN.v3;if(k)k.vx=k.vy=0;};
+ aim.addEventListener('pointerup',e=>{if(e.pointerId===drag&&anda<5){const a=ang(e);if(a!==null){KELVIN.sight=bearing(a);kelvinRead();}}});
  aim.onpointerup=aim.onpointercancel=aim.onlostpointercapture=e=>{if(e.pointerId===drag)drag=null;};
  aim.onkeydown=e=>{
   const step=({ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key]||0)*(e.shiftKey&&/Arrow/.test(e.key)?10:1);
@@ -4647,8 +4657,8 @@ function kelvinDialog(){
  /* sensor de direção, ligado sozinho ao abrir: no telefone, a mira acompanha o giro do aparelho a partir do azimute em que estava. No computador, usa o sensor de
     direção, se houver, ou o rumo dado pela geolocalização, que o navegador só informa com o aparelho em movimento; parado, a posição não diz para onde a tela aponta */
  const hint=box.querySelector('.kvHint'),phone=matchMedia('(pointer:coarse)').matches,say=t=>{hint.textContent=window.TitanicI18n?.tr(t)||t;};
- const HT={on:'Gire o telefone: a mira acompanha. Também dá para arrastar com o dedo.',tap:'Toque na bússola para ligar o sensor de movimento, ou arraste a mira.',man:'Arraste a mira com o dedo.',
-  pc:'Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).',pcOn:'A mira segue a direção informada pelo computador.',pcNo:'Este computador só informa a direção em movimento. Arraste a mira ou use as setas (Shift: 10°).'};
+ const HT={on:'Arraste ou gire o celular para mover a alidade',tap:'Arraste a alidade ou toque para usar o sensor',man:'Arraste para mover a alidade',
+  pc:'Arraste para mover a alidade',pcOn:'Arraste para mover a alidade',pcNo:'Arraste para mover a alidade'};
  const feed=h=>{if(h==null||!isFinite(h)||drag!==null)return;const k=KELVIN;if(k.s0===undefined){k.s0=k.sight;k.h0=h;say(phone?HT.on:HT.pcOn);}k.live=true;k.sight=bearing(k.s0+h-k.h0);kelvinRead();};
  const on=e=>feed(typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.alpha==null?null:bearing(360-e.alpha+(screen.orientation?.angle||0))));
  const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';let geo=null,wait=0;
@@ -4662,17 +4672,21 @@ function kelvinDialog(){
  aim.addEventListener('click',()=>{if(phone)KELVIN.sensGo();});
  /* arrastar com o dedo redefine o ponto de partida do sensor */
  aim.addEventListener('pointerdown',()=>{KELVIN.s0=undefined;});
- box.addEventListener('close',()=>{drag=null;KELVIN.sensStop?.();});
+ box.addEventListener('close',()=>{drag=null;KELVIN.sensStop?.();kelvinSolta();});
+ /* um toque fora do instrumento não fecha nem passa para o navio */box.addEventListener('cancel',e=>e.stopPropagation());
  return box;
 }
 function kelvinOpen(){
  if(!kelvinNear())return;
  if(!KELVIN.dialog){KELVIN.sight=45;KELVIN.dialog=kelvinDialog();}
  window.__joyEnd?.();
- if(!KELVIN.dialog.open)KELVIN.dialog.showModal();
+ if(!KELVIN.dialog.open){kelvinPrende();KELVIN.dialog.showModal();kv3Abre();}
  KELVIN.sensGo();
  kelvinRead();
 }
+/* a vista do navio fica guardada e parada enquanto a bússola está aberta, e volta igual ao fechar */
+function kelvinPrende(){if(V360.on)v360Sai();for(const k in keys)keys[k]=false;ptr.clear();tween=null;KELVIN.vista={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,ys:F.ys,fov:F.fovT,fl:F.followLadder,gir:GIR.on};GIR.on=0;KELVIN.rr=1;}
+function kelvinSolta(){kv3Livre();const v=KELVIN.vista;KELVIN.vista=null;if(!v||!S.fp||S.walk!=='ponte')return;F.p.copy(v.p);F.yaw=v.yaw;F.pitch=v.pitch;F.ys=v.ys;F.fovT=v.fov;F.followLadder=v.fl;ptr.clear();if(v.gir){GIR.on=1;GIR.s=GIR.h=null;}}
 /* a mira e a alidade seguem o alvo com uma mola curta pelo caminho mais curto (sem dar a volta por 360°) e continuam do ponto em que estão quando o alvo muda no meio do giro */
 function kelvinAimGo(){
  const k=KELVIN;if(k.shown===undefined){k.shown=k.sight;k.av=0;}
@@ -4688,7 +4702,7 @@ function kelvinAimGo(){
 function kelvinRead(){
  const k=KELVIN,t=shipHeading(),m=bearing(t-k.variation),s=k.sight;
  if(t===k.lastT&&s===k.lastS)return;
- k.lastT=t;k.lastS=s;
+ k.lastT=t;k.lastS=s;k.mag=m;
  k.card.style.transform='rotate('+(-m)+'deg)';
  kelvinAimGo();
  const set=(selector,value)=>{const el=$(selector);if(el.textContent!==value)el.textContent=value;};
@@ -4697,6 +4711,77 @@ function kelvinRead(){
  k.aim.setAttribute('aria-valuenow',String(Math.round(s)%360));
  k.aim.setAttribute('aria-valuetext',fullDegrees(m+s)+' · '+quadrant(m+s));
 }
+
+await mntVez();
+/* ================= BÚSSOLA KELVIN: O INSTRUMENTO DA JANELA DE OBSERVAÇÃO =================
+   Peças fixas ao navio: aro da bitácula, suspensão cardan, caixa de latão, linha de fé. Peça que o ímã governa: a rosa. Peça que a mão governa: a alidade.
+   A rosa segue o tipo seco de Kelvin: papel numa coroa externa, aro leve de alumínio, fios de seda até o centro e oito agulhas curtas penduradas por baixo.
+   Medidas e formato da alidade são aproximados: as fontes citam "azimuth mirror" na bússola padrão, sem desenho cotado.
+   Desenho próprio, num visor à parte criado ao abrir e liberado ao fechar; a cena do navio fica parada enquanto isso. */
+function kv3Lathe(pts,mat,seg){const m=new T.Mesh(new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),seg||96),mat);m.castShadow=m.receiveShadow=true;return m;}
+/* reflexos: um céu simples com horizonte e uma faixa clara, só para o latão e o vidro terem o que refletir */
+function kv3Env(r){const s=new T.Scene(),c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);[[0,'#f4f8fb'],[.3,'#b9cbd8'],[.49,'#e9e2d2'],[.52,'#3c4a57'],[1,'#12181f']].forEach(q=>g.addColorStop(q[0],q[1]));x.fillStyle=g;x.fillRect(0,0,512,256);
+ x.fillStyle='rgba(255,250,235,.95)';x.fillRect(60,34,70,46);x.fillStyle='rgba(30,38,46,.75)';x.fillRect(250,60,34,70);x.fillRect(400,20,16,110);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;
+ const m=new T.Mesh(new T.SphereGeometry(10,32,16),new T.MeshBasicMaterial({map:t,side:T.BackSide}));s.add(m);const p=new T.PMREMGenerator(r),e=p.fromScene(s,.02);p.dispose();t.dispose();m.geometry.dispose();m.material.dispose();return e;}
+/* graduação gravada no aro de latão: marcações a partir da proa */
+function kv3Aro(){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.translate(512,512);const g=x.createRadialGradient(-160,-200,60,0,0,520);g.addColorStop(0,'#e6c986');g.addColorStop(.6,'#c49a4e');g.addColorStop(1,'#94692c');x.fillStyle=g;x.fillRect(-512,-512,1024,1024);x.strokeStyle=x.fillStyle='#2a1a08';x.textAlign='center';x.textBaseline='middle';x.font='600 21px Georgia,serif';
+ for(let i=0;i<360;i++){x.save();x.rotate(i*PI/180);x.lineWidth=i%10?1.3:2.4;x.beginPath();x.moveTo(0,-506);x.lineTo(0,i%10?i%5?-494:-489:-484);x.stroke();if(i%30===0)x.fillText(String(i),0,-468);x.restore();}return c;}
+function kv3Monta(cv){const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.74;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ const s=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.5,14),env=kv3Env(r),an=r.capabilities.getMaxAnisotropy(),tx=c=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=an;return t;},
+  M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,metalness:1,roughness:.3,envMap:env.texture,envMapIntensity:1},o)),
+  latao=M(0xc89a48),latao2=M(0x9c7230,{roughness:.42}),claro=M(0xe2c078,{roughness:.2}),escuro=M(0x1d1a16,{metalness:.25,roughness:.6}),alum=M(0xd5d9da,{roughness:.36}),aco=M(0x4b5a66,{roughness:.28});
+ const g=new T.Group();s.add(g);
+ /* aro da bitácula (madeira por fora, latão por dentro) e cardan */
+ g.add(kv3Lathe([[1.17,-.62],[1.2,-.1],[1.2,-.02],[1.16,.02],[1.1,.02],[1.08,-.02],[1.08,-.62]],M(0x3a1509,{metalness:0,roughness:.5,envMapIntensity:.35})),kv3Lathe([[1.1,.015],[1.12,.04],[1.1,.055],[1.07,.045],[1.06,-.3]],latao));
+ const cd=kv3Lathe([[.975,-.05],[1.015,-.05],[1.015,.02],[.975,.02],[.975,-.05]],latao2);g.add(cd);
+ [[1.04,0,1],[-1.04,0,1],[0,.955,0],[0,-.955,0]].forEach(p=>{const e=new T.Mesh(new T.CylinderGeometry(.022,.022,.1,20),claro);e.position.set(p[0],-.012,p[1]);e.rotation[p[2]?'z':'x']=PI/2;e.castShadow=true;g.add(e);});
+ /* caixa: fundo claro, parede e aro graduado */
+ const cx=new T.Group();g.add(cx);cx.add(kv3Lathe([[.93,.0],[.93,-.06],[.9,-.42],[.78,-.62],[.4,-.7],[0,-.7]],latao2),kv3Lathe([[0,-.46],[.62,-.46],[.78,-.4],[.83,-.2],[.835,.0]],M(0xe4dfd0,{metalness:0,roughness:.62,side:T.DoubleSide,envMapIntensity:.35})));
+ const ar=new T.Mesh(new T.RingGeometry(.835,.94,160,1),M(0xffffff,{map:tx(kv3Aro()),metalness:.72,roughness:.34}));{const u=ar.geometry.attributes.uv,p=ar.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,.5+p.getX(i)/1.88,.5+p.getY(i)/1.88);}ar.rotation.x=-PI/2;ar.position.y=.018;ar.receiveShadow=true;cx.add(ar,kv3Lathe([[.94,.018],[.948,.0],[.945,-.05]],claro),kv3Lathe([[.826,-.05],[.826,.02],[.836,.024],[.84,.018]],claro));
+ [45,135,225,315].forEach(a=>{const q=a*PI/180,p=new T.Mesh(new T.CylinderGeometry(.013,.013,.008,18),claro);p.position.set(Math.sin(q)*.86,.021,-Math.cos(q)*.86);cx.add(p);const f=new T.Mesh(new T.BoxGeometry(.021,.003,.003),escuro);f.position.set(p.position.x,.026,p.position.z);f.rotation.y=a;cx.add(f);});
+ /* linha de fé: traço preto vertical na parede da caixa, no lado da proa, com a marca no aro */
+ const lf=new T.Mesh(new T.BoxGeometry(.011,.3,.006),escuro);lf.position.set(0,-.13,-.826);cx.add(lf);const lm=new T.Mesh(new T.ConeGeometry(.026,.06,3),M(0x9b2a1d,{metalness:.1,roughness:.5}));lm.rotation.set(PI/2,PI,0);lm.scale.set(1,1,.25);lm.position.set(0,.024,-.9);cx.add(lm);
+ /* rosa */
+ const ro=new T.Group();ro.position.y=-.13;cx.add(ro);const cc=document.createElement('canvas');kelvinCard(cc,true);
+ const pa=new T.Mesh(new T.RingGeometry(.345,.775,160,1),new T.MeshStandardMaterial({map:tx(cc),transparent:true,alphaTest:.05,roughness:.88,metalness:0,side:T.DoubleSide,envMap:env.texture,envMapIntensity:.3}));{const u=pa.geometry.attributes.uv,p=pa.geometry.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,.5+p.getX(i)/1.55,.5+p.getY(i)/1.55);}pa.rotation.x=-PI/2;pa.castShadow=pa.receiveShadow=true;ro.add(pa);
+ const al=new T.Mesh(new T.TorusGeometry(.778,.0085,10,140),alum);al.rotation.x=PI/2;al.position.y=-.004;al.castShadow=true;ro.add(al);
+ {const p=[],q=[];for(let i=0;i<32;i++){const a=i*PI/16;p.push(Math.sin(a)*.36,-.002,Math.cos(a)*.36,Math.sin(a)*.05,.018,Math.cos(a)*.05);}const l=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(p,3)),new T.LineBasicMaterial({color:0x6b1f18}));ro.add(l);
+  [[.05,.27],[.115,.245],[.18,.21],[.245,.165]].forEach(n=>[-1,1].forEach(k=>{const e=new T.Mesh(new T.CylinderGeometry(.0065,.0065,n[1]*2,8),aco);e.rotation.x=PI/2;e.position.set(n[0]*k,-.085,0);e.castShadow=true;ro.add(e);[-1,1].forEach(z=>q.push(n[0]*k,-.085,z*n[1]*.85,n[0]*k*1.1,-.002,z*Math.sqrt(.36*.36-n[0]*n[0]*1.21)));}));
+  ro.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(q,3)),new T.LineBasicMaterial({color:0xb9b09a})));}
+ ro.add(kv3Lathe([[.052,-.006],[.055,.004],[.052,.016],[.03,.024],[.022,.045],[0,.05]],alum,40));const saf=new T.Mesh(new T.SphereGeometry(.014,16,10),M(0x35608f,{metalness:.1,roughness:.08}));saf.position.y=.05;ro.add(saf);
+ /* pino que sustenta a rosa */
+ const pn=new T.Mesh(new T.CylinderGeometry(.008,.02,.3,16),latao);pn.position.y=-.31;cx.add(pn);
+ /* vidro */
+ const vi=new T.Mesh(new T.CircleGeometry(.83,96),new T.MeshStandardMaterial({color:0xdfeaf0,metalness:0,roughness:.04,transparent:true,opacity:.1,envMap:env.texture,envMapIntensity:1.6,depthWrite:false}));vi.rotation.x=-PI/2;vi.position.y=.006;vi.renderOrder=3;cx.add(vi);
+ /* alidade: gira sobre o centro do vidro, apoiada no aro */
+ const ad=new T.Group();ad.position.y=.03;cx.add(ad);const bx=(w,h,d,m,x,y,z,k)=>{const e=new T.Mesh(new T.BoxGeometry(w,h,d),m);e.position.set(x,y,z);e.castShadow=true;(k||ad).add(e);return e;};
+ [-1,1].forEach(k=>bx(.016,.016,1.76,claro,k*.052,.008,0));[.8,.3,-.3].forEach(z=>bx(.12,.014,.02,latao,0,.008,z));ad.add(kv3Lathe([[.0,.05],[.03,.05],[.045,.036],[.05,.018],[.075,.014],[.078,0],[0,0]],latao,48));
+ /* apoios curvos sobre o aro */
+ [0,PI].forEach(a=>{const e=new T.Mesh(new T.TorusGeometry(.888,.014,10,28,.62),latao);e.rotation.set(PI/2,0,-PI/2-.31+a);e.position.y=.004;e.castShadow=true;ad.add(e);});
+ /* pínula de fio, do lado do objeto */
+ bx(.012,.27,.012,claro,-.062,.145,-.89);bx(.012,.27,.012,claro,.062,.145,-.89);bx(.136,.014,.014,claro,0,.28,-.89);bx(.136,.018,.02,latao,0,.014,-.89);bx(.0035,.26,.0035,escuro,0,.145,-.89);
+ /* tubo da lente com o prisma, do lado do observador */
+ const tb=new T.Group();tb.position.set(0,.1,.68);tb.rotation.x=.5;ad.add(tb);tb.add(kv3Lathe([[.066,-.09],[.07,-.08],[.07,.09],[.078,.095],[.078,.115],[.06,.115],[.058,-.085]],latao,48));{const l=new T.Mesh(new T.SphereGeometry(.09,32,10,0,PI*2,0,.74),new T.MeshStandardMaterial({color:0xbfd8e2,roughness:.02,metalness:.1,transparent:true,opacity:.45,envMap:env.texture,envMapIntensity:2}));l.position.y=.04;l.renderOrder=4;tb.add(l);}
+ {const p=new T.Mesh(new T.CylinderGeometry(.058,.058,.11,3),new T.MeshStandardMaterial({color:0x9fc0cd,roughness:.03,metalness:.2,transparent:true,opacity:.7,envMap:env.texture,envMapIntensity:2.2}));p.rotation.z=PI/2;p.position.set(0,.165,-.02);p.renderOrder=4;tb.add(p);[-1,1].forEach(k=>{const e=new T.Mesh(new T.CylinderGeometry(.028,.028,.012,20),claro);e.rotation.z=PI/2;e.position.set(k*.066,.165,-.02);tb.add(e);bx(.01,.08,.03,latao,k*.068,.13,-.02,tb);});}
+ bx(.02,.09,.02,latao,-.05,.05,.78);bx(.02,.09,.02,latao,.05,.05,.78);
+ /* luz do dia pela amurada de bombordo; à noite, o lampião sob o fundo fosco */
+ s.add(new T.HemisphereLight(0xdfeaf2,0x3a3026,.55));const sol=new T.DirectionalLight(0xfff1d8,1.9);sol.position.set(-2.6,4.2,-2);sol.castShadow=true;sol.shadow.mapSize.set(1024,1024);Object.assign(sol.shadow.camera,{left:-1.4,right:1.4,top:1.4,bottom:-1.4,near:1,far:9});sol.shadow.bias=-.0006;sol.shadow.normalBias=.012;s.add(sol);
+ const lamp=new T.PointLight(0xffb45e,0,3);lamp.position.set(0,-.4,0);cx.add(lamp);
+ return{r,s,cam,env,g,cx,cd,ro,ad,sol,lamp,px:0,py:0,vx:0,vy:0};}
+function kv3Livre(){const k=KELVIN.v3;if(!k)return;KELVIN.v3=null;cancelAnimationFrame(k.raf);k.s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});k.env.dispose();k.r.dispose();try{k.r.forceContextLoss();}catch(_){}
+ /* o visor perdido não volta a desenhar: o próximo abre numa folha nova */const c=k.r.domElement,n=document.createElement('canvas');n.className=c.className;n.setAttribute('aria-hidden','true');c.replaceWith(n);}
+function kv3Abre(){const c=KELVIN.dialog.querySelector('.kv3');if(KELVIN.v3||!c)return;let k;try{k=KELVIN.v3=kv3Monta(c);}catch(e){console.warn('kelvin 3d',e);KELVIN.v3=null;KELVIN.dialog.classList.remove('gl');return;}KELVIN.dialog.classList.add('gl');
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(KELVIN.v3===k){cancelAnimationFrame(k.raf);KELVIN.dialog.classList.remove('gl');}});
+ let last=performance.now(),w=0,b0=null;const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const tick=now=>{if(KELVIN.v3!==k)return;k.raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;const n=Math.round(c.clientWidth);if(!n)return;if(n!==w){w=n;k.r.setSize(n,n,false);}
+  const e=1-Math.exp(-dt*7);k.px+=(k.vx-k.px)*e;k.py+=(k.vy-k.py)*e;const ax=calmo?0:k.px*.11,ay=.36+(calmo?0:k.py*.1);k.cam.position.set(Math.sin(ax)*5.6,Math.cos(ay)*5.6,Math.sin(ay)*5.6);k.cam.lookAt(0,-.17,0);
+  /* a rosa amortece o giro, como a de Kelvin; a leitura escrita é sempre a exata */
+  const m=KELVIN.mag||0;if(b0===null)b0=m;b0+=(((m-b0)%360+540)%360-180)*Math.min(1,dt*4);k.ro.rotation.y=b0*PI/180;k.ad.rotation.y=-(KELVIN.shown||0)*PI/180;
+  /* cardan: a caixa fica a prumo enquanto o aro acompanha o balanço do navio */k.g.rotation.z=(root._rol||0)*.4;k.cx.rotation.z=-k.g.rotation.z;
+  const nf=S.nf||0;k.r.toneMappingExposure=.74-.3*nf;k.sol.intensity=1.9-1.5*nf;k.sol.color.setHex(nf>.5?0xaac4e6:0xfff1d8);k.lamp.intensity=1.5*nf;k.r.render(k.s,k.cam);};
+ k.raf=requestAnimationFrame(tick);}
+/* ângulo do ponto tocado em volta do centro, no plano do aro */
+function kv3Ang(x,y,r){const k=KELVIN.v3;if(!k)return Math.atan2(x-r.left-r.width/2,-(y-r.top-r.height/2))*180/PI;const q=new T.Raycaster(),p=V();k.cam.updateMatrixWorld();q.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),k.cam);if(!q.ray.intersectPlane(new T.Plane(V(0,1,0),-.03),p))return null;return Math.hypot(p.x,p.z)<.09?null:Math.atan2(p.x,-p.z)*180/PI;}
 
 await mntVez();
 /* ===== MÓDULO 3i - Grande Escadaria e 3ª classe: acabamentos em geometria, quase sem textura =====
@@ -4881,7 +4966,7 @@ function rfCurtains(g,list,w,h,col,o){o=o||{};const pw=o.pw||.36,ch=o.ch||h+.22,
 /* o rodapé espera a sala inteira ficar pronta (rfTrimFim, no fim de toda montagem): assim toda porta, mesmo a acrescentada depois por outro módulo, abre o seu vão no rodapé */
 function rfTrim(...a){(a[0].userData.trim=a[0].userData.trim||[]).push(a);}
 function rfTrimFim(g){(g.userData.trim||[]).forEach(a=>rfTrimDo(...a));delete g.userData.trim;}
-function rfTrimDo(g,s,w,h,d,o){o=o||{};const ox=o.ox||0,oz=o.oz||0,c=o.c||RFW,L=[],gp={N:[],S:[],E:[],W:[]};(s.doors||[]).forEach(q=>{const x=q.p[0]-ox,z=q.p[2]-oz;if(!q.n||Math.abs(x)>w/2+.1||Math.abs(z)>d/2+.1)return;const put=(a,v)=>q.wide?a.push(v-.35,v+.35):a.push(v);if(q.n[1]>.5)put(gp.N,x);else if(q.n[1]<-.5)put(gp.S,x);else if(q.n[0]<-.5)put(gp.E,z);else put(gp.W,z);});
+function rfTrimDo(g,s,w,h,d,o){o=o||{};const ox=o.ox||0,oz=o.oz||0,c=o.c||RFW,L=[],gp={N:[],S:[],E:[],W:[]};(s.doors||[]).forEach(q=>{const x=q.p[0]-ox,z=q.p[2]-oz;if(!q.n||Math.abs(x)>w/2+.1||Math.abs(z)>d/2+.1)return;const put=(a,v)=>q.larg?a.push(v-q.larg+.51,v,v+q.larg-.51):q.wide?a.push(v-.35,v+.35):a.push(v);if(q.n[1]>.5)put(gp.N,x);else if(q.n[1]<-.5)put(gp.S,x);else if(q.n[0]<-.5)put(gp.E,z);else put(gp.W,z);});
  Object.keys(o.extra||{}).forEach(k=>gp[k].push(...o.extra[k]));
  ['N','S','E','W'].forEach(k=>{if((o.skip||'').includes(k))return;const ew=k==='E'||k==='W',len=ew?d:w,sg=(k==='E'||k==='S')?-1:1,off=ew?w/2:d/2,put=(a,b,y,hh,dp,col)=>{if(b-a<.03)return;const u=(a+b)/2,q=ew?[ox-sg*(off-dp/2),y,oz+u,0,PI/2]:[ox+u,y,oz-sg*(off-dp/2)];L.push([fnB(+(b-a).toFixed(3),hh,dp),col,...q]);};
   let a=-len/2;gp[k].slice().sort((p,q)=>p-q).concat([99]).forEach(q=>{const b=Math.min(len/2,q-.58);put(a,b,.075,.15,.022,c);put(a,b,.16,.02,.034,c);a=Math.max(a,q+.58);});
@@ -5372,20 +5457,23 @@ mkRoom('fumar2','Sala de fumar da 2ª classe (convés B)',11,2.9,9.5,oakT,linoT,
 enrich('fumar2',(g,s)=>{const w=11,h=2.9,d=9.5;rfTrim(g,s,w,h,d,{c:0x5a3a1e});rfCeil(g,w,h,d,4,3);});
 /* ---- Verandah Café / Palm Court (A), sala de bombordo ---- */
 const p3Chk=ctex(128,128,(c,w)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.fillStyle=(i+j)%2?'#2b2723':'#d9ccae';c.fillRect(i*w/4,j*w/4,w/4,w/4);}c.strokeStyle='rgba(60,50,40,.35)';for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*w/4,0);c.lineTo(i*w/4,w);c.moveTo(0,i*w/4);c.lineTo(w,i*w/4);c.stroke();}});
-mkRoom('palm','Verandah Café e Palm Court (convés A, bombordo)',9,3,7.6,cafWT,p3Chk,(g,w,d,h)=>{[[-2.7,-2],[-2.7,.3],[-2.7,2.4],[0,-1.9],[0,.9],[2.5,-2.2]].forEach(p=>{rtab(g,p[0],p[1],.4,0xe9e4d6);[[.78,0,-PI/2],[-.78,0,PI/2]].forEach(q=>armch(g,p[0]+q[0],p[1]+q[1],q[2],WICK));});
- [[-4,-3.3],[-4,3.3],[3.9,-3.3],[3.9,3.3]].forEach(p=>palm(g,p[0],p[1]));g.userData.hera=cafPalm(g,w,d,h);
- lamp(-1.6,h-.3,0,g,.85,12);lamp(2.4,h-.3,0,g,.7,10);},[],'Titanic Verandah Cafe Palm Court');
+/* as duas salas são o espelho uma da outra: m = 1 a bombordo, -1 a boreste (portas para o passeio em m3zz_veran.js) */
+const PMT=[[-2.7,-2],[-2.3,.3],[-2.7,2.4],[0,-1.9],[0,.9],[2.5,-2.2]],pmSala=m=>(g,w,d,h)=>{PMT.map(p=>[p[0],p[1]*m]).forEach(p=>{rtab(g,p[0],p[1],.4,0xe9e4d6);[[.78,0,-PI/2],[-.78,0,PI/2]].forEach(q=>armch(g,p[0]+q[0],p[1]+q[1],q[2],WICK));});
+ [[-4,-3.3],[-4,3.3],[3.9,-3.3],[3.9,3.3]].forEach(p=>palm(g,p[0],p[1]));g.userData.hera=cafPalm(g,w,d,h,m);
+ lamp(-1.6,h-.3,0,g,.85,12);lamp(2.4,h-.3,0,g,.7,10);};
+mkRoom('palm','Verandah Café e Palm Court (convés A, bombordo)',9,3,7.6,cafWT,p3Chk,pmSala(1),[],'Titanic Verandah Cafe Palm Court');mkRoom('palmB','Verandah Café e Palm Court (convés A, boreste)',9,3,7.6,cafWT,p3Chk,pmSala(-1),[],'Titanic Verandah Cafe Palm Court');
+enrich('palmB',(g,s)=>{stCeil(g);rfTrim(g,s,9,3,7.6,{c:0xe9e4d2});});
 enrich('palm',(g,s)=>{crRevolve(g,s,4.5,0,.6,-1,0,'fumar',{tx:mahT,fl:rbtileT,c:0x5a2818});stCeil(g);rfTrim(g,s,9,3,7.6,{c:0xe9e4d2});});SETS.palm.spawn=[3.1,0,.6,PI/2];
 enrich('fumar',(g,s)=>crRevolve(g,s,-7,0,-3.7,1,0,'palm',{tx:cafWT,fl:p3Chk,c:0x5a2818}));
 /* ---- suíte de luxo do convés B: sala e passeio privativo ---- */
-SETS.suite={n:'Suíte de luxo com passeio privativo (convés B)',ph:'Titanic B deck parlour suite private promenade',c:[0,1.2,1.6],r:11,spawn:[2.4,0,-1.2,PI/2+.5],surf:[[-3.4,3.4,-2.2,2.15,0],[-.4,.4,2,3.2,0],[-5.6,5.6,2.95,5.15,0]],build(g){const s=SETS.suite,L=[],h=2.65;s.doors=[];
+SETS.suite={n:'Suíte de luxo com passeio privativo (convés B)',ph:'Titanic B deck parlour suite private promenade',c:[0,1.2,1.6],r:11,spawn:[2.4,0,-1.2,PI/2+.5],surf:[[-3.4,3.4,-2.2,2.15,0],[-.4,.4,2,3.2,0],[-7.1,7.1,2.95,5.15,0]],build(g){const s=SETS.suite,L=[],h=2.65;s.doors=[];
  /* sala: painéis brancos com friso dourado, lareira elétrica, sofá, escrivaninha */
  crFlat(g,-3.75,3.75,-2.55,2.5,0,carpetP,1);crFlat(g,-3.75,3.75,-2.55,2.5,h,crM().ceil,-1);suSala(g,s,L,h);/* paredes, painéis, forro e luz da sala: m3zl_suite.js */
  firep(g,-3.55,0,PI/2,'eletrica','espelho',0x4a2a20);/* os demais móveis: suMoveis, em m3zl_suite.js */
- /* passeio privativo: 15 m no navio, aqui 12 m; meia-madeira de estilo Tudor do lado de dentro, janelas do costado do outro */
- const z0=2.6,z1=5.5,W=6,wh=0xf1ecdf,tb=0x4a2e18;crFlat(g,-W,W,z0,z1,0,linoT,1);crFlat(g,-W,W,z0,z1,h,crM().ceil,-1);const pl=km(wh);suPasseio(g,pl,W,h,z0);pc(g,bx(1.1,h-2.1,.06),pl,0,(h+2.1)/2,z0);[-1,1].forEach(q=>pc(g,bx(.06,h,z1-z0),pl,q*W,h/2,(z0+z1)/2));pc(g,bx(W*2,h,.06),pl,0,h/2,z1);
- const B=(w_,h_,x,y,z)=>L.push([fnB(w_,h_,.03),tb,x,y,z]);[-1,1].forEach(q=>{for(let i=0;i<5;i++){const x=q*(.62+i*1.32);B(.12,h,x,h/2,z0+.04);if(i<4){L.push([fnB(.09,1.42,.028),tb,x+q*.66,.72,z0+.038,0,0,(i%2?1:-1)*q*.8]);}}[.1,1.25,2.2,h-.08].forEach(y=>B(W-.62,.11,q*(W+.62)/2,y,z0+.042));});B(1.36,.12,0,2.14,z0+.045);
- for(let i=0;i<7;i++){const x=-5.1+i*1.7;winSea(g,x,1.62,z1-.05,PI,1.05,1.1);B(.1,h,x+.85,h/2,z1-.045);}[.1,.92,h-.08].forEach(y=>B(W*2,.1,0,y,z1-.046));
+ /* passeio privativo: 15 m, como no navio; meia-madeira de estilo Tudor do lado de dentro, janelas do costado do outro */
+ const z0=2.6,z1=5.5,W=7.5,wh=0xf1ecdf,tb=0x4a2e18;crFlat(g,-W,W,z0,z1,0,linoT,1);crFlat(g,-W,W,z0,z1,h,crM().ceil,-1);const pl=km(wh);suPasseio(g,pl,W,h,z0);pc(g,bx(1.1,h-2.1,.06),pl,0,(h+2.1)/2,z0);[-1,1].forEach(q=>pc(g,bx(.06,h,z1-z0),pl,q*W,h/2,(z0+z1)/2));pc(g,bx(W*2,h,.06),pl,0,h/2,z1);
+ const B=(w_,h_,x,y,z)=>L.push([fnB(w_,h_,.03),tb,x,y,z]);[-1,1].forEach(q=>{for(let i=0;i<6;i++){const x=q*(.62+i*1.32);B(.12,h,x,h/2,z0+.04);if(i<5){L.push([fnB(.09,1.42,.028),tb,x+q*.66,.72,z0+.038,0,0,(i%2?1:-1)*q*.8]);}}[.1,1.25,2.2,h-.08].forEach(y=>B(W-.62,.11,q*(W+.62)/2,y,z0+.042));});B(1.36,.12,0,2.14,z0+.045);
+ for(let i=0;i<9;i++){const x=-6.8+i*1.7;winSea(g,x,1.62,z1-.05,PI,1.05,1.1);B(.1,h,x+.85,h/2,z1-.045);}[.1,.92,h-.08].forEach(y=>B(W*2,.1,0,y,z1-.046));
  [[-4.4,3.35],[-2.7,3.35],[2.7,3.35],[4.4,3.35]].forEach(p=>armch(g,p[0],p[1],0,WICK));[-3.55,3.55].forEach(x=>rtab(g,x,3.4,.32,0xe9e4d6));[-5.5,5.5].forEach(x=>palm(g,x,3.1));
  stTulip(g,[[-3.4,h-.02,4],[3.4,h-.02,4]]);crLight(g,0,h-.6,-.025,1.1,9);[-3.4,3.4].forEach(x=>crLight(g,x,h-.5,4.1,.7,9));addDoor(g,s,2.55,0,-2.55,0,1,'corredor');addDoor(g,s,3.75,0,1.85,-1,0,'suiteq1');addDoor(g,s,-3.75,0,1.85,1,0,'suiteq2');rfAdd(g,L,crM().wd);}};
 /* ---- cozinha da 1ª e da 2ª classes (D) ---- */
@@ -5630,7 +5718,7 @@ function tqValve(o,ax,k,id){tqTap(o,()=>{const a0=o.rotation[ax];if(tqRun('volan
 /* ---- piso livre: colunas, divisórias e móveis grandes barram o passo (a câmera não entra neles) ----
    Calculado uma vez, quando a sala é montada. Cadeiras e poltronas ficam de fora: são baixas e fechariam a passagem entre as mesas.
    Nada é barrado junto às portas nem no ponto de chegada, para ninguém ficar preso. */
-const TQ_BLK=/^(capitao|escadaria|lounge|leitura|fumar|cafe|restaurante|biblioteca|geral3|fumar3|recepcao|cabines_[123]|jantar_[123]|tripulacao|fumar2|palm|suite|suiteq1|suiteq2|oficial)$/;
+const TQ_BLK=/^(capitao|escadaria|lounge|leitura|fumar|cafe|restaurante|biblioteca|geral3|fumar3|recepcao|cabines_[123]|jantar_[123]|tripulacao|fumar2|palmB?|suite|suiteq1|suiteq2|oficial)$/;
 function tqBlocks(id,s,g){if(!TQ_BLK.test(id))return;g.updateMatrixWorld(true);const B=s.surf.blk||(s.surf.blk=[]),b=new T.Box3(),z=new T.Vector3(),m=new T.Matrix4(),keep=[[s.spawn[0],s.spawn[2]]];(s.doors||[]).forEach(d=>[-1.1,-.55,0,.55,1.1].forEach(t=>keep.push([d.p[0]+d.n[0]*t,d.p[2]+d.n[d.n.length-1]*t])));
  const put=(ge,mx,f)=>{if(!ge.boundingBox)ge.computeBoundingBox();b.copy(ge.boundingBox).applyMatrix4(mx);b.min.sub(s.O);b.max.sub(s.O);b.getSize(z);const col=!f&&z.y>1.9&&z.x<.85&&z.z<.85&&Math.max(z.x,z.z)>.1,div=!f&&id==='capitao'&&z.y>1.9&&Math.min(z.x,z.z)<.3&&z.x<3&&z.z<3&&Math.abs((b.min.x+b.max.x)/2)<3;if(!f&&!col&&!div)return;
   const k=col||div?.16:/^gr/.test(ge.name)?.14:.05,q=[b.min.x-k,b.max.x+k,b.min.z-k,b.max.z+k,b.min.y-.7,b.max.y];if(keep.some(p=>p[0]>q[0]-.12&&p[0]<q[1]+.12&&p[1]>q[2]-.12&&p[1]<q[3]+.12))return;if(B.length<160)B.push(q);};
@@ -5765,12 +5853,12 @@ enrich('fumar2',(g,s)=>{const w=11,h=2.9,d=9.5,L=[],y=.781;rfCurtains(g,[-3.6,0,
  const fall=()=>{if(!tqRun('domino',5,t=>D.forEach((o,i)=>{const u=t-.1-i*.085,f=u<=0?0:Math.min(1,u*u*34),b=Math.max(0,Math.min(1,(t-3.5-i*.06)/.35));o.rotation.z=-(i===n-1?PI/2:1.06)*f*(1-tqE(b));}),()=>D.forEach(o=>o.rotation.z=0)))return;for(let i=0;i<n;i++)tqSnd([['n',.025,2700+i*60,.13,.22+i*.085],['t',1250+i*30,.03,'triangle',.03,.22+i*.085]]);};
  dtShade(g,s,{w,h,d},[]);});
 /* ---- Verandah Café: serviço de café nas mesas e hera que farfalha ---- */
-enrich('palm',(g,s)=>{const L=[],y=.75,wt=0xf4f1e6;[[-2.7,-2],[-2.7,.3],[-2.7,2.4],[0,-1.9],[0,.9],[2.5,-2.2]].forEach((p,i)=>{const [x,z]=p;dtCup(L,x-.2,y,z+.08,wt);dtCup(L,x+.2,y,z-.1,wt);dtPot(L,x+.02,y,z+.2,i%2?0xc9cdcf:wt);L.push([fnC(.034,.026,.05,14),wt,x-.06,y+.025,z-.19]);
+['palm','palmB'].forEach((pid,pm)=>enrich(pid,(g,s)=>{const L=[],y=.75,wt=0xf4f1e6;PMT.map(p=>[p[0],pm?-p[1]:p[1]]).forEach((p,i)=>{const [x,z]=p;dtCup(L,x-.2,y,z+.08,wt);dtCup(L,x+.2,y,z-.1,wt);dtPot(L,x+.02,y,z+.2,i%2?0xc9cdcf:wt);L.push([fnC(.034,.026,.05,14),wt,x-.06,y+.025,z-.19]);
   if(i%2)L.push([fnC(.11,.1,.008,20),wt,x+.02,y+.09,z-.02],[fnC(.012,.03,.085,10),wt,x+.02,y+.044,z-.02],[fnC(.062,.062,.05,16),0x7a4a26,x+.02,y+.118,z-.02],[fnC(.064,.064,.012,16),0xf3dcd0,x+.02,y+.148,z-.02],[new T.SphereGeometry(.013,8,6),0xb0202a,x+.02,y+.162,z-.02]);
   else L.push([fnC(.026,.034,.11,12),0xc8d8dc,x+.02,y+.055,z-.02],[new T.SphereGeometry(.03,10,7),0xe7a6b0,x+.02,y+.14,z-.02],[new T.SphereGeometry(.024,10,7),0xf4e6d8,x-.02,y+.13,z],[new T.SphereGeometry(.022,10,7),0xc2526a,x+.05,y+.125,z+.015],[fnC(.003,.003,.05,5),0x3f6e34,x+.02,y+.11,z-.02]);
   tqSpot(g,x,y+.09,z,.66,.2,.62,()=>{tqSteam(g,x-.2,y+.07,z+.08,'cv'+i,{n:6,d:2.4,h:.42,s:.18});tqSteam(g,x+.2,y+.07,z-.1,'cw'+i,{n:6,d:2.6,h:.4,s:.18});tqSnd(TQS.clink.concat([['n',.8,1500,.02,.1]]));});});rfAdd(g,L,p3Mat());
  cafHera(g,[[-1.5,-3.75],[1.5,-3.75],[-1.5,3.75],[1.5,3.75]]);
- dtShade(g,s,{w:9,h:3,d:7.6},[[-4,-3.3,.5,.5],[-4,3.3,.5,.5],[3.9,-3.3,.5,.5],[3.9,3.3,.5,.5]]);});
+ dtShade(g,s,{w:9,h:3,d:7.6},[[-4,-3.3,.5,.5],[-4,3.3,.5,.5],[3.9,-3.3,.5,.5],[3.9,3.3,.5,.5]]);}));
 /* ---- suíte ---- */
 enrich('suite',(g,s)=>{g.children.forEach(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.x+PI/2)<.01&&o.geometry.parameters.width<8&&!o.userData.tapete)o.material=mT(suMoq(),7.5/1.1,5.05/1.1);});const L=[],y=.75,wt=0xf4f1e6,br=0xc9a24a;
  /* relógio e castiçais sobre a lareira */suRelogio(g,-3.53,1.35,0);[-.55,.55].forEach(z=>L.push([fnC(.045,.055,.02,16),br,-3.5,1.36,z],[fnC(.012,.018,.2,10),br,-3.5,1.46,z],[fnC(.03,.02,.02,12),br,-3.5,1.56,z],[fnC(.011,.011,.13,10),wt,-3.5,1.635,z]));tqSpot(g,-3.5,1.56,0,.26,.44,.46,()=>tqClock());
@@ -7058,11 +7146,11 @@ function cafRoom(g,w,d,h){const L=[],C=[],zi=-d/2,yt=2.56;
 function cafHera(g,sp){const lv=g.userData.hera;if(!lv)return;const go=()=>{if(tqRun('hera',2.6,t=>{const k=Math.exp(-t*1.1);lv.position.x=.01*Math.sin(t*13)*k;lv.position.z=.007*Math.sin(t*17+1)*k;},()=>lv.position.set(0,0,0)))tqSnd([['n',1.5,3600,.05],['n',1,2700,.04,.3],['n',.7,4200,.03,.8]]);};tqTap(lv,go);sp.forEach(p=>tqSpot(g,p[0],1.35,p[1],.42,2.3,.06,go));}
 enrich('cafe',(g,s)=>{dtShade(g,s,{w:13,h:2.9,d:5},CAF.in.map(q=>[q[0],-1.22,.8,.8]).concat(CAF.out.map(q=>[q[0],1.3,.8,.8]),[[-4.05,.08,.7,.7]]));});
 /* ---- Verandah Café e Palm Court: treliça verde sobre parede clara, janelas altas em arco e hera; identidade própria, diferente do Café Parisien ---- */
-function cafPalm(g,w,d,h){const L=[],gn=0x93a878,PH=2.35,di=v=>cafFrame(v,PH,gn,.035).concat(cafDiam(v-.06,PH-.06,.19,gn,.024)),y=.2+PH/2;
- [-3,0,3].forEach(x=>winArch(g,x,1.62,-d/2+.03,0,1.7,2.1));[-2.4,0,2.4].forEach(z=>winArch(g,-w/2+.03,1.62,z,PI/2,1.6,2.1));
- [-1.5,1.5].forEach(x=>npAt(L,di(1.1),x,y,-d/2+.004,0));[-4.2,4.2].forEach(x=>npAt(L,di(.5),x,y,-d/2+.004,0));[-1.2,1.2].forEach(z=>npAt(L,di(.62),-w/2+.004,y,z,PI/2));[-3.52,3.52].forEach(z=>npAt(L,di(.5),-w/2+.004,y,z,PI/2));
- [-3,0,3].forEach(x=>npAt(L,cafArch(1.7,PH,gn),x,y,d/2-.004,PI));[-1.5,1.5].forEach(x=>npAt(L,di(1.16),x,y,d/2-.004,PI));[-4.18,4.18].forEach(x=>npAt(L,di(.52),x,y,d/2-.004,PI));[[-2.6,1.7],[2.85,1.7]].forEach(q=>npAt(L,cafArch(q[1],PH,gn),w/2-.004,y,q[0],-PI/2));[-1.05].forEach(z=>npAt(L,di(1.1),w/2-.004,y,z,-PI/2));
- rfAdd(g,L);return cafVine(g,[[-1.5,.12,-d/2+.012,0,.8,2.5,.9],[1.5,.12,-d/2+.012,0,.8,2.5,.9],[-w/2+.012,.12,-1.2,PI/2,.5,2.4,1],[-w/2+.012,.12,1.2,PI/2,.5,2.4,1],[-1.5,.12,d/2-.012,PI,.8,2.5,.8],[1.5,.12,d/2-.012,PI,.8,2.5,.8]],23);}
+function cafPalm(g,w,d,h,m){m=m||1;const L=[],gn=0x93a878,PH=2.35,di=v=>cafFrame(v,PH,gn,.035).concat(cafDiam(v-.06,PH-.06,.19,gn,.024)),y=.2+PH/2,/* lado do mar e lado de dentro; m troca os dois */ms=-m*d/2,rs=m>0?0:PI,di_=-ms,ri=m>0?PI:0;
+ [-3,0,3].forEach(x=>winArch(g,x,1.62,ms+m*.03,rs,1.7,2.1));/* parede de ré: a porta de correr no meio (m3zz_veran.js) e uma janela de cada lado */[-2.4,2.4].forEach(z=>winArch(g,-w/2+.03,1.62,z,PI/2,1.6,2.1));
+ [-1.5,1.5].forEach(x=>npAt(L,di(1.1),x,y,ms+m*.004,rs));[-4.2,4.2].forEach(x=>npAt(L,di(.5),x,y,ms+m*.004,rs));[-3.52,3.52].forEach(z=>npAt(L,di(.5),-w/2+.004,y,z,PI/2));
+ [-3,0,3].forEach(x=>npAt(L,cafArch(1.7,PH,gn),x,y,di_-m*.004,ri));[-1.5,1.5].forEach(x=>npAt(L,di(1.16),x,y,di_-m*.004,ri));[-4.18,4.18].forEach(x=>npAt(L,di(.52),x,y,di_-m*.004,ri));/* parede de vante: a bombordo, a porta giratória do salão de fumar fica entre os painéis; a boreste a parede é inteira */[[-2.6,1.7],[2.85,1.7]].forEach(q=>npAt(L,cafArch(q[1],PH,gn),w/2-.004,y,q[0]*m,-PI/2));(m>0?[-1.05]:[1.05,-.2,-1.4]).forEach(z=>npAt(L,di(1.1),w/2-.004,y,z,-PI/2));
+ rfAdd(g,L);return cafVine(g,[[-1.5,.12,ms+m*.012,rs,.8,2.5,.9],[1.5,.12,ms+m*.012,rs,.8,2.5,.9],[-w/2+.012,.12,-3.52,PI/2,.42,2.4,1],[-w/2+.012,.12,3.52,PI/2,.42,2.4,1],[-1.5,.12,di_-m*.012,ri,.8,2.5,.8],[1.5,.12,di_-m*.012,ri,.8,2.5,.8]],23);}
 /* ---- Restaurante à la carte: nogueira em espinha emoldurada de dourado, colunas caneladas com fita, arandelas e mesas postas ---- */
 let _cafC=null;const cafChevT=()=>_cafC||(_cafC=ctex(128,256,(c,w,h)=>{for(let s=0;s<2;s++){c.save();c.beginPath();c.rect(s*w/2,0,w/2,h);c.clip();for(let k=-3;k<12;k++){const y=k*32,q=s?-1:1;c.beginPath();c.moveTo(s*w/2,y+(s?64:0));c.lineTo(s*w/2+w/2,y+(s?0:64));c.lineTo(s*w/2+w/2,y+(s?32:96));c.lineTo(s*w/2,y+(s?96:32));c.closePath();c.fillStyle=k%2?'#8a5a32':'#6e4224';c.fill();for(let i=0;i<5;i++){c.strokeStyle='rgba(40,20,8,.13)';c.beginPath();const o=4+i*6;c.moveTo(s*w/2,y+(s?64:0)+o);c.lineTo(s*w/2+w/2,y+(s?0:64)+o);c.stroke();}}c.restore();}}));
 function cafCol(g,x,z,h){const w=0x7a4a28,gd=0xc9a24a,o=fnGet('cafcol'+h,()=>{const sf=new T.CylinderGeometry(.128,.14,h-.62,64,1),p=sf.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1-.07*(1-Math.cos(a*16))/2;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k);}sf.computeVertexNormals();
@@ -7239,12 +7327,12 @@ const pzNavio=d=>S.walk==='ponte'||S.walk==='caldeiras'&&!!d.int;
 /* uma vez por passo: refaz a lista e conta o tempo de insistência. (dx, dz) é o rumo do passo; f, se o comando é de avançar */
 function pzEmpurra(dx,dz,f){const now=performance.now(),dt=Math.min(.12,(now-PZ.now)/1000);PZ.now=now;PZ.L=pzPerto();PZ.L.forEach(q=>{if(q.d.rev)return;q.s=[pzSeg(q.h)].concat(q.h.userData.par?[pzSeg(q.h.userData.par)]:[]);/* em paredes grossas a folha fica recuada em relação ao meio do vão: a distância que vale é a da folha */const k=(q.s[0][0]-q.x)*q.n[0]+(q.s[0][1]-q.z)*q.n[1];q.x+=q.n[0]*k;q.z+=q.n[1]*k;});
  const L=Math.hypot(dx,dz);let b=null,bl=0,bm=9;if(f>0&&L>0)for(const q of PZ.L){if(q.on||q.a>.3)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);
-  if(Math.abs(s)<.85&&Math.abs(l)<.55&&v>.86&&Math.abs(s)+Math.abs(l)<bm){bm=Math.abs(s)+Math.abs(l);b=q;bl=l;}}
+  if(Math.abs(s)<.85&&Math.abs(l)<(q.d.larg||q.d.lw||.55)&&v>.86&&Math.abs(s)+Math.abs(l)<bm){bm=Math.abs(s)+Math.abs(l);b=q;bl=l;}}
  /* parou, virou ou passou de lado: a contagem recomeça */
  if(!b){PZ.d=null;PZ.t=0;return;}if(b.d!==PZ.d||Math.abs(bl-PZ.l)>.35){PZ.d=b.d;PZ.t=0;PZ.l=bl;return;}
  PZ.t+=dt;if(PZ.t>=PZ_T){PZ.d=null;PZ.t=0;b.abre(b.r);ac();if(!b.d.rev)tone(180,.12,'triangle',.04);}}
 /* quem segue em direção a uma porta: espera enquanto a folha abre (devolve true) e, com ela aberta, se alinha aos poucos com o meio do vão */
-function pzGuia(dx,dz,f){if(S.walk&&!S.visit&&CMD.acc&&CMD.acc.sw)return true;const L=Math.hypot(dx,dz);if(f<=0||!L)return false;for(const q of PZ.L){if(!q.on||q.d.rev)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);if(Math.abs(s)>1.35||Math.abs(l)>.8||v<.6)continue;
+function pzGuia(dx,dz,f){if(S.walk&&!S.visit&&CMD.acc&&CMD.acc.sw)return true;const L=Math.hypot(dx,dz);if(f<=0||!L)return false;for(const q of PZ.L){if(!q.on||q.d.rev)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);if(Math.abs(s)>1.35||Math.abs(l)>(q.d.larg||q.d.lw||.8)||v<.6)continue;
   if(q.a<.72)return true;const k=Math.sign(l)*Math.min(Math.abs(l),L*.5),x=F.p.x-q.n[1]*k,z=F.p.z+q.n[0]*k;if(Math.abs(l)>.04&&!pzBarra(F.p.x,F.p.z,x,z)){const y=pzPiso(x,z);if(y!==null){F.p.x=x;F.p.z=z;F.p.y=y;}}return false;}return false;}
 function pzParou(){PZ.d=null;PZ.t=0;PZ.now=performance.now();}
 /* a folha segura o passo que chegaria perto demais dela; afastar-se é sempre permitido */
@@ -8903,6 +8991,41 @@ SETS.corrBv={n:'Corredores de vante da 1ª classe (convés B)',ph:'Titanic B dec
 SETS.corrBv.O=V(1300,-5400,0);SETS.corrBv.spB={_:SETS.corrBv.spawn};DSTY.corrBv=DSTY.corrC;
 
 await mntVez();
+/* ================= VERANDAH CAFÉ: PORTAS PARA O PASSEIO E SALA DE BORESTE =================
+   No fim do convés A havia duas salas iguais, uma de cada lado da escada da 2ª classe, abertas para o passeio por portas de correr. No modelo do navio só
+   existia a face de fora de cada porta, fechada. Aqui ela ganha vão, folhas que correm e a sala do outro lado.
+   Documentado: as duas salas, a treliça verde com hera, o vime, a de boreste para não fumantes e as portas para o passeio. Interpretação: o mecanismo da
+   porta, o que fica por trás das folhas e a distribuição das mesas de boreste, que repete a de bombordo. */
+const VR={W:1.37,H:2.31,ex:.39,ey:.6,C:.07,c:0x673b1c};
+/* contorno da meia porta: reto no meio do par e com o canto de cima arredondado do lado de fora. e: recuo para dentro */
+function vrForma(e){const s=new T.Shape(),{W,H,ex,ey}=VR;s.moveTo(e,e);s.lineTo(W-e,e);s.lineTo(W-e,H-e);s.lineTo(ex,H-e);s.absellipse(ex,H-ey,ex-e,ey-e,PI/2,PI,false);s.lineTo(e,e);return s;}
+/* folha com o caixilho do modelo: três fiadas de vidros altos, travessa larga e painel baixo. x = 0 no batente, x = W no encontro das duas */
+function vrFolha(){return fnGet('vrF',()=>{const {W,H,ex,ey}=VR,s=vrForma(0),r=(a,b,c,d)=>{const p=new T.Path();p.moveTo(a,b);p.lineTo(c,b);p.lineTo(c,d);p.lineTo(a,d);p.closePath();s.holes.push(p);};
+ r(.09,.09,W-.085,.42);[[.6,1.14],[1.17,1.71]].forEach(y=>{r(.035,y[0],.67,y[1]);r(.7,y[0],W-.085,y[1]);});r(.7,1.74,W-.085,H-.035);{const p=new T.Path();p.moveTo(.036,1.74);p.lineTo(.67,1.74);p.lineTo(.67,H-.035);p.lineTo(ex,H-.035);p.absellipse(ex,H-ey,ex-.035,ey-.035,PI/2,PI,false);p.closePath();s.holes.push(p);}
+ const g=new T.ExtrudeGeometry(s,{depth:.04,bevelEnabled:false,curveSegments:12});g.translate(0,0,-.02);const L=[[g,VR.c,0,0,0]];
+ /* concha de puxar embutida no montante do meio, nas duas faces */[-1,1].forEach(k=>L.push([fnB(.034,.15,.004),0xb08d4a,W-.042,1.0,k*.0212],[fnB(.016,.1,.004),0x4a3a1e,W-.042,1.0,k*.0232]));return L;});}
+let _vrV=null;const vrVidro=()=>_vrV||(_vrV=new T.ShapeGeometry(vrForma(.012),12));
+/* par de folhas de correr. A porta é sempre a mesma peça; quem manda é o ângulo que o resto do museu usa nas portas de dobradiça (0 fechada, 1,42 aberta),
+   traduzido aqui em deslocamento: assim o toque, o empurrão, a colisão e o fechamento seguem a regra única das portas */
+function vrPar(par,x,y,z,nx,nz,mat,vid,z0){const g=G();g.position.set(x,y,z);g.rotation.y=Math.atan2(nx,nz);par.add(g);
+ const f=k=>{const h=G();h.position.set(-k*VR.W,0,z0);h.userData.pzx=k*VR.W;h.userData.mv=1;const a=new T.Mesh(vrFolha(),mat),b=new T.Mesh(vrVidro(),vid);[a,b].forEach(o=>{o.scale.x=k;o.userData.noEdge=true;h.add(o);});b.renderOrder=2;
+  h.updateMatrix=function(){const u=Math.min(1,Math.abs(this.rotation.y)/1.42);this.matrix.makeTranslation(-k*(VR.W+u*(VR.W-.09)),0,z0);this.matrixWorldNeedsUpdate=true;};g.add(h);return h;};
+ const a=f(1),b=f(-1);a.userData.par=b;return {g,h:a};}
+/* guarnição de madeira em arco em volta do vão, com a espessura da parede */
+function vrAro(p,cor){const {W,H,ex,ey,C}=VR,out=e=>{const s=new T.Shape();s.moveTo(-W-e,0);s.lineTo(-W-e,H-ey);s.absellipse(-W+ex,H-ey,ex+e,ey+e,PI,PI/2,true);s.lineTo(W-ex,H+e);s.absellipse(W-ex,H-ey,ex+e,ey+e,PI/2,0,true);s.lineTo(W+e,0);return s;};
+ const s=out(C),h=out(-.012);s.lineTo(W-.012,0);const q=h.getPoints(12).reverse();q.forEach(v=>s.lineTo(v.x,v.y));s.closePath();const g=new T.ExtrudeGeometry(s,{depth:p,bevelEnabled:false,curveSegments:12});return [g,cor||VR.c,0,0,0];}
+/* cantos de parede acima do arco: o recorte da parede é um retângulo */
+function vrCanto(cor){const {W,H,ex,ey}=VR,s=new T.Shape(),m=.03;s.moveTo(-W-m,-m);s.lineTo(-W-m,H+m);s.lineTo(W+m,H+m);s.lineTo(W+m,-m);s.lineTo(W,-m);s.lineTo(W,H-ey);s.absellipse(W-ex,H-ey,ex,ey,0,PI/2,false);s.lineTo(-W+ex,H);s.absellipse(-W+ex,H-ey,ex,ey,PI/2,PI,false);s.lineTo(-W,-m);s.closePath();return [new T.ShapeGeometry(s,12),cor,0,0,0];}
+/* lado da sala: mesma porta, com o passeio e o mar por trás */
+function vrSala(g,s,t){const x=-4.5,ry=PI/2;holeWall(g,x,0,0,ry,VR.W+.02,0,VR.H+.02);const p=vrPar(g,x,0,0,1,0,fnMat(),crM().glass,-.06),L=[vrAro(.15),[fnB(2*VR.W,.014,.2),0x4a2a14,0,.007,-.08]];L[0][4]=-.12;rfAdd(p.g,L,fnMat());{const q=vrCanto(0)[0],u=q.attributes.uv,m=mT(cafWT,1,1);for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/1.2,u.getY(i)/1.6);const c=new T.Mesh(q,m);c.position.z=.001;p.g.add(c);}
+ /* o que se vê pelos vidros: tábuas do passeio e o horizonte */{const f=new T.Mesh(new T.PlaneGeometry(2*VR.W+1.6,2.2),mT(teakDk(),4,2.2));f.rotation.x=-PI/2;f.position.set(0,-.004,-1.22);p.g.add(f);const m=seaGlass(new T.PlaneGeometry(9,5));m.position.set(0,1.2,-2.3);p.g.add(m);}
+ p.g.traverse(o=>{if(o.isMesh)o.userData.door=t;});(s.doors=s.doors||[]).push({p:[x,0,0],n:[1,0],t,leaf:p.h,a:0,wide:1,larg:1.37,dk:['verand',2,VR.c,VR.c,0,2]});}
+let _vrD=null;const teakDk=()=>_vrD||(_vrD=ctex(256,256,(c,w,h)=>{c.fillStyle='#b98f5c';c.fillRect(0,0,w,h);for(let i=0;i<8;i++){c.fillStyle=['rgba(80,45,15,.10)','rgba(255,230,180,.10)','rgba(90,55,20,.05)','rgba(0,0,0,0)'][i%4];c.fillRect(0,i*32,w,32);c.fillStyle='rgba(30,20,10,.75)';c.fillRect(0,i*32,w,2);}}));
+enrich('palm',(g,s)=>vrSala(g,s,'w:ponte:verP'));enrich('palmB',(g,s)=>vrSala(g,s,'w:ponte:verB'));
+SETS.palmB.O=V(720,-2600,0);SETS.palmB.spawn=[-2.9,0,-.9,-PI/2];
+Object.assign(DLBL,{palmB:'Verandah Café','w:ponte:verP':'Passeio do convés A','w:ponte:verB':'Passeio do convés A'});
+
+await mntVez();
 /* ================= LUMINÁRIAS POR AMBIENTE =================
    Antes, várias salas usavam a mesma cúpula pendente. Cada uma tem agora o modelo do seu estilo. A documentação diz pouco: The Shipbuilder (1911) cita
    grandes arandelas elétricas, cachos de luz e lâmpadas de cristal nas mesas do restaurante, e lanternas árabes de bronze no banho turco; nas demais
@@ -8910,7 +9033,7 @@ await mntVez();
    Medidas a partir do forro: y=0 é o teto. b: latão, bronze ou ferro; v: vidro aceso. Nenhuma luz nova: a luz da sala continua a mesma. */
 /* janelas do navio à noite (m6j_noite.js): valores divididos por todos os vidros, pelo halo e pelo reflexo no mar */
 const LVZ={k:{value:0},r:{value:0},h:{value:720},inv:{value:new T.Matrix4()},g:null};
-const LUMK={fumar:'lanterna',leitura:'georgiano',recepcao:'cristal',biblioteca:'globos',fumar2:'coroa',corredor:'galeria',palm:'globos',oficial:'opala',tripulacao:'prato'};
+const LUMK={fumar:'lanterna',leitura:'georgiano',recepcao:'cristal',biblioteca:'globos',fumar2:'coroa',corredor:'galeria',palm:'globos',palmB:'globos',oficial:'opala',tripulacao:'prato'};
 const LUMG={},lumL=(p,n)=>new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),n||28);
 let _lumV=null;const lumV=()=>_lumV||(_lumV={o:new T.MeshStandardMaterial({color:0xf2e4c6,emissive:0xffd798,emissiveIntensity:.62,roughness:.28,side:DS}),a:new T.MeshStandardMaterial({color:0xb8701e,emissive:0xd0761e,emissiveIntensity:.6,roughness:.35,side:DS})});
 /* braço em S com arandela e tulipa voltada para cima ou para baixo */
@@ -9683,8 +9806,8 @@ const suVime=()=>fnGet('suvime',()=>{const L=[],w=0xc9b182,d=fnDark(w,.78),R=[],
 const suSama=()=>fnGet('susama',()=>{const L=[[fnTorn('susac',[[0,0],[.15,0],[.15,.05],[.1,.08],[.075,.14],[.06,.5],[.085,.6],[.13,.64],[.14,.68],[0,.68]],18),0xe9e3d2,0,0,0],[fnTorn('susav',[[0,0],[.08,0],[.12,.05],[.15,.16],[.165,.18],[.14,.18],[0,.15]],18),0x7c9a92,0,.68,0]];
  for(let i=0;i<15;i++){const a=i*2.4,l=.24+.1*((i*7)%5)/4,h=.1+.1*((i*3)%4)/3;L.push([npTube([0,.35,.7,1].map(u=>[Math.cos(a)*(.04+l*u),.845+h*Math.sin(u*2.3)-u*u*.16,Math.sin(a)*(.04+l*u)]),.003,10,5),0x5a6b34]);for(let j=1;j<=13;j++){const u=j/13,r=.04+l*u,y=.85+h*Math.sin(u*2.3)-(u*u)*.16;L.push([fnB(.017,.003,.11*(1.1-u*.75)),i%3?0x4c7a3a:0x5f8d48,Math.cos(a)*r,y,Math.sin(a)*r,0,-a,-.5*u]);}}return L;});
 function suVaranda(g,s){const L=[],tb=0x4a2e18,z1=5.5;cafInst(g,suVime(),pnMat(),[[-1.35,4.95,0,0],[1.35,4.95,PI,0]]);cafInst(g,suSama(),pnMat(),[[-1.15,2.86,0,0],[1.15,2.86,1.2,0],[-5.6,5.15,.5,0],[5.6,5.15,2.1,0]]);
- /* guarnição de madeira em volta das janelas: fecha a borda do caixilho, que se confundia com a parede */for(let i=0;i<7;i++){const x=-5.1+i*1.7;[[0,.63,1.27,.07],[0,-.645,1.27,.09],[-.6,0,.07,1.2],[.6,0,.07,1.2]].forEach(q=>L.push([fnB(q[2],q[3],.05),tb,x+q[0],1.62+q[1],z1-.055]));L.push([fnB(1.34,.03,.12),fnDark(tb,1.25),x,.94,z1-.08]);}
- /* vigas do forro, sobre os montantes */for(let i=0;i<8;i++)L.push([fnB(.11,.1,2.86),tb,-5.95+i*1.7,2.6,4.05]);[2.68,5.42].forEach(z=>L.push([fnB(11.9,.12,.1),tb,0,2.59,z]));
+ /* guarnição de madeira em volta das janelas: fecha a borda do caixilho, que se confundia com a parede */for(let i=0;i<9;i++){const x=-6.8+i*1.7;[[0,.63,1.27,.07],[0,-.645,1.27,.09],[-.6,0,.07,1.2],[.6,0,.07,1.2]].forEach(q=>L.push([fnB(q[2],q[3],.05),tb,x+q[0],1.62+q[1],z1-.055]));L.push([fnB(1.34,.03,.12),fnDark(tb,1.25),x,.94,z1-.08]);}
+ /* vigas do forro, sobre os montantes */for(let i=0;i<10;i++)L.push([fnB(.11,.1,2.86),tb,-7.65+i*1.7,2.6,4.05]);[2.68,5.42].forEach(z=>L.push([fnB(14.9,.12,.1),tb,0,2.59,z]));
  /* manta dobrada na espreguiçadeira e jornal */L.push([fnPad(.3,.035,.5,.012),0x8a3a34,1.0,.43,4.95],[fnB(.012,.037,.5),0xd8c6a0,1.0,.432,4.95],[fnB(.24,.008,.32),0xe6e0d0,-1.0,.41,4.95,0,.25]);rfAdd(g,L,pnMat());dtShade(g,s,null,[[-1.35,4.95,1.8,.75],[1.35,4.95,1.8,.75],[-1.15,2.86,.4,.4],[1.15,2.86,.4,.4]]);}
 /* banheiro: ladrilho, banheira de pés, lavatório com água, toalheiro */
 function suBanho(g,s,k,alvo){const L=[],h=2.5,x=1.2,z=1.1,X=v=>v*k,wt=0xf2f0ea,br=0xc4a25c;s.doors=[];crFlat(g,-x,x,-z,z,0,p3Til,1);crFlat(g,-x,x,-z,z,h,crM().ceil,-1);const m=new T.MeshStandardMaterial({color:0xf1ede2,roughness:.45});[[2*x,0,-z,0],[2*x,0,z,PI],[2*z,X(-x),0,k*PI/2],[2*z,X(x),0,-k*PI/2]].forEach(q=>wall(q[0],h,m,q[1],h/2,q[2],q[3],g));
@@ -9971,7 +10094,7 @@ antena:['e','Antena Marconi','Marconi aerial','D',[0,58,0],140,'Quatro fios para
 bote:['e','Botes salva-vidas','Lifeboats and davits','D',[48,28.6,12.6],60,'Vinte botes: 14 de madeira para 65 pessoas, 2 cúteres de emergência para 40 (mantidos prontos, fora da borda) e 4 desmontáveis Engelhardt para 47. Total: 1.178 lugares, para cerca de 2.200 pessoas a bordo - acima do exigido pela regra da época, baseada na tonelagem. Turcos Welin de duplo efeito, capazes de servir mais botes do que os instalados.'],
 ancora:['e','Âncoras','Anchors','D',[129.2,21,2.7],46,'Duas âncoras de leva nos escovéns (cerca de 8 t cada) e uma âncora central de 15,5 t sobre o castelo, movimentada por um guindaste próprio.'],
 corrente:['e','Amarras','Anchor chains','D',[118,23,2],46,'Correntes de elos com travessão, movidas pelos molinetes a vapor do castelo e guardadas no paiol da amarra.'],
-conves_eq:['e','Guindastes e amarração','Cranes and mooring gear','R',[-83,24,8],70,'Guindastes elétricos nos poços de proa e de ré, cabrestantes e cabeços de amarração. Quantidade e posição no modelo são aproximadas.'],
+conves_eq:['e','Guindastes e amarração','Cranes and mooring gear','R',[-83,24,8],70,'Guindastes elétricos nos poços de proa e de ré e no passeio do convés A, a ré, com cabrestantes e cabeços de amarração. Quantidade e posição no modelo são aproximadas.'],
 apito:['e','Apito a vapor','Steam whistle','D',[62.5,44,0],60,'Apitos de bronze de três câmaras (três notas simultâneas), montados na face de vante das chaminés e alimentados com vapor das caldeiras. Só os das duas primeiras chaminés funcionavam; os demais eram decorativos. Eram acionados eletricamente da ponte pelo sistema Willett-Bruce: o oficial fechava uma chave de alavanca e uma válvula liberava o vapor. Havia duas chaves na antepara de vante da ponte e outras nas cabines das asas, e um temporizador elétrico podia tocá-los sozinho por 8 a 10 segundos a cada minuto em tempo fechado. No museu, segure a alavanca da esquerda para apitar; a da direita liga e desliga o temporizador. As chaves são uma reconstrução aproximada, baseada em fotos de chaves Willett-Bruce posteriores e em descrições do Olympic; forma e posição exatas não são conhecidas. O som é a gravação fornecida pelo autor do museu.'],
 telefones:['e','Telefones da casa do leme','Wheelhouse telephones','D',[68.3,31.0,-1.2],7,'Na antepara de ré da casa do leme ficavam os telefones alto-falantes de padrão naval, cada um num circuito próprio: castelo de proa, gávea, casa das máquinas alternativas e ponte de atracação na popa. Na noite de 14 de abril, depois de dar três toques no sino, o vigia Frederick Fleet chamou a ponte; quem atendeu foi o sexto oficial James Moody. Quando o telefone da gávea tocar, toque nos aparelhos para atender. Os aparelhos são os do próprio modelo 3D.'],quadroWTD:['e','Quadro indicador das portas estanques','Watertight door indicator','D',[68.3,31.5,2.2],7,'Quadro do modelo 3D, redesenhado com base no filme Titanic (1997): uma lâmpada por porta estanque, que acende quando a porta está fechada. Use a chave preta logo abaixo. A existência e a forma exata de um quadro assim no Titanic não são documentadas.'],lampadaMorse:['e','Lâmpada de sinais Morse','Morse signalling lamp','D',[73.4,30.8,11.2],4,'Na asa de boreste da ponte. Nos inquéritos de 1912, o 4º oficial Joseph Boxhall contou que tentou chamar com a lâmpada de sinais um navio cujas luzes se viam ao longe, sem resposta. Forma e suporte da lâmpada: reconstrução aproximada.'],
 cadeiras:['e','Cadeiras de convés','Deck chairs','R',[54,26.8,10.4],9,'Espreguiçadeiras dobráveis de teca com palhinha, que os passageiros alugavam para descansar ao ar livre, muitas vezes com uma manta. Os bancos de ripas de teca com pés de bronze eram de uso livre. O tipo das peças é documentado; a quantidade e a arrumação em cada convés são reconstrução.'],
@@ -10037,8 +10160,8 @@ const ZD=[
 ['z_lounge','A',-8,18,-10.5,10.5,1,'Salão de estar (Lounge)','Inspirado em Versalhes (Luís XV), com painéis de carvalho entalhado. Chá, cartas e leitura.','D','lounge'],
 ['z_esc2a','A',-44,-32,-6,6,1,'Escadaria de ré','Dá acesso ao salão de fumar e, no convés B, ao restaurante à la carte.','D','escRe'],
 ['z_fumar','A',-58,-45,-10.5,10.5,1,'Salão de fumar','Georgiano, em mogno com madrepérola e vitrais. Reservado aos homens.','D','fumar'],
-['z_palm','A',-66,-59,-10.5,10.5,1,'Verandah Café / Palm Court','Dois jardins de inverno com treliças, hera e móveis de vime.','D','palm'],
-['z_suite','B',10,30,7.5,13.8,1,'Suíte de luxo com passeio privativo','Duas suítes (uma em cada bordo) com sala, dois quartos, banheiro e um passeio fechado de 15 m - novidade do Titanic.','D','suite'],
+['z_palm','A',-66,-59,-10.5,10.5,1,'Verandah Café / Palm Court','Dois jardins de inverno com treliças, hera e móveis de vime, um de cada lado da escadaria da 2ª classe. Portas de correr davam no passeio, na ponta de ré do convés A. A sala de bombordo tinha porta giratória para a sala de fumar; a de boreste era a de não fumantes.','D','palm'],
+['z_suite','B',10,30,-13.8,-7.5,1,'Suíte de luxo com passeio privativo','Duas suítes, uma em cada bordo, com sala, dois quartos, banheiro e um passeio fechado de 15 m, novidade do Titanic. A do museu é a de bombordo, das cabines B-52, B-54 e B-56. A de boreste, B-51, B-53 e B-55, ainda não foi montada.','D','suite'],
 ['z_cabB','B',31,70,-13.5,13.5,1,'Camarotes de 1ª classe (B)','Camarotes decorados em estilos variados.','D','cabines'],
 ['z_corr','B',-31,30,3,4.6,1,'Corredores da 1ª classe (convés B)','Dois corredores, um de cada bordo, ligam a escadaria de vante à de ré, com cerca de 61 m. Quatro travessas passam de um lado ao outro. Traçado e posição das portas seguem a planta do convés B da revista The Shipbuilder, de 1911, com medidas aproximadas; os corredores foram alargados um pouco para a visita. Portas, acabamento e luzes são reconstrução.','D','corredor'],
 ['z_corrBv','B',46,77,3,4.6,1,'Corredores de vante da 1ª classe (convés B)','A vante da Grande Escadaria, dois corredores de cerca de 31 m levam aos camarotes de um leito, com três travessas e becos curtos que saem para o costado. Traçado e portas seguem a planta de 1911 da revista The Shipbuilder, com medidas aproximadas. Acabamento e luzes são reconstrução.','D','corrBv'],
@@ -10135,7 +10258,7 @@ P.proa.walkLabel='Visitar a proa';
 /* sinônimos e nomes populares para a busca (comparados sem acento) */
 [['z_gin','academia exercicios bicicleta cavalo eletrico'],['z_cap','capitao smith edward cabine do capitao'],['anteparas','iceberg colisao alagamento compartimentos'],['cartas','iceberg rota mapa carta nautica'],['bote','barco baleeira lancha'],['wtd','iceberg colisao']].forEach(([k,a])=>{if(P[k])P[k].alias=((P[k].alias||'')+' '+a).trim();});
 P.bussolaPadrao={g:'e',n:'Bússola padrão Kelvin',en:'Standard compass platform',tag:'D',a:[7.2,33.4,0],r:8,
- t:'Entre a segunda e a terceira chaminés, os oficiais usavam a bússola padrão para conferir o rumo e tomar marcações com o espelho azimutal.',walkLabel:'Ir à escada'};
+ t:'Entre a segunda e a terceira chaminés, os oficiais usavam a bússola padrão para conferir o rumo e tomar marcações com o espelho azimutal. A rosa, leve, seguia o ímã; a caixa, a suspensão e a linha de fé viravam com o navio; a alidade era girada à mão. Na janela da bússola, a forma da alidade e as medidas são aproximadas.',walkLabel:'Ir à escada'};
 P.tunelFog={g:'m',n:'Escadas em espiral e túnel dos foguistas',en:'Firemen’s spiral stairs and passage',tag:'D',a:[82,3,0],r:12,walk:'caldeiras:escadaFog',walkLabel:'Descer as escadas',
  t:'Do convés D, logo a ré dos alojamentos dos foguistas, duas escadas em espiral, uma de cada lado da linha de centro, desciam até um túnel estanque sobre o teto do fundo duplo. Por ele os foguistas iam direto à sala de caldeiras nº 6, sem passar por áreas de passageiros. O túnel levava canos e válvulas das bombas de vante e terminava numa porta estanque vertical. Diâmetro das escadas, patamares e altura do túnel são reconstrução aproximada.',
  alias:'foguista foguistas bombeiro bombeiros carvoeiro carvoeiros escada espiral escada em espiral caracol tunel tunel dos foguistas passagem dos foguistas firemen firemens passage stokers stairs'};
@@ -10194,7 +10317,7 @@ P.escVante={g:'e',lb:1,n:'Escadas de vante',en:'Forward deck stairs',tag:'D',a:[
  t:'Uma de cada lado da ponte, ao ar livre, ligavam o convés dos Botes ao convés B, com um patamar no convés A. O relatório britânico de 1912 as descreve e diz que passageiros da 3ª classe da proa podiam subir por elas até os botes. Do convés B, outra escada descia ao convés de vante da 3ª classe. As escadas são do próprio modelo do navio e dá para subir e descer a pé nos dois bordos.',
  alias:'escada da proa escadas da ponte escada externa escada de vante forward ladder deck stairs bridge front terceira classe botes conves b'};
 P.escAre={g:'e',lb:1,n:'Escadas de ferro da tripulação',en:'Crew’s vertical iron ladders',tag:'D',a:[-71,27.3,6.93],r:14,walk:'ponte:escAre',walkLabel:'Ir ao pé da escada',
- t:'Duas escadas verticais de ferro, na ponta de ré, ligavam o convés dos Botes ao convés A. O relatório britânico de 1912 diz que eram para uso da tripulação. Elas já existem no modelo do navio, uma de cada lado, e dá para chegar ao pé delas pelo passeio do convés A. A subida não foi liberada: no modelo, a balaustrada passa inteira no topo, e as fontes consultadas não mostram como se passava por ela.',
+ t:'Duas escadas verticais de ferro, na ponta de ré, ligavam o convés dos Botes ao convés A. O relatório britânico de 1912 diz que eram para uso da tripulação, não dos passageiros. Elas são as do modelo do navio, uma de cada lado, e dá para subir e descer. No topo a balaustrada passa inteira. As fontes consultadas não mostram portão nem trecho móvel, por isso não há nenhum: quem sobe passa por cima dela.',
  alias:'escada de ferro escada vertical escada de mao escada de marinheiro tripulacao popa re iron ladder vertical ladder crew boat deck conves a'};
 P.saidasRe={g:'m',lb:1,n:'Saídas de emergência da ré',en:'After emergency exits',tag:'R',a:[-66.6,9,-4.1],r:22,walk:'caldeiras:escTurb',walkLabel:'Ir à escada da sala da turbina',
  t:'Quatro saídas do fundo do navio, para os maquinistas e graxeiros. Da sala da turbina, escadas subiam pela base da quarta chaminé, que não servia a nenhuma caldeira. No caminho ficava a plataforma dos dínamos de emergência. Da sala dos dínamos e do primeiro túnel, saídas davam na Scotland Road. O túnel de ré subia até a máquina do leme. Edward Wilding, do estaleiro, descreveu as saídas em 1912. O graxeiro Thomas Ranger contou que subiu pela quarta chaminé e viu um desses dínamos ainda funcionando. Pontos exatos, inclinação, patamares e alçapões são reconstrução. A escada da chaminé seguia até o convés dos Botes, trecho que não aparece aqui.',
@@ -10566,7 +10689,7 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  {const bpm=S.mode==='blueprint'&&bp;$('#cutbar').classList.toggle('show',(S.cut||bpm)&&!inS);$('#cutbar').classList.toggle('bpm',bpm);$('#cut').style.display=S.cut?'':'none';}$('#deckbar').classList.toggle('show',conv&&!inS);
  $$('#cutbar [data-ax]').forEach(b=>b.classList.toggle('on',S.cut?b.dataset.ax===S.ax:b.dataset.ax==='none'));$$('#deckbar .chip').forEach(b=>b.classList.toggle('on',b.dataset.d===S.deck));
  $$('.lbl').forEach(b=>b.classList.toggle('on',S.sel.indexOf(b.dataset.id)>=0));
- sbPede();$('#bWalk').classList.toggle('on',S.fp);syncWalkButtons();
+ sbPede();syncWalkButtons();
  {const on=S.fp&&!S.gavea&&!S.lad;if(!on&&!S.swap&&window.__joyEnd)window.__joyEnd();$('#dpad').classList.toggle('show',on);if(on)kbHint();else if(kbHint.d&&!S.swap)kbHint.end(false);}
  
  const w=$('#where');if(inS){/* só o nome do ambiente e a natureza do cenário; as ações são intuitivas (tutorial inicial e Sobre explicam o resto) */w.innerHTML=SETS[S.visit].n+'<small>Reconstrução visual</small>';w.classList.add('show');}
@@ -10629,7 +10752,7 @@ function preset(m){const full=rFor(225);
  if(m==='cald')return{t:V(12,6,2),th:.45,ph:1.05,r:rFor(80)};
  return{t:V(45,24,0),th:1.27,ph:1.47,r:Math.max(185,rFor(105))};}
 let walkRequest=0;
-function leave(){S.aqui=null;walkRequest++;pzAguas();F.sit=null;F.eye=1.62;if(S.lad){S.lad=null;S.nestOpen=false;}F.followLadder=false;if(KELVIN.dialog?.open)KELVIN.dialog.close();if(S.pianoLock)pianoExit(true,true);if(S.strLock)strExit(true,true);if(S.desLock)duLarga();S.visit=null;S.fp=false;S.walk=null;S.gavea=false;morseStop();}
+function leave(){S.aqui=null;walkRequest++;pzAguas();F.sit=null;F.eye=1.62;if(S.lad){S.lad=null;S.nestOpen=false;}F.followLadder=false;if(KELVIN.dialog?.open){KELVIN.vista=null;KELVIN.dialog.close();}if(S.pianoLock)pianoExit(true,true);if(S.strLock)strExit(true,true);if(S.desLock)duLarga();S.visit=null;S.fp=false;S.walk=null;S.gavea=false;morseStop();}
 function setMode(m,noFly){if(S.tab==='sink'||S.tab==='flood'||S.tab==='gavea')closeSheet();leave();S.dry=false;S.pick=null;S.mode=m;S.bp=m==='blueprint';S.cut=m==='corte';S.exT=m==='explodido'?1:0;S.ghost=m==='maq'||m==='cald';S.labels=m!=='navio';
  $$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));applyLook();if(!noFly)fly(preset(m));if(m==='conveses'){if(cam.aspect>=1&&S.tab!=='ficha')openTab('deck');else if(cam.aspect<1&&S.tab&&S.tab!=='ficha')closeSheet();}else if(S.tab==='deck')closeSheet();}
 /* junta, num só objeto por material, as peças fixas de um cenário (menos chamadas de desenho). Ficam de fora peças clicáveis,
@@ -11213,21 +11336,20 @@ function walkMotion(b){if(!b)return;b.classList.remove('walkMotion');void b.offs
 function walkRoomTarget(set,id){return SETS[set]&&SETS[set].ship?set:classRoom(set,id,S.visit||S.walk);}
 function walkRoomActive(set,id){return !!(S.fp&&(S.visit===walkRoomTarget(set,id)||(SETS[set]&&SETS[set].ship&&S.walk===set)));}
 function cmdInMaq(){return S.walk==='caldeiras'&&F.p.x<-33.2&&F.p.y<14;}
-function syncWalkButtons(){const side=$('#bWalk');if(side){side.setAttribute('aria-pressed',String(!!(S.visit&&S.fp)));const label=S.visit&&S.fp?'Sair da caminhada':'Caminhar em primeira pessoa';side.title=label;side.setAttribute('aria-label',label);}
+function syncWalkButtons(){if(typeof pvSync==='function'&&S.pvOk)pvSync();
  $$('[data-walk-room]').forEach(b=>{const [set,id]=b.dataset.walkRoom.split(':');const active=walkRoomActive(set,id);b.setAttribute('aria-pressed',String(active));const t=b.querySelector('.walkText');if(t)t.textContent=active&&!(SETS[set]&&SETS[set].ship)?'Sair da caminhada':active?'Explorando a pé':S.visit===walkRoomTarget(set,id)?'Explorar a pé':'Ir até lá';});}
-function toggleRoomWalk(){if(!S.visit)return;if(S.fp){S.fp=false;applyLook();}else startFP();syncWalkButtons();walkMotion($('#bWalk'));$$('[data-walk-room][aria-pressed="true"]').forEach(walkMotion);}
+function toggleRoomWalk(){if(!S.visit)return;if(S.fp){S.fp=false;applyLook();}else startFP();syncWalkButtons();$$('[data-walk-room][aria-pressed="true"]').forEach(walkMotion);}
 function panelRoomWalk(b){if(b.dataset.walkPending)return;const [set,id]=b.dataset.walkRoom.split(':');if(!SETS[set])return;walkMotion(b);
  const run=()=>{if(!b.isConnected||S.tab!=='ficha'||S.sel[0]!==id)return;const target=walkRoomTarget(set,id),was=S.visit;
   if(SETS[set].ship){if(!walkRoomActive(set,id))visit(set,id);}
   else if(S.visit===target&&S.fp){S.fp=false;applyLook();}
   else{if(S.visit!==target)visit(set,id);if(!S.fp&&S.visit)startFP();}
   if(S.tab==='ficha'&&was!==S.visit){renderTab();}
-  syncWalkButtons();walkMotion($('#bWalk'));const current=Array.from($('[data-walk-room]')).find(q=>q.dataset.walkRoom===set+':'+id);if(current&&current!==b)walkMotion(current);
+  syncWalkButtons();const current=Array.from($('[data-walk-room]')).find(q=>q.dataset.walkRoom===set+':'+id);if(current&&current!==b)walkMotion(current);
  };
  /* No celular o painel é recolhido ao começar a andar: deixa a passada terminar antes disso. */
  if(window.innerWidth<900&&!walkRoomActive(set,id)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){b.dataset.walkPending='1';setTimeout(()=>{delete b.dataset.walkPending;run();},640);}else run();
 }
-$('#bWalk').addEventListener('click',toggleRoomWalk);
 $$('#cutbar [data-ax]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.ax;if(a==='none'){S.cut=false;applyLook();fly(preset(S.mode));return;}S.ax=a;S.cut=true;S.cutV=50;$('#cut').value=50;applyLook();fly(preset('corte'));}));
 $('#cut').addEventListener('input',e=>{S.cutV=+e.target.value;applyLook();});
 $('#deckbar').innerHTML=DECKS.slice().reverse().map(d=>'<button class="chip" data-d="'+d[0]+'">'+(d[0]==='BT'?'Botes':d[0]==='T'?'Fundo':d[0]==='O'?'Orlop':d[0])+'</button>').join('');
@@ -11617,9 +11739,10 @@ function uwPose(t){if(!PE)PE=surfPose(161.499);const B0=PE.bow,S0=PE.st,sn=Math.
  {const w=sn(PI*fs),e=smo(fs,0,.86);st={a:S0.a+(sL-S0.a)*e+9*D2R*sn(fs*11)*w,ry:PI*1.25*smo(fs,.03,.96)+.15*sn(fs*8)*w,x:S0.x+(-300-S0.x)*(1-Math.pow(1-fs,1.4)),y:S0.y+(syL-S0.y)*fs*(.68+.32*fs),sy:1-.28*smo(fs,.05,.55)};
   if(t>TSL){const g=Math.min(1,(t-TSL)/1.3),e2=g*g*(3-2*g);st.a=sL+(sF-sL)*e2+.02*sn(g*PI*2.5)*(1-g)*(1-g);st.y=syL+(syF-syL)*e2;st.ry=PI*1.25;}}
  return{bow:bow,st:st};}
-/* rumo em relação ao inicial (+ = proa para bombordo): primeiro a guinada para bombordo, cerca de uma quarta (11°), para desviar do gelo que está à frente;
-   com a proa já raspando por boreste, o leme vai para o outro lado e a popa se afasta do gelo, como contam os depoimentos */
-const YAW=t=>.2*smo(t,-2.8,-.42)*(1-.62*smo(t,-.3,.75)-.38*smo(t,1.6,9));
+/* rumo em relação ao inicial (+ = proa para bombordo): antes do contato a proa guina cerca de dois pontos (22,5°) para bombordo, como no relatório britânico de 1912;
+   com o gelo já correndo por boreste, o leme inverte e a popa se afasta: no fim da passagem o rumo é de uns 15°. Os instantes são aproximados.
+   PVX: o navio gira em torno de um ponto a vante do meio (ponto de giro). É isso, e não um empurrão de lado, que aproxima o costado do gelo na guinada e o afasta na volta */
+const YWT=[-1.25,-.2,-.08,1],PVX=58;let YAW=t=>.3927*smo(t,YWT[0],YWT[1])-.1309*smo(t,YWT[2],YWT[3])-.2618*smo(t,2.6,16);
 function surfPose(t){let bow,st,deg;const yaw=YAW(t);
  if(t<SPL){const v=kfm(SKF,Math.max(0,t));deg=v[0];bow=st=xfm(-15,-deg*PI/180,-15,WL-v[1]);bow.ry=yaw;}
  else{const vb=kfm(SKB2,t),vs=kfm(SKS2,t),a0=-19.5*PI/180,w0=xfm(-15,a0,-15,WL-9.6),wx=w0.x+(-85*Math.cos(a0)-WL*Math.sin(a0)),wy=w0.y+(-85*Math.sin(a0)+WL*Math.cos(a0));deg=vs[0];bow=xfm(-15,-vb[0]*PI/180,-15,WL-vb[1]);st=xfm(-85,-vs[0]*PI/180,wx,wy-vs[1]);}
@@ -11640,7 +11763,7 @@ function sinkApply(){const t=sk.t;let bow,st,deg;const uw=t>=161.5;
  wlab.forEach(l=>{l.on=t>=171.8;});
  /* iceberg da colisão */
  berg.visible=!uw;{const U=seaMat.uniforms;if(!uw){berg.scale.setScalar(38);const bp=bergPos(t),bx=bp.bx,lz=bp.lz,yM=poseMat(surfPose(t).bow),yO=V(0,0,0).applyMatrix4(yM),ry=YAW(t),c=Math.cos(ry),s=Math.sin(ry);berg.position.set(bx*c+lz*s,WL,-bx*s+lz*c);BU.uCS.value.set(c,s);BU.uHn.value=0;BU.uY.value.set(yO.z,(V(100,0,0).applyMatrix4(yM).z-yO.z)/100);berg.rotation.y=ry;U.uB.value.set(bx,lz,38,1);bergFragStep(t);
-   const k=t<-.44?0:Math.min(1,(t+.44)*9)*(1-smo(t,.08,1.1)),cx=Math.max(-120,Math.min(126,bx));if(k>0)U.uC1.value.set(cx,hb(cx,WL)+1.2,.95*k);}else U.uB.value.w=0;}
+   const k=t<-.3?0:Math.min(1,(t+.3)*9)*(1-smo(t,.08,1.1)),cx=Math.max(-120,Math.min(126,bx));if(k>0)U.uC1.value.set(cx,hb(cx,WL)+1.2,.95*k);}else U.uB.value.w=0;}
  if(t<0){tel.ord=tel.eng=tel.ack=8;}else if(tel.ack!==4){tel.ord=tel.eng=tel.ack=4;}if(t<12){sim.kn=22.5*vSh(t);sim.rpm=t<0?75:75*Math.max(0,1-t/.5);sim.trpm=t<0?165:0;}else{sim.kn=0;sim.rpm=0;sim.trpm=0;}
  /* luzes */
  let k=1,red=false;if(t>=156.5&&t<SPL){red=true;k=.55+.2*Math.sin(t*37);if(t>157.45)k*=Math.sin(t*95)>0?1:.12;}else if(t>=SPL)k=0;if(LVZ.g)lvzStep(k,red);emMats.forEach(mm=>{const e=mm.userData.ec||[1,1,1];mm.emissiveIntensity=k;mm.emissive.setRGB(e[0],e[1]*(red?.5:1),e[2]*(red?.25:1));});glowM.forEach(m=>{m.userData.real.emissiveIntensity=k*.8;});if(GLX.deckL)GLX.deckL.forEach(l=>l.intensity=k*.9);if(GLX.navS){GLX.navS.forEach(sp=>{sp.material.opacity=.3*k;sp.visible=k>.02;});GLX.navL.forEach(l=>l.intensity=.25*k);GLX.nav.forEach(m=>m.emissiveIntensity=.06+1.5*k);}
@@ -11671,11 +11794,11 @@ let _bgG=null;function bgInit(){if(_bgG)return _bgG;const P=berg.geometry.attrib
 /* meia-boca do casco (com folga) à altura y e posição x do navio; acima do convés vale a amurada/superestrutura */
 /* iceberg parado no mundo: só o navio se move. A posição do gelo em relação ao navio vem do avanço (DSK) e do rumo (YAW). */
 let _BT=null;const BT0=-4,BTNN=2400,BSTP=.01;
-function bergTab(){if(_BT)return _BT;const X=new Float32Array(BTNN+1),Y=new Float32Array(BTNN+1);let x=DSK(BT0),y=0,dp=x;X[0]=x;for(let i=1;i<=BTNN;i++){const t=BT0+i*BSTP,d=DSK(t),dd=d-dp,ps=YAW(t-BSTP/2);dp=d;x+=dd*Math.cos(ps);y+=dd*Math.sin(ps);X[i]=x;Y[i]=y;}return _BT={X,Y};}
-/* afastamento lateral já calculado por bergL0() para esta malha do iceberg e este rumo: a busca levava 1,5 s no computador (bem mais no celular) e travava a entrada no naufrágio. Ao trocar o iceberg, voltar a null e copiar o novo valor */let _L0=-17.373228073120117;
+function bergTab(){if(_BT)return _BT;const X=new Float32Array(BTNN+1),Y=new Float32Array(BTNN+1);let x=DSK(BT0),y=0,dp=x,pa=YAW(BT0);X[0]=x;for(let i=1;i<=BTNN;i++){const t=BT0+i*BSTP,d=DSK(t),dd=d-dp,ps=YAW(t-BSTP/2);dp=d;const pn=YAW(t),w=(pn-pa)*PVX;pa=pn;x+=dd*Math.cos(ps)+w*Math.sin(ps);y+=dd*Math.sin(ps)-w*Math.cos(ps);X[i]=x;Y[i]=y;}return _BT={X,Y};}
+/* afastamento lateral já calculado por bergL0() para esta malha do iceberg e este rumo: a busca levava 1,5 s no computador (bem mais no celular) e travava a entrada no naufrágio. Ao trocar o iceberg, voltar a null e copiar o novo valor */let _L0=-10.390769958496094;
 function bergXY(t){if(t<=BT0)return{x:DSK(t),y:0};const B=bergTab(),k=(t-BT0)/BSTP;if(k>=BTNN)return{x:B.X[BTNN]+DSK(t)-DSK(BT0+BTNN*BSTP),y:B.Y[BTNN]};const i=k|0,f=k-i;return{x:B.X[i]+(B.X[i+1]-B.X[i])*f,y:B.Y[i]+(B.Y[i+1]-B.Y[i])*f};}
 /* posição do gelo no referencial do navio: mundo fixo, rumo YAW; Z0 = afastamento lateral inicial */
-function bergRel(t,Z0){const q=bergXY(t),ps=YAW(t),rx=35-q.x,rz=Z0+q.y+4.5*smo(t,-.24,.34)/* o choque e o leme invertido empurram o casco para longe: o contato fica na parte de vante */,c=Math.cos(ps),sn=Math.sin(ps);return{bx:rx*c-rz*sn,lz:rx*sn+rz*c};}
+function bergRel(t,Z0){const q=bergXY(t),ps=YAW(t),rx=35-q.x,rz=Z0+q.y,c=Math.cos(ps),sn=Math.sin(ps);return{bx:rx*c-rz*sn,lz:rx*sn+rz*c};}
 /* envelope do casco medido na própria malha renderizada (maior |z| por faixa de x e y, em coordenadas do navio) */
 let _HT=null;const HX0=-150,HNX=150,HY0=-6,HNY=50;
 function hullBuild(){const nT=[0];let tri=0;root.updateMatrixWorld(true);const iv=new T.Matrix4().copy(root.matrixWorld).invert(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),M=new T.Matrix4(),G=new Float32Array(HNX*HNY);
@@ -11832,7 +11955,7 @@ window.addEventListener('pointerdown',()=>{const w=$('#musW');if(w)w.classList.r
 /* casa dos oficiais (comandante, corredor e estação Marconi): fica no modelo do navio, mas é interior; o sol não atravessa a antepara */
 let _ofK=0,_nbK=0;/* passadiço e casa do leme: à noite ficavam às escuras, para a vista dos oficiais se acostumar ao mar */const nbIn=()=>{const p=F.p;return !S.visit&&S.walk==='ponte'&&p.y>29&&p.y<31.9&&p.x>68.2&&p.x<76&&(Math.abs(p.z)<3.35||p.x>71.4)?1:0;};const ofIn=()=>{const p=F.p;if(S.visit||S.walk!=='ponte'||p.y<29||p.y>31.7||p.x<41.4||p.x>71.4)return 0;const z=p.z;if(p.x<64.4)return z>-5.4&&z<-3.4||p.x<50&&z>-3.45&&z<-.4||p.x>56.4&&z>2.65&&z<6.85?1:0;return p.x<68.97&&Math.abs(z)>3.35&&Math.abs(z)<6.9||p.x>64.7&&p.x<68.1&&z>-1.55&&z<2.45?.9:p.x>68.2&&Math.abs(z)<3.35?.45:0;};
 /* salas com janela ou claraboia para fora: de dia entra também a luz do céu; à noite sobram só as lâmpadas */
-const LZ_DIA=/^(lounge|leitura|fumar|cafe|restaurante|palm|escadaria|escRe|escada2|biblioteca|fumar2|geral3|fumar3|suite|suiteq1|suiteq2|cabines_1|oficial|jantar|jantar_1|jantar_2|ginasio)$/,cHemD=new T.Color(0xfff3e2);
+const LZ_DIA=/^(lounge|leitura|fumar|cafe|restaurante|palmB?|escadaria|escRe|escada2|biblioteca|fumar2|geral3|fumar3|suite|suiteq1|suiteq2|cabines_1|oficial|jantar|jantar_1|jantar_2|ginasio)$/,cHemD=new T.Color(0xfff3e2);
 /* passagem do dia para a noite: um só relógio (S.nf, 0 a 1) para céu, sol, mar, sombras, janelas, portas, porões e lâmpadas. Começa e termina devagar, em cerca de 3,4 s */
 let _ntK=0,_ntV=0;function noitePasso(dt){const a=S.night?1:0;if(Math.abs(S.nf-_ntV)>.002)_ntK=S.nf;if(_ntK!==a)_ntK=a>_ntK?Math.min(1,_ntK+Math.min(dt,.1)/3.4):Math.max(0,_ntK-Math.min(dt,.1)/3.4);S.nf=_ntV=_ntK*_ntK*(3-2*_ntK);}
 function lightApply(nf){const _du=duLuz();if(_du)nf=Math.max(nf,_du);if(typeof lvzSala==='function')lvzSala(nf);lzStep(nf);const inS=!!S.visit,bp=S.bp;const dia=inS&&LZ_DIA.test(S.visit)?1-nf:0;RMB.b[3]=inS&&!bp?1:Math.max(_ofK,CMD.dim||0);if(!inS)RMB.b[2]=0;{const k=ofIn();_ofK+=(k-_ofK)*.08;if(_ofK<.004)_ofK=0;if(CMD.win){CMD.win.on.value=k>0?1:0;if(k>0)CMD.win.inv.value.copy(root.matrixWorld).invert();}}/* dentro do navio quem ilumina são as luminárias: luz geral baixa, com o chão mais escuro que o forro */hemi.groundColor.setHex(inS?0x4a3420:0x2a3440);hemi.intensity=inS?(S.visit==='escadaria'?.27:/^(cabines_3|jantar_3|geral3|fumar3|aberto3|travE|travF)$/.test(S.visit)?.35:.25)*(1-.2*nf)+.07*dia:.95+(.3-.95)*nf;sun.intensity=inS?.035+.055*dia:1+(.14-1)*nf;fillL.intensity=inS?.03+.03*dia:.35+(.16-.35)*nf;if(_ofK){const m=(l,v)=>{if(l.intensity>v)l.intensity+=(v-l.intensity)*_ofK;};m(hemi,.42);m(sun,.12);m(fillL,.1);}_nbK+=(nbIn()*nf-_nbK)*.05;if(_nbK<.004)_nbK=0;if(_du){hemi.intensity*=1-.4*_du;sun.intensity*=1-.5*_du;fillL.intensity*=1-.4*_du;}if(_nbK){hemi.intensity*=1-.45*_nbK;fillL.intensity*=1-.35*_nbK;}if(!nuwOn&&S.tab!=='sink'){if(inS)hemi.color.copy(cHemI).lerp(cHemD,dia*.6);else{hemi.color.copy(cHem);if(_ofK)hemi.color.lerp(cHemI,_ofK*.8);}};seaMat.uniforms.uN.value=sky.material.uniforms.uN.value=nf;
@@ -11986,7 +12109,7 @@ function preLiga(mt){const gl=R.getContext(),g0=gl.getProgramParameter,X={},fr=n
 function preEspera(cb){const gl=R.getContext(),t0=performance.now();let L=PRE.ext?R.info.programs.slice():[];
  (function f(){L=L.filter(p=>p.program&&!gl.getProgramParameter(p.program,PRE.ext.COMPLETION_STATUS_KHR));if(!L.length||gl.isContextLost()||performance.now()-t0>60000)cb();else setTimeout(f,40);})();}
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.max(0,Math.min(.3,(now-last)/1000)),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);resAdapt(rdt);camUpdate(rdt);rcParallaxView();root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(LCAB.on){/* a cabine do elevador é desenhada no lugar do navio; o destino só é desenhado por baixo enquanto se prepara */if(WAIT.hold>0)WAIT.hold--;else if(WAIT.need){R.render(scene,cam);waitFrame();}liftCabDraw(rdt);return;}if(WAIT.hold>0||performance.now()<(WAIT.holdT||0)){if(WAIT.hold>0)WAIT.hold--;return;}if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else if(!lunRender())R.render(scene,cam);waitFrame();}
+function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.max(0,Math.min(.3,(now-last)/1000)),dt=Math.min(.05,rdt);last=now;animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);resAdapt(rdt);camUpdate(rdt);rcParallaxView();root.updateWorldMatrix(true,false);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(LCAB.on){/* a cabine do elevador é desenhada no lugar do navio; o destino só é desenhado por baixo enquanto se prepara */if(WAIT.hold>0)WAIT.hold--;else if(WAIT.need){R.render(scene,cam);waitFrame();}liftCabDraw(rdt);return;}if(WAIT.hold>0||performance.now()<(WAIT.holdT||0)){if(WAIT.hold>0)WAIT.hold--;return;}if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else if(KELVIN.vista&&KELVIN.rr===innerWidth+'x'+innerHeight&&!WAIT.need){/* bússola aberta: a última imagem do navio fica parada ao fundo */}else if(!lunRender()){R.render(scene,cam);if(KELVIN.vista)KELVIN.rr=innerWidth+'x'+innerHeight;}waitFrame();}
 resize();C.r=Math.max(185,rFor(105));applyLook();camUpdate(0);
 /* pré-aquecimento do fundo do mar: compila os shaders e envia à GPU leito, destroços, partículas e sedimentos. so=1: só entrega os materiais à placa, sem desenhar */
 function uwWarm(so){const L=[bedG,snow].concat(sedi),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
@@ -13540,7 +13663,7 @@ function hudDoorList(){
  if(S.walk==='caldeiras'&&!S.visit&&CMD.lad&&!S.lad)return CMD.lad.hud||(CMD.lad.hud=[{c:V(100.27,21.35,0),n:[1,0],lp:'Gávea do mastro de proa',lm:'Gávea do mastro de proa',lat:.6}].concat(CMD.holdDoor?[{c:V(CMD.holdDoor.x,1.8,CMD.holdDoor.z),n:[0,1],lp:'Túnel dos foguistas',lm:'Porão de carga de vante',lat:1.2}]:[],CMD.maqDoor?[{c:CMD.maqDoor.c,n:[-1,0],lp:'Scotland Road',lm:'Casa de máquinas',lat:1.2}]:[],CMD.dinDoor?[{c:CMD.dinDoor.c,n:[1,0],lp:'Sala dos dínamos',lm:'Sala da turbina',lat:1.2}]:[],CMD.fugD||[],CMD.doors.filter(d=>d.int)));
  return null;}
 /* clique numa porta do modelo (coordenadas do navio): abre se estiver fechada, fecha se estiver aberta */
-function cmdDoorClick(lp){let bd=null,bs=1.15;for(const d of CMD.doors){if(!d.h||(!S.walk&&!d.ext))continue;const r=Math.hypot(lp.x-d.c.x,lp.z-d.c.z);if(r<bs&&lp.y>d.c.y-.3&&lp.y<d.c.y+2.5){bs=r;bd=d;}}if(!bd)return false;const br=Math.hypot(F.p.x-bd.c.x,F.p.z-bd.c.z);bd.force=!(Math.abs(bd.a)>.5&&bd.force);bd.fecha=0;bd.wr=Math.max(5,br+1.5);if(!bd.force&&S.walk&&br<.5)bd.force=true;ac();tone(180,.12,'triangle',.04);/* por fora: o nome da porta tocada */if(!S.walk&&bd.lab)S.pick={p:V(bd.c.x,bd.c.y+2.1,bd.c.z),n:['Porta',bd.lab],z:null,t:performance.now()+5000};return true;}
+function cmdDoorClick(lp){let bd=null,bs=1.15;for(const d of CMD.doors){if(!d.h||(!S.walk&&!d.ext))continue;const r=Math.hypot(lp.x-d.c.x,lp.z-d.c.z)/(d.lw||1);if(r<bs&&lp.y>d.c.y-.3&&lp.y<d.c.y+2.5){bs=r;bd=d;}}if(!bd)return false;const br=Math.hypot(F.p.x-bd.c.x,F.p.z-bd.c.z);bd.force=!(Math.abs(bd.a)>.5&&bd.force);bd.fecha=0;bd.wr=Math.max(5,br+1.5);if(!bd.force&&S.walk&&br<.5)bd.force=true;ac();tone(180,.12,'triangle',.04);/* por fora: o nome da porta tocada */if(!S.walk&&bd.lab)S.pick={p:V(bd.c.x,bd.c.y+2.1,bd.c.z),n:['Porta',bd.lab],z:null,t:performance.now()+5000};return true;}
 function hudDoorStep(dt){const w=document.getElementById('where');if(!w)return;
  const L=w.classList.contains('show')&&S.fp&&!S.lad&&!S.gavea?hudDoorList():null;
  const now=performance.now();if(!L){if(HUDD.t>0){HUDD.t=0;w.style.opacity='';}HUDD.tgt=null;HUDD.sh=null;HUDD.cur=null;return;}
@@ -13684,7 +13807,9 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});
  /* sala das lanternas: porta própria para o convés, a bombordo, entre o par de portas do castelo e o costado, fora da linha do cabeço de amarração */const LZ=-8.3;cut(95.9,98.6,BF-.02,BF+DH+.02,LZ-.4,LZ+.4);
  EN.forEach(e=>{if(e.nc)return;const w=EW/2+.02,q=(v,n)=>n>0?[v-1.65,v+.5]:[v-.5,v+1.65],/* o recorte vai até o fundo do vão: nenhum pedaço do modelo sobra lá dentro */c=e.n[0]?[...q(e.x,e.n[0]),e.z-w,e.z+w]:[e.x-w,e.x+w,...q(e.z,e.n[1])];cut(c[0],c[1],e.y+ES-.02,e.y+ES+EH+.02,c[2],c[3]);});
- const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<16){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
+ /* Verandah Café: vão das duas portas de correr do fim do convés A (m3zz_veran.js); o recorte começa logo acima do convés e a soleira do modelo fica */
+ const VC={X:-66.68,y:25.74,z:6.19};[-1,1].forEach(s=>cut(VC.X-.3,VC.X+1.9,VC.y+.045,VC.y+VR.H+.02,s*VC.z-(s>0?0:-.2)-VR.W-.02,s*VC.z-(s>0?0:-.2)+VR.W+.02));
+ const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<18){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
  const U=A.cut={inv:{value:new T.Matrix4()},on:{value:1}},bb=BX.map((b,i)=>new T.Box3(lo[i],hi[i]));
  root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),mats=new Map();
  items.filter(i=>i.id==='casco'||i.id==='superestrutura').forEach(it=>it.o.traverse(o=>{if(!o.isMesh||!o.geometry||Array.isArray(o.material))return;
@@ -13692,8 +13817,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   if(!m){m=old.clone();const pv=old.onBeforeCompile,pk=old.customProgramCacheKey&&old.customProgramCacheKey();
    m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.uniforms.uDbInv=U.inv;sh.uniforms.uDbOn=U.on;sh.uniforms.uDbLo={value:lo};sh.uniforms.uDbHi={value:hi};
     if(!/vCutW/.test(sh.vertexShader))sh.vertexShader='varying vec3 vCutW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvCutW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[16];uniform vec3 uDbHi[16];\n'+
-     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<16;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
+    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[18];uniform vec3 uDbHi[18];\n'+
+     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<18;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
    m.customProgramCacheKey=()=>(pk||'')+'dbx';m.clippingPlanes=old.clippingPlanes;mats.set(old,m);}
   if(o.userData.real===old)o.userData.real=m;o.material=m;}));
  const wh=new T.MeshStandardMaterial({color:0xeeebe2,roughness:.6,metalness:.1,clippingPlanes:CLIP}),pnt=M(0xd8d2c2,{roughness:.86,side:DS}),flo=new T.MeshStandardMaterial({map:plateT,metalness:.4,roughness:.6,color:0xa6aaad}),blk=new T.MeshBasicMaterial({color:0x000000});
@@ -13778,6 +13903,10 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
    {const c=at(0,-.03);vaoEsc(ag,c[0],y-.012,c[1],e.n,EW+.03,EH+.03,1.57);}
    const a=at(-.31,-1.35),b=at(.31,.9);Wp.surf.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),e.y+.02]);const p=at(0,-1.2);Wp.doors.push({p:[p[0],e.y,p[1]],n:e.n,t:e.t,as:'w:ponte:'+e.k});
    const sk=e.sp||e.k;if(!Wp.spots[sk]){const q=at(0,1.7);Wp.spots[sk]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}
+ /* Verandah Café: folhas que correm para trás da parede, uma sala de cada bordo */
+ [[1,'palmB','verB'],[-1,'palm','verP']].forEach(([s,t,k])=>{const z=s>0?VC.z:-5.99,y=VC.y,m=mP=>{const n=mP.clone();n.clippingPlanes=CLIP;return n;},mv=A.vm||(A.vm=(()=>{let b=null;root.traverse(o=>{if(o.name==='M_super_75'&&!Array.isArray(o.material))b=o.material;});const n=new T.MeshStandardMaterial();if(b&&b.isMeshStandardMaterial)n.copy(b);n.color.setHex(0xffffff);n.vertexColors=true;n.clippingPlanes=CLIP;return n;})()),gl=A.vg||(A.vg=new T.MeshStandardMaterial({color:0x1a2226,transparent:true,opacity:.62,roughness:.08,metalness:.35,clippingPlanes:CLIP,depthWrite:false})),p=vrPar(ag,VC.X,y,z,-1,0,mv,gl,-.035),L=[vrAro(.12)];L[0][4]=-.075;rfAdd(p.g,L,mv);{const c=new T.Mesh(vrCanto(0)[0],A.vc||(A.vc=new T.MeshStandardMaterial({color:0xcecece,roughness:.6,metalness:0,clippingPlanes:CLIP})));c.receiveShadow=true;c.userData.noEdge=true;p.g.add(c);}vaoEsc(ag,VC.X+.07,y+.02,z,[-1,0],2*VR.W+.02,VR.H,1.7);
+  CMD.doors.push({h:p.h,a:0,open:1.42,c:V(VC.X,y+.04,z),lab:'Verandah Café',n:[-1,0],lp:'Verandah Café',lm:'Passeio do convés A',lat:1.2,ext:1,r:1.5,lw:1.2});
+  Wp.surf.push([VC.X-.9,VC.X+1.35,z-.6,z+.6,y+.06]);Wp.doors.push({p:[VC.X+1.2,y+.04,z],n:[-1,0],t,as:'w:ponte:'+k});Wp.spots[k]=[[VC.X-1.7,y+.04,z],PI/2];});
  /* ginásio: mesmo tipo de porta, dobradiça na borda de vante; aberta, a folha fica rente à antepara transversal */
  setFrame(memo('fw'),mS,29.67,28.88,8.36,0);hang('w',30.1,28.88,8.362,[-1,0],[0,1],1.55,EW,'Ginásio','Convés dos Botes',{x:{lat:1.4}});vaoEsc(vo,29.67,28.87,8.33,[0,1],EW+.06,EH+.05,1.6);
  /* bases dos guindastes: tambor, porta e interior ficam em m6l_guindastes.js */
@@ -13901,6 +14030,11 @@ function insDock(d){INS.dock=(INS.dock+d+DOCK_PT.length)%DOCK_PT.length;ac();bel
  @media(max-width:899px){#insHud{right:62px;top:168px;width:196px}#insHud .dial{width:176px;height:176px}#insHud canvas{width:152px;height:152px}#insHud .vid{width:154px;height:154px}#insHud .pn{margin-top:8px}}
  @media(max-width:899px) and (max-height:720px) and (min-height:641px){#insHud .gv{display:none}}
  @media(max-height:640px),(max-height:800px) and (min-width:900px){#insHud{top:58px;width:auto;display:none;gap:12px;align-items:flex-start}#insHud.on{display:flex}#insHud .dial{width:164px;height:164px}#insHud canvas{width:140px;height:140px}#insHud .vid{width:142px;height:142px}#insHud .pn{margin-top:0;width:196px;order:-1}}
+ /* pouco espaço até a barra de baixo: primeiro saem os desenhos de apoio e a bússola encolhe; com a tela deitada, os comandos se abrem em duas colunas. Só em último caso o painel rola por dentro */
+ #insHud.cp .gv,#insHud.cp .cb{display:none}#insHud.cp .rt{margin-top:0}#insHud.cp .rd{width:56px;height:56px}#insHud.cp .r{margin-top:3px}#insHud.cp .fi{height:38px;margin-top:5px}#insHud.cp .pn{padding:7px 9px 8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#insHud.cp .pn::-webkit-scrollbar{display:none}
+ @media(max-width:899px) and (min-height:641px){#insHud.cp .dial{width:140px;height:140px}#insHud.cp canvas{width:116px;height:116px}#insHud.cp .vid{width:118px;height:118px}}
+ @media(max-height:640px){#insHud.cp .pn{width:326px;column-count:2;column-gap:14px}#insHud.cp .pn>*{break-inside:avoid}#insHud.cp .lt{margin-bottom:4px}}
+ @media(max-height:640px) and (max-width:700px){#insHud.cp .dial{display:none}}
  @media(prefers-reduced-motion:reduce){#insHud{transition:none}}`;document.head.appendChild(st);}
 /* rosa do painel: graus de 5 em 5 no aro, algarismos de 30 em 30, estrela de 32 pontas em claro e escuro e a flor de lis no norte */
 function insRose(cv){const c=cv.getContext('2d'),ink='#1d1b18',red='#a3231b',R=256;cv.width=cv.height=512;c.translate(R,R);const p=c.createRadialGradient(-50,-70,10,0,0,R);p.addColorStop(0,'#fffaea');p.addColorStop(.8,'#f3e8cb');p.addColorStop(1,'#d8c79f');c.fillStyle=p;c.beginPath();c.arc(0,0,R,0,7);c.fill();
@@ -13922,7 +14056,7 @@ async function girGo(tap){if(GIR.on||!girTem())return;const D=window.DeviceOrien
 function girOff(){if(!GIR.on)return;GIR.on=0;GIR.s=GIR.h=null;window.removeEventListener('deviceorientation',girRead);girBt();}
 function girBt(){const b=INS.el&&INS.el.querySelector('.sn');if(b)b.setAttribute('aria-pressed',GIR.on?'true':'false');}
 function girStep(dt){if(!GIR.on||GIR.h===null)return;const w=a=>Math.atan2(Math.sin(a),Math.cos(a));if(GIR.s===null||GIR.so!==GIR.o||ptr.size||S.tab){GIR.s=GIR.h;GIR.p=GIR.e;GIR.so=GIR.o;return;}
- /* filtro: tremor da mão abaixo de 0,2 grau não move a vista; o resto chega em curva suave */const k=1-Math.exp(-dt*11),dh=w(GIR.h-GIR.s),de=GIR.e-GIR.p;if(Math.abs(dh)>.0035){const v=dh*k;GIR.s=w(GIR.s+v);F.yaw-=v;}if(Math.abs(de)>.0035){const v=de*k;GIR.p+=v;F.pitch=Math.max(-1.2,Math.min(1.2,F.pitch+v));}}
+ /* filtro: tremor da mão abaixo de 0,2 grau não move a vista; o resto chega em curva suave */const k=1-Math.exp(-dt*11),dh=w(GIR.h-GIR.s),de=GIR.e-GIR.p;/* salto da bússola do aparelho: a vista não passa de 200 graus por segundo */const lim=v=>Math.max(-3.5*dt,Math.min(3.5*dt,v)),pm=V360.on?1.45:1.2;if(Math.abs(dh)>.0035){const v=lim(dh*k);GIR.s=w(GIR.s+v);F.yaw-=v;}if(Math.abs(de)>.0035){const v=lim(de*k);GIR.p+=v;F.pitch=Math.max(-pm,Math.min(pm,F.pitch+v));}}
 /* para onde a vista aponta, em graus a partir da proa, por boreste */
 const insRel=()=>Math.atan2(-Math.cos(F.yaw),-Math.sin(F.yaw))*180/PI;
 /* roda de oito malaguetas, na mesma cor do timão da ponte; gira junto com a roda 3D */
@@ -13950,7 +14084,10 @@ function insOpen(k){if(typeof MAPA!=='undefined'&&innerWidth<900)MAPA.set(false)
   '<div id="insDk">'+insCabo()+'<div class="r"><button type="button" data-i="dm" aria-label="Ordem de cabos anterior">'+e+'</button><span id="insD"></span><button type="button" data-i="dp" aria-label="Próxima ordem de cabos">'+d+'</button></div></div><button type="button" class="fi" data-i="f">Ver a história</button></div>';
   h.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=b.dataset.i;if(i==='x')insClose();else if(i==='g'){if(GIR.on)girOff();else girGo(true);}else if(i==='rb')insRud(-5);else if(i==='re')insRud(5);else if(i==='om')insOrd(-1);else if(i==='op')insOrd(1);else if(i==='dm')insDock(-1);else if(i==='dp')insDock(1);
    else if(i==='f'){const id=INS.k==='helm'?'timao':INS.k==='comp'?'bussola':INS.k==='dock'||INS.at.x<0?'ponteAtrac':'telegrafoP';insClose();S.sel=[id];openTab('ficha');}});insRose(h.querySelector('canvas'));$('#app').appendChild(h);INS.cv=h.querySelector('canvas');INS.pr=h.querySelector('.proa');insLiga(h);}
- const novo=!INS.at;INS.k=k;INS.at=F.p.clone();$('#insDk').style.display=F.p.x<0?'':'none';clearTimeout(INS.tm);h.classList.add('on');void h.offsetWidth;h.classList.add('in');if(novo){INS.a=undefined;girGo();}insUI(0);}
+ const novo=!INS.at;INS.k=k;INS.at=F.p.clone();$('#insDk').style.display=F.p.x<0?'':'none';clearTimeout(INS.tm);h.classList.add('on');insCabe();void h.offsetWidth;h.classList.add('in');if(novo){INS.a=undefined;girGo();}insUI(0);}
+/* o painel nunca passa por cima da barra de baixo */
+function insCabe(){const h=INS.el;if(!h||!INS.at)return;const p=h.querySelector('.pn'),t=$('#tools').getBoundingClientRect();h.classList.remove('cp');p.style.maxHeight='';const y=h.offsetTop+$('#app').getBoundingClientRect().top,lim=(t.height?t.top:innerHeight)-8;if(y+h.offsetHeight<=lim)return;h.classList.add('cp');const o=y+p.offsetTop;if(o+p.offsetHeight>lim)p.style.maxHeight=Math.max(120,lim-o)+'px';}
+addEventListener('resize',()=>setTimeout(insCabe,60));
 function insClose(){const h=INS.el;if(h){h.classList.remove('in');clearTimeout(INS.tm);INS.tm=setTimeout(()=>h.classList.remove('on'),300);}INS.at=null;girOff();}
 function insUI(dt){const L=window.TitanicI18n?.tr||(v=>v),m=insMag(),rel=insRel(),s=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v;},v=bearing(m+rel);
  /* a rosa tem inércia, como a que flutua no álcool da bitácula: mola amortecida pelo caminho mais curto */if(INS.a===undefined||matchMedia('(prefers-reduced-motion: reduce)').matches){INS.a=v;INS.av=0;}else for(let i=0;i<3;i++){const q=Math.min(.05,dt||0)/3,d=((v-INS.a)%360+540)%360-180;INS.av+=(d*95-INS.av*17)*q;INS.a+=INS.av*q;}
@@ -13958,6 +14095,7 @@ function insUI(dt){const L=window.TitanicI18n?.tr||(v=>v),m=insMag(),rel=insRel(
  s('#insP',fullDegrees(m));s('#insV',fullDegrees(v));s('#insR',nav.rud===0?L('Leme a meio'):Math.abs(nav.rud)+'° '+L(nav.rud>0?'a boreste':'a bombordo'));s('#insO',L(ORD_PT[tel.ord]));s('#insD',L(DOCK_PT[INS.dock]));}
 function instrStep(dt){if(S.walk==='ponte'||(!S.visit&&!S.walk)){const r=insMag()*PI/180;INS.card.forEach(c=>{c.rotation.z=r;});if(INS.wheel&&GLX.wheel)INS.wheel.rotation.x=GLX.wheel.rotation.x;
   INS.tel.forEach(q=>{const a=q.s>0?-(INS.dock/(DOCK_PT.length-1)*2-1)*1.1:-(tel.ord-4)*.36;q.o.rotation.z+=(a-q.o.rotation.z)*Math.min(1,dt*5);});}
+ if(V360.on)girStep(dt);
  if(INS.at){if(S.walk!=='ponte'||S.tab||F.p.distanceTo(INS.at)>5)insClose();else{girStep(dt);insUI(dt);}}}
 insInit();
 
@@ -13970,7 +14108,7 @@ const MAPA={open:false,t:0,last:''},MPX=x=>(x+140)*1.25,MPY=y=>(70-y)*1.25;
 /* [x, y do piso, metros de navio por metro da sala no eixo x, idem no eixo z] */
 const MAPA_POS={corrE1:[0,DY.E,1],barbC:[-29.6,DY.C,1],criados:[-23.8,DY.C,1],cinzaE:[10.2,DY.E,-1],escadaria:[36,DY.A],recepcao:[33.5,DY.D],jantar_1:[8,DY.D],jantar_2:[-67,DY.D],jantar_3:[-5,DY.F],cabines_1:[50,DY.B],cabines_2:[-56,DY.E],cabines_3:[-96,DY.E],corredor:[0,DY.B,1],corrBv:[0,DY.B,1],leitura:[25.5,DY.A],lounge:[5,DY.A,1],fumar:[-51.5,DY.A],
  cafe:[-43,DY.B],restaurante:[-43,DY.B],escRe:[-38,DY.C],corrA:[23.5,DY.A,.5],corrC:[0,DY.C,1],corrD:[0,DY.D,1],escDE:[70,DY.E],corrE:[0,DY.E,1],escEF:[36,DY.F],turco:[21.7,DY.F],turcoQ:[16.7,DY.F,1],turcoM:[27,DY.F,1],piscina:[38.9,DY.F],escSq:[78,DY.G],squash:[78,DY.G],esc3:[4,DY.F],escada2:[-67.5,DY.E],travE:[-70,DY.E,1],travF:[79.4,DY.E,1],biblioteca:[-68.5,DY.C],
- geral3:[-111,DY.C,1],fumar3:[-110,DY.C,1],tripulacao:[4,DY.E,-1],dormG:[19.9,DY.E,1],refMaq:[-42.85,DY.E,-1],radio:[42.5,DY.BT],capitao:[58.5,DY.BT],ponte:[70,DY.BT],ginasio:[24.5,DY.BT],corr2:[-80,DY.E,1],corr3:[-96,DY.E,1],corr3v:[87.5,DY.E,1],esc3F:[97.35,DY.F,1],esc3P:[82.6,DY.F,1],corr3f:[94.5,DY.F,1],corr3g:[62.2,DY.F,1],cam3:[-30.7,DY.F,1],cam4:[17.2,DY.F,1],banEl:[24.1,DY.F,1],roupa:[32.35,DY.F,1],oficG:[-47.4,DY.G,1],escAr2:[-89,DY.E],fumar2:[-69.5,DY.B],palm:[-62,DY.A],suite:[20,DY.B],suiteq1:[26,DY.B],suiteq2:[14,DY.B],suiteb1:[26,DY.B],suiteb2:[14,DY.B],cozinha:[-33,DY.D,-1],copa1:[-17.5,DY.D,-1],copa2:[-50.5,DY.D,-1],hosp:[-43.65,DY.D,-1],hosp2:[-44.25,DY.D,-1],hosp3:[-48.6,DY.D,-1],hosp4:[-39.1,DY.D,-1],hospA:[-48.55,DY.D,-1],hospI:[-54,DY.D,-1],cirurg:[-58.1,DY.C,-1],pasD:[-47.4,DY.D,-1],copaL:[-18.5,DY.A,1],escSA:[-10,DY.A,1],escPA:[-10,DY.A,-1],escHC:[-52.9,DY.D,-1],escPB:[-56.5,DY.E,-1],corrCr:[-49.95,DY.C,1],acoug:[-50.5,DY.D,-1],padD:[-44.2,DY.D,-1],entC:[36,DY.C],entB:[36,DY.B,1],camA:[59,DY.A,1],camA1:[56,DY.A,1],camA3:[43.5,DY.A,1],copaR:[-31,DY.B],cozR:[-27,DY.B],copa3:[-23.7,DY.F],coz3:[-29,DY.F],pad3:[-29,DY.F],escCam:[-30,DY.E],aberto3:[89.75,DY.D,1],oficial:[58.6,DY.BT],correio:[78,DY.G],malas:[81.5,DY.O],frig:[-70.9,DY.G,-1],provis:[-75.4,DY.O,1],adega:[-66.8,DY.O,1],mercea:[-76,DY.O,1],cargafr:[-90.4,DY.O,1],dinamos:[-80,DY.O,-1],tunel:[-95.9,DY.O,-1],tunelr:[-109.3,DY.O,-1]};
+ geral3:[-111,DY.C,1],fumar3:[-110,DY.C,1],tripulacao:[4,DY.E,-1],dormG:[19.9,DY.E,1],refMaq:[-42.85,DY.E,-1],radio:[42.5,DY.BT],capitao:[58.5,DY.BT],ponte:[70,DY.BT],ginasio:[24.5,DY.BT],corr2:[-80,DY.E,1],corr3:[-96,DY.E,1],corr3v:[87.5,DY.E,1],esc3F:[97.35,DY.F,1],esc3P:[82.6,DY.F,1],corr3f:[94.5,DY.F,1],corr3g:[62.2,DY.F,1],cam3:[-30.7,DY.F,1],cam4:[17.2,DY.F,1],banEl:[24.1,DY.F,1],roupa:[32.35,DY.F,1],oficG:[-47.4,DY.G,1],escAr2:[-89,DY.E],fumar2:[-69.5,DY.B],palm:[-62,DY.A],palmB:[-62,DY.A],suite:[20,DY.B],suiteq1:[26,DY.B],suiteq2:[14,DY.B],suiteb1:[26,DY.B],suiteb2:[14,DY.B],cozinha:[-33,DY.D,-1],copa1:[-17.5,DY.D,-1],copa2:[-50.5,DY.D,-1],hosp:[-43.65,DY.D,-1],hosp2:[-44.25,DY.D,-1],hosp3:[-48.6,DY.D,-1],hosp4:[-39.1,DY.D,-1],hospA:[-48.55,DY.D,-1],hospI:[-54,DY.D,-1],cirurg:[-58.1,DY.C,-1],pasD:[-47.4,DY.D,-1],copaL:[-18.5,DY.A,1],escSA:[-10,DY.A,1],escPA:[-10,DY.A,-1],escHC:[-52.9,DY.D,-1],escPB:[-56.5,DY.E,-1],corrCr:[-49.95,DY.C,1],acoug:[-50.5,DY.D,-1],padD:[-44.2,DY.D,-1],entC:[36,DY.C],entB:[36,DY.B,1],camA:[59,DY.A,1],camA1:[56,DY.A,1],camA3:[43.5,DY.A,1],copaR:[-31,DY.B],cozR:[-27,DY.B],copa3:[-23.7,DY.F],coz3:[-29,DY.F],pad3:[-29,DY.F],escCam:[-30,DY.E],aberto3:[89.75,DY.D,1],oficial:[58.6,DY.BT],correio:[78,DY.G],malas:[81.5,DY.O],frig:[-70.9,DY.G,-1],provis:[-75.4,DY.O,1],adega:[-66.8,DY.O,1],mercea:[-76,DY.O,1],cargafr:[-90.4,DY.O,1],dinamos:[-80,DY.O,-1],tunel:[-95.9,DY.O,-1],tunelr:[-109.3,DY.O,-1]};
 /* portas de embarque no casco: [x, piso, sala] */
 const MAPA_EMB=[[37.5,DY.D,'recepcao'],[-70,DY.E,'travE'],[79.4,DY.E+2.75,'travF']];
 function mapaEmb(){return '<g class="me">'+MAPA_EMB.map(q=>'<rect data-s="'+q[2]+'" x="'+(MPX(q[0])-2).toFixed(1)+'" y="'+(MPY(q[1]+2.2)).toFixed(1)+'" width="4" height="4.6" rx=".5"/>').join('')+'</g>';}
@@ -14395,7 +14533,7 @@ function volUm(){const on=(q,c)=>{const e=$(q);return !!e&&e.classList.contains(
  if(w&&w.classList.contains('err')){w.querySelector('[data-w="back"]').click();return true;}
  /* troca de ambiente ou elevador em andamento: espera terminar */
  if((w&&w.classList.contains('arm'))||CENA.in||on('#fade','on')||document.body.classList.contains('lifting'))return true;
- if(S.zen){zenOff();return true;}
+ if(V360.on){v360Sai();return true;}if(S.zen){zenOff();return true;}if(PV.ab){pvAbre(false);return true;}
  if(KELVIN.dialog?.open){KELVIN.dialog.close();return true;}
  if(NG.kind){ngClose();return true;}if(SQH.on){sqhOff();return true;}if(DU.on){duFecha();return true;}if(NG.g||SQH.rt)return true;
  if(LUN.x){LUN.x();return true;}if(LUN.o)return true;if(BIK.on){bikOff();return true;}
@@ -14424,14 +14562,14 @@ items.forEach(it=>{const o=it.o;if(o.parent&&o.parent!==root&&it.base&&S.ex===0&
 await mntVez();
 
 /* ===== MÓDULO 6l - guindastes elétricos dos poços de convés e do tombadilho =====
-   Os seis guindastes são os do modelo. Só o tambor da base foi refeito: o modelo trazia duas paredes iguais no mesmo lugar, que disputavam a vista em riscas
+   Os dez guindastes são os do modelo (oito nos poços e no tombadilho, dois no passeio do convés A, a ré). Só o tambor da base foi refeito: o modelo trazia duas paredes iguais no mesmo lugar, que disputavam a vista em riscas
    verticais. No lugar delas, uma parede só, com o mesmo raio, a mesma altura e as mesmas cores, vão de porta de verdade e interior visitável.
    As peças que giravam no navio (corpo, plataforma, lança e tirantes) são as do modelo, soltas do resto para a demonstração.
    Documentado (The Shipbuilder, 1911): guindastes elétricos da Stothert & Pitt, de Bath. Nenhuma fonte consultada mostra o interior da base: o que há ali é
    aproximação histórica, com equipamento elétrico e mecânico do tipo usado na época. */
 const GDX={L:[],on:false,R:1.806,H:2.11};
 /* cx, cz: centro do tambor medido na malha; y: convés; a: rumo da porta do modelo; bd: altura da faixa escura (-9: não há); gira: giro da demonstração, em graus, para o lado em que a lança passa a mais de 2 m de mastros, cabos e casarias */
-const GDX_D=[[-102.601,7.27,23.5,-2.44,-9,'popa',60],[-102.613,-7.281,23.5,-.87,-9,'popa',-60],[-84.6,8.009,20.63,-1.39,21.62,'popa',50],[-84.6,-7.993,20.63,-1.74,21.62,'popa',-50],[82.211,7.21,21.38,-2.43,22.36,'proa',-50],[82.2,-7.218,21.38,-.86,22.36,'proa',50]];
+const GDX_D=[[-102.601,7.27,23.5,-2.44,-9,'popa',60],[-102.613,-7.281,23.5,-.87,-9,'popa',-60],[-84.6,8.009,20.63,-1.39,21.62,'popa',50],[-84.6,-7.993,20.63,-1.74,21.62,'popa',-50],/* os dois do convés A, junto ao Verandah Café */[-69.913,11.467,25.76,-1.5,-9,'A',45],[-69.913,-11.452,25.76,-1.64,-9,'A',-45],[82.211,7.21,21.38,-2.43,22.36,'proa',-50],[82.2,-7.218,21.38,-.86,22.36,'proa',50]];
 const gdV=(r,a,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];
 /* acumulador de quadriláteros com normal própria em cada canto; a ordem dos cantos se acerta pela normal */
 function gdB(){const P=[],N=[],C=[],k=new T.Color(),u=new T.Vector3(),w=new T.Vector3();return {q(p,n,c){u.set(p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]);w.set(p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]);u.cross(w);if(u.lengthSq()<1e-14){u.set(p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]);w.set(p[3][0]-p[0][0],p[3][1]-p[0][1],p[3][2]-p[0][2]);u.cross(w);}
@@ -14487,7 +14625,7 @@ function gdPeso(m){const p=G(),r=new T.Mesh(fnC(.0125,.0125,1,8),new T.MeshStand
  const mt=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0,clippingPlanes:CLIP}),din=gdDentro(),mem={};
  const reg=(o,ud,nm)=>{o.userData=Object.assign({},ud);o.userData.edge=null;o.userData.real=o.material;o.userData.noEdge=true;o.name=nm;o.receiveShadow=true;meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);return o;};
  C.forEach((c,ci)=>{const d=c.d;let ud={};const rest=[];
-  c.t.forEach(t=>{const w=t.r.every(q=>Math.abs(q-R)<.04)&&t.p.every(q=>q[1]<H+.03),tp=t.p.every(q=>Math.abs(q[1]-H)<.02)&&t.r.every(q=>q<R+.04)&&Math.max(...t.r)>1.2;if(w||tp){if(tp||/_(76|11)$/.test(t.m.name)){ud=t.m.userData;c.par=t.m.parent;}some(t);}else rest.push(t);});if(!c.par)return;
+  c.t.forEach(t=>{const w=t.r.every(q=>Math.abs(q-R)<.04)&&t.p.every(q=>q[1]<H+.03),tp=t.p.every(q=>Math.abs(q[1]-H)<.02)&&t.r.every(q=>q<R+.04)&&Math.max(...t.r)>1.2;/* nos do convés A, a escadinha preta do tambor é do modelo e fica; só sai o retângulo preto que fazia as vezes de porta */const es=d[5]==='A'&&/_78/.test(t.m.name)&&Math.abs(Math.atan2(Math.sin(Math.atan2(t.p[0][0],t.p[0][2])-d[3]),Math.cos(Math.atan2(t.p[0][0],t.p[0][2])-d[3])))>.45;if((w||tp)&&!es){if(tp||/_(76|11)$/.test(t.m.name)){ud=t.m.userData;c.par=t.m.parent;}some(t);}else rest.push(t);});if(!c.par)return;
   /* peças soltas que ficam acima do tambor e em volta do eixo: são as que giram */const id=new Map(),pr=[],fd=i=>{while(pr[i]!==i)i=pr[i]=pr[pr[i]];return i;};rest.forEach(t=>{const v=t.p.map(q=>{const s=q.map(e=>Math.round(e*200)).join();if(!id.has(s)){id.set(s,pr.length);pr.push(pr.length);}return id.get(s);});pr[fd(v[1])]=fd(v[0]);pr[fd(v[2])]=fd(v[0]);t.v=v[0];});
   const K=new Map();rest.forEach(t=>{const r=fd(t.v);let k=K.get(r);if(!k)K.set(r,k={y0:9,y1:-9,r0:99,r1:0,t:[]});k.t.push(t);t.p.forEach((q,j)=>{k.y0=Math.min(k.y0,q[1]);k.y1=Math.max(k.y1,q[1]);k.r0=Math.min(k.r0,t.r[j]);k.r1=Math.max(k.r1,t.r[j]);});});
   const mv=[...K.values()].filter(k=>k.y0>1.95&&k.y1<5.45&&k.r0<1.1&&k.y0<3.2),lg=mv.filter(k=>k.r1>4);
@@ -14504,7 +14642,7 @@ function gdPeso(m){const p=G(),r=new T.Mesh(fnC(.0125,.0125,1,8),new T.MeshStand
   /* eixo do motor de giro, que se vê rodar durante a demonstração */const ex=new T.Mesh(GDX.ge||(GDX.ge=fnMerge([[fnC(.03,.03,1.2,14),0x7c7f80,0,-.55,0],[fnC(.12,.12,.09,20),0x55585a,0,0,0]].concat([0,1,2,3,4,5,6,7,8,9].map(i=>[fnB(.03,.085,.035),0x6c6f70,Math.sin(i*PI/5)*.125,0,Math.cos(i*PI/5)*.125,0,i*PI/5])).concat([[fnC(.13,.13,.09,22),0x43474a,0,-1.02,0]]))),mt);{const p=gdV(.93,2.62,2.0);ex.position.set(p[0],p[1],p[2]);}b.add(reg(ex,ud,'M_guindaste_int'));
   /* cabo, moitão e gancho na ponta da lança */const pe=gdPeso(mt),wh=new T.Mesh(GDX.gw||(GDX.gw=fnMerge(cgWheel(.13))),mt);[pe.r,pe.h].forEach(o=>reg(o,ud,'M_guindaste_cabo'));reg(wh,ud,'M_guindaste_cabo');const J=[tx-px-.1,ty-py,tz];wh.position.set(J[0],J[1]-.02,J[2]);ja.add(wh);gi.add(pe.p);
   const q={i:ci,d,g,gi,ja,az,px,py,J,T2,pe,wh,ex,b,hp,y:d[2],on:false,lab:d[5],giro:d[6]*PI/180};GDX.L.push(q);gdPose(q,0,0,.42,0,0);
-  const sn=Math.sin(d[3]),cs=Math.cos(d[3]),lb='Base do guindaste';q.sn=sn;q.cs=cs;q.door={h:hp,a:0,open:-1.75,c:V(d[0]+sn*R,d[2],d[1]+cs*R),lab:lb,n:[sn,cs],lp:lb,lm:d[5]==='popa'?'Convés da popa':'Convés da proa',lat:.9,ext:1,r:1.5};CMD.doors.push(q.door);
+  const sn=Math.sin(d[3]),cs=Math.cos(d[3]),lb='Base do guindaste';q.sn=sn;q.cs=cs;q.door={h:hp,a:0,open:-1.75,c:V(d[0]+sn*R,d[2],d[1]+cs*R),lab:lb,n:[sn,cs],lp:lb,lm:d[5]==='A'?'Passeio do convés A':d[5]==='popa'?'Convés da popa':'Convés da proa',lat:.9,ext:1,r:1.5};CMD.doors.push(q.door);
   const perto=()=>S.walk==='ponte'&&!S.visit&&Math.hypot(F.p.x-d[0],F.p.z-d[1])<16&&Math.abs(F.p.y-d[2])<3.5;tqSpot(gi,.1,3.8,0,2.2,3,2.2,()=>gdxGo(q),perto).userData.mx=15;const e=gdV(1.55,-2.45,1.28);tqSpot(b,e[0],e[1],e[2],.6,.8,.6,()=>gdxGo(q),perto);});
 })();
 /* lança em el (rad), giro dz (rad) a partir do repouso, l: cabo solto (m), sx e sz: balanço do gancho */
@@ -14805,7 +14943,7 @@ function sbFora(){
  if(S.gavea)return true;if(S.lad)return false;/* a escada fica dentro do mastro */
  if(S.walk==='ponte'){const p=F.p,z=navZone(p.x,p.y,p.z);return z!=='Base do guindaste'&&!NAV_ROOMS.some(r=>r[4]===z);}
  return !S.walk;}/* máquinas, caldeiras e áreas da tripulação: fechadas */
-function sbQuer(){const f=sbFora();return{bExit:!!(S.visit||S.walk||S.gavea),bWalk:!!S.visit,bHorn:f,bBell:f,bRocket:f,bBP:!S.visit,rcV:S.visit==='recepcao'};}
+function sbQuer(){const f=sbFora();return{bExit:!!(S.visit||S.walk||S.gavea),bWalk:!S.lad,bHorn:f,bBell:f,bRocket:f,bBP:!S.visit,rcV:S.visit==='recepcao'};}
 /* o botão da recepção usa a classe ao contrário dos outros */
 function sbVe(b){return b.id==='rcV'?b.classList.contains('show'):!b.classList.contains('hide');}
 function sbPoe(b,v){if(b.id==='rcV')b.classList.toggle('show',v);else b.classList.toggle('hide',!v);}
@@ -14965,7 +15103,7 @@ const GRD={n:[0,0,0]};
   const mi=mt.clone();g.F.forEach((L,k)=>{const cx=(k+.5)*9,cy=L.reduce((t,q)=>t+q[1],0)/L.length;[-1,1].forEach(sd=>{const K=L.filter(q=>(q[2]<0?-1:1)===sd);if(!K.length)return;const cc=K.reduce((t,q)=>t+q[2],0)/K.length,lod=new T.LOD(),gg=G();lod.position.set(cx,cy,cc);[0,1].forEach(t=>{const A=K.filter(q=>q[3]===t);if(!A.length)return;const im=new T.InstancedMesh(t?SB:SP,mi,A.length),m4=new T.Matrix4();A.forEach((q,i)=>im.setMatrixAt(i,m4.makeTranslation(q[0]-cx,q[1]-cy,q[2]-cc)));im.frustumCulled=false;im.raycast=()=>{};im.userData.noPick=true;gg.add(im);});
    lod.addLevel(gg,0);lod.addLevel(G(),34);root.add(lod);lod.updateMatrixWorld(true);par.attach(lod);/* fora da vista normal (Blueprint, corte transparente, explodido) os detalhes não entram */const up=lod.update;lod.update=function(c){up.call(this,c);if(S.bp||S.ghost)gg.visible=false;};});});});
  src.forEach(o=>{delete o._p;});GRD.n=[B.length,M.length,nb];
- /* guarda-corpo do posto do operador, na parte giratória dos seis guindastes: o aro era uma fita alta e os montantes, fitas; o novo gira junto */
+ /* guarda-corpo do posto do operador, na parte giratória dos guindastes (GDX_D): o aro era uma fita alta e os montantes, fitas; o novo gira junto */
  GRD.g=0;root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!/^M_(super_76|hdeck_11)(_corte)?$/.test(o.name)||!o.parent||/^G_/.test(o.parent.name)||o.geometry.attributes.position.count>30000)return;GRD.t=(GRD.t||[]);GRD.t.push(o);});
  (GRD.t||[]).forEach(o=>{o._p=rootPos(o);});GDX_D.forEach(D=>{const T_=[],yb=D[2]+2.46,yr=D[2]+3.35;(GRD.t||[]).forEach(o=>{const a=o._p,ix=o.geometry.index,n=ix?ix.count:a.length/3;for(let i=0;i<n;i+=3){const k=[0,1,2].map(j=>ix?ix.getX(i+j):i+j),q=k.map(v=>[a[v*3],a[v*3+1],a[v*3+2]]);if(kk(q[0])===kk(q[1])||!q.every(p=>{const r=Math.hypot(p[0]-D[0],p[2]-D[1]);return r>1.2&&r<1.62&&p[1]>yb-.05&&p[1]<yr+.13;}))continue;T_.push([i,q,o]);}});
   const alto=T_.filter(t=>t[1].every(p=>p[1]>yr-.02)),pe=T_.filter(t=>t[1].some(p=>p[1]<yr-.1)&&t[1].some(p=>p[1]>yb+.1));if(alto.length<12||!pe.length)return;const o=alto[0][2];
@@ -14999,7 +15137,7 @@ function pltSala(id,s,y){const m=s.pltW||(s.pltW=pzMapa(s,1.4,1.8,1.5)),b=s.pltB
  /* sala grande demais para o mapa de paredes: fica o contorno do piso */if(m.B===null){c.strokeStyle=PLT_C.par;c.lineWidth=2;s.surf.forEach(q=>{if(pltY(q,y))c.strokeRect(X(q[0]),Z(q[2]),(q[1]-q[0])*k,(q[3]-q[2])*k);});}
  pltPortas(c,(s.doors||[]).filter(d=>Math.abs(d.p[1]-y)<1.25),k,X,Z);
  return s.pltP={cv,k,x0,z0,w:nx*PZ_C,d:nz*PZ_C,y:ny,ok,t:performance.now()};}
-function pltPortas(c,L,k,X,Z){L.forEach(d=>{const w=d.wide?.62:.46,tx=-d.n[1],tz=d.n[0];c.lineCap='butt';c.strokeStyle='#0c1526';c.lineWidth=Math.max(3.4,k*.26);c.beginPath();c.moveTo(X(d.p[0]-tx*w),Z(d.p[2]-tz*w));c.lineTo(X(d.p[0]+tx*w),Z(d.p[2]+tz*w));c.stroke();c.strokeStyle=PLT_C.porta;c.lineWidth=Math.max(1.8,k*.12);c.stroke();});}
+function pltPortas(c,L,k,X,Z){L.forEach(d=>{const w=d.larg||(d.wide?.62:.46),tx=-d.n[1],tz=d.n[0];c.lineCap='butt';c.strokeStyle='#0c1526';c.lineWidth=Math.max(3.4,k*.26);c.beginPath();c.moveTo(X(d.p[0]-tx*w),Z(d.p[2]-tz*w));c.lineTo(X(d.p[0]+tx*w),Z(d.p[2]+tz*w));c.stroke();c.strokeStyle=PLT_C.porta;c.lineWidth=Math.max(1.8,k*.12);c.stroke();});}
 /* ---- casa de máquinas e salas de caldeiras: pisos e volumes que o passeio já conhece ---- */
 function pltMaq(w,y){const W=WALK[w],ny=Math.round(y/.5)*.5;if(W.pltP&&Math.abs(W.pltP.y-ny)<.45)return W.pltP;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;W.surf.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[1]);z0=Math.min(z0,q[2]);z1=Math.max(z1,q[3]);});x0-=1;x1+=1;z0-=1;z1+=1;const k=Math.min(12,2600/(x1-x0)),cv=pltCv((x1-x0)*k,(z1-z0)*k),c=cv.getContext('2d'),X=x=>(x-x0)*k,Z=z=>(z-z0)*k;
  c.fillStyle=PLT_C.piso;W.surf.forEach(q=>{if(!pltY(q,y))return;c.fillStyle=PLT_C.piso;c.fillRect(X(q[0]),Z(q[2]),(q[1]-q[0])*k,(q[3]-q[2])*k);if(typeof q[4]==='function')pltDeg(c,q,k,X,Z);});
@@ -15076,6 +15214,9 @@ function tetZona(x,y,z){if(TET.at)return TET_N.alto;if(y<30.8||z===undefined)ret
  [[69.03,4.61,1,29.54,0,'Ponte de comando'],[69.03,-4.64,1,29.54,0,'Ponte de comando'],[41.34,7.65,1,29.03,1,'Convés dos Botes'],[41.34,-7.72,1,29.03,1,'Convés dos Botes'],[33.52,8.86,1,28.9,1,'Convés dos Botes'],[-28.71,3.63,-1,28.49,2,'Convés dos Botes'],[-28.71,-3.63,-1,28.49,2,'Convés dos Botes']].forEach(q=>{const [x,z,d,y0,k,nm]=q,g=TET.G[k];let b=null,bd=1.1;
   for(let i=0;i<g.nx;i++)for(let j=0;j<g.nz;j++){if(!g.c[i*g.nz+j])continue;const X=g.x0+(i+.5)/4,Z=g.z0+(j+.5)/4;if((X-x)*d>-.05)continue;const r=Math.hypot(X-(x-d*.45),Z-z);if(r<bd){bd=r;b=[X,30+g.c[i*g.nz+j]*.02,Z];}}
   if(b)TET.L.push({t:'p',x,z,d,y0,top:b,pe:[x+d*.62,y0,z],ey:y=>x+d*.44,nb:k?TET_N.casas:TET_N.oficiais,na:nm});});
+ /* escadas de ferro da tripulação, do convés dos Botes ao fim do convés A (relatório do inquérito britânico, 1912): "two vertical iron ladders at the after end".
+    O modelo traz o guarda-corpo inteiro no alto e nenhuma fonte consultada mostra cancela ali: passa-se por cima dele, sem peça inventada */
+ [6.93,-6.93].forEach(z=>TET.L.push({t:'p',x:-70.98,z,d:-1,y0:25.78,top:[-70.1,28.63,z],pe:[-71.6,25.78,z],ey:()=>-71.42,nb:'Convés dos Botes',na:'Passeio do convés A'}));
  /* chaminés: a escada acompanha a inclinação do tubo. A 1ª e a 2ª sobem do teto; a 3ª, do convés, passando por cima da braçola da casa que a cerca.
     A base da 4ª fica sobre uma casa sem escada de acesso no modelo: ali não se sobe */
  [[63.97,28.35,32.04,63.63,42.9],[29.4,28.49,31.88,29.13,43.2],[-4.62,28.35,31.15,-2.63,43.2]].forEach((q,i)=>{const lx=y=>q[0]-.1786*(y-q[1]);TET.L.push({t:'c',x:lx(q[2]+1),z:0,d:1,y0:i<2?q[2]:29.59,yb:q[2],yt:q[4],pe:[q[3],i<2?q[2]:29.59,0],lx,ey:y=>lx(y)+.5,na:TET_N.ch,sobe:i===2});});
@@ -15118,7 +15259,54 @@ function tetStep(dt){if(S.lad)return;if(S.walk!=='ponte'||S.visit||!S.fp){TET.at
    const zz=z+s*.4375;if(rl)tub([[ra,yy(ra)+rl,zz],[rb,yy(rb)+rl,zz]],.026);if(rm)tub([[ra,yy(ra)+rm,zz],[rb,yy(rb)+rm,zz]],.023);mt.forEach(x=>tub([[x,yy(x),zz],[x,yy(x)+rl,zz]],.021));});});
  const g=G();root.add(g);const o=rfAdd(g,L,fnMat());root.updateMatrixWorld(true);sup.o.attach(g);const m=o.material.clone();m.clippingPlanes=CLIP;o.material=m;o.name='ESC_EXT';o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{real:m,it:sup,pid:'superestrutura',noEdge:true});(byPart.superestrutura=byPart.superestrutura||[]).push(o);meshes.push(o);TET.esc=E.length;})();
 
-window.__ship={dkExame,GDX,gdxGo,gdPose,gdxPos,ancPanel,DOORS,INS,insOpen,insClose,GIR,girGo,SQH,sqhGo,sqhOff,DVT,LUN,BIK,CAS,PEN,POC,pocStart,ADR,adrAt,adrGo,adrFrame,adrTap,travel,doorNo,PTG:typeof PTG!=='undefined'?PTG:null,FNV:typeof FNV!=='undefined'?FNV:null,buscar,QT,HTC,CG,NG,ngOpen,ngTouch,damGen,damDo,domFit,qtLeave,qtPlay,qtPause,qtSeek,qtNow,qtOpen,htTap,htPose,folkEnter,folkPick,strPlay,GYM,DYN,CLKS,sitList,sitGo,TQ,WALK,items:items,P:P,ORDER:ORDER,CATS:CATS,STAFF:STAFF,mastG:mastG,berg:berg,bergLZ:bergLZ,bergClear:bergClear,hullHalf:hullHalf,bergL0:bergL0,hbF:hb,bergClearTrue:bergClearTrue,bergMin:bergMin,DSK:DSK,RP:RP,gavea:gavea,S:S,root:root,BF:BF,CMD:typeof CMD!=='undefined'?CMD:null,phoneRing:phoneRing,phoneAnswer:phoneAnswer,wtdToggle:wtdToggle,rootPos:rootPos,ZM:ZM,cam:cam,splitMesh:splitMesh,meshes:meshes,BTS:BTS,probe:(x,y,z,dx,dy,dz)=>{const r=new T.Raycaster(V(x,y,z),V(dx,dy,dz).normalize(),0,60),h=r.intersectObjects(meshes,false).filter(q=>q.object.userData.it.o.visible&&!q.object.userData.door);return h.length?[+h[0].distance.toFixed(2),h[0].object.userData.pid,h[0].object.userData.real.name||'']:null;},nav:nav,fx:fx,blowWhistle:blowWhistle,ringBell:ringBell,items:items,GLX:GLX,glbInfo:()=>({st:GL?'ok':'fallback',has:true}),seaMat:seaMat,SPL:SPL,sk:sk,sinkApply:sinkApply,SETS:SETS,travel:travel,S:S,sim:sim,tel:tel,fl:fl,setMode:setMode,goto:goto,openTab:openTab,visit:visit,walk:walk,MUS:MUS,trkPlay:trkPlay,trkPause:trkPause,trkResume:trkResume,trkStop:trkStop,strEnter:strEnter,strExit:strExit,KELVIN:KELVIN,WAIT:WAIT,waitArm:waitArm,waitFail:waitFail,STR:STR,ARCO:ARCO,AUTO:AUTO,PNO:PNO,arcoEnter:arcoEnter,arcoExit:arcoExit,arcoListen:arcoListen,strPlay:strPlay,pianoEnter:pianoEnter,getAC:()=>AC,NAV:NAV,navNear:navNear,navMove:navMove,act:act,gavea:gavea,startFP:startFP,sendOrder:sendOrder,C:C,F:F,keys:keys,hb:hb,CB:CB,BHTOP:BHTOP,BH:BH,WL:WL,root:root,cam:cam,sfx:sfx,crashSnd:crashSnd,rkBoom:rkBoom,rkLaunch:rkLaunch,ANC:ANC,ancGo:ancGo,ancStep:ancStep,fxG:fxG,sun:sun,hemi:hemi,fillL:fillL,R:R,scene:scene,SHD:SHD,uwPose:uwPose,BED:BED,CALD:CALD,CALNAV:CALNAV,berg:berg,SND:SND,fly:fly,preset:preset,sea:sea};
+await mntVez();
+/* ================= PERSPECTIVAS E MODO 360° =================
+   Um botão só na coluna lateral (moldura de câmera). O toque abre uma pílula para baixo com as vistas que existem naquele lugar; escolher uma fecha a pílula.
+   Ao ar livre: andar e visão geral. Dentro das salas: andar, isométrica e visão geral. No celular, também o modo 360°.
+   O modo 360° usa o esconder da interface do modo contemplação (zenOn/zenOff) e a leitura de giro do painel de manobra (GIR): muda só a direção do olhar,
+   nunca a posição. Um toque, ou o voltar do aparelho, devolve tudo como estava. A câmera física do celular não é usada. */
+const PV={ab:false,b:$('#pvB'),w:$('#bWalk'),p:$('#pvP')},V360={on:0,el:null,tip:null,t:0,a:null};
+{const i=(v,p)=>'<svg viewBox="0 0 '+v+' '+v+'" aria-hidden="true">'+p+'</svg>';
+ PV.b.innerHTML=i(28,'<path d="M4 10V5h5M19 5h5v5M24 18v5h-5M9 23H4v-5"/><circle cx="14" cy="14" r="4.5"/>');
+ PV.p.innerHTML=[['andar','Andar',i(28,'<path d="M2 14s4.6-7 12-7 12 7 12 7-4.6 7-12 7S2 14 2 14Z"/><circle cx="14" cy="14" r="3.2"/>')],
+  ['iso','Isométrica',i(28,'<path d="m14 3 10 5.5v11L14 25 4 19.5v-11L14 3ZM4 8.5l10 5.7 10-5.7M14 14.2V25"/>')],
+  ['geral','Visão geral',i(28,'<path d="M4 15h22l-4 6H7l-3-6ZM7 15V9h12v6M10 9V5h3v4M15 9V5h3v4M3 24c2 1 4 1 6 0s4-1 6 0 4 1 6 0 4-1 5 0"/>')],
+  ['360','Modo 360°',i(32,'<rect x="10" y="2" width="12" height="20" rx="2.5"/><path d="M14 19h4M5 8a10 10 0 0 0 1 9m-4-3 4 3 2-5M27 16a10 10 0 0 0-1-9m4 3-4-3-2 5"/>')+'<i>360°</i>']]
+  .map(q=>'<button type="button" class="pvo" data-pv="'+q[0]+'" title="'+q[1]+'" aria-label="'+q[1]+'" aria-pressed="false">'+q[2]+'</button>').join('');}
+const pvMob=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
+/* vista em uso agora */
+function pvAtual(){return S.visit?(S.fp?'andar':'iso'):S.walk||S.gavea||S.fp?'andar':'geral';}
+function pvSync(){if(!PV.p.children.length)return;const a=pvAtual(),v={andar:1,iso:!!S.visit,geral:1,360:pvMob()};[...PV.p.children].forEach(b=>{const k=b.dataset.pv;b.hidden=!v[k];b.setAttribute('aria-pressed',String(k===a));b.tabIndex=PV.ab?0:-1;});if(PV.ab)PV.p.style.height=pvAlt()+'px';}
+const pvAlt=()=>[...PV.p.children].filter(b=>!b.hidden).length*42+8;
+function pvAbre(v){if(PV.ab===v)return;PV.ab=v;PV.w.classList.toggle('open',v);PV.b.setAttribute('aria-expanded',String(v));PV.p.style.height='0px';pvSync();
+ /* em tela baixa a coluna rola: a pílula aberta não pode ficar com o fim escondido */
+ let n=0;const seg=()=>{dispatchEvent(new Event('resize'));if(v&&PV.ab){const s=$('#side'),r=PV.w.getBoundingClientRect(),q=s.getBoundingClientRect();if(r.bottom>q.bottom-10)s.scrollTop+=Math.min(r.bottom-q.bottom+14,r.top-q.top-8);}};setTimeout(seg,120);setTimeout(seg,330);}
+function pvVai(k){const a=pvAtual();if(k==='360'){v360Entra();return;}if(k===a&&k!=='iso'&&k!=='geral')return;
+ if(k==='andar'){if(S.visit)startFP();else cenaDo(()=>walk('ponte'));}
+ else if(k==='iso')$('#bHome').click();
+ else if(S.visit||S.walk||S.gavea)cenaDo(()=>{exitAll();fly(preset(S.mode));});else fly(preset(S.mode));
+ syncWalkButtons();}
+PV.b.addEventListener('click',e=>{e.stopPropagation();pvAbre(!PV.ab);});
+PV.p.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;e.stopPropagation();const k=b.dataset.pv;if(k!=='360')[...PV.p.children].forEach(q=>q.setAttribute('aria-pressed',String(q===b)));/* a escolha se acende antes de a pílula recolher */setTimeout(()=>pvAbre(false),k==='360'?0:220);pvVai(k);});
+addEventListener('pointerdown',e=>{if(PV.ab&&!PV.w.contains(e.target))pvAbre(false);},true);
+/* ---- modo 360° ---- */
+{const l=document.createElement('div');l.id='v360';l.hidden=true;l.setAttribute('role','button');l.setAttribute('aria-label','Voltar à interface');l.innerHTML='<p role="status"></p>';document.body.appendChild(l);V360.el=l;V360.tip=l.firstChild;
+ /* toque curto sai; arrastar continua virando o olhar, com ou sem sensores */
+ l.addEventListener('pointerdown',e=>{e.preventDefault();if(V360.a)return;V360.a={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),d:0};try{l.setPointerCapture(e.pointerId);}catch(_){}});
+ l.addEventListener('pointermove',e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;const dx=e.clientX-a.x,dy=e.clientY-a.y;a.d+=Math.hypot(dx,dy);a.x=e.clientX;a.y=e.clientY;if(a.d<8)return;const k=.0042;F.yaw+=dx*k;F.pitch=Math.max(-1.45,Math.min(1.45,F.pitch+dy*k));});
+ const fim=e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;V360.a=null;if(e.type==='pointerup'&&a.d<10&&performance.now()-a.t<600)setTimeout(v360Sai,0);};['pointerup','pointercancel'].forEach(k=>l.addEventListener(k,fim));
+ l.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});l.addEventListener('contextmenu',e=>e.preventDefault());}
+function v360Dica(t){V360.tip.textContent=window.TitanicI18n?.tr?window.TitanicI18n.tr(t):t;V360.tip.classList.add('on');clearTimeout(V360.t);V360.t=setTimeout(()=>V360.tip.classList.remove('on'),3400);}
+/* a permissão do iPhone só pode ser pedida dentro do próprio toque; por isso vem antes de tudo */
+async function v360Entra(){if(V360.on||V360.pd)return;V360.pd=1;let ok=!!window.DeviceOrientationEvent;try{const D=window.DeviceOrientationEvent;if(ok&&typeof D.requestPermission==='function'){try{ok=await D.requestPermission()==='granted';}catch(_){ok=false;}}}finally{V360.pd=0;}
+ const liga=()=>{if(!S.fp&&!S.gavea)return;V360.on=1;Object.keys(keys).forEach(k=>keys[k]=0);if(INS.at)girOff();zenOn();document.body.classList.add('v360');V360.el.hidden=false;V360.a=null;const n0=GIR.n;if(ok){GIR.on=1;GIR.s=GIR.h=null;addEventListener('deviceorientation',girRead);}
+  v360Dica(ok?'Mova o celular para olhar em volta. Toque na tela para voltar.':'Arraste para olhar em volta. Toque na tela para voltar.');
+  /* aparelho sem sensor: o evento existe, mas nunca traz leitura */if(ok)setTimeout(()=>{if(V360.on&&GIR.n===n0){girOff();v360Dica('Arraste para olhar em volta. Toque na tela para voltar.');}},1600);};
+ if(S.fp||S.gavea)liga();else if(S.visit){startFP();setTimeout(liga,60);}else cenaDo(()=>{walk('ponte');setTimeout(liga,700);});}
+function v360Sai(){if(!V360.on)return;V360.on=0;girOff();clearTimeout(V360.t);V360.tip.classList.remove('on');V360.el.hidden=true;document.body.classList.remove('v360');zenOff();syncWalkButtons();}
+S.pvOk=1;syncWalkButtons();
+
+window.__ship={dkExame,_col:{YWT,z(){_BT=null;_L0=null;},YAW:t=>YAW(t),pos:t=>bergPos(t),L0:()=>bergL0(),cl:t=>bergClearAt(t,bergL0()),xy:t=>bergXY(t),D:t=>DSK(t)},KELVIN,kelvinOpen,kelvinGo,PV,V360,pvVai,pvAbre,v360Entra,v360Sai,GDX,gdxGo,gdPose,gdxPos,ancPanel,DOORS,INS,insOpen,insClose,GIR,girGo,SQH,sqhGo,sqhOff,DVT,LUN,BIK,CAS,PEN,POC,pocStart,ADR,adrAt,adrGo,adrFrame,adrTap,travel,doorNo,PTG:typeof PTG!=='undefined'?PTG:null,FNV:typeof FNV!=='undefined'?FNV:null,buscar,QT,HTC,CG,NG,ngOpen,ngTouch,damGen,damDo,domFit,qtLeave,qtPlay,qtPause,qtSeek,qtNow,qtOpen,htTap,htPose,folkEnter,folkPick,strPlay,GYM,DYN,CLKS,sitList,sitGo,TQ,WALK,items:items,P:P,ORDER:ORDER,CATS:CATS,STAFF:STAFF,mastG:mastG,berg:berg,bergLZ:bergLZ,bergClear:bergClear,hullHalf:hullHalf,bergL0:bergL0,hbF:hb,bergClearTrue:bergClearTrue,bergMin:bergMin,DSK:DSK,RP:RP,gavea:gavea,S:S,root:root,BF:BF,CMD:typeof CMD!=='undefined'?CMD:null,phoneRing:phoneRing,phoneAnswer:phoneAnswer,wtdToggle:wtdToggle,rootPos:rootPos,ZM:ZM,cam:cam,splitMesh:splitMesh,meshes:meshes,BTS:BTS,probe:(x,y,z,dx,dy,dz)=>{const r=new T.Raycaster(V(x,y,z),V(dx,dy,dz).normalize(),0,60),h=r.intersectObjects(meshes,false).filter(q=>q.object.userData.it.o.visible&&!q.object.userData.door);return h.length?[+h[0].distance.toFixed(2),h[0].object.userData.pid,h[0].object.userData.real.name||'']:null;},nav:nav,fx:fx,blowWhistle:blowWhistle,ringBell:ringBell,items:items,GLX:GLX,glbInfo:()=>({st:GL?'ok':'fallback',has:true}),seaMat:seaMat,SPL:SPL,sk:sk,sinkApply:sinkApply,SETS:SETS,travel:travel,S:S,sim:sim,tel:tel,fl:fl,setMode:setMode,goto:goto,openTab:openTab,visit:visit,walk:walk,MUS:MUS,trkPlay:trkPlay,trkPause:trkPause,trkResume:trkResume,trkStop:trkStop,strEnter:strEnter,strExit:strExit,KELVIN:KELVIN,WAIT:WAIT,waitArm:waitArm,waitFail:waitFail,STR:STR,ARCO:ARCO,AUTO:AUTO,PNO:PNO,arcoEnter:arcoEnter,arcoExit:arcoExit,arcoListen:arcoListen,strPlay:strPlay,pianoEnter:pianoEnter,getAC:()=>AC,NAV:NAV,navNear:navNear,navMove:navMove,act:act,gavea:gavea,startFP:startFP,sendOrder:sendOrder,C:C,F:F,keys:keys,hb:hb,CB:CB,BHTOP:BHTOP,BH:BH,WL:WL,root:root,cam:cam,sfx:sfx,crashSnd:crashSnd,rkBoom:rkBoom,rkLaunch:rkLaunch,ANC:ANC,ancGo:ancGo,ancStep:ancStep,fxG:fxG,sun:sun,hemi:hemi,fillL:fillL,R:R,scene:scene,SHD:SHD,uwPose:uwPose,BED:BED,CALD:CALD,CALNAV:CALNAV,berg:berg,SND:SND,fly:fly,preset:preset,sea:sea};
 try{if(sessionStorage.getItem('titanic.locale.reopen')){sessionStorage.removeItem('titanic.locale.reopen');openTab('sobre');}}catch(_){}
 mntFim();requestAnimationFrame(loop);
 }catch(e){mntFim();console.error('montagem do navio',e);}});

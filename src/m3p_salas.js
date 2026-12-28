@@ -51,20 +51,23 @@ mkRoom('fumar2','Sala de fumar da 2ª classe (convés B)',11,2.9,9.5,oakT,linoT,
 enrich('fumar2',(g,s)=>{const w=11,h=2.9,d=9.5;rfTrim(g,s,w,h,d,{c:0x5a3a1e});rfCeil(g,w,h,d,4,3);});
 /* ---- Verandah Café / Palm Court (A), sala de bombordo ---- */
 const p3Chk=ctex(128,128,(c,w)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.fillStyle=(i+j)%2?'#2b2723':'#d9ccae';c.fillRect(i*w/4,j*w/4,w/4,w/4);}c.strokeStyle='rgba(60,50,40,.35)';for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*w/4,0);c.lineTo(i*w/4,w);c.moveTo(0,i*w/4);c.lineTo(w,i*w/4);c.stroke();}});
-mkRoom('palm','Verandah Café e Palm Court (convés A, bombordo)',9,3,7.6,cafWT,p3Chk,(g,w,d,h)=>{[[-2.7,-2],[-2.7,.3],[-2.7,2.4],[0,-1.9],[0,.9],[2.5,-2.2]].forEach(p=>{rtab(g,p[0],p[1],.4,0xe9e4d6);[[.78,0,-PI/2],[-.78,0,PI/2]].forEach(q=>armch(g,p[0]+q[0],p[1]+q[1],q[2],WICK));});
- [[-4,-3.3],[-4,3.3],[3.9,-3.3],[3.9,3.3]].forEach(p=>palm(g,p[0],p[1]));g.userData.hera=cafPalm(g,w,d,h);
- lamp(-1.6,h-.3,0,g,.85,12);lamp(2.4,h-.3,0,g,.7,10);},[],'Titanic Verandah Cafe Palm Court');
+/* as duas salas são o espelho uma da outra: m = 1 a bombordo, -1 a boreste (portas para o passeio em m3zz_veran.js) */
+const PMT=[[-2.7,-2],[-2.3,.3],[-2.7,2.4],[0,-1.9],[0,.9],[2.5,-2.2]],pmSala=m=>(g,w,d,h)=>{PMT.map(p=>[p[0],p[1]*m]).forEach(p=>{rtab(g,p[0],p[1],.4,0xe9e4d6);[[.78,0,-PI/2],[-.78,0,PI/2]].forEach(q=>armch(g,p[0]+q[0],p[1]+q[1],q[2],WICK));});
+ [[-4,-3.3],[-4,3.3],[3.9,-3.3],[3.9,3.3]].forEach(p=>palm(g,p[0],p[1]));g.userData.hera=cafPalm(g,w,d,h,m);
+ lamp(-1.6,h-.3,0,g,.85,12);lamp(2.4,h-.3,0,g,.7,10);};
+mkRoom('palm','Verandah Café e Palm Court (convés A, bombordo)',9,3,7.6,cafWT,p3Chk,pmSala(1),[],'Titanic Verandah Cafe Palm Court');mkRoom('palmB','Verandah Café e Palm Court (convés A, boreste)',9,3,7.6,cafWT,p3Chk,pmSala(-1),[],'Titanic Verandah Cafe Palm Court');
+enrich('palmB',(g,s)=>{stCeil(g);rfTrim(g,s,9,3,7.6,{c:0xe9e4d2});});
 enrich('palm',(g,s)=>{crRevolve(g,s,4.5,0,.6,-1,0,'fumar',{tx:mahT,fl:rbtileT,c:0x5a2818});stCeil(g);rfTrim(g,s,9,3,7.6,{c:0xe9e4d2});});SETS.palm.spawn=[3.1,0,.6,PI/2];
 enrich('fumar',(g,s)=>crRevolve(g,s,-7,0,-3.7,1,0,'palm',{tx:cafWT,fl:p3Chk,c:0x5a2818}));
 /* ---- suíte de luxo do convés B: sala e passeio privativo ---- */
-SETS.suite={n:'Suíte de luxo com passeio privativo (convés B)',ph:'Titanic B deck parlour suite private promenade',c:[0,1.2,1.6],r:11,spawn:[2.4,0,-1.2,PI/2+.5],surf:[[-3.4,3.4,-2.2,2.15,0],[-.4,.4,2,3.2,0],[-5.6,5.6,2.95,5.15,0]],build(g){const s=SETS.suite,L=[],h=2.65;s.doors=[];
+SETS.suite={n:'Suíte de luxo com passeio privativo (convés B)',ph:'Titanic B deck parlour suite private promenade',c:[0,1.2,1.6],r:11,spawn:[2.4,0,-1.2,PI/2+.5],surf:[[-3.4,3.4,-2.2,2.15,0],[-.4,.4,2,3.2,0],[-7.1,7.1,2.95,5.15,0]],build(g){const s=SETS.suite,L=[],h=2.65;s.doors=[];
  /* sala: painéis brancos com friso dourado, lareira elétrica, sofá, escrivaninha */
  crFlat(g,-3.75,3.75,-2.55,2.5,0,carpetP,1);crFlat(g,-3.75,3.75,-2.55,2.5,h,crM().ceil,-1);suSala(g,s,L,h);/* paredes, painéis, forro e luz da sala: m3zl_suite.js */
  firep(g,-3.55,0,PI/2,'eletrica','espelho',0x4a2a20);/* os demais móveis: suMoveis, em m3zl_suite.js */
- /* passeio privativo: 15 m no navio, aqui 12 m; meia-madeira de estilo Tudor do lado de dentro, janelas do costado do outro */
- const z0=2.6,z1=5.5,W=6,wh=0xf1ecdf,tb=0x4a2e18;crFlat(g,-W,W,z0,z1,0,linoT,1);crFlat(g,-W,W,z0,z1,h,crM().ceil,-1);const pl=km(wh);suPasseio(g,pl,W,h,z0);pc(g,bx(1.1,h-2.1,.06),pl,0,(h+2.1)/2,z0);[-1,1].forEach(q=>pc(g,bx(.06,h,z1-z0),pl,q*W,h/2,(z0+z1)/2));pc(g,bx(W*2,h,.06),pl,0,h/2,z1);
- const B=(w_,h_,x,y,z)=>L.push([fnB(w_,h_,.03),tb,x,y,z]);[-1,1].forEach(q=>{for(let i=0;i<5;i++){const x=q*(.62+i*1.32);B(.12,h,x,h/2,z0+.04);if(i<4){L.push([fnB(.09,1.42,.028),tb,x+q*.66,.72,z0+.038,0,0,(i%2?1:-1)*q*.8]);}}[.1,1.25,2.2,h-.08].forEach(y=>B(W-.62,.11,q*(W+.62)/2,y,z0+.042));});B(1.36,.12,0,2.14,z0+.045);
- for(let i=0;i<7;i++){const x=-5.1+i*1.7;winSea(g,x,1.62,z1-.05,PI,1.05,1.1);B(.1,h,x+.85,h/2,z1-.045);}[.1,.92,h-.08].forEach(y=>B(W*2,.1,0,y,z1-.046));
+ /* passeio privativo: 15 m, como no navio; meia-madeira de estilo Tudor do lado de dentro, janelas do costado do outro */
+ const z0=2.6,z1=5.5,W=7.5,wh=0xf1ecdf,tb=0x4a2e18;crFlat(g,-W,W,z0,z1,0,linoT,1);crFlat(g,-W,W,z0,z1,h,crM().ceil,-1);const pl=km(wh);suPasseio(g,pl,W,h,z0);pc(g,bx(1.1,h-2.1,.06),pl,0,(h+2.1)/2,z0);[-1,1].forEach(q=>pc(g,bx(.06,h,z1-z0),pl,q*W,h/2,(z0+z1)/2));pc(g,bx(W*2,h,.06),pl,0,h/2,z1);
+ const B=(w_,h_,x,y,z)=>L.push([fnB(w_,h_,.03),tb,x,y,z]);[-1,1].forEach(q=>{for(let i=0;i<6;i++){const x=q*(.62+i*1.32);B(.12,h,x,h/2,z0+.04);if(i<5){L.push([fnB(.09,1.42,.028),tb,x+q*.66,.72,z0+.038,0,0,(i%2?1:-1)*q*.8]);}}[.1,1.25,2.2,h-.08].forEach(y=>B(W-.62,.11,q*(W+.62)/2,y,z0+.042));});B(1.36,.12,0,2.14,z0+.045);
+ for(let i=0;i<9;i++){const x=-6.8+i*1.7;winSea(g,x,1.62,z1-.05,PI,1.05,1.1);B(.1,h,x+.85,h/2,z1-.045);}[.1,.92,h-.08].forEach(y=>B(W*2,.1,0,y,z1-.046));
  [[-4.4,3.35],[-2.7,3.35],[2.7,3.35],[4.4,3.35]].forEach(p=>armch(g,p[0],p[1],0,WICK));[-3.55,3.55].forEach(x=>rtab(g,x,3.4,.32,0xe9e4d6));[-5.5,5.5].forEach(x=>palm(g,x,3.1));
  stTulip(g,[[-3.4,h-.02,4],[3.4,h-.02,4]]);crLight(g,0,h-.6,-.025,1.1,9);[-3.4,3.4].forEach(x=>crLight(g,x,h-.5,4.1,.7,9));addDoor(g,s,2.55,0,-2.55,0,1,'corredor');addDoor(g,s,3.75,0,1.85,-1,0,'suiteq1');addDoor(g,s,-3.75,0,1.85,1,0,'suiteq2');rfAdd(g,L,crM().wd);}};
 /* ---- cozinha da 1ª e da 2ª classes (D) ---- */

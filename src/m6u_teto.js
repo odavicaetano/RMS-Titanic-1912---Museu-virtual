@@ -14,6 +14,9 @@ function tetZona(x,y,z){if(TET.at)return TET_N.alto;if(y<30.8||z===undefined)ret
  [[69.03,4.61,1,29.54,0,'Ponte de comando'],[69.03,-4.64,1,29.54,0,'Ponte de comando'],[41.34,7.65,1,29.03,1,'Convés dos Botes'],[41.34,-7.72,1,29.03,1,'Convés dos Botes'],[33.52,8.86,1,28.9,1,'Convés dos Botes'],[-28.71,3.63,-1,28.49,2,'Convés dos Botes'],[-28.71,-3.63,-1,28.49,2,'Convés dos Botes']].forEach(q=>{const [x,z,d,y0,k,nm]=q,g=TET.G[k];let b=null,bd=1.1;
   for(let i=0;i<g.nx;i++)for(let j=0;j<g.nz;j++){if(!g.c[i*g.nz+j])continue;const X=g.x0+(i+.5)/4,Z=g.z0+(j+.5)/4;if((X-x)*d>-.05)continue;const r=Math.hypot(X-(x-d*.45),Z-z);if(r<bd){bd=r;b=[X,30+g.c[i*g.nz+j]*.02,Z];}}
   if(b)TET.L.push({t:'p',x,z,d,y0,top:b,pe:[x+d*.62,y0,z],ey:y=>x+d*.44,nb:k?TET_N.casas:TET_N.oficiais,na:nm});});
+ /* escadas de ferro da tripulação, do convés dos Botes ao fim do convés A (relatório do inquérito britânico, 1912): "two vertical iron ladders at the after end".
+    O modelo traz o guarda-corpo inteiro no alto e nenhuma fonte consultada mostra cancela ali: passa-se por cima dele, sem peça inventada */
+ [6.93,-6.93].forEach(z=>TET.L.push({t:'p',x:-70.98,z,d:-1,y0:25.78,top:[-70.1,28.63,z],pe:[-71.6,25.78,z],ey:()=>-71.42,nb:'Convés dos Botes',na:'Passeio do convés A'}));
  /* chaminés: a escada acompanha a inclinação do tubo. A 1ª e a 2ª sobem do teto; a 3ª, do convés, passando por cima da braçola da casa que a cerca.
     A base da 4ª fica sobre uma casa sem escada de acesso no modelo: ali não se sobe */
  [[63.97,28.35,32.04,63.63,42.9],[29.4,28.49,31.88,29.13,43.2],[-4.62,28.35,31.15,-2.63,43.2]].forEach((q,i)=>{const lx=y=>q[0]-.1786*(y-q[1]);TET.L.push({t:'c',x:lx(q[2]+1),z:0,d:1,y0:i<2?q[2]:29.59,yb:q[2],yt:q[4],pe:[q[3],i<2?q[2]:29.59,0],lx,ey:y=>lx(y)+.5,na:TET_N.ch,sobe:i===2});});

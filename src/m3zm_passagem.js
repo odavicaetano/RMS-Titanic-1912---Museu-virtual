@@ -23,12 +23,12 @@ const pzNavio=d=>S.walk==='ponte'||S.walk==='caldeiras'&&!!d.int;
 /* uma vez por passo: refaz a lista e conta o tempo de insistência. (dx, dz) é o rumo do passo; f, se o comando é de avançar */
 function pzEmpurra(dx,dz,f){const now=performance.now(),dt=Math.min(.12,(now-PZ.now)/1000);PZ.now=now;PZ.L=pzPerto();PZ.L.forEach(q=>{if(q.d.rev)return;q.s=[pzSeg(q.h)].concat(q.h.userData.par?[pzSeg(q.h.userData.par)]:[]);/* em paredes grossas a folha fica recuada em relação ao meio do vão: a distância que vale é a da folha */const k=(q.s[0][0]-q.x)*q.n[0]+(q.s[0][1]-q.z)*q.n[1];q.x+=q.n[0]*k;q.z+=q.n[1]*k;});
  const L=Math.hypot(dx,dz);let b=null,bl=0,bm=9;if(f>0&&L>0)for(const q of PZ.L){if(q.on||q.a>.3)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);
-  if(Math.abs(s)<.85&&Math.abs(l)<.55&&v>.86&&Math.abs(s)+Math.abs(l)<bm){bm=Math.abs(s)+Math.abs(l);b=q;bl=l;}}
+  if(Math.abs(s)<.85&&Math.abs(l)<(q.d.larg||q.d.lw||.55)&&v>.86&&Math.abs(s)+Math.abs(l)<bm){bm=Math.abs(s)+Math.abs(l);b=q;bl=l;}}
  /* parou, virou ou passou de lado: a contagem recomeça */
  if(!b){PZ.d=null;PZ.t=0;return;}if(b.d!==PZ.d||Math.abs(bl-PZ.l)>.35){PZ.d=b.d;PZ.t=0;PZ.l=bl;return;}
  PZ.t+=dt;if(PZ.t>=PZ_T){PZ.d=null;PZ.t=0;b.abre(b.r);ac();if(!b.d.rev)tone(180,.12,'triangle',.04);}}
 /* quem segue em direção a uma porta: espera enquanto a folha abre (devolve true) e, com ela aberta, se alinha aos poucos com o meio do vão */
-function pzGuia(dx,dz,f){if(S.walk&&!S.visit&&CMD.acc&&CMD.acc.sw)return true;const L=Math.hypot(dx,dz);if(f<=0||!L)return false;for(const q of PZ.L){if(!q.on||q.d.rev)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);if(Math.abs(s)>1.35||Math.abs(l)>.8||v<.6)continue;
+function pzGuia(dx,dz,f){if(S.walk&&!S.visit&&CMD.acc&&CMD.acc.sw)return true;const L=Math.hypot(dx,dz);if(f<=0||!L)return false;for(const q of PZ.L){if(!q.on||q.d.rev)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);if(Math.abs(s)>1.35||Math.abs(l)>(q.d.larg||q.d.lw||.8)||v<.6)continue;
   if(q.a<.72)return true;const k=Math.sign(l)*Math.min(Math.abs(l),L*.5),x=F.p.x-q.n[1]*k,z=F.p.z+q.n[0]*k;if(Math.abs(l)>.04&&!pzBarra(F.p.x,F.p.z,x,z)){const y=pzPiso(x,z);if(y!==null){F.p.x=x;F.p.z=z;F.p.y=y;}}return false;}return false;}
 function pzParou(){PZ.d=null;PZ.t=0;PZ.now=performance.now();}
 /* a folha segura o passo que chegaria perto demais dela; afastar-se é sempre permitido */

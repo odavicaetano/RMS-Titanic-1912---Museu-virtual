@@ -35,7 +35,9 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  [-1,1].forEach(s=>{cut(95.9,98.6,BF-.02,BF+DH+.02,...oz(s,BO[0][0]-.02,BO[1][1]+.02));cut(PO[0][0]-.02,PO[1][1]+.02,PF-.04,PF-.02+DH+.02,...oz(s,4.2,5));});
  /* sala das lanternas: porta própria para o convés, a bombordo, entre o par de portas do castelo e o costado, fora da linha do cabeço de amarração */const LZ=-8.3;cut(95.9,98.6,BF-.02,BF+DH+.02,LZ-.4,LZ+.4);
  EN.forEach(e=>{if(e.nc)return;const w=EW/2+.02,q=(v,n)=>n>0?[v-1.65,v+.5]:[v-.5,v+1.65],/* o recorte vai até o fundo do vão: nenhum pedaço do modelo sobra lá dentro */c=e.n[0]?[...q(e.x,e.n[0]),e.z-w,e.z+w]:[e.x-w,e.x+w,...q(e.z,e.n[1])];cut(c[0],c[1],e.y+ES-.02,e.y+ES+EH+.02,c[2],c[3]);});
- const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<16){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
+ /* Verandah Café: vão das duas portas de correr do fim do convés A (m3zz_veran.js); o recorte começa logo acima do convés e a soleira do modelo fica */
+ const VC={X:-66.68,y:25.74,z:6.19};[-1,1].forEach(s=>cut(VC.X-.3,VC.X+1.9,VC.y+.045,VC.y+VR.H+.02,s*VC.z-(s>0?0:-.2)-VR.W-.02,s*VC.z-(s>0?0:-.2)+VR.W+.02));
+ const V6=new T.Vector3(),lo=BX.map(b=>V(b[0],b[2],b[4])),hi=BX.map(b=>V(b[1],b[3],b[5]));while(lo.length<18){lo.push(V(0,-99,0));hi.push(V(0,-99,0));}
  const U=A.cut={inv:{value:new T.Matrix4()},on:{value:1}},bb=BX.map((b,i)=>new T.Box3(lo[i],hi[i]));
  root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),mats=new Map();
  items.filter(i=>i.id==='casco'||i.id==='superestrutura').forEach(it=>it.o.traverse(o=>{if(!o.isMesh||!o.geometry||Array.isArray(o.material))return;
@@ -43,8 +45,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   if(!m){m=old.clone();const pv=old.onBeforeCompile,pk=old.customProgramCacheKey&&old.customProgramCacheKey();
    m.onBeforeCompile=(sh,r)=>{if(pv)pv.call(m,sh,r);sh.uniforms.uDbInv=U.inv;sh.uniforms.uDbOn=U.on;sh.uniforms.uDbLo={value:lo};sh.uniforms.uDbHi={value:hi};
     if(!/vCutW/.test(sh.vertexShader))sh.vertexShader='varying vec3 vCutW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvCutW=(modelMatrix*vec4(transformed,1.)).xyz;');
-    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[16];uniform vec3 uDbHi[16];\n'+
-     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<16;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
+    sh.fragmentShader=(/varying vec3 vCutW/.test(sh.fragmentShader)?'':'varying vec3 vCutW;\n')+'uniform mat4 uDbInv;uniform float uDbOn;uniform vec3 uDbLo[18];uniform vec3 uDbHi[18];\n'+
+     sh.fragmentShader.replace('void main() {','void main() {\nif(uDbOn>.5){vec3 dq=(uDbInv*vec4(vCutW,1.)).xyz;for(int i=0;i<18;i++){if(all(greaterThan(dq,uDbLo[i]))&&all(lessThan(dq,uDbHi[i])))discard;}}');};
    m.customProgramCacheKey=()=>(pk||'')+'dbx';m.clippingPlanes=old.clippingPlanes;mats.set(old,m);}
   if(o.userData.real===old)o.userData.real=m;o.material=m;}));
  const wh=new T.MeshStandardMaterial({color:0xeeebe2,roughness:.6,metalness:.1,clippingPlanes:CLIP}),pnt=M(0xd8d2c2,{roughness:.86,side:DS}),flo=new T.MeshStandardMaterial({map:plateT,metalness:.4,roughness:.6,color:0xa6aaad}),blk=new T.MeshBasicMaterial({color:0x000000});
@@ -129,6 +131,10 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
    {const c=at(0,-.03);vaoEsc(ag,c[0],y-.012,c[1],e.n,EW+.03,EH+.03,1.57);}
    const a=at(-.31,-1.35),b=at(.31,.9);Wp.surf.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),e.y+.02]);const p=at(0,-1.2);Wp.doors.push({p:[p[0],e.y,p[1]],n:e.n,t:e.t,as:'w:ponte:'+e.k});
    const sk=e.sp||e.k;if(!Wp.spots[sk]){const q=at(0,1.7);Wp.spots[sk]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}
+ /* Verandah Café: folhas que correm para trás da parede, uma sala de cada bordo */
+ [[1,'palmB','verB'],[-1,'palm','verP']].forEach(([s,t,k])=>{const z=s>0?VC.z:-5.99,y=VC.y,m=mP=>{const n=mP.clone();n.clippingPlanes=CLIP;return n;},mv=A.vm||(A.vm=(()=>{let b=null;root.traverse(o=>{if(o.name==='M_super_75'&&!Array.isArray(o.material))b=o.material;});const n=new T.MeshStandardMaterial();if(b&&b.isMeshStandardMaterial)n.copy(b);n.color.setHex(0xffffff);n.vertexColors=true;n.clippingPlanes=CLIP;return n;})()),gl=A.vg||(A.vg=new T.MeshStandardMaterial({color:0x1a2226,transparent:true,opacity:.62,roughness:.08,metalness:.35,clippingPlanes:CLIP,depthWrite:false})),p=vrPar(ag,VC.X,y,z,-1,0,mv,gl,-.035),L=[vrAro(.12)];L[0][4]=-.075;rfAdd(p.g,L,mv);{const c=new T.Mesh(vrCanto(0)[0],A.vc||(A.vc=new T.MeshStandardMaterial({color:0xcecece,roughness:.6,metalness:0,clippingPlanes:CLIP})));c.receiveShadow=true;c.userData.noEdge=true;p.g.add(c);}vaoEsc(ag,VC.X+.07,y+.02,z,[-1,0],2*VR.W+.02,VR.H,1.7);
+  CMD.doors.push({h:p.h,a:0,open:1.42,c:V(VC.X,y+.04,z),lab:'Verandah Café',n:[-1,0],lp:'Verandah Café',lm:'Passeio do convés A',lat:1.2,ext:1,r:1.5,lw:1.2});
+  Wp.surf.push([VC.X-.9,VC.X+1.35,z-.6,z+.6,y+.06]);Wp.doors.push({p:[VC.X+1.2,y+.04,z],n:[-1,0],t,as:'w:ponte:'+k});Wp.spots[k]=[[VC.X-1.7,y+.04,z],PI/2];});
  /* ginásio: mesmo tipo de porta, dobradiça na borda de vante; aberta, a folha fica rente à antepara transversal */
  setFrame(memo('fw'),mS,29.67,28.88,8.36,0);hang('w',30.1,28.88,8.362,[-1,0],[0,1],1.55,EW,'Ginásio','Convés dos Botes',{x:{lat:1.4}});vaoEsc(vo,29.67,28.87,8.33,[0,1],EW+.06,EH+.05,1.6);
  /* bases dos guindastes: tambor, porta e interior ficam em m6l_guindastes.js */

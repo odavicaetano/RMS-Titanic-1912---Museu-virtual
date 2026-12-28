@@ -1,11 +1,13 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v222.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v223.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
 
-**Evidência**, nas linhas novas a partir da v217: *Fato* = lido em planta ou documento da época. *Proposta* = existência e função documentadas, forma reconstruída pelo museu. *Lacuna* = sem fonte legível; fica anotada e não se constrói.$1 [acomodações e conveses](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) (A), [compartimentos estanques](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php) (E), [máquinas](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php) (M), [esgoto e lastro](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepPumping.php) (P), [eletricidade](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php) (L), [The Shipbuilder, refrigeração](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html) (S), [notas de Thomas Andrews na viagem inaugural do Olympic, 1911](https://markchirnside.co.uk/wp-content/uploads/2025/07/ThomasAndrewsOlympicMaidenVoyageNotes1911-v2025.pdf) (T).
+**Evidência**, nas linhas novas a partir da v217: *Fato* = lido em planta ou documento da época. *Proposta* = existência e função documentadas, forma reconstruída pelo museu. *Lacuna* = sem fonte legível; fica anotada e não se constrói.
+
+**Fontes principais:** [acomodações e conveses](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) (A), [compartimentos estanques](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php) (E), [máquinas](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php) (M), [esgoto e lastro](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepPumping.php) (P), [eletricidade](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php) (L), [The Shipbuilder, refrigeração](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html) (S), [notas de Thomas Andrews na viagem inaugural do Olympic, 1911](https://markchirnside.co.uk/wp-content/uploads/2025/07/ThomasAndrewsOlympicMaidenVoyageNotes1911-v2025.pdf) (T).
 
 **Limite geral:** as salas são cenários separados, ligados por portas com um escurecimento rápido. O trecho entre caldeiras, máquinas e turbina, a proa, a popa e os conveses externos são contínuos. Corredores longos têm comprimento reduzido.
 
@@ -16,7 +18,9 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Ponte, casa do leme, sala de cartas, comandante, oficiais, Marconi | Pronto | A | |
 | Entrada da 1ª classe e Grande Escadaria, três elevadores | Pronto | A | elevadores de A a E, não chegam aos Botes |
 | Ginásio, entrada da 2ª classe | Pronto | A | |
-| Leitura, lounge, salão de fumar, Verandah Café, escadaria de ré | Pronto | A | |
+| Leitura, lounge, salão de fumar, Verandah Café, escadaria de ré | Pronto | A | v223: as duas salas do Verandah Café abrem para a ponta de ré do passeio do convés A |
+| Escadas de ferro da tripulação, a ré, entre o convés A e os Botes | Pronto | relatório britânico, botes | v223: sobem e descem nos dois bordos. Lacuna: nenhuma fonte mostra portão ou trecho móvel na balaustrada; nada foi inventado |
+| Dois guindastes do passeio do convés A, a ré | Pronto | modelo 3D | v223: porta, posto do operador e giro. Proposta: interior da base e limites do giro |
 | Escada dos camareiros, entre a casa das máquinas alternativas e a chaminé 3, dos Botes ao convés E | Pronto | A, T, plantas de 1911 | v167: do E ao D; v186: até o A, com saída em cada convés; v187: dali aos Botes, pelo passeio e pela escada coberta a bombordo da chaminé 3, por leitura das plantas |
 | Casinhas ao lado da chaminé 3 (A e Botes) | Parcial | T, plantas de 1911 | v187 e v189: uma escada coberta de cada lado, do A aos Botes; faltam os cômodos que dividiam as casinhas com elas, de nome e entrada pouco legíveis (a boreste, nos Botes, um refeitório) |
 | Escadas externas de vante, dos Botes ao convés B, com patamar no A | Pronto | T | v190: já existiam no modelo do navio; percorridas a pé nos dois bordos, subindo e descendo, com o ramal para o passeio do A e, a bombordo, a descida ao convés de vante; ganharam ficha, busca e atalho |
@@ -30,13 +34,13 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 | Espaço | Situação | Fonte | Observação |
 |---|---|---|---|
-| Suíte com passeio privativo, camarotes, corredor | Pronto | A | cabines por módulo |
+| Suíte com passeio privativo, camarotes, corredor | Parcial | A | cabines por módulo; v223: a suíte montada é a de bombordo (B-52, B-54 e B-56) e o passeio passou de 12 para 15 m. Falta a de boreste (B-51, B-53 e B-55) |
 | Restaurante, Café Parisien, sala de fumar e escadaria de ré da 2ª classe | Pronto | A | |
 | Recepção do restaurante (B) | Pronto | A, T | v169: patamar da escadaria de ré, conforme o desenho original de 1912; cores reconstruídas |
 | Copa e cozinha do restaurante (B) | Parcial | A, T | v169: existência documentada; posição a vante só em fonte secundária; porta e interior reconstruídos |
 | Entrada da 1ª classe no convés C | Pronto | A | v170: a escada para no C entre a recepção (D) e o convés B |
 | Entrada da 1ª classe no convés B | Pronto | planta de 1911 | v210: parada própria da Grande Escadaria, com elevadores; v212: ligada aos dois corredores de ré e ao de vante, a boreste |
-| Corredores da 1ª classe (B) | Pronto | planta de 1911 | v212: dois corredores e quatro travessas entre as escadarias; a vante, dois corredores, três travessas e becos; camarotes fechados, exceto um e a suíte |
+| Corredores da 1ª classe (B) | Pronto | planta de 1911 | v212: dois corredores e quatro travessas entre as escadarias; a vante, dois corredores, três travessas e becos; camarotes fechados, exceto um e a suíte. A planta de 1911 é anterior às mudanças do Titanic neste convés; os camarotes externos de 1912 não foram conferidos |
 | Portas no costado do convés C, junto dessa entrada | Sem prova | A | v172: o relatório cita as portas na descrição do convés, mas a lista de portas laterais do mesmo relatório (capítulo da estrutura) só traz as dos conveses D e E |
 | Escritório do comissário e informações (C) | Pronto | A | v170: função e entrada documentadas; lado e divisão de fonte secundária; interior reconstruído |
 | Corredores da 1ª classe e travessas (C) | Pronto | planta de 1911 | v208: os dois corredores entre as escadarias, com três travessas, e os dois de ré, com duas; portas de camarote nas posições legíveis, fechadas |
@@ -147,6 +151,16 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 - O salão da 1ª classe abria direto na cozinha, e a cozinha direto no salão da 2ª classe. Entre eles ficavam as copas; as portas agora passam por elas.
 - Posição da cozinha e do salão da 2ª classe no mapa e na vista Conveses, pelos comprimentos do relatório: cozinha de x -40 a -26 e salão de x -77,5 a -56,5.
 - Diferença conhecida: por esses comprimentos, a escotilha da turbina cairia entre x -56 e -40, mas no modelo a sala da turbina começa em x -54. A sala não foi movida.
+
+## Auditoria Titanic e Olympic (v223)
+
+Conferência do modelo principal do navio com o quadro de diferenças reunido no projeto.
+
+- **Convés A, passeio fechado:** nos dois bordos, as janelas vão de x = 8 m até x = 64 a 67 m, onde começa a curva para a parte aberta de vante. São 55 a 59 m, conforme o ponto da curva; a referência é 58,5 m. A ré, o passeio é aberto. Não foi preciso mudar nada. Caixilhos e anteparas não foram comparados peça por peça.
+- **Convés B, costado:** as janelas têm o espaçamento irregular do Titanic, diferente do passeio corrido do Olympic.
+- **Convés B, por dentro:** nenhuma planta legível do Titanic de 1912 foi encontrada. Os corredores seguem a planta de 1911 da revista The Shipbuilder. O total de 97 camarotes e as divisórias externas não foram conferidos; nada foi desenhado por suposição.
+- **Suítes:** o mapa mostrava a suíte a boreste, mas a porta fica no corredor de bombordo. O mapa foi corrigido.
+- **Restaurante e Café Parisien:** ficam na posição esperada, com o café a boreste. As medidas exatas e a posição da copa e da cozinha seguem sem fonte.
 
 ## Próximo passo
 

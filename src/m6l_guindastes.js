@@ -1,13 +1,13 @@
 
 /* ===== MÓDULO 6l - guindastes elétricos dos poços de convés e do tombadilho =====
-   Os seis guindastes são os do modelo. Só o tambor da base foi refeito: o modelo trazia duas paredes iguais no mesmo lugar, que disputavam a vista em riscas
+   Os dez guindastes são os do modelo (oito nos poços e no tombadilho, dois no passeio do convés A, a ré). Só o tambor da base foi refeito: o modelo trazia duas paredes iguais no mesmo lugar, que disputavam a vista em riscas
    verticais. No lugar delas, uma parede só, com o mesmo raio, a mesma altura e as mesmas cores, vão de porta de verdade e interior visitável.
    As peças que giravam no navio (corpo, plataforma, lança e tirantes) são as do modelo, soltas do resto para a demonstração.
    Documentado (The Shipbuilder, 1911): guindastes elétricos da Stothert & Pitt, de Bath. Nenhuma fonte consultada mostra o interior da base: o que há ali é
    aproximação histórica, com equipamento elétrico e mecânico do tipo usado na época. */
 const GDX={L:[],on:false,R:1.806,H:2.11};
 /* cx, cz: centro do tambor medido na malha; y: convés; a: rumo da porta do modelo; bd: altura da faixa escura (-9: não há); gira: giro da demonstração, em graus, para o lado em que a lança passa a mais de 2 m de mastros, cabos e casarias */
-const GDX_D=[[-102.601,7.27,23.5,-2.44,-9,'popa',60],[-102.613,-7.281,23.5,-.87,-9,'popa',-60],[-84.6,8.009,20.63,-1.39,21.62,'popa',50],[-84.6,-7.993,20.63,-1.74,21.62,'popa',-50],[82.211,7.21,21.38,-2.43,22.36,'proa',-50],[82.2,-7.218,21.38,-.86,22.36,'proa',50]];
+const GDX_D=[[-102.601,7.27,23.5,-2.44,-9,'popa',60],[-102.613,-7.281,23.5,-.87,-9,'popa',-60],[-84.6,8.009,20.63,-1.39,21.62,'popa',50],[-84.6,-7.993,20.63,-1.74,21.62,'popa',-50],/* os dois do convés A, junto ao Verandah Café */[-69.913,11.467,25.76,-1.5,-9,'A',45],[-69.913,-11.452,25.76,-1.64,-9,'A',-45],[82.211,7.21,21.38,-2.43,22.36,'proa',-50],[82.2,-7.218,21.38,-.86,22.36,'proa',50]];
 const gdV=(r,a,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];
 /* acumulador de quadriláteros com normal própria em cada canto; a ordem dos cantos se acerta pela normal */
 function gdB(){const P=[],N=[],C=[],k=new T.Color(),u=new T.Vector3(),w=new T.Vector3();return {q(p,n,c){u.set(p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]);w.set(p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]);u.cross(w);if(u.lengthSq()<1e-14){u.set(p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]);w.set(p[3][0]-p[0][0],p[3][1]-p[0][1],p[3][2]-p[0][2]);u.cross(w);}
@@ -63,7 +63,7 @@ function gdPeso(m){const p=G(),r=new T.Mesh(fnC(.0125,.0125,1,8),new T.MeshStand
  const mt=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0,clippingPlanes:CLIP}),din=gdDentro(),mem={};
  const reg=(o,ud,nm)=>{o.userData=Object.assign({},ud);o.userData.edge=null;o.userData.real=o.material;o.userData.noEdge=true;o.name=nm;o.receiveShadow=true;meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);return o;};
  C.forEach((c,ci)=>{const d=c.d;let ud={};const rest=[];
-  c.t.forEach(t=>{const w=t.r.every(q=>Math.abs(q-R)<.04)&&t.p.every(q=>q[1]<H+.03),tp=t.p.every(q=>Math.abs(q[1]-H)<.02)&&t.r.every(q=>q<R+.04)&&Math.max(...t.r)>1.2;if(w||tp){if(tp||/_(76|11)$/.test(t.m.name)){ud=t.m.userData;c.par=t.m.parent;}some(t);}else rest.push(t);});if(!c.par)return;
+  c.t.forEach(t=>{const w=t.r.every(q=>Math.abs(q-R)<.04)&&t.p.every(q=>q[1]<H+.03),tp=t.p.every(q=>Math.abs(q[1]-H)<.02)&&t.r.every(q=>q<R+.04)&&Math.max(...t.r)>1.2;/* nos do convés A, a escadinha preta do tambor é do modelo e fica; só sai o retângulo preto que fazia as vezes de porta */const es=d[5]==='A'&&/_78/.test(t.m.name)&&Math.abs(Math.atan2(Math.sin(Math.atan2(t.p[0][0],t.p[0][2])-d[3]),Math.cos(Math.atan2(t.p[0][0],t.p[0][2])-d[3])))>.45;if((w||tp)&&!es){if(tp||/_(76|11)$/.test(t.m.name)){ud=t.m.userData;c.par=t.m.parent;}some(t);}else rest.push(t);});if(!c.par)return;
   /* peças soltas que ficam acima do tambor e em volta do eixo: são as que giram */const id=new Map(),pr=[],fd=i=>{while(pr[i]!==i)i=pr[i]=pr[pr[i]];return i;};rest.forEach(t=>{const v=t.p.map(q=>{const s=q.map(e=>Math.round(e*200)).join();if(!id.has(s)){id.set(s,pr.length);pr.push(pr.length);}return id.get(s);});pr[fd(v[1])]=fd(v[0]);pr[fd(v[2])]=fd(v[0]);t.v=v[0];});
   const K=new Map();rest.forEach(t=>{const r=fd(t.v);let k=K.get(r);if(!k)K.set(r,k={y0:9,y1:-9,r0:99,r1:0,t:[]});k.t.push(t);t.p.forEach((q,j)=>{k.y0=Math.min(k.y0,q[1]);k.y1=Math.max(k.y1,q[1]);k.r0=Math.min(k.r0,t.r[j]);k.r1=Math.max(k.r1,t.r[j]);});});
   const mv=[...K.values()].filter(k=>k.y0>1.95&&k.y1<5.45&&k.r0<1.1&&k.y0<3.2),lg=mv.filter(k=>k.r1>4);
@@ -80,7 +80,7 @@ function gdPeso(m){const p=G(),r=new T.Mesh(fnC(.0125,.0125,1,8),new T.MeshStand
   /* eixo do motor de giro, que se vê rodar durante a demonstração */const ex=new T.Mesh(GDX.ge||(GDX.ge=fnMerge([[fnC(.03,.03,1.2,14),0x7c7f80,0,-.55,0],[fnC(.12,.12,.09,20),0x55585a,0,0,0]].concat([0,1,2,3,4,5,6,7,8,9].map(i=>[fnB(.03,.085,.035),0x6c6f70,Math.sin(i*PI/5)*.125,0,Math.cos(i*PI/5)*.125,0,i*PI/5])).concat([[fnC(.13,.13,.09,22),0x43474a,0,-1.02,0]]))),mt);{const p=gdV(.93,2.62,2.0);ex.position.set(p[0],p[1],p[2]);}b.add(reg(ex,ud,'M_guindaste_int'));
   /* cabo, moitão e gancho na ponta da lança */const pe=gdPeso(mt),wh=new T.Mesh(GDX.gw||(GDX.gw=fnMerge(cgWheel(.13))),mt);[pe.r,pe.h].forEach(o=>reg(o,ud,'M_guindaste_cabo'));reg(wh,ud,'M_guindaste_cabo');const J=[tx-px-.1,ty-py,tz];wh.position.set(J[0],J[1]-.02,J[2]);ja.add(wh);gi.add(pe.p);
   const q={i:ci,d,g,gi,ja,az,px,py,J,T2,pe,wh,ex,b,hp,y:d[2],on:false,lab:d[5],giro:d[6]*PI/180};GDX.L.push(q);gdPose(q,0,0,.42,0,0);
-  const sn=Math.sin(d[3]),cs=Math.cos(d[3]),lb='Base do guindaste';q.sn=sn;q.cs=cs;q.door={h:hp,a:0,open:-1.75,c:V(d[0]+sn*R,d[2],d[1]+cs*R),lab:lb,n:[sn,cs],lp:lb,lm:d[5]==='popa'?'Convés da popa':'Convés da proa',lat:.9,ext:1,r:1.5};CMD.doors.push(q.door);
+  const sn=Math.sin(d[3]),cs=Math.cos(d[3]),lb='Base do guindaste';q.sn=sn;q.cs=cs;q.door={h:hp,a:0,open:-1.75,c:V(d[0]+sn*R,d[2],d[1]+cs*R),lab:lb,n:[sn,cs],lp:lb,lm:d[5]==='A'?'Passeio do convés A':d[5]==='popa'?'Convés da popa':'Convés da proa',lat:.9,ext:1,r:1.5};CMD.doors.push(q.door);
   const perto=()=>S.walk==='ponte'&&!S.visit&&Math.hypot(F.p.x-d[0],F.p.z-d[1])<16&&Math.abs(F.p.y-d[2])<3.5;tqSpot(gi,.1,3.8,0,2.2,3,2.2,()=>gdxGo(q),perto).userData.mx=15;const e=gdV(1.55,-2.45,1.28);tqSpot(b,e[0],e[1],e[2],.6,.8,.6,()=>gdxGo(q),perto);});
 })();
 /* lança em el (rad), giro dz (rad) a partir do repouso, l: cabo solto (m), sx e sz: balanço do gancho */

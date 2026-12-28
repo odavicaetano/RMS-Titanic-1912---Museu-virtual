@@ -165,7 +165,8 @@ function kelvinButton(w){
 }
 /* A rosa gira sob a linha de fé (fixa na direção da proa). Apenas a mira
    gira ao toque. O azimute lido por ela é magnético, como o da rosa. */
-function kelvinCard(canvas){
+/* seda=1: folha vazada no centro, como a rosa seca (o miolo é só fio de seda e agulhas) */
+function kelvinCard(canvas,seda){
  const ctx=canvas.getContext('2d'),ink='#20252a',red='#9b3829';
  canvas.width=canvas.height=1024;
  ctx.translate(512,512);
@@ -181,7 +182,7 @@ function kelvinCard(canvas){
  }
  const paper=ctx.createRadialGradient(-80,-110,10,0,0,516);
  paper.addColorStop(0,'#fffae8');paper.addColorStop(.84,'#f4e8c8');paper.addColorStop(1,'#cab993');
- ctx.fillStyle=paper;ctx.fillRect(-512,-512,1024,1024);
+ if(seda){ctx.beginPath();ctx.arc(0,0,510,0,PI*2);ctx.arc(0,0,230,0,PI*2,true);ctx.fillStyle=paper;ctx.fill();ctx.clip();}else{ctx.fillStyle=paper;ctx.fillRect(-512,-512,1024,1024);}
  ctx.textAlign='center';ctx.textBaseline='middle';
  for(const r of [390,397,462,502])ring(r,r===390?3:1.8,ink);
  for(let i=0;i<360;i++){
@@ -204,7 +205,7 @@ function kelvinCard(canvas){
   ctx.save();ctx.rotate(i*PI/16);
   const major=i%8===0,half=i%4===0,c=i===0?red:ink;
   const tip=major?259:half?274:i%2===0?288:309;
-  const base=half?45:i%2===0?160:226,w=major?34:half?24:i%2===0?18:13;
+  const base=seda?(half?232:236):half?45:i%2===0?160:226,w=major?34:half?24:i%2===0?18:13;
   if(!half)line(0,-base,0,-96,1.8,ink);
   flag(tip,-w,base,c,c);flag(tip,w,base,'#f8efd6',c);
   if(half){
@@ -216,13 +217,13 @@ function kelvinCard(canvas){
   }else line(0,-314,0,-359,2.4,ink);
   ctx.restore();
  }
- ring(53,7,ink);ring(47,5,'#f6e5b3');
+ if(seda){ring(232,5,ink);return;}ring(53,7,ink);ring(47,5,'#f6e5b3');
 }
 function kelvinDialog(){
  const box=document.createElement('dialog');
  box.id='kelvin';box.setAttribute('aria-labelledby','kelvinTitle');
- box.innerHTML='<header><h2 id="kelvinTitle">Bússola padrão Kelvin</h2><button aria-label="Fechar" type="button">'+ic('x')+'</button></header>'+
-  '<div class="kvWrap"><div class="kvRim"><canvas aria-hidden="true"></canvas><i class="kvIndex"></i>'+
+ box.innerHTML='<header><h2 id="kelvinTitle">Bússola Kelvin</h2><button aria-label="Fechar" type="button">'+ic('x')+'</button></header>'+
+  '<div class="kvWrap"><div class="kvRim"><canvas class="kv3" aria-hidden="true"></canvas><canvas class="kvc" aria-hidden="true"></canvas><i class="kvIndex"></i>'+
   '<div class="kvAim" tabindex="0" role="slider" aria-label="Mira de azimute" aria-valuemin="0" aria-valuemax="359">'+
   '<svg viewBox="0 0 400 400" aria-hidden="true"><g stroke="#533c20" stroke-width="1.7" fill="#c9a65d">'+
   '<path d="M200 12V387" stroke="#fff8dd" stroke-width="2.4"/><path d="M200 12V387" stroke="#722218" stroke-width="1.25"/>'+
@@ -232,19 +233,19 @@ function kelvinDialog(){
   '</g></svg></div></div></div>'+
   '<section><div class="kvValues">'+
    '<div><span>Magnético</span><b id="kvMag"></b></div><div><span>Verdadeiro</span><b id="kvTrue"></b></div><div><span>Azimute</span><b id="kvAz"></b></div>'+
-  '</div><p id="kvRel"></p><p class="kvHint">Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).</p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
+  '</div><p id="kvRel"></p><p class="kvHint"></p><small>Declinação estimada em 24° W · abril de 1912</small></section>';
  document.body.appendChild(box);
  box.querySelector('button').onclick=()=>box.close();
- const card=KELVIN.card=box.querySelector('canvas'),aim=KELVIN.aim=box.querySelector('.kvAim');
+ const card=KELVIN.card=box.querySelector('.kvc'),aim=KELVIN.aim=box.querySelector('.kvAim');
  kelvinCard(card);
- let drag=null;
- const point=e=>{
-  const r=aim.parentNode.getBoundingClientRect(),x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
-  if(Math.hypot(x,y)<r.width*.06)return;
-  KELVIN.sight=bearing(Math.atan2(x,-y)*180/PI);kelvinRead();
- };
- aim.onpointerdown=e=>{if(drag!==null||e.button!==0)return;drag=e.pointerId;aim.setPointerCapture(drag);point(e);};
- aim.onpointermove=e=>{if(e.pointerId===drag)point(e);};
+ let drag=null,a0=null,anda=0;
+ /* a alidade gira o tanto que a mão gira em volta do centro, de onde quer que ela pegue; um toque parado leva a mira até o ponto */
+ const ang=e=>kv3Ang(e.clientX,e.clientY,aim.parentNode.getBoundingClientRect()),giro=(p,q)=>((p-q)%360+540)%360-180;
+ aim.onpointerdown=e=>{if(drag!==null||e.button!==0)return;drag=e.pointerId;aim.setPointerCapture(drag);a0=ang(e);anda=0;};
+ aim.onpointermove=e=>{const k=KELVIN.v3;if(k){const r=aim.getBoundingClientRect();k.vx=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));k.vy=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));}
+  if(e.pointerId!==drag)return;anda+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);const a=ang(e);if(a===null){a0=null;return;}if(a0!==null){KELVIN.sight=bearing(KELVIN.sight+giro(a,a0));kelvinRead();}a0=a;};
+ aim.onpointerleave=()=>{const k=KELVIN.v3;if(k)k.vx=k.vy=0;};
+ aim.addEventListener('pointerup',e=>{if(e.pointerId===drag&&anda<5){const a=ang(e);if(a!==null){KELVIN.sight=bearing(a);kelvinRead();}}});
  aim.onpointerup=aim.onpointercancel=aim.onlostpointercapture=e=>{if(e.pointerId===drag)drag=null;};
  aim.onkeydown=e=>{
   const step=({ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key]||0)*(e.shiftKey&&/Arrow/.test(e.key)?10:1);
@@ -257,8 +258,8 @@ function kelvinDialog(){
  /* sensor de direção, ligado sozinho ao abrir: no telefone, a mira acompanha o giro do aparelho a partir do azimute em que estava. No computador, usa o sensor de
     direção, se houver, ou o rumo dado pela geolocalização, que o navegador só informa com o aparelho em movimento; parado, a posição não diz para onde a tela aponta */
  const hint=box.querySelector('.kvHint'),phone=matchMedia('(pointer:coarse)').matches,say=t=>{hint.textContent=window.TitanicI18n?.tr(t)||t;};
- const HT={on:'Gire o telefone: a mira acompanha. Também dá para arrastar com o dedo.',tap:'Toque na bússola para ligar o sensor de movimento, ou arraste a mira.',man:'Arraste a mira com o dedo.',
-  pc:'Arraste a mira, use a roda do mouse ou as setas (Shift: 10°).',pcOn:'A mira segue a direção informada pelo computador.',pcNo:'Este computador só informa a direção em movimento. Arraste a mira ou use as setas (Shift: 10°).'};
+ const HT={on:'Arraste ou gire o celular para mover a alidade',tap:'Arraste a alidade ou toque para usar o sensor',man:'Arraste para mover a alidade',
+  pc:'Arraste para mover a alidade',pcOn:'Arraste para mover a alidade',pcNo:'Arraste para mover a alidade'};
  const feed=h=>{if(h==null||!isFinite(h)||drag!==null)return;const k=KELVIN;if(k.s0===undefined){k.s0=k.sight;k.h0=h;say(phone?HT.on:HT.pcOn);}k.live=true;k.sight=bearing(k.s0+h-k.h0);kelvinRead();};
  const on=e=>feed(typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:(e.alpha==null?null:bearing(360-e.alpha+(screen.orientation?.angle||0))));
  const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';let geo=null,wait=0;
@@ -272,17 +273,21 @@ function kelvinDialog(){
  aim.addEventListener('click',()=>{if(phone)KELVIN.sensGo();});
  /* arrastar com o dedo redefine o ponto de partida do sensor */
  aim.addEventListener('pointerdown',()=>{KELVIN.s0=undefined;});
- box.addEventListener('close',()=>{drag=null;KELVIN.sensStop?.();});
+ box.addEventListener('close',()=>{drag=null;KELVIN.sensStop?.();kelvinSolta();});
+ /* um toque fora do instrumento não fecha nem passa para o navio */box.addEventListener('cancel',e=>e.stopPropagation());
  return box;
 }
 function kelvinOpen(){
  if(!kelvinNear())return;
  if(!KELVIN.dialog){KELVIN.sight=45;KELVIN.dialog=kelvinDialog();}
  window.__joyEnd?.();
- if(!KELVIN.dialog.open)KELVIN.dialog.showModal();
+ if(!KELVIN.dialog.open){kelvinPrende();KELVIN.dialog.showModal();kv3Abre();}
  KELVIN.sensGo();
  kelvinRead();
 }
+/* a vista do navio fica guardada e parada enquanto a bússola está aberta, e volta igual ao fechar */
+function kelvinPrende(){if(V360.on)v360Sai();for(const k in keys)keys[k]=false;ptr.clear();tween=null;KELVIN.vista={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,ys:F.ys,fov:F.fovT,fl:F.followLadder,gir:GIR.on};GIR.on=0;KELVIN.rr=1;}
+function kelvinSolta(){kv3Livre();const v=KELVIN.vista;KELVIN.vista=null;if(!v||!S.fp||S.walk!=='ponte')return;F.p.copy(v.p);F.yaw=v.yaw;F.pitch=v.pitch;F.ys=v.ys;F.fovT=v.fov;F.followLadder=v.fl;ptr.clear();if(v.gir){GIR.on=1;GIR.s=GIR.h=null;}}
 /* a mira e a alidade seguem o alvo com uma mola curta pelo caminho mais curto (sem dar a volta por 360°) e continuam do ponto em que estão quando o alvo muda no meio do giro */
 function kelvinAimGo(){
  const k=KELVIN;if(k.shown===undefined){k.shown=k.sight;k.av=0;}
@@ -298,7 +303,7 @@ function kelvinAimGo(){
 function kelvinRead(){
  const k=KELVIN,t=shipHeading(),m=bearing(t-k.variation),s=k.sight;
  if(t===k.lastT&&s===k.lastS)return;
- k.lastT=t;k.lastS=s;
+ k.lastT=t;k.lastS=s;k.mag=m;
  k.card.style.transform='rotate('+(-m)+'deg)';
  kelvinAimGo();
  const set=(selector,value)=>{const el=$(selector);if(el.textContent!==value)el.textContent=value;};

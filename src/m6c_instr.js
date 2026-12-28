@@ -64,6 +64,11 @@ function insDock(d){INS.dock=(INS.dock+d+DOCK_PT.length)%DOCK_PT.length;ac();bel
  @media(max-width:899px){#insHud{right:62px;top:168px;width:196px}#insHud .dial{width:176px;height:176px}#insHud canvas{width:152px;height:152px}#insHud .vid{width:154px;height:154px}#insHud .pn{margin-top:8px}}
  @media(max-width:899px) and (max-height:720px) and (min-height:641px){#insHud .gv{display:none}}
  @media(max-height:640px),(max-height:800px) and (min-width:900px){#insHud{top:58px;width:auto;display:none;gap:12px;align-items:flex-start}#insHud.on{display:flex}#insHud .dial{width:164px;height:164px}#insHud canvas{width:140px;height:140px}#insHud .vid{width:142px;height:142px}#insHud .pn{margin-top:0;width:196px;order:-1}}
+ /* pouco espaço até a barra de baixo: primeiro saem os desenhos de apoio e a bússola encolhe; com a tela deitada, os comandos se abrem em duas colunas. Só em último caso o painel rola por dentro */
+ #insHud.cp .gv,#insHud.cp .cb{display:none}#insHud.cp .rt{margin-top:0}#insHud.cp .rd{width:56px;height:56px}#insHud.cp .r{margin-top:3px}#insHud.cp .fi{height:38px;margin-top:5px}#insHud.cp .pn{padding:7px 9px 8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#insHud.cp .pn::-webkit-scrollbar{display:none}
+ @media(max-width:899px) and (min-height:641px){#insHud.cp .dial{width:140px;height:140px}#insHud.cp canvas{width:116px;height:116px}#insHud.cp .vid{width:118px;height:118px}}
+ @media(max-height:640px){#insHud.cp .pn{width:326px;column-count:2;column-gap:14px}#insHud.cp .pn>*{break-inside:avoid}#insHud.cp .lt{margin-bottom:4px}}
+ @media(max-height:640px) and (max-width:700px){#insHud.cp .dial{display:none}}
  @media(prefers-reduced-motion:reduce){#insHud{transition:none}}`;document.head.appendChild(st);}
 /* rosa do painel: graus de 5 em 5 no aro, algarismos de 30 em 30, estrela de 32 pontas em claro e escuro e a flor de lis no norte */
 function insRose(cv){const c=cv.getContext('2d'),ink='#1d1b18',red='#a3231b',R=256;cv.width=cv.height=512;c.translate(R,R);const p=c.createRadialGradient(-50,-70,10,0,0,R);p.addColorStop(0,'#fffaea');p.addColorStop(.8,'#f3e8cb');p.addColorStop(1,'#d8c79f');c.fillStyle=p;c.beginPath();c.arc(0,0,R,0,7);c.fill();
@@ -85,7 +90,7 @@ async function girGo(tap){if(GIR.on||!girTem())return;const D=window.DeviceOrien
 function girOff(){if(!GIR.on)return;GIR.on=0;GIR.s=GIR.h=null;window.removeEventListener('deviceorientation',girRead);girBt();}
 function girBt(){const b=INS.el&&INS.el.querySelector('.sn');if(b)b.setAttribute('aria-pressed',GIR.on?'true':'false');}
 function girStep(dt){if(!GIR.on||GIR.h===null)return;const w=a=>Math.atan2(Math.sin(a),Math.cos(a));if(GIR.s===null||GIR.so!==GIR.o||ptr.size||S.tab){GIR.s=GIR.h;GIR.p=GIR.e;GIR.so=GIR.o;return;}
- /* filtro: tremor da mão abaixo de 0,2 grau não move a vista; o resto chega em curva suave */const k=1-Math.exp(-dt*11),dh=w(GIR.h-GIR.s),de=GIR.e-GIR.p;if(Math.abs(dh)>.0035){const v=dh*k;GIR.s=w(GIR.s+v);F.yaw-=v;}if(Math.abs(de)>.0035){const v=de*k;GIR.p+=v;F.pitch=Math.max(-1.2,Math.min(1.2,F.pitch+v));}}
+ /* filtro: tremor da mão abaixo de 0,2 grau não move a vista; o resto chega em curva suave */const k=1-Math.exp(-dt*11),dh=w(GIR.h-GIR.s),de=GIR.e-GIR.p;/* salto da bússola do aparelho: a vista não passa de 200 graus por segundo */const lim=v=>Math.max(-3.5*dt,Math.min(3.5*dt,v)),pm=V360.on?1.45:1.2;if(Math.abs(dh)>.0035){const v=lim(dh*k);GIR.s=w(GIR.s+v);F.yaw-=v;}if(Math.abs(de)>.0035){const v=lim(de*k);GIR.p+=v;F.pitch=Math.max(-pm,Math.min(pm,F.pitch+v));}}
 /* para onde a vista aponta, em graus a partir da proa, por boreste */
 const insRel=()=>Math.atan2(-Math.cos(F.yaw),-Math.sin(F.yaw))*180/PI;
 /* roda de oito malaguetas, na mesma cor do timão da ponte; gira junto com a roda 3D */
@@ -113,7 +118,10 @@ function insOpen(k){if(typeof MAPA!=='undefined'&&innerWidth<900)MAPA.set(false)
   '<div id="insDk">'+insCabo()+'<div class="r"><button type="button" data-i="dm" aria-label="Ordem de cabos anterior">'+e+'</button><span id="insD"></span><button type="button" data-i="dp" aria-label="Próxima ordem de cabos">'+d+'</button></div></div><button type="button" class="fi" data-i="f">Ver a história</button></div>';
   h.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=b.dataset.i;if(i==='x')insClose();else if(i==='g'){if(GIR.on)girOff();else girGo(true);}else if(i==='rb')insRud(-5);else if(i==='re')insRud(5);else if(i==='om')insOrd(-1);else if(i==='op')insOrd(1);else if(i==='dm')insDock(-1);else if(i==='dp')insDock(1);
    else if(i==='f'){const id=INS.k==='helm'?'timao':INS.k==='comp'?'bussola':INS.k==='dock'||INS.at.x<0?'ponteAtrac':'telegrafoP';insClose();S.sel=[id];openTab('ficha');}});insRose(h.querySelector('canvas'));$('#app').appendChild(h);INS.cv=h.querySelector('canvas');INS.pr=h.querySelector('.proa');insLiga(h);}
- const novo=!INS.at;INS.k=k;INS.at=F.p.clone();$('#insDk').style.display=F.p.x<0?'':'none';clearTimeout(INS.tm);h.classList.add('on');void h.offsetWidth;h.classList.add('in');if(novo){INS.a=undefined;girGo();}insUI(0);}
+ const novo=!INS.at;INS.k=k;INS.at=F.p.clone();$('#insDk').style.display=F.p.x<0?'':'none';clearTimeout(INS.tm);h.classList.add('on');insCabe();void h.offsetWidth;h.classList.add('in');if(novo){INS.a=undefined;girGo();}insUI(0);}
+/* o painel nunca passa por cima da barra de baixo */
+function insCabe(){const h=INS.el;if(!h||!INS.at)return;const p=h.querySelector('.pn'),t=$('#tools').getBoundingClientRect();h.classList.remove('cp');p.style.maxHeight='';const y=h.offsetTop+$('#app').getBoundingClientRect().top,lim=(t.height?t.top:innerHeight)-8;if(y+h.offsetHeight<=lim)return;h.classList.add('cp');const o=y+p.offsetTop;if(o+p.offsetHeight>lim)p.style.maxHeight=Math.max(120,lim-o)+'px';}
+addEventListener('resize',()=>setTimeout(insCabe,60));
 function insClose(){const h=INS.el;if(h){h.classList.remove('in');clearTimeout(INS.tm);INS.tm=setTimeout(()=>h.classList.remove('on'),300);}INS.at=null;girOff();}
 function insUI(dt){const L=window.TitanicI18n?.tr||(v=>v),m=insMag(),rel=insRel(),s=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v;},v=bearing(m+rel);
  /* a rosa tem inércia, como a que flutua no álcool da bitácula: mola amortecida pelo caminho mais curto */if(INS.a===undefined||matchMedia('(prefers-reduced-motion: reduce)').matches){INS.a=v;INS.av=0;}else for(let i=0;i<3;i++){const q=Math.min(.05,dt||0)/3,d=((v-INS.a)%360+540)%360-180;INS.av+=(d*95-INS.av*17)*q;INS.a+=INS.av*q;}
@@ -121,5 +129,6 @@ function insUI(dt){const L=window.TitanicI18n?.tr||(v=>v),m=insMag(),rel=insRel(
  s('#insP',fullDegrees(m));s('#insV',fullDegrees(v));s('#insR',nav.rud===0?L('Leme a meio'):Math.abs(nav.rud)+'° '+L(nav.rud>0?'a boreste':'a bombordo'));s('#insO',L(ORD_PT[tel.ord]));s('#insD',L(DOCK_PT[INS.dock]));}
 function instrStep(dt){if(S.walk==='ponte'||(!S.visit&&!S.walk)){const r=insMag()*PI/180;INS.card.forEach(c=>{c.rotation.z=r;});if(INS.wheel&&GLX.wheel)INS.wheel.rotation.x=GLX.wheel.rotation.x;
   INS.tel.forEach(q=>{const a=q.s>0?-(INS.dock/(DOCK_PT.length-1)*2-1)*1.1:-(tel.ord-4)*.36;q.o.rotation.z+=(a-q.o.rotation.z)*Math.min(1,dt*5);});}
+ if(V360.on)girStep(dt);
  if(INS.at){if(S.walk!=='ponte'||S.tab||F.p.distanceTo(INS.at)>5)insClose();else{girStep(dt);insUI(dt);}}}
 insInit();
