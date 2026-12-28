@@ -21,29 +21,29 @@ function pzPerto(){const L=[],s=S.visit?SETS[S.visit]:WALK[S.walk];if(!s)return 
 /* portas de aço dos vestíbulos (popa e proa) valem nos dois passeios; as outras, só no do convés */
 const pzNavio=d=>S.walk==='ponte'||S.walk==='caldeiras'&&!!d.int;
 /* uma vez por passo: refaz a lista e conta o tempo de insistência. (dx, dz) é o rumo do passo; f, se o comando é de avançar */
-function pzEmpurra(dx,dz,f){const now=performance.now(),dt=Math.min(.12,(now-PZ.now)/1000);PZ.now=now;PZ.L=pzPerto();PZ.L.forEach(q=>{if(q.d.rev)return;q.s=[pzSeg(q.h)].concat(q.h.userData.par?[pzSeg(q.h.userData.par)]:[]);/* em paredes grossas a folha fica recuada em relação ao meio do vão: a distância que vale é a da folha */const k=(q.s[0][0]-q.x)*q.n[0]+(q.s[0][1]-q.z)*q.n[1];q.x+=q.n[0]*k;q.z+=q.n[1]*k;});
+function pzEmpurra(dx,dz,f){const now=performance.now(),dt=Math.min(.12,(now-PZ.now)/1000);PZ.now=now;PZ.L=pzPerto();/* A posição da soleira é fixa; a trajetória da folha nunca entra na colisão do visitante. */
  const L=Math.hypot(dx,dz);let b=null,bl=0,bm=9;if(f>0&&L>0)for(const q of PZ.L){if(q.on||q.a>.3)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);
   if(Math.abs(s)<.85&&Math.abs(l)<(q.d.larg||q.d.lw||.55)&&v>.86&&Math.abs(s)+Math.abs(l)<bm){bm=Math.abs(s)+Math.abs(l);b=q;bl=l;}}
  /* parou, virou ou passou de lado: a contagem recomeça */
  if(!b){PZ.d=null;PZ.t=0;return;}if(b.d!==PZ.d||Math.abs(bl-PZ.l)>.35){PZ.d=b.d;PZ.t=0;PZ.l=bl;return;}
  PZ.t+=dt;if(PZ.t>=PZ_T){PZ.d=null;PZ.t=0;b.abre(b.r);ac();if(!b.d.rev)tone(180,.12,'triangle',.04);}}
-/* quem segue em direção a uma porta: espera enquanto a folha abre (devolve true) e, com ela aberta, se alinha aos poucos com o meio do vão */
+/* Quem segue em direção a uma porta espera só antes da soleira. Não há correção automática da posição nem empurrão pela folha. */
 function pzGuia(dx,dz,f){if(S.walk&&!S.visit&&CMD.acc&&CMD.acc.sw)return true;const L=Math.hypot(dx,dz);if(f<=0||!L)return false;for(const q of PZ.L){if(!q.on||q.d.rev)continue;const X=F.p.x-q.x,Z=F.p.z-q.z,s=X*q.n[0]+Z*q.n[1],l=X*q.n[1]-Z*q.n[0],v=-(dx*q.n[0]+dz*q.n[1])/L*Math.sign(s||1);if(Math.abs(s)>1.35||Math.abs(l)>(q.d.larg||q.d.lw||.8)||v<.6)continue;
-  if(q.a<.72)return true;const k=Math.sign(l)*Math.min(Math.abs(l),L*.5),x=F.p.x-q.n[1]*k,z=F.p.z+q.n[0]*k;if(Math.abs(l)>.04&&!pzBarra(F.p.x,F.p.z,x,z)){const y=pzPiso(x,z);if(y!==null){F.p.x=x;F.p.z=z;F.p.y=y;}}return false;}return false;}
+  if(q.a<.72&&Math.abs(s)<.38+L)return true;return false;}return false;}
 function pzParou(){PZ.d=null;PZ.t=0;PZ.now=performance.now();}
-/* a folha segura o passo que chegaria perto demais dela; afastar-se é sempre permitido */
-function pzBarra(x0,z0,x1,z1){for(const q of PZ.L){if(!q.s||q.h.userData.pzo<.95||q.h.userData.sv&&q.h.userData.sv!=='frio'&&q.a>.6)continue;const R=q.a>.8?.15:PZ_R;for(const s of q.s){const d=pzDist(s,x1,z1);if(d<R&&d<pzDist(s,x0,z0)-1e-5)return true;}}return false;}
+/* Só a soleira fechada bloqueia a travessia. A folha em movimento não é corpo sólido e nunca muda F.p; afastar-se ou deslizar de lado é permitido. */
+function pzBarra(x0,z0,x1,z1){for(const q of PZ.L){if(q.d.rev||q.a>.72)continue;const nx=q.n[0],nz=q.n[1],a=(x0-q.x)*nx+(z0-q.z)*nz,b=(x1-q.x)*nx+(z1-q.z)*nz,l=Math.abs((x1-q.x)*nz-(z1-q.z)*nx),w=(q.d.pp?.w||1)/2+.05;if(l>w)continue;if(a*b<0||(Math.abs(b)<.18&&Math.abs(b)<Math.abs(a)-1e-5))return true;}return false;}
 /* piso em (x, z) para quem está em F.p, em qualquer dos passeios */
 function pzPiso(x,z){const s=S.visit?SETS[S.visit]:WALK[S.walk];if(!s)return null;if(S.walk==='ponte'&&!S.visit&&NAV.d){for(const q of s.surf)if(q.up&&x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]){const h=q[4]({x,z});if(Math.abs(h-F.p.y)<=.45)return h;}const a=navMove(F.p.x,F.p.z,F.p.y,x,z);if(a!==null)return a;}return surfY(s.surf,S.visit?s.O:Z0,x,z,F.p.y);}
 /* folha em movimento junto ao visitante: ninguém sai do lugar. Ela fica translúcida enquanto passa rente à câmera e volta ao normal em seguida.
    O material é uma cópia só desta folha, usada apenas nesse instante: as outras portas do mesmo modelo não mudam */
 const PZ_VE=new Map();
 function pzVeu(h,o){let L=PZ_VE.get(h);if(o>.985){if(L){L.forEach(q=>q[0].material=q[1]);PZ_VE.delete(h);}h.userData.pzo=1;return;}h.userData.pzo=o;
- if(!L){L=[];[h].concat(h.userData.par||[]).forEach(g=>g.traverse(m=>{if(!m.isMesh||L.some(q=>q[0]===m))return;const v=m.userData.pzv||(m.userData.pzv=[].concat(m.material).map(a=>{const c=a.clone();c.onBeforeCompile=a.onBeforeCompile;c.customProgramCacheKey=a.customProgramCacheKey;c.transparent=true;c.userData={o:a.opacity};return c;}));L.push([m,m.material,v]);m.material=Array.isArray(m.material)?v:v[0];}));PZ_VE.set(h,L);}
- L.forEach(q=>q[2].forEach(c=>c.opacity=c.userData.o*o));}
+ if(!L){L=[];[h].concat(h.userData.par||[]).forEach(g=>g.traverse(m=>{if(!m.isMesh||L.some(q=>q[0]===m))return;const v=m.userData.pzv||(m.userData.pzv=[].concat(m.material).map(a=>{const c=a.clone();c.onBeforeCompile=a.onBeforeCompile;c.customProgramCacheKey=a.customProgramCacheKey;c.transparent=true;c.depthWrite=false;c.userData=Object.assign({},a.userData,{pzOrig:a.opacity});return c;}));L.push([m,m.material,v]);m.material=Array.isArray(m.material)?v:v[0];}));PZ_VE.set(h,L);}
+ L.forEach(q=>q[2].forEach(c=>c.opacity=c.userData.pzOrig*o));}
 function pzVeus(dt){if(!S.fp||S.lad){if(PZ_VE.size)[...PZ_VE.keys()].forEach(h=>pzVeu(h,1));return;}const L=pzPerto();
  [...PZ_VE.keys()].forEach(h=>{if(!L.some(q=>q.h===h))pzVeu(h,1);});
- L.forEach(q=>{if(q.d.rev||/^(esta|corr)$/.test(q.h.userData.sv))return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,mv?(d-.22)/.4:(d-.08)/.07));o=.07+.93*k*k*(3-2*k);}
+ L.forEach(q=>{if(q.d.rev||/^(esta|corr)$/.test(q.h.userData.sv))return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,(d-.16)/(mv?.48:.36)));o=.13+.87*k*k*(3-2*k);}
   if(o<1||o0<1)pzVeu(q.h,o0+(o-o0)*Math.min(1,dt*(o<o0?16:7)));});}
 /* Vão onde a antepara real não permite profundidade. Uma textura compartilhada, sem borda branca nem preto absoluto, mantém a mesma penumbra dos corredores. */
 let PZ_VAO_M=null;
@@ -63,7 +63,7 @@ function pzPouso(s,d){if(!s||!d)return;if(!d.po){const O=s.O||Z0,y=O.y+d.p[1],pi
 const PZ_C=.05,PZ_H=.12,PZ_O=.15;
 /* lo e hi: faixa de alturas acima do piso; mg: folga em volta. A planta do minimapa pede as suas (m6t_planta.js) */
 function pzMapa(s,lo=1.4,hi=1.8,mg=.3){const O=s.O;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;s.surf.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[1]);z0=Math.min(z0,q[2]);z1=Math.max(z1,q[3]);if(typeof q[4]!=='function'){const y=q[4]||0;y0=Math.min(y0,y);y1=Math.max(y1,y);return;}for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const y=q[4]({x:q[0]+(q[1]-q[0])*i/4,z:q[2]+(q[3]-q[2])*j/4});if(y===y&&y!==null){y0=Math.min(y0,y);y1=Math.max(y1,y);}}});
- x0-=mg;z0-=mg;x1+=mg;z1+=mg;y0+=lo;y1+=hi;const nx=Math.ceil((x1-x0)/PZ_C),nz=Math.ceil((z1-z0)/PZ_C),ny=Math.ceil((y1-y0)/PZ_H),w=Math.ceil(ny/32),L=[],fora=new Set();(s.doors||[]).forEach(d=>{if(d.leaf)d.leaf.traverse(o=>fora.add(o));});
+ x0-=mg;z0-=mg;x1+=mg;z1+=mg;y0+=lo;y1+=hi;const nx=Math.ceil((x1-x0)/PZ_C),nz=Math.ceil((z1-z0)/PZ_C),ny=Math.ceil((y1-y0)/PZ_H),w=Math.ceil(ny/32),L=[],fora=new Set();(s.doors||[]).forEach(d=>{if(d.leaf){d.leaf.traverse(o=>fora.add(o));if(d.leaf.userData.par)d.leaf.userData.par.traverse(o=>fora.add(o));}});
  const ve=o=>{if(!o.visible||o.userData.mv||fora.has(o))return;if(o.isMesh&&!o.isSkinnedMesh&&o.geometry.attributes.position&&o.material&&o.material.visible!==false&&!o.userData.agua&&!(o.material.transparent&&(o.material.opacity<.4||!o.material.depthWrite)))L.push(o);o.children.forEach(ve);};s.g.updateMatrixWorld(true);ve(s.g);
  return{x0,z0,y0,nx,nz,ny,w,O,B:nx*nz*w>4e6?null:new Uint32Array(nx*nz*w),L,i:0,t:0,k:0,ok:false};}
 function pzMonta(m,ms){const T0=performance.now(),A=V(0,0,0),B=V(0,0,0),C=V(0,0,0),M4=new T.Matrix4(),yM=m.y0+m.ny*PZ_H;if(!m.B){m.ok=true;m.L=null;return;}
@@ -80,7 +80,7 @@ function pzMonta(m,ms){const T0=performance.now(),A=V(0,0,0),B=V(0,0,0),C=V(0,0,
 function pzFolga(m,x,y,z){const X=(x-m.x0)/PZ_C,Z=(z-m.z0)/PZ_C,a=Math.max(0,Math.floor((y+1.53-m.y0)/PZ_H)),b=Math.min(m.ny-1,Math.floor((y+1.71-m.y0)/PZ_H));let d=.2;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const ix=Math.floor(X)+i,iz=Math.floor(Z)+j;if(ix<0||iz<0||ix>=m.nx||iz>=m.nz)continue;let h=0;for(let k=a;k<=b;k++)if(m.B[(iz*m.nx+ix)*m.w+(k>>5)]>>>(k&31)&1){h=1;break;}if(h)d=Math.min(d,Math.hypot(ix+.5-X,iz+.5-Z)*PZ_C);}return d;}
 /* o passo de F.p até (x, z) deixaria a câmera dentro de alguma coisa? O vão das portas fica livre */
 function pzCega(x,z,y){if(!S.visit||F.sit||F.eye<1.5)return false;const s=SETS[S.visit];if(!s||!s.g||!s.surf)return false;const m=s.pzm||(s.pzm=pzMapa(s));if(!m.ok)return false;const O=s.O,X=x-O.x,Z=z-O.z;if(m.B===null)return false;
- for(const d of s.doors||[]){const a=X-d.p[0],b=Z-d.p[2];if(Math.abs(a*d.n[0]+b*d.n[1])<.95&&Math.abs(a*d.n[1]-b*d.n[0])<.42&&Math.abs(y-O.y-d.p[1])<1)return false;}
+ for(const d of s.doors||[]){const a=X-d.p[0],b=Z-d.p[2];if(Math.abs(a*d.n[0]+b*d.n[1])<.95&&Math.abs(a*d.n[1]-b*d.n[0])<Math.max(.42,(d.pp?.w||.84)/2-.02)&&Math.abs(y-O.y-d.p[1])<1)return false;}
  const k=pzFolga(m,X,y-O.y,Z);return k<PZ_O&&k<pzFolga(m,F.p.x-O.x,F.p.y-O.y,F.p.z-O.z)-1e-4;}
 /* um pedaço do mapa por quadro, enquanto a sala está aberta */
 function pzQuadro(){if(!S.visit||!S.fp)return;const s=SETS[S.visit];if(!s||!s.g||!s.surf||s.ship)return;const m=s.pzm||(s.pzm=pzMapa(s));if(!m.ok)pzMonta(m,4);}

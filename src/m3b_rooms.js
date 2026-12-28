@@ -201,7 +201,7 @@ function addDoor(g,s,x,y,z,nx,nz,target,cut){const xd=!DOOR_PLAIN&&GL&&XDOOR[tar
     const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);dg.add(new T.Mesh(ge,vm));};
   const hs=hw+.02,ht=hh+.02;strip(z=>[[-hs,.002,z],[-hs,ht,z]]);strip(z=>[[hs,ht,z],[hs,.002,z]]);strip(z=>[[-hs,.002,z],[hs,.002,z]]);strip(z=>[[hs,ht,z],[-hs,ht,z]]);
   {const w=new T.Mesh(new T.PlaneGeometry(2*hs+.002,ht),new T.MeshBasicMaterial({color:new T.Color(fundo,fundo*.82,fundo*.62),side:T.DoubleSide,fog:false}));w.position.set(0,ht/2,z0-D+.001);dg.add(w);}
-  rec.leaf=hp;rec.a=0;if(!mk)rec.dk=[fk.k,fk.du?2:1,fk.c,fk.f,fk.m,fk.vai?2:tow?1:0];if(sg<0)rec.sg=-1;else if(tow&&dbl)rec.sg=-1;if(!mk&&!dbl&&fk.esp<0)rec.sg=-1;dg.traverse(o=>{if(o.isMesh)o.userData.door=target;});}
+  rec.leaf=hp;rec.a=0;rec.pp={g:dg,w:hw*2-.012,h:hh-.008,z:-.157};if(!mk)rec.dk=[fk.k,fk.du?2:1,fk.c,fk.f,fk.m,fk.vai?2:tow?1:0];if(sg<0)rec.sg=-1;else if(tow&&dbl)rec.sg=-1;if(!mk&&!dbl&&fk.esp<0)rec.sg=-1;dg.traverse(o=>{if(o.isMesh)o.userData.door=target;});}
  if(target)(s.doors=s.doors||[]).push(rec);}
 function mkRoom(id,name,w,h,d,wt,ft,fn,doors,ph){SETS[id]={n:name,ph:ph,c:[0,h*.35,0],r:Math.max(w,d)*1.5,spawn:[w/2-1.3,0,0,PI/2],surf:[[-w/2+.35,w/2-.35,-d/2+.35,d/2-.35,0]],build(g){room(w,h,d,wt,ft,g,0,0,true);fn(g,w,d,h);const s=SETS[id];doors.forEach(q=>{const o=q[1];if(q[0]==='E')addDoor(g,s,w/2,0,o,-1,0,q[2]);else if(q[0]==='W')addDoor(g,s,-w/2,0,o,1,0,q[2]);else if(q[0]==='N')addDoor(g,s,o,0,-d/2,0,1,q[2]);else addDoor(g,s,o,0,d/2,0,-1,q[2]);});}};}
 const GRN=0x2f5a3a,RED=0x7a2a2a,WICK=0xc9b182,MAHc=0x6e2f1c;
