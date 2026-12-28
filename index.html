@@ -15468,7 +15468,7 @@ await mntVez();
    O atalho só existe na primeira pessoa: toque no boneco, depois X ou 360° (celular).
    No panorama não há tela cheia nativa nem instruções sobrepostas. A direção da lente virtual é independente da rolagem do aparelho. */
 const PV={w:$('#walkW'),b:$('#bWalk'),menu:$('#walkMenu'),x:$('#bWalkExit'),m:$('#b360'),open:false};
-const V360={on:0,el:null,x:null,pd:0,a:null,hold:0,seq:0,last:null,angle:null,shape:null,ty:0,tp:0,shortTan:0,fov:0};
+const V360={on:0,el:null,x:null,pd:0,a:null,hold:0,seq:0,last:null,rollLast:null,angle:null,shape:null,ty:0,tp:0,shortTan:0,fov:0};
 function pvMob(){return matchMedia('(any-pointer:coarse)').matches||matchMedia('(pointer:coarse)').matches;}
 function pvAndando(){return !!S.fp&&!S.mq;}
 function pvAtual(){return pvAndando()?'andar':S.visit?'iso':'geral';}
@@ -15495,19 +15495,26 @@ function v360Angle(){return screen.orientation?.angle??window.orientation??null;
 /* Norma do fundo do aparelho em coordenadas do mundo (Rz Rx Ry). Ao rodar só em torno dessa normal, ela não muda.
    Não aplicar o ângulo retrato/paisagem à direção do olhar. Isso conserva o horizonte como no panorama fotográfico. */
 function v360View(q){if(![q.alpha,q.beta,q.gamma].every(Number.isFinite))return null;const a=q.alpha*PI/180,b=q.beta*PI/180,c=q.gamma*PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(c),sg=Math.sin(c);
- const x=-ca*sg-sa*sb*cg,y=-sa*sg+ca*sb*cg,z=-cb*cg;return {h:Math.atan2(x,y),e:Math.asin(Math.max(-1,Math.min(1,z))),safe:x*x+y*y>.018};}
+ const x=-ca*sg-sa*sb*cg,y=-sa*sg+ca*sb*cg,z=-cb*cg;return {h:Math.atan2(x,y),e:Math.asin(Math.max(-1,Math.min(1,z))),safe:x*x+y*y>.018,roll:Math.atan2(-cb*sg,sb)};}
 /* Durante a transição de orientação, descarte as amostras e qualquer interpolação pendente. Na primeira amostra estável, reancore sem mover a imagem. */
 function v360Reset(ms){V360.hold=performance.now()+ms;V360.last=null;V360.ty=F.yaw;V360.tp=F.pitch;}
-function v360Rebase(){if(!V360.on)return;V360.a=null;V360.angle=v360Angle();v360Reset(650);}
+function v360Rebase(){if(!V360.on)return;V360.a=null;V360.angle=v360Angle();V360.rollLast=null;v360Reset(650);}
 window.addEventListener('orientationchange',v360Rebase);
 screen.orientation?.addEventListener?.('change',v360Rebase);
 matchMedia('(orientation:portrait)').addEventListener?.('change',v360Rebase);
-function v360Read(q){if(!V360.on)return;const angle=v360Angle();if(angle!==V360.angle)v360Rebase();if(V360.a||performance.now()<V360.hold)return;
- const v=v360View(q);if(!v)return;const prev=V360.last;V360.last=v;if(!prev){V360.ty=F.yaw;V360.tp=F.pitch;return;}
+function v360Read(q){if(!V360.on)return;const angle=v360Angle();if(angle!==V360.angle)v360Rebase();
+ const v=v360View(q);if(!v)return;const r=V360.rollLast;V360.rollLast=v;
+ /* O sistema pode emitir amostras da rolagem ANTES de notificar a troca retrato/paisagem.
+    A gravidade projetada nos eixos da tela distingue esse gesto de apontar a lente para outro lugar.
+    Enquanto predomina a rolagem, mantenha a vista atual e descarte as leituras; não acumule giros. */
+ if(!V360.a&&r&&r.safe&&v.safe){const dr=Math.abs(v360Wrap(v.roll-r.roll)),dh=v360Wrap(v.h-r.h),de=v.e-r.e,look=Math.hypot(dh*Math.cos(v.e),de);
+  if(dr>.0035&&dr>1.25*look){const hold=V360.hold;v360Reset(220);V360.hold=Math.max(hold,V360.hold);return;}}
+ if(V360.a||performance.now()<V360.hold)return;
+ const prev=V360.last;V360.last=v;if(!prev){V360.ty=F.yaw;V360.tp=F.pitch;return;}
  const dh=v.safe&&prev.safe?v360Wrap(v.h-prev.h):0,de=v.e-prev.e;
- /* Discontinuidades do sensor não viram giros da câmera; junto dos polos o azimute é indefinido. */
- if(Math.abs(dh)>1.1||Math.abs(de)>.85){V360.ty=F.yaw;V360.tp=F.pitch;return;}V360.ty-=dh;V360.tp=v360Clamp(V360.tp+de);}
-function v360Frame(dt){if(!V360.on||V360.a||performance.now()<V360.hold)return;const k=1-Math.exp(-Math.min(.1,dt)*12),cap=v=>Math.max(-3.5*dt,Math.min(3.5*dt,v));const dy=v360Wrap(V360.ty-F.yaw),dp=V360.tp-F.pitch;
+ /* Descontinuidades do sensor não viram giros da câmera; junto dos polos o azimute é indefinido. */
+ if(Math.abs(dh)>1.1||Math.abs(de)>.85){v360Reset(180);return;}V360.ty-=dh;V360.tp=v360Clamp(V360.tp+de);}
+function v360Frame(dt){if(!V360.on)return;if(v360Angle()!==V360.angle)v360Rebase();if(V360.a||performance.now()<V360.hold)return;const k=1-Math.exp(-Math.min(.1,dt)*12),cap=v=>Math.max(-3.5*dt,Math.min(3.5*dt,v));const dy=v360Wrap(V360.ty-F.yaw),dp=V360.tp-F.pitch;
  if(Math.abs(dy)>.002)F.yaw+=cap(dy*k);if(Math.abs(dp)>.002)F.pitch=v360Clamp(F.pitch+cap(dp*k));}
 /* O menor eixo da tela conserva o mesmo ângulo de visão e a mesma escala. Ao trocar retrato por paisagem, o centro fica no lugar e os lados novos aparecem. */
 function v360Resize(w,h){if(!V360.on||!w||!h)return;const shape=w>=h?'landscape':'portrait';if(V360.shape&&V360.shape!==shape)v360Rebase();V360.shape=shape;
@@ -15517,11 +15524,12 @@ async function v360Entra(){if(!pvAndando()||V360.on||V360.pd)return;const seq=++
  try{const D=window.DeviceOrientationEvent;if(ok&&typeof D.requestPermission==='function'){try{ok=await D.requestPermission()==='granted';}catch(_){ok=false;}}}catch(_){ok=false;}
  if(seq!==V360.seq)return;V360.pd=0;if(!pvAndando())return;
  pvMenu(false);V360.on=1;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();F.followLadder=false;if(INS.at)insClose();if(GIR.on)girOff();
- V360.shortTan=Math.tan(cam.fov*PI/360)*Math.min(1,cam.aspect);V360.shape=null;V360.angle=v360Angle();V360.a=null;v360Reset(160);
+ /* A entrada deve manter exatamente a lente atual, inclusive se não houver evento resize. */
+ V360.fov=cam.fov;F.fovT=F.fov=cam.fov;V360.shortTan=Math.tan(cam.fov*PI/360)*Math.min(1,cam.aspect);V360.shape=cam.aspect>=1?'landscape':'portrait';V360.angle=v360Angle();V360.a=null;V360.rollLast=null;v360Reset(160);
  document.body.classList.add('v360');zenOn(false);V360.el.hidden=false;V360.x.hidden=false;
  if(ok)window.addEventListener('deviceorientation',v360Read);V360.x.setAttribute('aria-label',window.TitanicI18n?.tr('Sair do modo 360°')||'Sair do modo 360°');
  V360.x.focus({preventScroll:true});}
-function v360Sai(){if(!V360.on)return;V360.on=0;V360.pd=0;++V360.seq;window.removeEventListener('deviceorientation',v360Read);V360.el.hidden=true;V360.x.hidden=true;V360.a=null;V360.last=null;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();document.body.classList.remove('v360');zenOff();syncWalkButtons();if(pvAndando())PV.b.focus({preventScroll:true});}
+function v360Sai(){if(!V360.on)return;V360.on=0;V360.pd=0;++V360.seq;window.removeEventListener('deviceorientation',v360Read);V360.el.hidden=true;V360.x.hidden=true;V360.a=null;V360.last=null;V360.rollLast=null;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();document.body.classList.remove('v360');zenOff();syncWalkButtons();if(pvAndando())PV.b.focus({preventScroll:true});}
 S.pvOk=1;syncWalkButtons();
 
 await mntVez();
