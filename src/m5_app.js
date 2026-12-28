@@ -51,9 +51,9 @@ if(GL){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWo
  const mm=m.userData.real;if(Array.isArray(mm)||mm.map||!mm.color)return;
  const kind=tag[1]==='_7'?2:tag[1]==='_9'?1:0;
  const U={uShip:{value:new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)},uKind:{value:kind}};
- mm.roughness=kind===0?.77:kind===1?.64:.68;mm.metalness=.035;
- mm.extensions=Object.assign({},mm.extensions,{derivatives:true});mm.customProgramCacheKey=()=>'hullskin246';
- mm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='uniform mat4 uShip;varying vec3 vSh;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSh=(uShip*vec4(transformed,1.)).xyz;');
+ mm.roughness=kind===0?.77:kind===1?.64:.68;mm.metalness=.035;mm.flatShading=false;if('ior' in mm)mm.ior=1.48;
+ mm.extensions=Object.assign({},mm.extensions,{derivatives:true});mm.customProgramCacheKey=()=>'hullskin247';
+ mm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='uniform mat4 uShip;varying vec3 vSh;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSh=(uShip*vec4(transformed,1.)).xyz;').replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace('directionalLightShadows[ i ].shadowNormalBias','(directionalLightShadows[ i ].shadowNormalBias + .18)'));
  sh.fragmentShader='uniform float uKind;varying vec3 vSh;float hpR=0.;float hpHash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {
   /* fiadas longitudinais discretas e topos alternados: 1,83m x 9,14m, não uma grelha pesada.
