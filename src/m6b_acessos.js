@@ -113,6 +113,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   if(s<0){[Wp.surf,Wc.surf].forEach(q=>q.push([95.5,96.5,LZ-.26,LZ+.26,y],[96.4,98.7,-11.4,-8.02,din]));
    setFrame(memo('f1',()=>{const S=rr(new T.Shape(),-.45,-.07,.45,DH+.07,.02);S.holes.push(rr(new T.Path(),-.38,0,.38,DH,.09));const bf=band(22.775-BF);return join([[ext(S,.09,-.075)]],(y,nz)=>nz<.5?.9:bf(y));}),mS,96.2,BF,LZ,-PI/2);
    hang('s',96.165,BF-.05,LZ-.43,[0,1],[-1,0],1.6,LW,'Sala das lanternas','Convés da proa',{band:22.775,x:{int:1,pz:LZ}});vaoEsc(ve,96.22,BF-.01,LZ,[-1,0],.82,DH+.05,1.7);}});
+ /* A sala das lanternas conserva a sua própria camada de juntas e rebites; só a base e o forro aqui têm acabamento fino. */
+ prFinish(vg,[[pnt,'paint'],[flo,'plate']]);
  /* ---- popa: entrada da 3ª classe sob o tombadilho; pares de portas nas paredes laterais da casa, atrás das escadas ---- */
  [-1,1].forEach(s=>{const y=PF-.02,o=(a,b)=>oz(s,a,b),PW=4.77;setFrame(frame(...(s<0?[[-PO[1][1],-PO[1][0]],[-PO[0][1],-PO[0][0]]]:PO),.17,22.057-y),mS,0,y,s*PW,s>0?0:PI);
   [[PO[1][1]+.05,-1],[PO[0][0]-.05,1]].forEach(q=>hang('s',q[0],y-.05,s*(PW+.035),[q[1],0],[0,s],1.6,LW,'Entrada da 3ª classe','Convés da popa',{band:22.057,x:{int:1}}));

@@ -12788,6 +12788,84 @@ function lampGuarda(g,L,vidro,ferro){const tor=(r,t,y,n)=>[new T.TorusGeometry(r
  im.forEach(o=>{o.instanceMatrix.needsUpdate=true;o.frustumCulled=false;g.add(o);});return im;}
 /* setor maciço (degrau ou patamar de escada em espiral): topo em y 0, com as faces de corte fechadas */
 function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len/.12));for(let i=0;i<=n;i++){const a=len*i/n;S[i?'lineTo':'moveTo'](r1*Math.sin(a),r1*Math.cos(a));}for(let i=n;i>=0;i--){const a=len*i/n;S.lineTo(r0*Math.sin(a),r0*Math.cos(a));}const g=new T.ExtrudeGeometry(S,{depth:h,bevelEnabled:false});g.rotateX(PI/2);return g;}
+/* Proa (v239): acabamentos funcionais de 1912. Texturas originais e determinísticas,
+   compartilhadas por material. Padrões/dimensões são aproximados, não plantas de rebitagem.
+   Só altera UV e material de peças fixas existentes: sem novas malhas, luzes ou eventos. */
+const PROA_ACAB={tex:new Map(),scale:{steel:[1.82,1.22],paint:[.65,.65],plate:[.8,.8],lino:[1.82,1.82],wood:[2.4,.8],grain:[1.15,.22],tile:[.8,.8]}};
+function prHash(x,y,k){let h=Math.imul(x+1,374761393)^Math.imul(y+1,668265263)^Math.imul(k+1,1274126177);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;}
+function prTexture(kind){
+ if(PROA_ACAB.tex.has(kind))return PROA_ACAB.tex.get(kind);
+ const n=/^(steel|wood|tile)$/.test(kind)?256:128,A=new Uint8Array(n*n*4),tau=Math.PI*2,fract=x=>x-Math.floor(x),wrap=x=>Math.min(fract(x),1-fract(x)),cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const line=(x,w)=>Math.max(0,1-Math.abs(x)/w),disc=(x,y,r)=>Math.max(0,1-Math.hypot(x,y)/r);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const u=(x+.5)/n,v=(y+.5)/n,noise=prHash(x,y,31)-.5,grain=prHash(x,y,73)-.5,mott=Math.sin(tau*(u*2+v))*Math.sin(tau*(v*3-u*2))+.6*Math.sin(tau*(u*5-v*4))*Math.sin(tau*v*6);let c=247+noise*8+mott*2.7;
+  if(kind==='steel'){
+   // Folha pintada, com emenda e cabeças pequenas em vez de pontos pretos. Sem ferrugem.
+   const sx=wrap(u)*n,sy=wrap(v)*n;
+   c-=37*line(sx,1.6)+32*line(sy,1.6);c+=9*line(wrap(u-2/n)*n,1)+9*line(wrap(v-2/n)*n,1);
+   const rx=wrap(v*8)*n/8,ry=wrap(u*12)*n/12;
+   c-=44*disc((u-.026)*n,rx,2.2)+44*disc(ry,(v-.028)*n,2.2);
+   c+=18*disc((u-.023)*n,rx-.5,1.2)+18*disc(ry-.5,(v-.025)*n,1.2);
+  }else if(kind==='plate'){
+   // Chapa de passagem escura; os traços oblíquos simulam relevo, sem normal map.
+   const q=wrap((u+v)*8)*n/8,r=wrap((u-v)*8)*n/8;
+   c=83+noise*13+mott*2+20*Math.max(line(q-.7,1.4),line(r-.7,1.4))-14*Math.max(line(q+1.2,1.5),line(r+1.2,1.5));
+  }else if(kind==='lino'){
+   // Linóleo/cobertura lisa utilitária, sem estampas de primeira classe.
+   c=236+noise*14+mott*4+grain*4-8*line(wrap(v)*n,1.2);
+  }else if(kind==='wood'||kind==='grain'){
+   // O veio segue x. Tábuas só no piso; tampos de mesas e apoios recebem apenas veio.
+   const row=Math.floor(v*5),w=Math.sin(tau*(v*31+.08*Math.sin(tau*u*3)))+.55*Math.sin(tau*(v*67+.10*Math.sin(tau*u*5)));
+   c=232+w*8+noise*7+mott*3;
+   if(kind==='wood'){c+=(prHash(row,7,53)-.5)*21;c-=45*line(wrap(v*5)*n/5,1.4);const e=wrap(u+row*.37)*n;c-=39*line(e,1.25);}
+  }else if(kind==='tile'){
+   // Ladrilho cerâmico utilitário em terracota; juntas suaves de escala métrica.
+   const row=Math.floor(v*4),col=Math.floor(u*4),edge=Math.min(wrap(u*4),wrap(v*4))*n/4;
+   c=236+(prHash(col,row,23)-.5)*13+noise*8+mott*3;c-=63*line(edge,1.8);c+=8*line(edge-2.2,1);
+  }
+  const i=(y*n+x)*4,b=Math.round(cl(c,0,255));A[i]=A[i+1]=A[i+2]=b;A[i+3]=255;
+ }
+ const t=new T.DataTexture(A,n,n,T.RGBAFormat);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;t.name='Proa / '+kind;PROA_ACAB.tex.set(kind,t);return t;
+}
+function prMaterial(old,kind,color){
+ const m=old.clone();m.map=prTexture(kind);if(color!==undefined)m.color.setHex(color);m.clippingPlanes=old.clippingPlanes;m.needsUpdate=true;return m;
+}
+/* UV em metros. Nas superfícies curvas compridas, a projeção segue o eixo
+   longitudinal sem mudar de eixo no bico. Nas torres, usa a volta real do cilindro. */
+function prUV(geo,matrix,kind){
+ const p=geo.attributes.position,n=geo.attributes.normal,uv=geo.attributes.uv;if(!p||!n)return false;
+ const q=new T.Vector3(),nn=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(matrix),b=new T.Box3();if(!geo.boundingBox)geo.computeBoundingBox();b.copy(geo.boundingBox).applyMatrix4(matrix);
+ const sz=b.getSize(new T.Vector3()),s=PROA_ACAB.scale[kind],a=new Float32Array(p.count*2),box=geo.type==='BoxGeometry',cy=geo.type==='CylinderGeometry'&&uv&&kind==='steel';
+ let whole=sz.y<.025?1:sz.x>=sz.z?2:0;
+ for(let i=0;i<p.count;i++){
+  q.fromBufferAttribute(p,i).applyMatrix4(matrix);let u,v;
+  if(cy){const o=geo.parameters;u=(o.thetaStart+uv.getX(i)*o.thetaLength)*(o.radiusTop+o.radiusBottom)/2;v=q.y;}
+  else{
+   let ax=whole;if(box){nn.fromBufferAttribute(n,i).applyMatrix3(nm);const x=Math.abs(nn.x),y=Math.abs(nn.y),z=Math.abs(nn.z);ax=y>=x&&y>=z?1:z>=x?2:0;}
+   if(ax===1){u=q.x;v=q.z;}else if(ax===2){u=q.x;v=q.y;}else{u=q.z;v=q.y;}
+  }
+  a[i*2]=u/s[0];a[i*2+1]=v/s[1];
+ }
+ geo.setAttribute('uv',new T.BufferAttribute(a,2));return true;
+}
+function prFinish(g,entries){
+ const spec=new Map(entries.map(e=>[e[0],e])),materials=new Map(),refs=new Map(),jobs=[];
+ g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),mx=new T.Matrix4();
+ g.traverse(o=>{if(o.isMesh&&o.geometry)refs.set(o.geometry,(refs.get(o.geometry)||0)+1);if(!o.isMesh||o.isInstancedMesh||!o.geometry||!spec.has(o.material)||o.material.transparent||o.material.alphaMap)return;jobs.push(o);});
+ for(const o of jobs){
+  const old=o.material,[,kind,color]=spec.get(old);if(!o.geometry.attributes.normal)continue;
+  // Apoios estreitos/curvos já têm relevo; use só o grão fino nas peças que não são chapas.
+  const k=kind==='steel'&&/^(TorusGeometry|TubeGeometry|SphereGeometry)$/.test(o.geometry.type)?'paint':kind,key=old.uuid+'|'+k;
+  if(refs.get(o.geometry)>1)o.geometry=o.geometry.clone();mx.multiplyMatrices(inv,o.matrixWorld);if(!prUV(o.geometry,mx,k))continue;
+  if(!materials.has(key))materials.set(key,prMaterial(old,k,color));o.material=materials.get(key);if(o.userData.real===old)o.userData.real=o.material;
+ }
+}
+/* Tampos e bancos de refeitório já são instâncias; mantém exatamente a contagem
+   de draw calls. A geometria unitária é compartilhada com pernas e louça. */
+function prWoodInstance(o){
+ if(!o?.isInstancedMesh||!o.count)return;const mx=new T.Matrix4();o.getMatrixAt(0,mx);const sz=new T.Vector3().setFromMatrixScale(mx);mx.makeScale(sz.x,sz.y,sz.z);const g=o.geometry.clone();if(!prUV(g,mx,'grain')){g.dispose();return;}o.geometry=g;o.material=prMaterial(o.material,'grain');
+}
+
 /* ---- escadas em espiral e túnel dos foguistas ----
    Relatório britânico de 1912: no convés D, logo a ré dos alojamentos dos foguistas, uma escada em espiral de cada lado da linha de
    centro descia até a ponta de vante de um túnel logo acima do teto do fundo duplo; o túnel, estanque, levava canos e válvulas das
@@ -12875,6 +12953,7 @@ function sectorGeo(r0,r1,len,h){const S=new T.Shape(),n=Math.max(3,Math.ceil(len
  (W.surf.blk=W.surf.blk||[]).push(CMD.fog.blk);
  W.spots=W.spots||{};W.spots.tunelFog=[[72,FY+.05,0],-PI/2];W.spots.escadaFog=[[CX+1.75,TOP+.05,1.25],PI/2];
  CMD.fog.tw=TW;CMD.fog.geo={CX,RW,R1,FY,TOP,TH:TH_,Hf};
+ prFinish(fg,[[paint,'steel'],[paintL,'paint'],[plate,'plate']]);
  /* vãos do túnel nas peças do modelo (anteparas de x 66, 82 e 98, a carvoeira e a porta esquemática da antepara de x 66): o trecho
     dentro das caixas não é desenhado durante o passeio pelas caldeiras */
  root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),U=CMD.fog;
@@ -13209,7 +13288,7 @@ function cmdPort(p,x,y,s,hw,rimM){const k=(hw(x+.2)-hw(x-.2))/.4,c=G();c.positio
  ims(unit,frameM,beams);
  /* sarrafos de carga horizontais sobre as cavernas (madeira) */
  [-1,1].forEach(s=>{for(let y=FY+.5;y<YC-.3;y+=.42){for(let x=X0+.1;x<X1-.1;x+=.9){const x2=Math.min(X1-.1,x+.9),z1=s*(hw(x,y)-.19),z2=s*(hw(x2,y)-.19);bats.push([(x+x2)/2,y,(z1+z2)/2,0,-Math.atan2(z2-z1,x2-x),0,Math.hypot(x2-x,z2-z1)+.01,.15,.05]);}}});
- ims(unit,batten,bats);
+ prWoodInstance(ims(unit,batten,bats));
  /* boca, poço, tampas e carga: m3z_porao.js */
  pocTrunk(hg,FY);
  /* lado de fora do túnel dos foguistas: montantes de cantoneira, juntas das chapas e rodapé, com o vão da porta livre */
@@ -13413,6 +13492,7 @@ function cmdPort(p,x,y,s,hw,rimM){const k=(hw(x+.2)-hw(x-.2))/.4,c=G();c.positio
   [.3,.9,1.5].forEach(y=>[-1,1].forEach(f=>{const b=new T.Mesh(new T.CylinderGeometry(.022,.022,.03,10),mBrass);b.rotation.x=PI/2;b.position.set(.78,y,f*.045);hp.add(b);const l=bx3(.66,.8,y-.014,y+.014,f*.05,f*.068,mBrass,hp);l.rotation.z=.35;}));
   [.35,1.45].forEach(y=>{const c=new T.Mesh(new T.CylinderGeometry(.02,.02,.16,8),stD);c.position.set(-.005,y,0);hp.add(c);});
   const sy=FY+.05,blkD=[0,0,0,0];W.surf.push([87.8,88.4,.6,1.6,sy]);W.surf.blk.push(blkD);CMD.holdDoor={h:hp,a:0,blk:blkD,x:DX,z:1.0};}
+ prFinish(hg,[[paint,'steel'],[frameM,'paint'],[woodD,'wood'],[batten,'grain']]);
  CMD.hold={g:hg,L:L,car:car,crate:cr};})();
 /* buzina do Renault: toca a gravação assets/audio/ship/buzina-renault.mp3 (carHorn). Se o arquivo não carregar, vale a versão sintetizada abaixo, uma buzina de pera: a pera de borracha sopra uma palheta de latão e a trompa dá o timbre. A palheta é uma onda própria, rica em
    harmônicos ímpares e pares; três ressonâncias fixas fazem a trompa; o sopro entra um instante antes e o tom cai quando a pera esvazia. Dois toques: curto e longo */
@@ -13479,6 +13559,7 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
  /* só na altura do alojamento: sem o limite, a porta e os beliches barravam também a cozinha, no convés de cima */
  const B=W.surf.blk,aY=b=>B.push(b.concat([sy-1.2,sy+1.9]));B.push(CMD.aloj.blk);[[HX0-.15,HX1+.15,-HZ-.15,HZ+.15],[HX0-2.75,HX0,-1.88,-.95],[HX0-2.75,HX0,.95,1.88],[HX1,HX1+2.8,-1.88,-.95],[HX1,HX1+2.8,.95,1.88],[108.75,109.75,2,2.5],[110.3,111.2,-2.5,-2]].forEach(aY);
  bunks.forEach(([x,z])=>aY([x-.45,x+.45,z-1.02,z+1.02]));
+ prFinish(ag,[[paint,'steel'],[paintL,'paint'],[floorM,'lino',0x755b48]]);
  W.spots.alojFog=[[CX+3.4,sy,0],-PI/2];})();
 /* ===== convés C sob o castelo de proa: cozinha da tripulação e refeitórios dos marinheiros e dos foguistas =====
    Relatório britânico de 1912: sob o castelo de proa, no convés C, ficavam a cozinha da tripulação e os refeitórios dos marinheiros e dos
@@ -13570,9 +13651,10 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
    for(let x=ax0+.97;x<ax1-.3;x+=1.86)bask.push([x,CY+.766,z,(x+zc)%1.2]);
    /* rebordo do tampo, travessa dos pés e pés dos bancos */[-.385,.385].forEach(o=>rails.push([(ax0+ax1)/2,CY+.775,z+o,ax1-ax0,.03,.02]));rails.push([(ax0+ax1)/2,CY+.16,z,ax1-ax0-.5,.06,.05]);for(let x=ax0+.35;x<ax1;x+=1.7)[-.62,.62].forEach(o=>{legs.push([x,CY+.21,z+o,.05,.42,.24]);});
    blk.push([ax0-.05,ax1+.05,z-.85,z+.85]);}});
- ins(unit,wood,tops);ins(unit,woodD,legs);ins(unit,woodD,benches);ins(unit,woodD,rails);inv(gPl,plates);inv(gMg,mugs);inv(gBk,bask);
+ prWoodInstance(ins(unit,wood,tops));ins(unit,woodD,legs);prWoodInstance(ins(unit,woodD,benches));ins(unit,woodD,rails);inv(gPl,plates);inv(gMg,mugs);inv(gBk,bask);
  [[101.5,-3.6],[101.5,3.6],[106.5,-3.8],[106.5,3.8],[106.5,0],[102.2,0]].forEach(q=>cage(q[0],YT-.3,q[1]));
  const ML=[];[[102,0,.6],[106.5,-2.6,.55],[106.5,2.6,.55]].forEach(q=>{const l=new T.PointLight(0xffe2b0,q[2],12,1.6);l.position.set(q[0],YT-.6,q[1]);mg.add(l);ML.push(l);});
+ prFinish(mg,[[paint,'steel'],[paintL,'paint'],[lino,'lino',0x6c4d38],[tileM,'tile',0x994c36],[woodD,'grain']]);
  CMD.mess={g:mg,L:ML};
  /* caminhada */
  const sy=CY+.05;W.surf.push([XA+.3,XF-.35,-11,11,({x,z})=>Math.abs(z)<hw(x)-.35?sy:NaN],[XF-.5,XF+.6,2.75,3.4,sy],[XF-.5,XF+.6,-3.4,-2.75,sy]);
@@ -13720,6 +13802,7 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
  [[114.82,24.24],[116.73,24.4],[122.6,22.97]].forEach(q=>[-1,1].forEach(s=>cmdPort(wg,q[0],q[1],s,hw,rimM)));
  [[113.6,0],[118.9,0],[118.4,-4],[118.4,4],[124,0],[129.6,0]].forEach(q=>cage(q[0],YT-.3,q[1]));
  const l=new T.PointLight(0xffe2b0,.55,12,1.6);l.position.set(117,YT-.6,0);wg.add(l);CMD.mess.L.push(l);{const l2=new T.PointLight(0xffe2b0,.6,10,1.6);l2.position.set(127,YT-.7,0);wg.add(l2);CMD.mess.L.push(l2);}
+ prFinish(wg,[[paint,'steel'],[paintL,'paint'],[plate,'plate'],[dark,'paint']]);
  fuseMeshes(wg);
  CMD.wind={g:wg,rot:CMD.windR,lev:CMD.windLv,whl:CMD.windWh};
  const sy=CY+.05;W.surf.push([XA+.3,132.1,-11,11,({x,z})=>Math.abs(z)<hw(x)-.35?sy:NaN]);
@@ -14135,6 +14218,8 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   if(s<0){[Wp.surf,Wc.surf].forEach(q=>q.push([95.5,96.5,LZ-.26,LZ+.26,y],[96.4,98.7,-11.4,-8.02,din]));
    setFrame(memo('f1',()=>{const S=rr(new T.Shape(),-.45,-.07,.45,DH+.07,.02);S.holes.push(rr(new T.Path(),-.38,0,.38,DH,.09));const bf=band(22.775-BF);return join([[ext(S,.09,-.075)]],(y,nz)=>nz<.5?.9:bf(y));}),mS,96.2,BF,LZ,-PI/2);
    hang('s',96.165,BF-.05,LZ-.43,[0,1],[-1,0],1.6,LW,'Sala das lanternas','Convés da proa',{band:22.775,x:{int:1,pz:LZ}});vaoEsc(ve,96.22,BF-.01,LZ,[-1,0],.82,DH+.05,1.7);}});
+ /* A sala das lanternas conserva a sua própria camada de juntas e rebites; só a base e o forro aqui têm acabamento fino. */
+ prFinish(vg,[[pnt,'paint'],[flo,'plate']]);
  /* ---- popa: entrada da 3ª classe sob o tombadilho; pares de portas nas paredes laterais da casa, atrás das escadas ---- */
  [-1,1].forEach(s=>{const y=PF-.02,o=(a,b)=>oz(s,a,b),PW=4.77;setFrame(frame(...(s<0?[[-PO[1][1],-PO[1][0]],[-PO[0][1],-PO[0][0]]]:PO),.17,22.057-y),mS,0,y,s*PW,s>0?0:PI);
   [[PO[1][1]+.05,-1],[PO[0][0]-.05,1]].forEach(q=>hang('s',q[0],y-.05,s*(PW+.035),[q[1],0],[0,s],1.6,LW,'Entrada da 3ª classe','Convés da popa',{band:22.057,x:{int:1}}));

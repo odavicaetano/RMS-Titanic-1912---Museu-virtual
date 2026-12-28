@@ -598,3 +598,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - *The Shipbuilder*, arranjos de trabalho e serviços: https://www.encyclopedia-titanica.org/working-arrangements-of-the-ships.html
 - Titanic Museum, moldura original do teto do salão de fumar do Olympic: https://www.titanicmuseum.org/artefacts/rms-olympic-smoking-room-ceiling-architrave/ . Referência da distinção entre acabamento decorativo e instalações aparentes de serviço.
 - A curadoria usa as formas das superfícies existentes e oclusão ambiente aproximada, não um mapa histórico de fotometria. As pequenas juntas dos forros de camarote e as abraçadeiras/unidades de união de canos existentes em copas e cozinhas são interpretações construtivas discretas, sem alegar a disposição exata em 1912. Não foram introduzidas tubulações aparentes nas salas de luxo, fontes de luz extras, ou sombras dinâmicas pesadas.
+
+### Acabamentos utilitários da proa (v239)
+- *The Shipbuilder*, junho de 1911, construção dos cascos de Olympic e Titanic e rebitagem: https://www.encyclopedia-titanica.org/building-of-the-hulls.html
+- *The Shipbuilder*, arranjos de trabalho, alojamentos e acesso às caldeiras: https://www.encyclopedia-titanica.org/working-arrangements-of-the-ships.html
+- Titanic Museum, ladrilho de linóleo original do Olympic (referência do material da época, **não** do piso dos alojamentos de proa): https://www.titanicmuseum.org/artefacts/rms-olympic-second-class-linoleum-tile/
+- Aço pintado, juntas e cabeças de rebite em escala visual, pisos antiderrapantes das áreas técnicas, madeira do porão e dos tampos e revestimentos marrons/ladrilhos da tripulação são texturas procedurais originais, interpretativas. Não há confirmação fotográfica ou especificação de cores, paginação e rebitagem exatas desses compartimentos. Foram preservados casco, geometria, iluminação, portas e interações; sem novas malhas de acabamento, luzes dinâmicas ou imagens externas.
