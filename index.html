@@ -16215,7 +16215,7 @@ if(GL)try{const t0=performance.now();root.updateMatrixWorld(true);cstLado('P');c
 
 /* ================= CHAPAS DO COSTADO =================
    Fiadas longitudinais que acompanham o tosamento, topos desencontrados, e cada chapa com um tom de tinta um pouco diferente da vizinha. No preto fica só isso, com a sombra leve da
-   sobreposição. No vermelho entra a tinta anti-incrustante de 1912: fosca, manchada, com escorridos e a faixa lavada junto da linha d'água. Rebites só de muito perto.
+   sobreposição. No vermelho entra a tinta anti-incrustante de 1912: fosca e limpa, como no navio novo, com grão fino e a faixa levemente lavada junto da linha d'água. Rebites só de muito perto.
    As medidas usuais das chapas (cerca de 9 x 1,8 m) são documentadas; o lugar de cada uma é reconstrução. */
 function cstChapas(){const Ri=new T.Matrix4().copy(root.matrixWorld).invert();let n=0;meshes.slice().forEach(o=>{const id=o.userData.it&&o.userData.it.id,old=o.userData.real;if((id!=='casco'&&id!=='leme')||!o.userData.noEdge||!old||Array.isArray(old)||!old.color||old.map||!old.isMeshStandardMaterial||!/^(material_22|distortfin1)$/.test(old.name))return;
   const verm=old.name==='material_22';if(id==='casco'&&!/_liso$/.test(o.name)&&!(verm&&/^M_hull/.test(o.name)&&!/_avesso$/.test(o.name)))return;
@@ -16241,9 +16241,8 @@ float cpV(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cpH(
   diffuseColor.rgb*=1.+longe*(t1*.36+mo*.16+es*.08+gr*.05-junta*.30);
   diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,1.,.965),t2*longe);cpR=longe*(t2*.16+mo*.07+junta*.10);
  }else{
-  float alto=smoothstep(8.6,11.2,vCp.y),k=.80+longe*(t1*.24+mo*.32+mi*.24+es*.26+gr*.20-junta*.30);
-  vec3 cor=diffuseColor.rgb*vec3(1.,.90,.88)*k;cor=mix(cor,cor*vec3(.80,.74,.76),smoothstep(.08,.38,mo+mi*.5)*.6);/* zonas mais escuras, de tinta mais grossa */
-  cor=mix(cor,vec3(dot(cor,vec3(.5,.3,.2)))*vec3(1.16,.98,.90),alto*(.14+.30*max(0.,es+mi+.2)));/* faixa lavada pelo sol e pelo sal */
+  float alto=smoothstep(8.6,11.2,vCp.y),k=.84+longe*(t1*.15+mo*.07+mi*.03+es*.05+gr*.09-junta*.24);
+  vec3 cor=diffuseColor.rgb*vec3(1.,.90,.88)*k;cor=mix(cor,vec3(dot(cor,vec3(.5,.3,.2)))*vec3(1.16,.98,.90),alto*(.13+.10*max(0.,es+.2)));/* faixa lavada pelo sol e pelo sal */
   diffuseColor.rgb=cor;cpR=longe*(mo*.12+gr*.10+junta*.05);}
  float f=1.-smoothstep(.05,.3,pv);cpG=vec3(0.,1.,0.)*(1.-fundo)*(1.-smoothstep(0.,.05+pv,abs(fv-.02)))*lj*-.16*f+vec3(1.,0.,0.)*(1.-smoothstep(0.,.045+ph,abs(fu-.02)))*lk*.14*f+vec3(rb.x,rb.y*(1.-fundo),0.)/.017*rk*.5
   +vec3(gr*.12,mi*.06,0.)*uCpV*f;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+cpR,.3,1.);')

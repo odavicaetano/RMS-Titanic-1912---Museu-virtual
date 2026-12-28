@@ -614,5 +614,5 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 
 ### Chapas do costado e fundo vermelho (v250)
 - *Documentado:* chapas do casco com cerca de 30 x 6 pés (9,1 x 1,8 m), sobrepostas e com topos desencontrados; mesmas fontes da v249 e *The Shipbuilder*, 1911.
-- *Reconstrução do museu:* o lugar e o tom de cada chapa, as manchas, os escorridos e a faixa lavada junto da linha d'água na tinta anti-incrustante. Textura calculada, sem imagem externa.
+- *Reconstrução do museu:* o lugar e o tom de cada chapa, o grão e a faixa levemente lavada junto da linha d'água na tinta anti-incrustante, limpa como no navio novo (v251). Textura calculada, sem imagem externa.
 - Os relevos pequenos (aros das vigias, cantoneiras, rebites) se recolhem aos poucos com a distância, para não aparecerem nem sumirem de repente.
