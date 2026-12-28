@@ -431,8 +431,8 @@ const berg=(()=>{let g,colT=null;const IB=window.ICEBERG,BT=new Uint8Array(64*4)
  const tx=new T.DataTexture(BT,64,1,T.RGBAFormat);tx.magFilter=tx.minFilter=T.LinearFilter;tx.wrapS=T.RepeatWrapping;tx.needsUpdate=true;m.userData.bt=tx;
  m.scale.setScalar(45);m.position.set(640,WL,-20);m.visible=false;m.userData.noPick=true;m.userData.col=colT;scene.add(m);return m;})();
 const SEA_H=`
-uniform float uT,uV,uR,uRc,uN,uK,uX,uLz;uniform sampler2D uHW,uBT,uWk;uniform vec4 uE1,uE2,uB;uniform vec3 uC1,uC2;
-float bergD(vec2 p){vec2 q=p-uB.xy;return length(q)-texture2D(uBT,vec2(atan(q.y,q.x)/6.2832+.5,.5)).r*1.5*uB.z;}
+uniform float uT,uV,uR,uRc,uN,uK,uX,uLz,uBA;uniform sampler2D uHW,uBT,uWk;uniform vec4 uE1,uE2,uB;uniform vec3 uC1,uC2;
+float bergD(vec2 p){vec2 q=p-uB.xy;return length(q)-texture2D(uBT,vec2((atan(q.y,q.x)-uBA)/6.2832+.5,.5)).r*1.5*uB.z;}
 float SG(){return uV<0.?-1.:1.;}
 float hw(float x){float k=clamp((x+135.)/5.,0.,54.);return texture2D(uHW,vec2((k+.5)/55.,.5)).r*16.*smoothstep(138.5,133.,abs(x));}
 float gLod;
@@ -460,7 +460,7 @@ float crH(vec2 p,vec3 c){if(c.z<=0.)return 0.;vec2 q=(p-c.xy)/vec2(16.,12.);retu
 float locH(vec2 p){float h=shipH(p)+evH(p,uE1)+evH(p,uE2)+crH(p,uC1)+crH(p,uC2);if(uB.w>0.){float d=bergD(p);h+=uB.w*.07*exp(-pow(max(d,0.)/9.,2.))*sin(d*.7-uT*.9)*smoothstep(-1.,2.,d);}return h;}
 float seaH(vec2 p){return amb(p).x*(1.-.35*min(1.,uN))+locH(p);}
 `;
-const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
+const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uBA:{value:0},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
 vertexShader:SEA_H+`#include <clipping_planes_pars_vertex>
 varying vec3 vP;void main(){vec3 p=position;gLod=max(4.,4.+.0645*(max(abs(p.x),abs(p.z))-280.));p.y+=seaH(p.xz);vec4 wp=modelMatrix*vec4(p,1.);vP=vec3(position.x,wp.y,position.z);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
 #include <clipping_planes_vertex>

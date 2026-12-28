@@ -378,7 +378,7 @@ const COMP_T=[['Acomodação','Camarote para 1 a 3 pessoas; suítes com sala e b
 
 const SK=[[-2,'23h38','Noite sem lua, mar parado, cerca de 22 nós (41 km/h). Sem ondas quebrando na base do gelo, o iceberg é quase invisível.'],
 [-.62,'23h39','O vigia Frederick Fleet toca o sino três vezes e telefona à ponte: “Iceberg, bem à frente!”. O primeiro oficial Murdoch manda virar o leme e sinaliza às máquinas. A proa começa a guinar para bombordo.'],
-[0,'23h40','Cerca de 37 segundos depois, a parte submersa do iceberg raspa o costado de boreste durante uns 10 segundos. Não é um rasgo contínuo: as costuras de rebites cedem em vários pontos ao longo de cerca de 90 m (faixa vermelha no casco), somando pouco mais de 1 m² de abertura. Seis compartimentos de vante começam a alagar; as máquinas param.'],
+[0,'23h40','A proa já havia guinado cerca de dois pontos para bombordo quando a parte submersa do iceberg raspou a região de vante do costado de boreste. A duração da raspagem é estimada. Não é um rasgo contínuo: as costuras de rebites cedem em vários pontos ao longo de cerca de 90 m (faixa vermelha no casco), somando pouco mais de 1 m² de abertura. Seis compartimentos de vante começam a alagar; as máquinas param.'],
 [10,'23h50','A água já subiu cerca de 4 m na proa. O projetista Thomas Andrews inspeciona os danos e conclui que o navio não se salvará.'],
 [25,'00h05','O comandante Smith manda descobrir os botes e reunir os passageiros.'],
 [35,'00h15','Phillips começa a transmitir o pedido de socorro CQD. O Carpathia, a cerca de 93 km, responde e ruma para o local.'],
