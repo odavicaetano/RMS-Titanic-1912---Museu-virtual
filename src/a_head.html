@@ -409,19 +409,21 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 
 /* Caminhada: um controle só, pós-ingresso, com pílula vertical de ações. */
 #walkW{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
-#walkW.hide,#walkW[hidden],#walkMenu[hidden],#b360[hidden]{display:none!important}
+#walkW.hide,#walkW[hidden],#b360[hidden]{display:none!important}
 #bWalk{background:radial-gradient(circle at 35% 28%,#f8dda0 0%,#d9b36a 52%,#a67a31 100%);border-color:#f6d695;color:#192739;box-shadow:inset 0 1px 0 rgba(255,249,219,.65),inset 0 -2px 4px rgba(92,56,15,.36),0 2px 6px rgba(0,0,0,.35)}
 #bWalk .ic{width:22px;height:22px}
-#walkMenu{display:flex;flex-direction:column;align-items:center;width:40px;box-sizing:border-box;padding:2px;border-radius:22px;background:linear-gradient(160deg,#f9f5e9,#cad8e4);border:1px solid rgba(255,255,255,.7);color:#172c40;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-#walkMenu button{display:flex;align-items:center;justify-content:center;width:36px;height:38px;min-height:38px;padding:0;border:0;border-radius:19px;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
-/* A pílula desce primeiro; os comandos seguem em cascata, sem alterar a ordem da barra. */
-#walkMenu:not([hidden]){transform-origin:top center;animation:walkPillIn .25s cubic-bezier(.2,.8,.24,1) both}
-#walkMenu:not([hidden]) button:not([hidden]){animation:walkItemIn .24s cubic-bezier(.2,.8,.24,1) both}
-#walkMenu:not([hidden]) #bWalkExit{animation-delay:35ms}
-#walkMenu:not([hidden]) #b360{animation-delay:100ms}
-@keyframes walkPillIn{from{opacity:0;transform:translateY(-5px) scaleY(.72)}to{opacity:1;transform:translateY(0) scaleY(1)}}
-@keyframes walkItemIn{from{opacity:0;translate:0 -7px}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:reduce){#walkMenu:not([hidden]),#walkMenu:not([hidden]) button:not([hidden]){animation:none!important}}
+#walkMenu{display:flex;flex-direction:column;align-items:center;width:40px;height:0;--walkH:44px;box-sizing:border-box;margin-top:-4px;padding:0;border:0;border-radius:22px;background:linear-gradient(160deg,#f9f5e9,#cad8e4);color:#172c40;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 3px 10px rgba(0,0,0,.25);overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px);transition:height .32s cubic-bezier(.22,.75,.23,1),margin-top .32s cubic-bezier(.22,.75,.23,1),opacity .22s ease .06s,transform .32s cubic-bezier(.22,.75,.23,1),visibility 0s linear .32s}
+#walkMenu.mobile{--walkH:82px}
+#walkMenu.open{height:var(--walkH);margin-top:0;opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:height .32s cubic-bezier(.22,.75,.23,1),margin-top .32s cubic-bezier(.22,.75,.23,1),opacity .22s ease,transform .32s cubic-bezier(.22,.75,.23,1),visibility 0s}
+#walkMenu button{display:flex;flex:none;align-items:center;justify-content:center;width:36px;height:38px;min-height:38px;padding:0;border:0;border-radius:19px;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation;opacity:0;translate:0 -6px;transition:opacity .16s ease,translate .22s cubic-bezier(.22,.75,.23,1)}
+#walkMenu button:first-child{margin-top:3px}
+/* A pílula expande e recolhe no fluxo da barra; a cascata se inverte no fechamento. Transições são reversíveis até durante toques rápidos. */
+#walkMenu.open button{opacity:1;translate:0 0}
+#walkMenu #bWalkExit{transition-delay:55ms}
+#walkMenu #b360{transition-delay:0ms}
+#walkMenu.open #bWalkExit{transition-delay:30ms}
+#walkMenu.open #b360{transition-delay:85ms}
+@media(prefers-reduced-motion:reduce){#walkMenu,#walkMenu.open,#walkMenu button{transition:none!important;translate:none!important;transform:none!important}}
 #walkMenu button+button{border-top:1px solid rgba(55,79,100,.18);border-radius:14px 14px 19px 19px}
 #bWalkExit .ic{width:19px;height:19px}#b360 .ic{width:29px;height:29px}
 #bWalk:active,#walkMenu button:active{transform:scale(.94)}
@@ -529,7 +531,7 @@ body.v360 #app>:not(canvas):not(#fade):not(#wait):not(#cenaT){visibility:hidden!
   <div class="tkw" id="tkW"><button class="rb tk" id="bTk" title="Criar ingresso" data-ic="ticket"></button><div class="tkp"><b>Criar ingresso</b><small>Bilhete de 1912 com um passageiro histórico ou o seu nome</small><button class="btn on" id="tkGo">Abrir gerador</button></div></div>
   <div id="walkW" class="hide" hidden>
    <button class="rb" id="bWalk" type="button" title="Opções da caminhada" aria-label="Opções da caminhada" aria-expanded="false" aria-controls="walkMenu" data-ic="walk"></button>
-   <div id="walkMenu" hidden>
+   <div id="walkMenu" inert aria-hidden="true">
     <button id="bWalkExit" type="button" title="Sair da caminhada" aria-label="Sair da caminhada" data-ic="x"></button>
     <button id="b360" type="button" title="Modo 360°" aria-label="Modo 360°" hidden><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13a11 11 0 0 1 19-5l2 3m0-6v6h-6M27 19a11 11 0 0 1-19 5l-2-3m0 6v-6h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="19" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial,sans-serif" font-size="9.4" font-weight="700">360°</text></svg></button>
    </div>

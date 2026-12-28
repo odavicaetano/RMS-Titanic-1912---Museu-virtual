@@ -6,8 +6,8 @@ const V360={on:0,el:null,x:null,pd:0,a:null,hold:0,seq:0,last:null,rollLast:null
 function pvMob(){return matchMedia('(any-pointer:coarse)').matches||matchMedia('(pointer:coarse)').matches;}
 function pvAndando(){return !!S.fp&&!S.mq;}
 function pvAtual(){return pvAndando()?'andar':S.visit?'iso':'geral';}
-function pvMenu(open){PV.open=!!open&&pvAndando();PV.menu.hidden=!PV.open;PV.b.setAttribute('aria-expanded',String(PV.open));}
-function pvSync(){const active=pvAndando();PV.w.hidden=!active;PV.m.hidden=!pvMob();if(!active){pvMenu(false);if(V360.on)v360Sai();else if(V360.pd){V360.pd=0;++V360.seq;}}}
+function pvMenu(open){PV.open=!!open&&pvAndando();if(!PV.open&&PV.menu.contains(document.activeElement)&&pvAndando())PV.b.focus({preventScroll:true});PV.menu.classList.toggle('open',PV.open);PV.menu.inert=!PV.open;PV.menu.setAttribute('aria-hidden',String(!PV.open));PV.b.setAttribute('aria-expanded',String(PV.open));}
+function pvSync(){const active=pvAndando();PV.w.hidden=!active;const mobile=pvMob();PV.m.hidden=!mobile;PV.menu.classList.toggle('mobile',mobile);if(!active){pvMenu(false);if(V360.on)v360Sai();else if(V360.pd){V360.pd=0;++V360.seq;}}}
 function pvVai(k){if(k==='360'){if(pvAndando())v360Entra();return;}if(k==='andar'){if(S.visit&&!pvAndando())startFP();return;}
  if(!pvAndando())return;pvMenu(false);/* visita começada na maquete dos interiores: o X volta a ela */if(S.mqR)cenaDo(mqVolta);else if(S.visit)$('#bHome').click();else cenaDo(exitAll);syncWalkButtons();}
 function pvReady(){return pvAndando()&&!CENA.in&&!$('#fade').classList.contains('on');}
