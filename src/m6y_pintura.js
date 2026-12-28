@@ -7,7 +7,7 @@ const PT={st:{}};
 /* geometria em coordenadas do navio → peça presa ao mesmo grupo da peça de referência; longe: distância em metros a partir da qual não é desenhada */
 function ptSolto(b,mt,nome,ref,longe){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.N,3));if(b.S)g.setAttribute('aBs',new T.Float32BufferAttribute(b.S,3));if(b.C)g.setAttribute('color',new T.Float32BufferAttribute(b.C,3));g.setIndex(b.I);g.applyMatrix4(new T.Matrix4().copy(ref.parent.matrixWorld).invert().multiply(root.matrixWorld));{const q=g.attributes.aBs;if(q)q.applyMatrix4(new T.Matrix4().copy(ref.parent.matrixWorld).invert().multiply(root.matrixWorld));}g.normalizeNormals();g.computeBoundingSphere();
  const o=new T.Mesh(g,mt);o.name=nome;o.userData=Object.assign({},ref.userData,{edge:null,real:mt,noEdge:true,longe});o.castShadow=false;o.receiveShadow=true;ref.parent.add(o);o.updateMatrixWorld(true);meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);return o;}
-const PT_RE=/^M_(super_76|hull[PS]_7|hdeck_11)(_corte|_liso)?$/;
+const PT_RE=/^M_(super_76|hull[PS]_7|hdeck_11)(_corte)?(_liso)?$/;
 function ptBrancas(){const L=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&PT_RE.test(o.name)&&o.geometry.index!==undefined&&o.userData.real&&!Array.isArray(o.userData.real)&&o.userData.real.isMeshStandardMaterial&&!o.userData.real.map)L.push(o);});return L;}
 /* juntas verticais: varre as chapas de fora na altura das janelas de cada fileira e marca o meio dos panos cheios, a cada 5 a 6 m */
 function ptJuntas(L){const NX=1024,X0=-132,DX=268/NX,ALT=[1.02,3.78,6.6],D=new Float32Array(NX*2*4).fill(-999),info=[];
@@ -54,7 +54,7 @@ vec3 ptB(float along,float d,float q,float p){vec2 e=vec2((fract(along/.1)-.5)*.
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+normalize(normalMatrix*(uPtO*vec3(1.,0.,0.)))*ptG.x+normalize(normalMatrix*(uPtO*vec3(0.,1.,0.)))*ptG.y+normalize(normalMatrix*(uPtO*vec3(0.,0.,1.)))*ptG.z);');};
  old.customProgramCacheKey=()=>pk+'|pintura249';old.needsUpdate=true;}
 /* parede ou equipamento? decide-se pela peça inteira */
-function ptAtr(o){const g=o.geometry;if(g.attributes.aPt)return;const I=compInfo(o),A=new Float32Array(g.attributes.position.count),ix=g.index?g.index.array:null,s=new T.Vector3(),w=I.C.map(c=>{c.b.getSize(s);return Math.max(s.x,s.z)>6.5&&c.n>1?1:0;});for(let t=0;t<I.tc.length;t++)if(w[I.tc[t]])for(let e=0;e<3;e++)A[ix?ix[t*3+e]:t*3+e]=1;g.setAttribute('aPt',new T.BufferAttribute(A,1));}
+function ptAtr(o){const g=o.geometry;if(g.attributes.aPt)return;const I=compInfo(o),A=new Float32Array(g.attributes.position.count),ix=g.index?g.index.array:null,s=new T.Vector3(),w=I.C.map(c=>{c.b.getSize(s);return /_liso$/.test(o.name)||Math.max(s.x,s.z)>6.5&&c.n>1?1:0;});for(let t=0;t<I.tc.length;t++)if(w[I.tc[t]])for(let e=0;e<3;e++)A[ix?ix[t*3+e]:t*3+e]=1;g.setAttribute('aPt',new T.BufferAttribute(A,1));}
 
 /* ---- equipamentos ----
    Ventiladores Sirocco, troncos de ventilação, tanques, colunas dos guindastes, tampas e caixas eram volumes lisos. As quinas vivas de cada peça são achadas na própria malha e
