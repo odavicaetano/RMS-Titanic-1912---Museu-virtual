@@ -26,16 +26,53 @@ function lnLiga(g,LT){const n=LT.length,m=new T.Matrix4(),u=new T.Quaternion(),e
  /* teclado: Tab passa de lanterna em lanterna (contorno na própria lanterna), Enter ou espaço acende e apaga. Só existe dentro da sala; não aparece na tela */
  const bx_=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1,1,1)),new T.LineBasicMaterial({color:0xf2cf7a}));bx_.visible=false;bx_.raycast=()=>{};bx_.userData.noEdge=true;g.add(bx_);
  const D=document.createElement('div');D.id='lntK';D.setAttribute('role','group');D.setAttribute('aria-label','Sala das lanternas');D.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);left:0;top:0';D.hidden=true;document.body.appendChild(D);
- const NM={bote:'Lanterna de bote',branca:'Luz de navegação branca',encarnada:'Luz de navegação encarnada',verde:'Luz de navegação verde',mao:'Lanterna de mão'};
+ const NM={bote:'Lanterna de bote',branca:'Luz de navegação branca',encarnada:'Luz de navegação encarnada',verde:'Luz de navegação verde',mao:'Lanterna de globo'};
  LT.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<span>'+NM[q.t]+'</span>'+(q.n?' <span>'+q.n+'</span>':'');b.setAttribute('aria-pressed','false');q.bt=b;b.addEventListener('click',()=>vira(i));b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')ev.stopPropagation();});b.addEventListener('focus',()=>{bx_.position.copy(q.o.position);bx_.rotation.y=q.ry;bx_.scale.set(q.b[0],q.b[1],q.b[2]);bx_.visible=true;});b.addEventListener('blur',()=>{bx_.visible=false;});D.appendChild(b);});
  setInterval(()=>{const a=lnAqui();if(D.hidden===a){if(!a&&D.contains(document.activeElement))document.activeElement.blur();D.hidden=!a;}},400);}
-(function(){const A=CMD.acc;if(!GL||!A||!A.v||!WALK.caldeiras)return;const W=WALK.caldeiras,g=A.v,BF=21.66,hw=x=>hb(x,22.4)-.16,{wd,dk,br,st,zn,cu}=TRPK,ir=0x34373a,L=[],gl=0xd9cfa6;
+/* sombras de contato pintadas numa malha só (nenhuma luz nova): cantos, vão da estante, debaixo da bancada e das prateleiras, em volta de cada objeto.
+   A claridade cai com a distância da lâmpada do teto. Cada retalho: origem, dois lados, função de sombra e divisões */
+const LNDH=1.84;
+function lnSombra(g,BF,hw,bp){const P=[],C=[],I=[],X0=96.25,X1=99.087,Zi=-7.773,Yt=24.375,LP=[97.65,24,-9.5],ex=(d,k)=>Math.exp(-Math.max(0,d)/k),cl=v=>Math.max(0,Math.min(1,v)),
+  ret=(o,U,W,f,n,m)=>{const b=P.length/3;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const s=i/n,t=j/m;P.push(o[0]+U[0]*s+W[0]*t,o[1]+U[1]*s+W[1]*t,o[2]+U[2]*s+W[2]*t);const k=P.length;C.push(.05,.035,.02,Math.min(.86,f(s,t,P[k-3],P[k-2],P[k-1])));}
+   for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=b+j*(n+1)+i;I.push(a,a+1,a+n+2,a,a+n+2,a+n+1);}},
+  longe=(x,y,z)=>.3*(1-1/(1+Math.pow(Math.hypot(x-LP[0],y-LP[1],z-LP[2])/2.3,2))),ca=Math.cos(bp.ry),sa=Math.sin(bp.ry),
+  /* do quadro da bancada para a sala */B=(x,y,z)=>[bp.x+x*ca+z*sa,BF+y,bp.z+z*ca-x*sa],Bv=(x,y,z)=>[x*ca+z*sa,y,z*ca-x*sa],
+  inv=(x,z)=>[(x-bp.x)*ca-(z-bp.z)*sa,(x-bp.x)*sa+(z-bp.z)*ca],fora=(v,a,b)=>Math.max(a-v,v-b,0),
+  borda=(x,z)=>[x-X0,X1-x,Zi-z,z+hw(x)];
+ /* paredes */
+ const par=(x,z,X,Z,ya,yb,ex_)=>{const l=Math.hypot(X-x,Z-z),dx=97.7-(x+X)/2,dz=-9.2-(z+Z)/2,nx=-(Z-z)/l,nz=(X-x)/l,s=nx*dx+nz*dz>0?.003:-.003;ret([x+nx*s,ya,z+nz*s],[X-x,0,Z-z],[0,yb-ya,0],(a,b,px,py,pz)=>{const q=borda(px,pz).sort((c,d)=>c-d);return longe(px,py,pz)+.34*ex(Yt-py,.16)+.3*ex(py-BF,.14)+.3*ex(q[1],.13)+(ex_?ex_(px,py-BF,pz):0);},Math.max(3,Math.ceil(l/.09)),Math.max(3,Math.ceil((yb-ya)/.09)));},
+  /* antepara das lanternas de globo: sombra da régua e de cada lanterna */glb=(x,y)=>{let s=.3*ex(fora(x,97.1,98.4),.03)*(y<1.67?ex(1.67-y,.07):0);[-.42,0,.42].forEach(e=>{const u=(x-97.75-e-.03)/.1,v=(y-1.41)/.17;s+=.3*Math.exp(-u*u-v*v);});return s;},
+  est=(x,y,z)=>z>-9.97&&z<-8.13?0:.36*ex(fora(z,-9.89,-8.21),.09)*ex(fora(y,.0,2.04),.06),
+  ban=(x,y,z)=>{const q=inv(x,z),dx=fora(q[0],-1.15,1.15);let s=.5*ex(dx,.07)*(y<.88?.55+.45*ex(.88-y,.35):0);s+=.42*ex(fora(q[0],-1.1,1.1),.05)*(y<1.645&&y>.93?ex(1.645-y,.16):0);[-.92,-.5].forEach(e=>{const u=(q[0]-e)/.2;s+=y>.92&&y<1.5?.34*Math.exp(-u*u):0;});[-.7,0,.7].forEach(e=>{const u=(q[0]-e)/.15,v=(y-1.86)/.2;s+=y>1.67?.26*Math.exp(-u*u-v*v):0;});return s;};
+ par(X0,Zi,X1,Zi,BF+.012,Yt,(x,y)=>glb(x,y));par(X1,Zi,X1,-hw(X1)+.013,BF+.012,Yt,est);
+ for(let j=0;j<4;j++){const a=96.2+2.95*j/4,b=96.2+2.95*(j+1)/4;par(a,-hw(a)+.014,b,-hw(b)+.014,BF+.012,Yt,ban);}
+ par(X0,-hw(96.3)+.02,X0,-8.716,BF+.012,Yt);par(X0,-7.884,X0,Zi,BF+.012,Yt);par(X0,-8.715,X0,-7.885,BF+LNDH+.03,Yt);
+ /* piso e forro, em faixas que seguem o costado */
+ for(let i=0;i<14;i++){const a=X0+(98.93-X0)*i/14,b=X0+(98.93-X0)*(i+1)/14;[[BF+.012,1],[Yt-.002,0]].forEach(([y,chao])=>{const k=P.length/3,n=26;for(let j=0;j<=n;j++)[a,b].forEach(x=>{const z=Zi+(-hw(x)+.02-Zi)*j/n,d=borda(x,z),q=inv(x,z);P.push(x,y,z);let s=longe(x,y,z)*(chao?1:.5);d.forEach((v,w)=>{if(chao&&w===0&&z>-8.72&&z<-7.88)return;s+=.3*ex(v,.15);});
+   if(chao){s+=.55*ex(fora(q[0],-1.12,1.12),.09)*ex(Math.max(0,q[1]-.5),.09);s+=.45*ex(fora(z,-9.89,-8.21),.08)*ex(Math.max(0,98.81-x),.08);}else[97.05,98.32].forEach(w=>s+=.26*ex(Math.abs(x-w)-.05,.05));C.push(.05,.035,.02,Math.min(.86,s));});
+   for(let j=0;j<n;j++){const c=k+j*2;I.push(c,c+1,c+3,c,c+3,c+2);}});}
+ /* estante: fundo, base, teto e lados de cada vão */
+ {const X=99.09,Z=-9.05,w=1.68,h=1.72,cw=w/4,ch=h/4;for(let r=0;r<4;r++)for(let c=0;c<4;c++){const z0=Z-w/2+c*cw+.016,z1=z0+cw-.032,y0=BF+.32+r*ch+.0165,y1=y0+ch-.033,xb=X-.0215,xf=X-.28,lz=(z0+z1)/2,D=z1-z0,H=y1-y0,D_=X-.15;
+   ret([xb,y0,z0],[0,0,D],[0,H,0],(s,t)=>{const u=(s-.5)*D/.12,v=(t*H-.12)/.15;return .3+.34*ex((1-t)*H,.09)+.2*(ex(s*D,.05)+ex((1-s)*D,.05))+.2*Math.exp(-u*u-v*v);},8,8);
+   ret([xf,y0+.001,z0],[xb-xf,0,0],[0,0,D],(s,t,x,y,z)=>.08+.34*s*s+.5*ex(Math.max(Math.abs(x-D_),Math.abs(z-lz))-.07,.022)+.14*(ex(t*D,.04)+ex((1-t)*D,.04)),10,14);
+   ret([xf,y1-.001,z0],[xb-xf,0,0],[0,0,D],s=>.3+.36*s,3,2);
+   [z0+.001,z1-.001].forEach(z=>ret([xf,y0,z],[xb-xf,0,0],[0,H,0],(s,t)=>.06+.42*s+.22*ex((1-t)*H,.07),4,6));}}
+ /* bancada: tampo, prateleira de baixo e prateleira das luzes */
+ {const cx=(x,z,a,b,c,d,k)=>ex(Math.max(fora(x,a,b),fora(z,c,d)),k),rd=(x,z,a,b,r,k)=>ex(Math.hypot(x-a,z-b)-r,k),tp=(x,z)=>{let s=.3*ex(z,.07);s+=.5*(cx(x,z,-1.09,-.75,.05,.35,.03)+cx(x,z,-.67,-.33,.05,.35,.03));s+=.42*cx(x,z,-.23,.27,.12,.44,.022)+.3*cx(x,z,-1.08,-.34,.37,.5,.015);for(let i=0;i<5;i++)s+=.36*rd(x,z,.68+i*.095,.13,.022,.018);s+=.42*rd(x,z,1,.375,.09,.03);for(let i=0;i<3;i++)s+=.24*rd(x,z,.4+i*.1,.38-.02*i,.035,.014);return s;};
+  const mesa=(x0,x1,z0,z1,y,f,n,m)=>ret(B(x0,y,z0),Bv(x1-x0,0,0),Bv(0,0,z1-z0),(s,t)=>f(x0+(x1-x0)*s,z0+(z1-z0)*t),n,m);
+  mesa(-1.15,1.15,.004,.54,.9262,tp,92,22);mesa(-1.1,1.1,.02,.52,.2662,(x,z)=>.42+.2*ex(z,.15)+.3*(cx(x,z,-.98,-.72,.16,.38,.03)+cx(x,z,-.65,-.39,.16,.38,.03)+rd(x,z,.5,.27,.1,.03)),44,10);
+  mesa(-1.1,1.1,.004,.324,1.6786,(x,z)=>.22*ex(z,.06)+[-.7,0,.7].reduce((s,e)=>s+.5*rd(x,z,e,.17,.12,.025),0),66,12);mesa(-1.1,1.1,.004,.34,1.6415,()=>.42,2,2);}
+ const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,4));ge.setIndex(I);
+ const o=new T.Mesh(ge,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:DS,fog:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));o.name='LANT_sombra';o.renderOrder=1;o.raycast=()=>{};o.userData.noEdge=true;g.add(o);return o;}
+(function(){const A=CMD.acc;if(!GL||!A||!A.v||!WALK.caldeiras)return;const W=WALK.caldeiras,g=A.v,BF=21.66,hw=x=>hb(x,22.4)-.16,{st}=TRPK,ir=0x34373a,L=[],gl=0xd9cfa6,
+  /* madeira com veio, latão, cobre e zinco com brilho de metal: as matérias que o museu já usa nos móveis (m3a_moveis.js) */
+  wd=mtrC('madeira',0x7d5230),dk=mtrC('madeira',0x59381f),br=mtrC('latao',0xb08a45),zn=mtrC('latao',0x868c8e),cu=mtrC('latao',0xa8623a);
  /* Acabamento do compartimento de serviço: aço pintado, juntas discretas,
     pequenos rebites e rodapé mais escuro. Não há foto da sala do Titanic;
     é uma interpretação de construção naval da época, sem criar janelas.
     Uma textura repetida, uma malha e nenhuma fonte de luz adicional. */
  {const tx=ctex(192,384,(c,w,h)=>{c.fillStyle='#d8d2c2';c.fillRect(0,0,w,h);
-  let r=1619;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){r=(r*1664525+1013904223)>>>0;c.fillStyle=r&1?'rgba(89,82,70,.023)':'rgba(255,255,255,.028)';c.fillRect(x,y,2,2);}
+  let r=1619;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){r=(r*1664525+1013904223)>>>0;c.fillStyle=(r>>>23)&1?'rgba(89,82,70,.023)':'rgba(255,255,255,.028)';c.fillRect(x,y,2,2);}
   c.fillStyle='#b9b3a6';c.fillRect(0,0,2,h);c.fillStyle='#eee8d9';c.fillRect(2,0,1,h);
   for(let y=15;y<h-10;y+=25){c.fillStyle='#b3ad9f';c.beginPath();c.arc(9,y,1.55,0,2*PI);c.fill();c.fillStyle='#e6dfd0';c.beginPath();c.arc(8.5,y-.55,.65,0,2*PI);c.fill();}
   c.fillStyle='#a09b91';c.fillRect(0,h-14,w,14);c.fillStyle='#c1bbac';c.fillRect(0,h-15,w,2);
@@ -45,7 +82,7 @@ function lnLiga(g,LT){const n=LT.length,m=new T.Matrix4(),u=new T.Quaternion(),e
   for(let j=0;j<4;j++){const a=96.2+(99.15-96.2)*j/4,b=96.2+(99.15-96.2)*(j+1)/4;seg(a,-hw(a)+.014,b,-hw(b)+.014);}
   seg(96.25,-hw(96.3)+.02,96.25,-8.716);seg(96.25,-7.884,96.25,-7.773);
   /* Vão em x=96,2 e z=-8,3 intocado; acabamento apenas acima do lintel. */
-  seg(96.25,-8.715,96.25,-7.885,Math.max(Y0,BF+2.2),Y1);
+  seg(96.25,-8.715,96.25,-7.885,BF+LNDH+.03,Y1);
   const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('uv',new T.Float32BufferAttribute(U,2));ge.setIndex(I);ge.computeVertexNormals();
   const o=new T.Mesh(ge,new T.MeshStandardMaterial({map:tx,side:DS,roughness:.87,metalness:.08}));o.userData.noEdge=true;o.raycast=()=>{};g.add(o);
  }
@@ -81,7 +118,11 @@ function lnLiga(g,LT){const n=LT.length,m=new T.Matrix4(),u=new T.Quaternion(),e
   /* embaixo: latas de óleo e balde de areia */[-.85,-.52].forEach((x,i)=>q.push([fnB(.26,.36,.22),i?0x5a6048:0x6a4a34,x,.45,.27],[fnC(.028,.028,.03,14),br,x+.07,.645,.27],[new T.TorusGeometry(.05,.007,6,16,PI),ir,x-.04,.63,.27]));
   q.push([fnTorn('lbalde',[[0,.02],[.1,.02],[.105,0],[.14,.27],[.146,.27],[.132,.26],[.1,.03]],22),0x8a2a22,.5,.265,.27],[fnC(.128,.128,.012,22),0xb59a68,.5,.49,.27]);
   /* prateleira alta com luzes de navegação de reserva: topo (branca), bombordo (encarnada) e boreste (verde) */
-  q.push([fnB(2.2,.035,.34),wd,0,1.66,.17]);[-1,0,1].forEach(e=>q.push([fnB(.03,.2,.26),dk,e*1.02,1.55,.14]));[[-.7,'branca',0xf1eee2,0xffc070],[0,'encarnada',0xd21a12,0xff2a16],[.7,'verde',0x12a060,0x2cff94]].forEach((e,n)=>{const x=e[0],z=.17,y=1.6775,cd=fnDark(cu,.8);
+  q.push([fnB(2.2,.035,.34),wd,0,1.66,.17],[fnB(2.2,.03,.014),dk,0,1.69,.333]);[-1,0,1].forEach(e=>q.push([fnB(.03,.2,.26),dk,e*1.02,1.55,.14]));
+  /* no mar tudo escorrega: friso na borda da bancada, cintas de ferro nos latões e bandeja sob as torneiras */
+  q.push([fnB(2.3,.03,.018),dk,0,.94,.551],...[-1,1].map(e=>[fnB(.018,.03,.54),dk,e*1.141,.94,.28]),...[-.92,-.5].flatMap(x=>[[new T.TorusGeometry(.156,.005,6,28,PI),ir,x,1.27,.2,PI/2],...[-1,1].map(e=>[fnB(.01,.03,.2),ir,x+e*.156,1.27,.1]),...[-1,1].map(e=>[fnB(.034,.05,.006),ir,x+e*.156,1.27,.006])]),
+   [fnB(.74,.004,.13),zn,-.71,.928,.435],...[.373,.497].map(z=>[fnB(.74,.016,.004),zn,-.71,.934,z]),...[-1.078,-.342].map(x=>[fnB(.004,.016,.128),zn,x,.934,.435]),
+   ...[.075,.19,.3,.42,.51].flatMap(z=>[-1.08,0,1.08].map(x=>[fnC(.006,.006,.002,10),0x3a2c1e,x,.9255,z])));[[-.7,'branca',0xf1eee2,0xffc070],[0,'encarnada',0xd21a12,0xff2a16],[.7,'verde',0x12a060,0x2cff94]].forEach((e,n)=>{const x=e[0],z=.17,y=1.6775,cd=fnDark(cu,.8);
     /* corpo de cobre: costas cegas, base com reservatório, anel, cúpula em dois lances com respiros, chaminé, alça e trinco */
     q.push([fnC(.118,.124,.012,32),cd,x,y+.006,z],[fnC(.108,.112,.05,32),cu,x,y+.037,z],[fnC(.118,.118,.01,32),cd,x,y+.067,z],[new T.CylinderGeometry(.106,.106,.2,28,1,true,PI*.62,PI*.76),cu,x,y+.17,z],...[-1,1].map(s=>[fnB(.012,.2,.014),br,x+s*.101,y+.17,z-.035]),[fnC(.12,.12,.012,32),cd,x,y+.275,z],
      [fnTorn('lnavc',[[.112,0],[.108,.02],[.082,.046],[.05,.056],[.05,.074],[.062,.076],[.058,.09],[.03,.104],[0,.107]],30),cu,x,y+.281,z],...[...Array(12)].map((_,i)=>[fnC(.0045,.0045,.006,8),0x1d1f21,x+Math.sin(i*PI/6)*.0505,y+.346,z+Math.cos(i*PI/6)*.0505,PI/2,i*PI/6]),
@@ -91,17 +132,21 @@ function lnLiga(g,LT){const n=LT.length,m=new T.Matrix4(),u=new T.Quaternion(),e
     const R_=.098,A0=-PI*.38,AL=PI*.76,G_=[[new T.CylinderGeometry(R_,R_,.05,30,1,true,A0,AL),0]];[-1,1].forEach(s=>[0,1,2].forEach(i=>G_.push([new T.CylinderGeometry(R_-(s>0?.008:0),R_-(s>0?0:.008),.021,30,1,true,A0,AL),s*(.037+i*.0225)])));
     const w=lnR(x,z,p.ry);G_.forEach(o=>VD_.at.push([o[0],e[2],p.x+w[0],BF+y+.17+o[1],p.z+w[1],0,p.ry]));lnAdd(e[1],0,p.x+w[0],BF+y,p.z+w[1],p.ry,e[3],.142,.125,.13,.13,[.28,.42,.28]);});
   npAt(L,q,p.x,BF,p.z,p.ry);}
- /* antepara de dentro: três lanternas de mão penduradas */
- {const q=[[fnB(1.3,.1,.03),dk,0,1.72,.015]];[-.42,0,.42].forEach((x,n)=>{const z=.115,y=1.33,bd=fnDark(br,.82);
+ /* antepara de dentro: três lanternas de globo penduradas. Hemming negou que houvesse lanternas avulsas de mão a bordo ("Every lamp that we had was supplied for a certain purpose"); o uso destas três não está documentado */
+ {const q=[[fnB(1.3,.1,.03),dk,0,1.72,.015],...[-.58,-.21,.21,.58].map(x=>[fnC(.011,.011,.004,12),br,x,1.72,.032,PI/2])];[-.42,0,.42].forEach((x,n)=>{const z=.115,y=1.33,bd=fnDark(br,.82);
    q.push([fnC(.009,.009,.13,10),st,x,1.72,.085,PI/2],[new T.SphereGeometry(.012,12,9),st,x,1.72,.152],
     [fnTorn('lmbase',[[0,0],[.058,0],[.062,.006],[.06,.034],[.05,.046],[.03,.05],[0,.05]],28),br,x,y,z],[fnC(.055,.055,.007,28),bd,x,y+.05,z],[fnC(.02,.026,.016,18),bd,x,y+.06,z],[fnC(.013,.015,.014,14),br,x,y+.074,z],[fnB(.013,.01,.003),0xe6dcc0,x,y+.085,z],[fnC(.003,.003,.05,6),br,x+.045,y+.062,z,0,0,PI/2],[fnC(.009,.009,.005,12),br,x+.071,y+.062,z,0,0,PI/2],
     [fnC(.05,.053,.008,28),bd,x,y+.186,z],[fnTorn('lmtopo',[[.052,0],[.05,.012],[.036,.026],[.03,.03],[.03,.046],[.044,.048],[.04,.056],[.018,.068],[0,.07]],28),br,x,y+.19,z],...[...Array(8)].map((_,i)=>[fnC(.0035,.0035,.004,8),0x1d1f21,x+Math.sin(i*PI/4)*.0302,y+.228,z+Math.cos(i*PI/4)*.0302,PI/2,i*PI/4]),
     ...[0,1,2,3].map(i=>[npTube([[x+Math.cos(i*PI/2+.78)*.056,y+.05,z+Math.sin(i*PI/2+.78)*.056],[x+Math.cos(i*PI/2+.78)*.079,y+.118,z+Math.sin(i*PI/2+.78)*.079],[x+Math.cos(i*PI/2+.78)*.054,y+.188,z+Math.sin(i*PI/2+.78)*.054]],.0024,14,6),st]),...[.09,.146].map(h=>[new T.TorusGeometry(.0765,.0022,6,28),st,x,y+h,z,PI/2]),
-    [npTube([[x-.056,y+.19,z],[x-.086,y+.25,z],[x-.055,y+.34,z],[x,y+.378,z],[x+.055,y+.34,z],[x+.086,y+.25,z],[x+.056,y+.19,z]],.0034,30,8),ir],[fnC(.0085,.0085,.06,12),wd,x,y+.379,z,0,0,PI/2]);
+    [npTube([[x-.056,y+.19,z],[x-.086,y+.25,z],[x-.055,y+.34,z],[x,y+.378,z],[x+.055,y+.34,z],[x+.086,y+.25,z],[x+.056,y+.19,z]],.0034,30,8),ir],[new T.TorusGeometry(.014,.0032,7,18),ir,x,y+.378,z,0,PI/2]);
    const w=lnR(x,z,PI);VD_.at.push([fnTorn('lmvid',[[.044,0],[.06,.022],[.07,.055],[.068,.082],[.052,.118],[.046,.13]],28),0xe9efec,97.75+w[0],BF+y+.054,-7.765+w[1]]);lnAdd('mao',n+1,97.75+w[0],BF+y,-7.765+w[1],PI,0xffb860,.108,.085,.112,0,[.22,.5,.24]);});npAt(L,q,97.75,BF,-7.765,PI);}
  {const vm=new T.Mesh(fnMerge(VD_.at),lnVidro());vm.frustumCulled=false;vm.renderOrder=2;g.add(vm);}
+ /* eletroduto da lâmpada até a antepara e esquadros dos vaus */
+ L.push([fnC(.011,.011,1.7,10),0xa39d90,97.65,24.362,-8.64,PI/2],...[-8.05,-8.7,-9.3].map(z=>[fnB(.05,.006,.018),0x8d877b,97.65,24.352,z]),[fnC(.035,.035,.02,16),0xa39d90,97.65,24.365,-7.795,PI/2]);
+ {const s=new T.Shape();s.moveTo(0,0);s.lineTo(.26,0);s.quadraticCurveTo(.05,-.05,0,-.26);s.lineTo(0,0);const ge=new T.ExtrudeGeometry(s,{depth:.012,bevelEnabled:false,curveSegments:8});[97.05,98.32].forEach(x=>L.push([ge,0xbdb7a9,x+.006,24.288,-7.782,0,PI/2],...[[.05,-.05],[.14,-.03],[.03,-.15]].map(e=>[fnC(.007,.007,.018,10),0xa9a395,x,24.288+e[1],-7.782-e[0],0,0,PI/2])));}
  lnLiga(g,LT);
  const o=new T.Mesh(fnMerge(L),fnMat());o.frustumCulled=false;g.add(o);
+ lnSombra(g,BF,hw,cs(97.62,.03));
  cageLamp(g,97.65,24.1,-9.5,.3,new T.MeshStandardMaterial({color:0xfff4dc,emissive:0xffe2a8,emissiveIntensity:1.1,roughness:.3}),M(0x2a2b2d,{metalness:.5,roughness:.5}));
  const y0=BF-1.2,y1=BF+3;W.surf.blk.push([98.6,99.3,-10.05,-8.1,y0,y1],[96.2,99.2,-12,-hw(97.6)+.78,y0,y1],[96.2,99.3,-7.92,-7.55,y0,y1]);
  W.spots.lanternas=[[96.85,BF,-8.75],-PI/2-.25];/* na sala, a lanterna sob o toque responde antes de qualquer outra coisa, e as portas do outro lado da antepara não respondem */CMD.lant={o,L:LT,fora:p=>lnAqui()&&root.worldToLocal(p.clone()).z>-7.74,toca:()=>{if(!lnAqui())return false;let b=-1,d=5;LT.forEach((q,i)=>{const h=ray.intersectObject(q.o,false)[0];if(h&&h.distance<d){d=h.distance;b=i;}});if(b<0)return false;LT.vira(b);return true;}};})();

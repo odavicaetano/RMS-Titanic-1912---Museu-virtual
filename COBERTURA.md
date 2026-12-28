@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v255.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v256.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -48,7 +48,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Refeitório das criadas e dos criados (C) | Pronto | planta de 1911 | v216. Fato: nome, lugar, tamanho e três portas. Proposta: mesas, cadeiras, louça, armário e luzes. Lacuna: nenhuma foto conhecida; a copa vizinha e a sala dos operadores da Marconi ficam fechadas |
 | Biblioteca da 2ª classe, salas da 3ª classe, máquina do leme | Pronto | A | |
 | Molinete, cozinha e refeitórios da tripulação | Pronto | A | |
-| Sala das lanternas (C, bombordo, sob o castelo) | Pronto | A | v171: lugar, porta para o convés e lanternas dos botes documentados; medidas, ponto exato da porta e equipamento reconstruídos |
+| Sala das lanternas (C, bombordo, sob o castelo) | Pronto | A | v171: lugar, porta para o convés e lanternas dos botes documentados; medidas, ponto exato da porta e equipamento reconstruídos. v256: madeira, metais, sombras e fixações refeitos; as três lanternas penduradas deixaram de ser chamadas de lanternas de mão |
 
 ## Convés D
 
