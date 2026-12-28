@@ -5,7 +5,7 @@
    casco) é documentado; o lugar exato de cada junta é reconstrução. */
 const PT={st:{}};
 /* geometria em coordenadas do navio → peça presa ao mesmo grupo da peça de referência; longe: distância em metros a partir da qual não é desenhada */
-function ptSolto(b,mt,nome,ref,longe){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.N,3));if(b.C)g.setAttribute('color',new T.Float32BufferAttribute(b.C,3));g.setIndex(b.I);g.applyMatrix4(new T.Matrix4().copy(ref.parent.matrixWorld).invert().multiply(root.matrixWorld));g.normalizeNormals();g.computeBoundingSphere();
+function ptSolto(b,mt,nome,ref,longe){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.P,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.N,3));if(b.S)g.setAttribute('aBs',new T.Float32BufferAttribute(b.S,3));if(b.C)g.setAttribute('color',new T.Float32BufferAttribute(b.C,3));g.setIndex(b.I);g.applyMatrix4(new T.Matrix4().copy(ref.parent.matrixWorld).invert().multiply(root.matrixWorld));{const q=g.attributes.aBs;if(q)q.applyMatrix4(new T.Matrix4().copy(ref.parent.matrixWorld).invert().multiply(root.matrixWorld));}g.normalizeNormals();g.computeBoundingSphere();
  const o=new T.Mesh(g,mt);o.name=nome;o.userData=Object.assign({},ref.userData,{edge:null,real:mt,noEdge:true,longe});o.castShadow=false;o.receiveShadow=true;ref.parent.add(o);o.updateMatrixWorld(true);meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);return o;}
 const PT_RE=/^M_(super_76|hull[PS]_7|hdeck_11)(_corte|_liso)?$/;
 function ptBrancas(){const L=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&PT_RE.test(o.name)&&o.geometry.index!==undefined&&o.userData.real&&!Array.isArray(o.userData.real)&&o.userData.real.isMeshStandardMaterial&&!o.userData.real.map)L.push(o);});return L;}
@@ -72,10 +72,10 @@ function ptEquip(L){const B=new Map(),st={pecas:0,rebites:0,portas:0},s=new T.Ve
    const E=new Map();F.forEach(f=>{for(let e=0;e<3;e++){const x=f.q[e],y=f.q[(e+1)%3],k=x<y?x+'_'+y:y+'_'+x;(E.get(k)||E.set(k,[]).get(k)).push([f,e]);}});
    /* o ponto cai sobre a chapa? */
    const Fs=[...F.values()],dentro=(p,n)=>Fs.some(f=>{if(f.n[0]*n[0]+f.n[1]*n[1]+f.n[2]*n[2]<.94)return false;const d=(p[0]-f.p[0][0])*f.n[0]+(p[1]-f.p[0][1])*f.n[1]+(p[2]-f.p[0][2])*f.n[2];if(Math.abs(d)>.03)return false;for(let e=0;e<3;e++){const A=f.p[e],D=f.p[(e+1)%3],ux=D[0]-A[0],uy=D[1]-A[1],uz=D[2]-A[2],vx=p[0]-A[0],vy=p[1]-A[1],vz=p[2]-A[2];if((uy*vz-uz*vy)*f.n[0]+(uz*vx-ux*vz)*f.n[1]+(ux*vy-uy*vx)*f.n[2]<-1e-4)return false;}return true;});
-   const kb=o.parent.uuid+Math.floor((cc.x+140)/24);let b=B.get(kb);if(!b)B.set(kb,b={P:[],N:[],I:[],C:[],R:{P:[],N:[],I:[]},o});let fez=false;
-   const quad=(p,n,k=1)=>{const i=b.P.length/3;p.forEach(q=>{b.P.push(...q);b.N.push(...n);b.C.push(k,k,k);});b.I.push(i,i+1,i+2,i,i+2,i+3);},mais=(p,...r)=>{const q=p.slice();for(let i=0;i<r.length;i+=2)for(let j=0;j<3;j++)q[j]+=r[i][j]*r[i+1];return q;};
+   const kb=o.parent.uuid+Math.floor((cc.x+140)/24);let b=B.get(kb);if(!b)B.set(kb,b={P:[],N:[],I:[],C:[],S:[],R:{P:[],N:[],I:[],S:[]},o});let fez=false;
+   const quad=(p,n,k=1)=>{const i=b.P.length/3;p.forEach(q=>{b.P.push(...q);b.N.push(...n);b.C.push(k,k,k);b.S.push(q[0]-n[0]*.03,q[1]-n[1]*.03,q[2]-n[2]*.03);});b.I.push(i,i+1,i+2,i,i+2,i+3);},mais=(p,...r)=>{const q=p.slice();for(let i=0;i<r.length;i+=2)for(let j=0;j<3;j++)q[j]+=r[i][j]*r[i+1];return q;};
    /* cabeça de rebite: calota baixa de seis lados */
-   const reb=(p,n,u,v,r)=>{const R=b.R,i=R.P.length/3;R.P.push(...mais(p,n,r*.62));R.N.push(...n);for(let e=0;e<6;e++){const c=Math.cos(e*PI/3),w=Math.sin(e*PI/3),d=[0,1,2].map(j=>u[j]*c+v[j]*w);R.P.push(...mais(p,d,r));R.N.push(d[0]*.85+n[0]*.5,d[1]*.85+n[1]*.5,d[2]*.85+n[2]*.5);R.I.push(i,i+1+e,i+1+(e+1)%6);}st.rebites++;};
+   const reb=(p,n,u,v,r)=>{const R=b.R,i=R.P.length/3,bs=mais(p,n,-.03);for(let e=0;e<7;e++)R.S.push(...bs);R.P.push(...mais(p,n,r*.62));R.N.push(...n);for(let e=0;e<6;e++){const c=Math.cos(e*PI/3),w=Math.sin(e*PI/3),d=[0,1,2].map(j=>u[j]*c+v[j]*w);R.P.push(...mais(p,d,r));R.N.push(d[0]*.85+n[0]*.5,d[1]*.85+n[1]*.5,d[2]*.85+n[2]*.5);R.I.push(i,i+1+e,i+1+(e+1)%6);}st.rebites++;};
    const vivas=[];E.forEach(l=>{if(l.length>2)return;const [f,e]=l[0],g=l[1]&&l[1][0];if(g&&f.n[0]*g.n[0]+f.n[1]*g.n[1]+f.n[2]*g.n[2]>.82)return;l.forEach(([h,k])=>vivas.push([h,h.p[k],h.p[(k+1)%3]]));});
    if(vivas.length>420)return;
    vivas.forEach(([f,A,D])=>{const L_=Math.hypot(D[0]-A[0],D[1]-A[1],D[2]-A[2]);if(L_<.05)return;const u=[0,1,2].map(j=>(D[j]-A[j])/L_),n=f.n,v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];if(A[1]<cb.min.y+.02&&D[1]<cb.min.y+.02&&n[1]<-.5)return;
@@ -91,7 +91,8 @@ function ptEquip(L){const B=new Map(),st={pecas:0,rebites:0,portas:0},s=new T.Ve
       for(let i=0;i<14;i++){const k=i/14*4,e=Math.floor(k),r=(k-e)*2-1,q=[[r,-1],[1,r],[-r,1],[-1,-r]][e];reb(mais(c,u,q[0]*(w+.024),y,q[1]*(h+.024),n,.008),n,u,y,.009);}fez=true;}}}
    if(fez)st.pecas++;});});
  const m1=new T.MeshStandardMaterial({color:0xb9b9b5,vertexColors:true,roughness:.5,side:DS,clippingPlanes:CLIP}),m2=new T.MeshStandardMaterial({color:0xa9a9a5,roughness:.42,clippingPlanes:CLIP});
- B.forEach(b=>{if(b.I.length)ptSolto(b,m1,'EQUIP_chapa',b.o,130);if(b.R.I.length)ptSolto(b.R,m2,'EQUIP_rebites',b.o,48);});PT.st.equip=st;}
+ cstRecolhe(m1,30,95);cstRecolhe(m2,10,34);
+ B.forEach(b=>{if(b.I.length)ptSolto(b,m1,'EQUIP_chapa',b.o,98);if(b.R.I.length)ptSolto(b.R,m2,'EQUIP_rebites',b.o,36);});PT.st.equip=st;}
 /* baleeiras: o casco de cada bote também mostrava os triângulos; as normais passam a ser contínuas, com as quinas (borda, quilha) preservadas */
 function ptBotes(){let n=0;(GLX.boats||[]).forEach(b=>{if(!b)return;b.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry.attributes.normal||o.userData.suave)return;const g=o.geometry,p=g.attributes.position,ix=g.index?g.index.array:null,c=ix?ix.length:p.count;if(c<900||c>24000)return;o.userData.suave=1;
   const a=rootPos(o),M=new Map(),N=[],R_=[],k=i=>Math.round(a[i*3]*300)+','+Math.round(a[i*3+1]*300)+','+Math.round(a[i*3+2]*300),u=new T.Vector3(),v=new T.Vector3(),q=[new T.Vector3(),new T.Vector3(),new T.Vector3()];

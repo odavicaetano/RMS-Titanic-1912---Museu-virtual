@@ -608,6 +608,11 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Aço pintado, juntas e cabeças de rebite em escala visual, pisos antiderrapantes das áreas técnicas, madeira do porão e dos tampos e revestimentos marrons/ladrilhos da tripulação são texturas procedurais originais, interpretativas. Não há confirmação fotográfica ou especificação de cores, paginação e rebitagem exatas desses compartimentos. Foram preservados casco, geometria, iluminação, portas e interações; sem novas malhas de acabamento, luzes dinâmicas ou imagens externas.
 
 ### Costado contínuo, pintura branca e equipamentos (v249)
-- *Costado:* as normais do preto, do vermelho e das pontas brancas vêm de uma superfície curva ajustada às chapas do modelo 3D. Os vértices originais não saem do lugar; só chapa livre, longe de vigias, letras e portas, ganha curvatura entre eles (até 8 cm). Sem textura, junta ou rebite no preto.
+- *Costado:* as normais do preto, do vermelho e das pontas brancas vêm de uma superfície curva ajustada às chapas do modelo 3D. Os vértices originais não saem do lugar; só chapa livre, longe de vigias, letras e portas, ganha curvatura entre eles (até 8 cm).
 - *Documentado:* chapas sobrepostas com topos desencontrados de uma fiada para outra (Bob Read, *Shell Plating at the Midline of Titanic's Stern Counter*; https://encyclopedia-titanica.org/community/threads/titanics-hull.17502/page-2); superestrutura em chapa mais leve que a do casco (https://titanicconnections.com/tag/titanic-construction/); ventiladores Sirocco, de Davidson & Co. (Mark Chirnside, https://www.trmaarchive.com/oly_vhl.shtml).
 - *Reconstrução do museu:* o lugar de cada junta da parte branca (sempre fora das janelas), o passo dos rebites, a ondulação da chapa, os aros das vigias, as cantoneiras dos ventiladores, troncos, guindastes e caixas, e as portinholas de inspeção. Não foi consultado desenho construtivo dessas peças. Nenhuma imagem externa é usada: tudo é calculado sobre a malha existente.
+
+### Chapas do costado e fundo vermelho (v250)
+- *Documentado:* chapas do casco com cerca de 30 x 6 pés (9,1 x 1,8 m), sobrepostas e com topos desencontrados; mesmas fontes da v249 e *The Shipbuilder*, 1911.
+- *Reconstrução do museu:* o lugar e o tom de cada chapa, as manchas, os escorridos e a faixa lavada junto da linha d'água na tinta anti-incrustante. Textura calculada, sem imagem externa.
+- Os relevos pequenos (aros das vigias, cantoneiras, rebites) se recolhem aos poucos com a distância, para não aparecerem nem sumirem de repente.

@@ -5,7 +5,7 @@
    2. onde a chapa curva entre dois vértices, a aresta é dividida e o meio acompanha a curvatura (no máximo 8 cm), só em chapa livre. TODOS os vértices originais ficam onde estavam:
       vigias, portas, nome, escovéns, friso dourado e linha d'água não saem do lugar;
    3. quinas verdadeiras (roda de proa, rebaixos, portas) conservam a normal original. A borda branca só ganha a normal: não se curva.
-   Sem textura, sem juntas e sem rebites no preto e no vermelho. */
+   As chapas e a tinta são tratadas depois, em cstChapas. */
 /* altura do friso dourado ao longo do navio (curva do tosamento, medida na malha) */
 const ptTosa=x=>{x/=100;return (((PT_C[0]*x+PT_C[1])*x+PT_C[2])*x+PT_C[3])*x+PT_C[4];},PT_C=[.3512,-.268,1.1206,.7327,21.0985];
 const CST={L:3.5,DOBRA:Math.cos(28*PI/180),st:{}};
@@ -78,8 +78,51 @@ function cstLado(L){const sg=L==='S'?1:-1,src=[];root.traverse(o=>{if(o.isMesh&&
  CST.st[L]={antes:n0,depois:TR.length,amostras:S.length/6,curva_cm:+(mxD*100).toFixed(1)};}
 if(GL)try{const t0=performance.now();root.updateMatrixWorld(true);cstLado('P');cstLado('S');CST.st.ms=Math.round(performance.now()-t0);CMD.costado=CST.st;}catch(e){console.warn('costado contínuo: malha original mantida',e);}
 
+/* ================= CHAPAS DO COSTADO =================
+   Fiadas longitudinais que acompanham o tosamento, topos desencontrados, e cada chapa com um tom de tinta um pouco diferente da vizinha. No preto fica só isso, com a sombra leve da
+   sobreposição. No vermelho entra a tinta anti-incrustante de 1912: fosca, manchada, com escorridos e a faixa lavada junto da linha d'água. Rebites só de muito perto.
+   As medidas usuais das chapas (cerca de 9 x 1,8 m) são documentadas; o lugar de cada uma é reconstrução. */
+function cstChapas(){const Ri=new T.Matrix4().copy(root.matrixWorld).invert();let n=0;meshes.slice().forEach(o=>{const id=o.userData.it&&o.userData.it.id,old=o.userData.real;if((id!=='casco'&&id!=='leme')||!o.userData.noEdge||!old||Array.isArray(old)||!old.color||old.map||!old.isMeshStandardMaterial||!/^(material_22|distortfin1)$/.test(old.name))return;
+  const verm=old.name==='material_22';if(id==='casco'&&!/_liso$/.test(o.name)&&!(verm&&/^M_hull/.test(o.name)&&!/_avesso$/.test(o.name)))return;
+  const m=old.clone(),pv=old.onBeforeCompile,pk=Object.prototype.hasOwnProperty.call(old,'customProgramCacheKey')?old.customProgramCacheKey():'',M=new T.Matrix4().multiplyMatrices(Ri,o.matrixWorld),
+   U={uCpM:{value:M},uCpN:{value:new T.Matrix3().getNormalMatrix(M)},uCpO:{value:new T.Matrix3().getNormalMatrix(new T.Matrix4().copy(M).invert())},uCpV:{value:verm?1:0}};
+  m.clippingPlanes=old.clippingPlanes;m.extensions=Object.assign({},old.extensions,{derivatives:true});m.roughness=verm?.82:.56;
+  m.onBeforeCompile=function(sh,r){if(pv)pv.call(this,sh,r);Object.assign(sh.uniforms,U);
+   sh.vertexShader='uniform mat4 uCpM;uniform mat3 uCpN;varying vec3 vCp,vCn;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCp=(uCpM*vec4(transformed,1.)).xyz;vCn=uCpN*objectNormal;');
+   sh.fragmentShader=`uniform float uCpV;uniform mat3 uCpO;uniform mat3 normalMatrix;varying vec3 vCp,vCn;vec3 cpG=vec3(0.);float cpR=0.;
+float cpH(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+float cpV(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cpH(i),cpH(i+vec2(1,0)),f.x),mix(cpH(i+vec2(0,1)),cpH(i+vec2(1,1)),f.x),f.y);}
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 n=normalize(vCn);float x=vCp.x,xc=x*.01,ys=(((${PT_C[0]}*xc+${PT_C[1]})*xc+${PT_C[2]})*xc+${PT_C[3]})*xc+${PT_C[4]};
+ float fundo=step(.8,abs(n.y))*step(vCp.y,2.),az=abs(vCp.z),v=mix(vCp.y*21.1/ys,az+40.,fundo),pv=max(fwidth(vCp.y),fwidth(vCp.z)),ph=max(fwidth(vCp.x),pv);
+ float a=v/1.83,l=floor(a),fv=(a-l)*1.83,u=x/9.14+fract(l*.382),c=floor(u),fu=(u-c)*9.14,lado=vCp.z>0.?17.:0.;
+ float t1=cpH(vec2(c+lado,l*3.7+5.))-.5,t2=cpH(vec2(l*7.3+lado,c*1.9+31.))-.5;
+ /* transição entre chapas com a largura do pixel: nada cintila de longe */
+ float dv=min(fv,1.83-fv),du=min(fu,9.14-fu),lj=.02/(.02+pv*.7),lk=.02/(.02+ph*.7);
+ float jv=(1.-smoothstep(.008,.03+pv*1.2,dv))*lj,ju=(1.-smoothstep(.008,.026+ph*1.2,du))*lk,junta=max(jv,ju),longe=1.-smoothstep(.5,1.4,pv);
+ float mo=cpV(vec2(x*.16,v*.42))-.5,mi=cpV(vec2(x*1.3,v*1.6))-.5,gr=(cpV(vec2(x*11.,v*9.))-.5)*(1.-smoothstep(.03,.14,ph)),es=(cpV(vec2(x*2.3,v*.16))-.5)*(1.-smoothstep(.2,.7,ph));
+ vec2 rb=vec2((fract(x/.12)-.5)*.12,fv-.07);float rr=length(rb),rk=(1.-smoothstep(.013,.017,rr))*(1.-smoothstep(.004,.013,ph));
+ if(uCpV<.5){
+  diffuseColor.rgb*=1.+longe*(t1*.36+mo*.16+es*.08+gr*.05-junta*.30);
+  diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,1.,.965),t2*longe);cpR=longe*(t2*.16+mo*.07+junta*.10);
+ }else{
+  float alto=smoothstep(8.6,11.2,vCp.y),k=.80+longe*(t1*.24+mo*.32+mi*.24+es*.26+gr*.20-junta*.30);
+  vec3 cor=diffuseColor.rgb*vec3(1.,.90,.88)*k;cor=mix(cor,cor*vec3(.80,.74,.76),smoothstep(.08,.38,mo+mi*.5)*.6);/* zonas mais escuras, de tinta mais grossa */
+  cor=mix(cor,vec3(dot(cor,vec3(.5,.3,.2)))*vec3(1.16,.98,.90),alto*(.14+.30*max(0.,es+mi+.2)));/* faixa lavada pelo sol e pelo sal */
+  diffuseColor.rgb=cor;cpR=longe*(mo*.12+gr*.10+junta*.05);}
+ float f=1.-smoothstep(.05,.3,pv);cpG=vec3(0.,1.,0.)*(1.-fundo)*(1.-smoothstep(0.,.05+pv,abs(fv-.02)))*lj*-.16*f+vec3(1.,0.,0.)*(1.-smoothstep(0.,.045+ph,abs(fu-.02)))*lk*.14*f+vec3(rb.x,rb.y*(1.-fundo),0.)/.017*rk*.5
+  +vec3(gr*.12,mi*.06,0.)*uCpV*f;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+cpR,.3,1.);')
+    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+normalize(normalMatrix*(uCpO*vec3(1.,0.,0.)))*cpG.x+normalize(normalMatrix*(uCpO*vec3(0.,1.,0.)))*cpG.y);');};
+  m.customProgramCacheKey=()=>pk+'|chapas250';if(o.material===old)o.material=m;o.userData.real=m;n++;});CST.st.chapas=n;}
+if(GL)try{root.updateMatrixWorld(true);cstChapas();}catch(e){console.warn('chapas do costado',e);}
+
+/* relevo que se recolhe aos poucos com a distância (de D0 a D1, em metros) até sumir dentro da chapa: nada aparece ou desaparece de repente.
+   aBs: ponto da chapa sobre o qual o vértice se recolhe */
+function cstRecolhe(m,D0,D1){const pk=m.customProgramCacheKey();m.onBeforeCompile=sh=>{sh.vertexShader='attribute vec3 aBs;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+{float dR=length((modelViewMatrix*vec4(position,1.)).xyz)*(1.73205/projectionMatrix[1][1]);transformed=mix(transformed,aBs,smoothstep(${D0.toFixed(1)},${D1.toFixed(1)},dR));}`);};m.customProgramCacheKey=()=>pk+'|recolhe'+D0+'_'+D1;return m;}
+
 /* ================= VIGIAS =================
-   Cada vigia do costado era só um disco. O contorno do próprio disco (redondo ou oval) vira um aro de ferro em relevo, da cor da chapa em volta. Só aparece de perto. */
+   Cada vigia do costado era só um disco. O contorno do próprio disco (redondo ou oval) vira um aro de ferro em relevo, da cor da chapa em volta. De longe ele se recolhe para dentro da chapa. */
 function cstVigias(L){const o=(()=>{let r=null;root.traverse(q=>{if(q.isMesh&&q.name==='M_hull'+L+'_10'&&q.parent.name==='G_hull'+L)r=q;});return r;})();if(!o)return 0;
  const sg=L==='S'?1:-1,B=new Map(),a=[],par=[],WK=new Map(),f=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};let nV=0;
  /* discos do costado, com a metade que o plano do modo Explodido deixou na outra malha */
@@ -94,9 +137,9 @@ function cstVigias(L){const o=(()=>{let r=null;root.traverse(q=>{if(q.isMesh&&q.
   let dm=-1e9;const pt=[],tx=nz,tz=-nx,tl=Math.hypot(tx,tz);for(const t of ts)for(let e=0;e<3;e++){const i=t*3+e,d=a[i*3]*nx+a[i*3+1]*ny+a[i*3+2]*nz;dm=Math.max(dm,d);pt.push([(a[i*3]*tx+a[i*3+2]*tz)/tl,a[i*3+1],i,d]);}
   const fr=pt.filter(q=>q[3]>dm-.05).sort((p,q)=>p[0]-q[0]||p[1]-q[1]),cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),me=L_=>{const h=[];for(const q of L_){while(h.length>1&&cr(h[h.length-2],h[h.length-1],q)<=2e-6)h.pop();h.push(q);}h.pop();return h;},lp=me(fr).concat(me(fr.slice().reverse())).map(q=>q[2]);if(lp.length<10)return;
   let cx=0,cy=0,cz=0,bb=[1e9,-1e9,1e9,-1e9,1e9,-1e9];lp.forEach(i=>{for(let j=0;j<3;j++){bb[j*2]=Math.min(bb[j*2],a[i*3+j]);bb[j*2+1]=Math.max(bb[j*2+1],a[i*3+j]);}});cx=(bb[0]+bb[1])/2;cy=(bb[2]+bb[3])/2;cz=(bb[4]+bb[5])/2;
-  const br=a[lp[0]*3+1]>ptTosa(cx),kb=(br?'b':'p')+Math.floor((cx+140)/28);let b=B.get(kb);if(!b)B.set(kb,b={P:[],N:[],I:[]});const n=lp.length,b0=b.P.length/3;nV++;
+  const br=a[lp[0]*3+1]>ptTosa(cx),kb=(br?'b':'p')+Math.floor((cx+140)/28);let b=B.get(kb);if(!b)B.set(kb,b={P:[],N:[],I:[],S:[]});const n=lp.length,b0=b.P.length/3;nV++;
   /* perfil: encosta na chapa, sobe, topo, desce para o vidro. [afastamento do contorno, relevo, inclinação para fora, para a frente] */
-  const pf=[[.06,.002,.8,.6],[.034,.03,.5,.87],[.0,.03,-.4,.92],[-.02,.004,-.9,.44]];
-  lp.forEach(i=>{let rx=a[i*3]-cx,ry=a[i*3+1]-cy,rz=a[i*3+2]-cz;const r=Math.hypot(rx,ry,rz);rx/=r;ry/=r;rz/=r;pf.forEach(f=>{const d=r+f[0];b.P.push(cx+rx*d+nx*f[1],cy+ry*d+ny*f[1],cz+rz*d+nz*f[1]);b.N.push(rx*f[2]+nx*f[3],ry*f[2]+ny*f[3],rz*f[2]+nz*f[3]);});});
+  const pf=[[.052,-.02,.8,.6],[.032,.02,.5,.87],[.004,.02,-.4,.92],[-.014,-.02,-.9,.44]];
+  lp.forEach(i=>{let rx=a[i*3]-cx,ry=a[i*3+1]-cy,rz=a[i*3+2]-cz;const r=Math.hypot(rx,ry,rz);rx/=r;ry/=r;rz/=r;pf.forEach(f=>{const d=r+f[0];b.P.push(cx+rx*d+nx*f[1],cy+ry*d+ny*f[1],cz+rz*d+nz*f[1]);b.S.push(cx+rx*r-nx*.03,cy+ry*r-ny*.03,cz+rz*r-nz*.03);b.N.push(rx*f[2]+nx*f[3],ry*f[2]+ny*f[3],rz*f[2]+nz*f[3]);});});
   for(let i=0;i<n;i++)for(let j=0;j<3;j++){const p=b0+i*4+j,q=b0+((i+1)%n)*4+j;b.I.push(p,q,p+1,q,q+1,p+1);}});
- const mt={p:new T.MeshStandardMaterial({color:0x15171a,roughness:.42,metalness:.1,clippingPlanes:CLIP}),b:new T.MeshStandardMaterial({color:0xc4c3be,roughness:.5,clippingPlanes:CLIP})};B.forEach((b,k)=>ptSolto(b,mt[k[0]],'VIGIA_aro',o,95));return nV;}
+ const mt={p:new T.MeshStandardMaterial({color:0x15171a,roughness:.42,metalness:.1,clippingPlanes:CLIP}),b:new T.MeshStandardMaterial({color:0xc4c3be,roughness:.5,clippingPlanes:CLIP})};cstRecolhe(mt.p,20,72);cstRecolhe(mt.b,20,72);B.forEach((b,k)=>ptSolto(b,mt[k[0]],'VIGIA_aro',o,75));return nV;}
