@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v224.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v225.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -193,3 +193,17 @@ Conferência de todas as salas visitáveis: bordo, proa e popa, portas e o que s
 | Porta dupla da 3ª classe, sob o tombadilho | Pronto | entrada principal da 3ª classe a ré, com a escada até o convés G (relatório britânico). As escadas do poço de ré ao tombadilho existem; do lado de vante do poço ao convés B não há evidência no estudo de Bob Read, e nenhuma foi criada |
 
 Exceções que ficam fora da linha do casco por motivo histórico: asas da passarela, turcos e botes, guindastes, plataforma de atracação e âncoras.
+
+## Maquete dos interiores (v225)
+
+Vista isométrica dos interiores, sem o casco, aberta pelo menu de vistas. Usa as mesmas medidas e posições do passeio: cada sala é medida por `tools/gerar-maquete.mjs` e vira uma planta com paredes, móveis e portas.
+
+| Item | Situação | Observação |
+|---|---|---|
+| Conveses, do dos Botes ao fundo do navio | Pronto | todos juntos, separados ou um de cada vez; cortes de comprimento, de través e de altura |
+| Ambientes selecionáveis | Pronto | 172, com nome, convés, trecho e bordo; "Andar aqui" começa no ponto tocado ou, em peças pequenas, na entrada da própria sala |
+| Áreas sem reconstrução completa | Marcadas | 23 áreas em película com contorno tracejado. Nas cabines ainda sem sala própria, a visita mostra um exemplo, e a legenda diz isso |
+| Vazio entre as salas | Lacuna | aparece só o piso do convés: nada foi desenhado onde não há sala construída |
+| Ligações entre salas | Parcial | a maioria das portas vizinhas coincide em cerca de 0,5 m; algumas (escada da 3ª classe do convés F, escada dos camarotes, escada de ré e trechos entre corredor e escada) ficam de 2 a 18 m afastadas, porque cada sala foi construída à parte. Nenhuma passagem foi inventada para uni-las |
+| Salas que passam da linha do casco | Parcial | em 16 delas um canto ultrapassa a curva do costado, de 0,4 a 3,6 m, por terem paredes retas; as maiores são o túnel de ré, a escada da 3ª classe do convés G e a cabine da 3ª classe do convés F |
+| Fundo das passagens | Corrigido | o preto puro no fim das passagens e atrás das portas virou penumbra quente |

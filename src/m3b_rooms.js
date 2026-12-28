@@ -195,13 +195,13 @@ function addDoor(g,s,x,y,z,nx,nz,target,cut){const xd=!DOOR_PLAIN&&GL&&XDOOR[tar
  let rec={p:[x,y,z],n:[nx,nz],t:target};
  if(open){/* batentes na espessura da parede e trecho curto de corredor, pouco iluminado */
   [[-hw-.01,hh/2,.02,hh],[hw+.01,hh/2,.02,hh]].forEach(q=>{const b=new T.Mesh(bx(q[2],q[3],.156),fr);b.position.set(q[0],q[1],-.082);dg.add(b);});{const b=new T.Mesh(bx(hw*2+.04,.02,.156),fr);b.position.set(0,hh+.01,-.082);dg.add(b);}
-  /* atrás do vão: caixa preta (material sem luz); paredes, piso e teto só clareiam de leve junto ao batente e somem no preto em degradê suave,
+  /* atrás do vão: caixa em penumbra (material sem luz); paredes, piso e teto só clareiam de leve junto ao batente e chegam a uma penumbra quente em degradê suave,
      como a passagem da Grande Escadaria; nada transparente, para não formar faixas */
-  const D=1.7,z0=-.16,gr=u=>{const t=Math.max(0,1-u/.7);return .09*t*t;},vm=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),
+  const D=1.7,z0=-.16,gr=u=>{const t=Math.max(0,1-u/.7);return .022+.075*t*t;},vm=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),
    strip=f=>{const P=[],C=[],I=[],N=14;for(let k=0;k<=N;k++){const u=Math.pow(k/N,1.6)*D,v=gr(u);f(z0-u).forEach(p=>{P.push(p[0],p[1],p[2]);C.push(v,v*.82,v*.62);});}for(let k=0;k<N;k++){const a=k*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}
     const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);dg.add(new T.Mesh(ge,vm));};
   const hs=hw+.02,ht=hh+.02;strip(z=>[[-hs,0,z],[-hs,2.4,z]]);strip(z=>[[hs,2.4,z],[hs,0,z]]);strip(z=>[[-hs,.002,z],[hs,.002,z]]);strip(z=>[[hs,ht,z],[-hs,ht,z]]);
-  {const w=new T.Mesh(new T.PlaneGeometry(dbl?1.6:1.2,2.4),new T.MeshBasicMaterial({color:0x000000}));w.position.set(0,1.2,z0-D);dg.add(w);}
+  {const w=new T.Mesh(new T.PlaneGeometry(dbl?1.6:1.2,2.4),new T.MeshBasicMaterial({color:new T.Color(.022,.018,.0136)}));w.position.set(0,1.2,z0-D);dg.add(w);}
   rec.leaf=hp;rec.a=0;if(!mk)rec.dk=[fk.k,fk.du?2:1,fk.c,fk.f,fk.m,fk.vai?2:tow?1:0];if(sg<0)rec.sg=-1;else if(tow&&dbl)rec.sg=-1;if(!mk&&!dbl&&fk.esp<0)rec.sg=-1;dg.traverse(o=>{if(o.isMesh)o.userData.door=target;});}
  if(target)(s.doors=s.doors||[]).push(rec);}
 function mkRoom(id,name,w,h,d,wt,ft,fn,doors,ph){SETS[id]={n:name,ph:ph,c:[0,h*.35,0],r:Math.max(w,d)*1.5,spawn:[w/2-1.3,0,0,PI/2],surf:[[-w/2+.35,w/2-.35,-d/2+.35,d/2-.35,0]],build(g){room(w,h,d,wt,ft,g,0,0,true);fn(g,w,d,h);const s=SETS[id];doors.forEach(q=>{const o=q[1];if(q[0]==='E')addDoor(g,s,w/2,0,o,-1,0,q[2]);else if(q[0]==='W')addDoor(g,s,-w/2,0,o,1,0,q[2]);else if(q[0]==='N')addDoor(g,s,o,0,-d/2,0,1,q[2]);else addDoor(g,s,o,0,d/2,0,-1,q[2]);});}};}

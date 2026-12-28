@@ -82,6 +82,10 @@ A grade termina a 30,40 m. O módulo `src/m3h_bussola.js` mede o patamar da supe
 
 Para conferir os percursos de ida e volta, as leituras de rumo e a escada com um patamar de teste, rode `node tools/testar-conves.mjs`.
 
+## Maquete dos interiores
+
+Quando uma sala mudar de forma, rode `node src/build.mjs` e depois `node tools/gerar-maquete.mjs`, abra o endereço indicado num navegador com WebGL e espere o aviso (alguns minutos). O script refaz `assets/models/maquete.js`.
+
 ## Instrumentos musicais
 
 No piano, toque diretamente nas teclas ou selecione **Reproduzir músicas** ou **Acompanhado**. Na sala de recepção, gire a câmera para ver o trio e escolha Violino 1, Violino 2 ou Violoncelo. Em **No seu tempo**, uma arcada avança a melodia. Em **No ritmo**, toque ou faça uma arcada quando o círculo fechar. O botão **Reprodutor** volta ao trio.
