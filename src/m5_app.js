@@ -42,42 +42,6 @@ let bpLines=false;function bpPrep(){bpLines=true;const a=new T.Vector3(),b=new T
   const ng=new T.BufferGeometry();ng.setAttribute('position',new T.Float32BufferAttribute(out,3));l.geometry=ng;g.dispose();});}
 let edgesBuilt=false;const edgeCache=new Map();
 function buildEdges(){meshes.forEach(m=>{if(m.isInstancedMesh||m.isSkinnedMesh||m.userData.keep||m.userData.noEdge)return;let e=edgeCache.get(m.geometry.uuid);if(!e){e=new T.EdgesGeometry(m.geometry,32);edgeCache.set(m.geometry.uuid,e);}const l=new T.LineSegments(e,BPL.n);l.visible=false;m.add(l);m.userData.edge=l;});edgesBuilt=true;}
-/* v246 | Chapeamento: exclusivamente as peles identificadas por conectividade na malha original.
-   The Shipbuilder (1911): dimensões usuais das chapas 6 x 30 pés, não um mapa exato de emendas.
-   Acima do costado estrutural B as casarias tinham chapas mais leves e juntas próprias: ficam lisas.
-   A tinta nova é dielétrica; não transforma equipamentos brancos em chapa rebitada. */
-if(GL){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert();meshes.forEach(m=>{
- const tag=/^M_hull[PS](_[79])?_skin(?:_corte)?$/.exec(m.name||'');if(!tag||!m.userData.noEdge)return;
- const mm=m.userData.real;if(Array.isArray(mm)||mm.map||!mm.color)return;
- const kind=tag[1]==='_7'?2:tag[1]==='_9'?1:0;
- const U={uShip:{value:new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)},uKind:{value:kind}};
- mm.roughness=kind===0?.77:kind===1?.64:.68;mm.metalness=.035;mm.flatShading=false;if('ior' in mm)mm.ior=1.48;
- mm.extensions=Object.assign({},mm.extensions,{derivatives:true});mm.customProgramCacheKey=()=>'hullskin247';
- mm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='uniform mat4 uShip;varying vec3 vSh;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSh=(uShip*vec4(transformed,1.)).xyz;').replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace('directionalLightShadows[ i ].shadowNormalBias','(directionalLightShadows[ i ].shadowNormalBias + .18)'));
- sh.fragmentShader='uniform float uKind;varying vec3 vSh;float hpR=0.;float hpHash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- {
-  /* fiadas longitudinais discretas e topos alternados: 1,83m x 9,14m, não uma grelha pesada.
-     Nas chapas brancas do casco a própria tinta cobre o rebite e a emenda: contraste ainda menor. */
-  float h=vSh.y<1.5?vSh.y+max(0.,abs(vSh.z)*.30):vSh.y;
-  float row=floor(h/1.8288),fy=fract(h/1.8288)*1.8288;
-  float u=vSh.x/9.144+.5*mod(row,2.),fx=min(fract(u),1.-fract(u))*9.144;
-  float pix=max(fwidth(vSh.x),fwidth(h)),fade=1.-smoothstep(.04,.34,pix);
-  float distH=min(fy,1.8288-fy);
-  float edgeH=1.-smoothstep(.009,.027+pix,distH),edgeV=1.-smoothstep(.009,.022+pix,fx);
-  float hi=(1.-smoothstep(.004,.016+pix,abs(fy-.035)))*fade;
-  float rvDist=length(vec2((fract(vSh.x/.26)-.5)*.26,fy-.073));
-  float riv=(1.-smoothstep(.010,.025+pix,rvDist))*(1.-smoothstep(.025,.085,pix));
-  /* a chapa branca verdadeira do costado; não passa ao piso, corrimão, porta, teto ou casaria */
-  vec3 pn=normalize(cross(dFdx(vSh),dFdy(vSh))+vec3(0.000001));
-  float vertical=1.-smoothstep(.27,.72,abs(pn.y));
-  float mask=uKind>1.5?vertical*smoothstep(19.8,20.5,vSh.y)*(1.-smoothstep(23.1,23.75,vSh.y)):1.;
-  float amp=uKind>1.5?.038:uKind>.5?.095:.067;
-  float tone=(hpHash(vec2(floor(u),row))-.5)*amp*.30;
-  float detail=(-max(edgeH,edgeV)*amp+hi*amp*.55+riv*amp*.70+tone)*fade*mask;
-  diffuseColor.rgb*=1.+detail;hpR=(tone+riv*.014)*fade*mask;
- }`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+hpR,.32,1.);');
- };mm.needsUpdate=true;
-});}
 /* bandeiras: malha subdividida e ondulação no shader; a tralha (lado do mastro) fica presa */
 let flagU=null;if(GL){flagU={uT:{value:0},uA:{value:1}};root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),FL={BlueEnsign:1,'1024px-White_Star_flag_NEW_svg':1,untitled:1};
  const sub=(g,it)=>{g=g.index?g.toNonIndexed():g;const A={};Object.keys(g.attributes).forEach(n=>{const at=g.attributes[n],ar=at.array,kk=at.normalized?(ar instanceof Int16Array?1/32767:ar instanceof Int8Array?1/127:ar instanceof Uint16Array?1/65535:ar instanceof Uint8Array?1/255:1):1,o=[];for(let i=0;i<at.count;i++)for(let c=0;c<at.itemSize;c++)o.push((c===0?at.getX(i):c===1?at.getY(i):c===2?at.getZ(i):at.getW(i))*kk);A[n]={s:at.itemSize,d:o};});
