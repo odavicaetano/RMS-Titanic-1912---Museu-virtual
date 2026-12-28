@@ -127,6 +127,7 @@ function fly(o,ms){zoomCancel();tween={f:{t:C.t.clone(),th:C.th,ph:C.ph,r:C.r},t
 /* dentro dos ambientes (caminhada), a roda e a pinça mudam a lente: aproxima objetos sem precisar andar até eles */
 F.fovT=40;F.fov=40;function fpZoom(k){F.fovT=Math.max(9,Math.min(S.strLock?90:S.gavea?62:116,F.fovT*k));}
 function camUpdate(dt){
+ if(S.pvOk&&V360.on)F.fovT=V360.fov;
  {const tf=S.fp?F.fovT:40;F.fov+=(tf-F.fov)*(1-Math.exp(-Math.min(dt,.1)*8));if(Math.abs(cam.fov-F.fov)>.005){cam.fov=F.fov;cam.updateProjectionMatrix();}}
 
  if(S.fp){const ne=navEye(dt);if(F.ys===undefined||Math.abs(F.p.y-F.ys)>1.6||(!S.visit&&S.walk!=='ponte'))F.ys=F.p.y;else F.ys+=(F.p.y-F.ys)*Math.min(1,dt*12);const ey=F.ys+tqSway();cam.position.set(F.p.x+ne.x,ey+(F.eye||1.62),F.p.z+ne.z);const cp=Math.cos(F.pitch),tg=V(F.p.x+ne.x-Math.sin(F.yaw)*cp,ey+(F.eye||1.62)+Math.sin(F.pitch),F.p.z+ne.z-Math.cos(F.yaw)*cp);if(!S.visit){root.updateMatrixWorld(true);cam.position.applyMatrix4(root.matrixWorld);tg.applyMatrix4(root.matrixWorld);}cam.lookAt(tg);ngCam();bikCam();sqhCam();lunCam();pnoCam(dt);return;}
@@ -1441,7 +1442,7 @@ function wakeStep(dt,u){const N=129,v=Math.max(0,u.uV.value),I=Math.min(1,Math.a
  if(!WAK.ok||S.tab==='sink'){WAK.f=0;const V=Math.max(v,.1);for(let i=0;i<N;i++)WAK.a[i]=v>.2?I*Math.exp(-i*12/V/tau):0;WAK.ok=v>.2&&S.tab!=='sink';}
  else if(dt>0){const k=Math.exp(-dt/tau);for(let i=0;i<N;i++)WAK.a[i]*=k;WAK.f+=v*dt/12;let n=Math.floor(WAK.f);WAK.f-=n;n=Math.min(n,N);if(n){WAK.a.copyWithin(n,0,N-n);WAK.a.fill(I,0,n);}WAK.a[0]=v>.2||sim.rpm>3?I:WAK.a[0];}
  const f=WAK.f;for(let i=0;i<N;i++){const a=WAK.a[Math.max(0,i-1)]*f+WAK.a[i]*(1-f);WAK.d[i*4]=WAK.d[i*4+1]=WAK.d[i*4+2]=Math.round(255*Math.min(1,a));WAK.d[i*4+3]=255;}WAK.tx.needsUpdate=true;}
-function resize(){const w=window.innerWidth,h=window.innerHeight;if(!w||!h){S.semT=1;clearTimeout(resize.t);resize.t=setTimeout(resize,300);return;}if(S.semT){S.semT=0;cam.aspect=w/h;if(!S.fp&&!S.visit&&!S.walk)C.r=Math.max(185,rFor(105));}if(!document.body.classList.contains('v360')&&S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();if(S.strLock&&STR.view)strResize();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
+function resize(){const w=window.innerWidth,h=window.innerHeight;if(!w||!h){S.semT=1;clearTimeout(resize.t);resize.t=setTimeout(resize,300);return;}if(S.semT){S.semT=0;cam.aspect=w/h;if(!S.fp&&!S.visit&&!S.walk)C.r=Math.max(185,rFor(105));}if(!document.body.classList.contains('v360')&&S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pvOk&&V360.on)v360Resize(w,h);if(S.pianoLock)pianoCam();if(S.strLock&&STR.view)strResize();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
  /* deslocamento da vista quando o painel abre: só define o alvo; voStep leva a câmera até lá aos poucos */
  if(!S.zen&&S.tab&&sheet.classList.contains('show')&&!S.fp){const r=sheet.getBoundingClientRect();if(r.width<w*.7){VO.tx=r.width/2;VO.ty=0;}else{VO.tx=0;VO.ty=Math.min(r.height,h*.5)/2;}}else{VO.tx=0;VO.ty=0;}
  if(trkLocked())musicFrame();
