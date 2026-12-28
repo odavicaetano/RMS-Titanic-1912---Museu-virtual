@@ -2429,12 +2429,8 @@ function addDoor(g,s,x,y,z,nx,nz,target,cut){const xd=!DOOR_PLAIN&&GL&&XDOOR[tar
  let rec={p:[x,y,z],n:[nx,nz],t:target};
  if(open){/* batentes na espessura da parede e trecho curto de corredor, pouco iluminado */
   [[-hw-.01,hh/2,.02,hh],[hw+.01,hh/2,.02,hh]].forEach(q=>{const b=new T.Mesh(bx(q[2],q[3],.156),fr);b.position.set(q[0],q[1],-.082);dg.add(b);});{const b=new T.Mesh(bx(hw*2+.04,.02,.156),fr);b.position.set(0,hh+.01,-.082);dg.add(b);}
-  /* Vão com profundidade: penumbra quente contínua, sem preto absoluto nem frestas. O fundo tem exatamente as dimensões do túnel; nenhuma face extrapola o batente. */
-  const D=1.7,z0=-.16,fundo=.045,gr=u=>{const t=Math.max(0,1-u/D);return fundo+.145*t*t;},vm=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}),
-   strip=f=>{const P=[],C=[],I=[],N=14;for(let k=0;k<=N;k++){const u=Math.pow(k/N,1.6)*D,v=gr(u);f(z0-u).forEach(p=>{P.push(p[0],p[1],p[2]);C.push(v,v*.82,v*.62);});}for(let k=0;k<N;k++){const a=k*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}
-    const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);dg.add(new T.Mesh(ge,vm));};
-  const hs=hw+.02,ht=hh+.02;strip(z=>[[-hs,.002,z],[-hs,ht,z]]);strip(z=>[[hs,ht,z],[hs,.002,z]]);strip(z=>[[-hs,.002,z],[hs,.002,z]]);strip(z=>[[hs,ht,z],[-hs,ht,z]]);
-  {const w=new T.Mesh(new T.PlaneGeometry(2*hs+.002,ht),new T.MeshBasicMaterial({color:new T.Color(fundo,fundo*.82,fundo*.62),side:T.DoubleSide,fog:false}));w.position.set(0,ht/2,z0-D+.001);dg.add(w);}
+  /* Vão com profundidade e penumbra preta gradual; o fundo e as quatro faces se encontram exatamente no batente. */
+  dg.add(pzTunel(hw*2+.042,hh+.02,1.7,-.16));
   rec.leaf=hp;rec.a=0;rec.pp={g:dg,w:hw*2-.012,h:hh-.008,z:-.157};if(!mk)rec.dk=[fk.k,fk.du?2:1,fk.c,fk.f,fk.m,fk.vai?2:tow?1:0];if(sg<0)rec.sg=-1;else if(tow&&dbl)rec.sg=-1;if(!mk&&!dbl&&fk.esp<0)rec.sg=-1;dg.traverse(o=>{if(o.isMesh)o.userData.door=target;});}
  if(target)(s.doors=s.doors||[]).push(rec);}
 function mkRoom(id,name,w,h,d,wt,ft,fn,doors,ph){SETS[id]={n:name,ph:ph,c:[0,h*.35,0],r:Math.max(w,d)*1.5,spawn:[w/2-1.3,0,0,PI/2],surf:[[-w/2+.35,w/2-.35,-d/2+.35,d/2-.35,0]],build(g){room(w,h,d,wt,ft,g,0,0,true);fn(g,w,d,h);const s=SETS[id];doors.forEach(q=>{const o=q[1];if(q[0]==='E')addDoor(g,s,w/2,0,o,-1,0,q[2]);else if(q[0]==='W')addDoor(g,s,-w/2,0,o,1,0,q[2]);else if(q[0]==='N')addDoor(g,s,o,0,-d/2,0,1,q[2]);else addDoor(g,s,o,0,d/2,0,-1,q[2]);});}};}
@@ -2842,65 +2838,6 @@ function rcStairArt(){return ctex(768,512,(c,W,H)=>{const vx=W/2,vy=H*.30;
   c.fillStyle='#6a3e18';c.fillRect(xb-sd*12-10,yb-150,20,150);c.fillStyle='#c9a24a';c.beginPath();c.arc(xb-sd*12,yb-158,10,0,PI*2);c.fill();});
  /* vinheta para fundir com a parede */
  const vg=c.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,2,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);});}
-/* Portal com perspectiva fora do eixo: o retângulo é uma janela para uma pequena cena independente.
-   Nenhuma laje, degrau ou parede dessa cena existe fora do vão no cenário principal. */
-function rcParallaxBuild(g,x,y){
- const W=3.6,H=2.4,D=3.15,st=new T.Scene(),eye=new T.PerspectiveCamera();
- st.background=new T.Color(0x292018);
- const target=new T.WebGLRenderTarget(window.innerWidth<900?480:768,window.innerWidth<900?320:512,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});
- target.texture.generateMipmaps=false;
- const portal=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:target.texture,side:T.FrontSide,toneMapped:false}));
- portal.position.set(x,y+H/2,0);portal.rotation.y=-PI/2;portal.visible=false;g.add(portal);
- g.userData.rcPortal=portal;g.userData.rcParallax={scene:st,camera:eye,target,x,y,W,H,D,last:null};
- const wood=triMat(woodGrainT('#a87a44',1,1),.55,{roughness:.45,metalness:.04}),
-       tread=triMat(woodGrainT('#b88a52',1,1),.7,{roughness:.38,metalness:.04}),
-       dark=triMat(woodGrainT('#694827',1,1),.55,{roughness:.65}),
-       panel=mT(oakT,2,1,{roughness:.65}),gold=M(0xb99654,{roughness:.42,metalness:.4}),iron=M(0x28211b,{roughness:.6});
- const n=7,run=.29,rise=.172,lead=.22,sw=2.78,top=n*rise;
- // caixa interna com faces voltadas para dentro; o plano de renderização corta tudo no vão.
- const floor=new T.Mesh(new T.PlaneGeometry(D,W),dark);floor.rotation.x=-PI/2;floor.position.set(D/2,-.012,0);st.add(floor);
- const ceil=new T.Mesh(new T.PlaneGeometry(D,W),M(0x8d7254,{roughness:.9}));ceil.rotation.x=PI/2;ceil.position.set(D/2,3.25,0);st.add(ceil);
- wall(W,3.28,panel,D,1.62,0,-PI/2,st);
- [-1,1].forEach(sd=>{wall(D,3.28,panel,D/2,1.62,sd*W/2,sd>0?PI:0,st);
-  pc(st,bx(D,.09,.10),wood,D/2,2.36,sd*(W/2-.05));
- });
- for(let i=0;i<n;i++){const h=(i+1)*rise,xx=lead+(i+.5)*run;
-  pc(st,bx(run,h,sw),wood,xx,h/2,0);
-  pc(st,bx(run+.018,.023,sw+.04),tread,xx-.008,h+.0115,0);
- }
- const land=D-lead-n*run;
- pc(st,bx(land,top,sw),wood,D-land/2,top/2,0);
- pc(st,bx(land,.025,sw),tread,D-land/2,top+.0125,0);
- [-1,1].forEach(sd=>{const z=sd*(sw/2-.06);
-  rod(V(lead,.92,z),V(lead+n*run,top+.92,z),.048,.048,wood,st,8);
-  rod(V(lead+n*run,top+.92,z),V(D-.12,top+.92,z),.048,.048,wood,st,8);
-  for(let i=0;i<n;i++){const xx=lead+(i+.5)*run,yy=(i+1)*rise;cyl(.021,.025,.79,iron,xx,yy+.395,z,st,null,8);sph(.037,gold,xx,yy+.40,z,st);}
- });
- /* o mesmo painel do relógio do patamar (desenho, relevo e hora), em escala, encostado à parede do fundo */
- {const k=.44,r=clkRelief(true);r.scale.setScalar(k);r.rotation.y=-PI/2;r.position.set(D-.02,top+.04-1.65*k,0);st.add(r);}
- st.add(new T.HemisphereLight(0xfff1d4,0x483320,1.0));
- const key=new T.PointLight(0xffdfad,1.5,7,2);key.position.set(.55,2.8,0);st.add(key);
- const fill=new T.PointLight(0xffdfab,.5,5,2);fill.position.set(2.45,2.8,0);st.add(fill);
-}
-function rcPortalFrustum(x,y,z,W,H,D){
- const n=-x;if(n<.06)return null;
- return {left:-W/2-z,right:W/2-z,top:H-y,bottom:-y,near:n,far:n+D+4};
-}
-function rcParallaxView(){
- const s=SETS.recepcao;if(!s.g)return;const p=s.g.userData.rcPortal,v=s.g.userData.rcParallax;if(!p||!v)return;
- const x=cam.position.x-s.O.x-v.x,y=cam.position.y-s.O.y-v.y,z=cam.position.z-s.O.z;
- // Fora da primeira pessoa, volta a aparecer somente a antepara original, sem desenho da escada.
- const f=S.visit==='recepcao'&&S.fp?rcPortalFrustum(x,y,z,v.W,v.H,v.D):null;
- if(!f){p.visible=false;return;}
- if(v.last&&Math.hypot(x-v.last[0],y-v.last[1],z-v.last[2])<.012){p.visible=true;return;}
- const eye=v.camera;eye.position.set(x,y,z);eye.up.set(0,1,0);eye.lookAt(x+1,y,z);
- eye.near=f.near;eye.far=f.far;eye.projectionMatrix.makePerspective(f.left,f.right,f.top,f.bottom,f.near,f.far);
- eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();eye.updateMatrixWorld(true);
- const prev=R.getRenderTarget(),auto=R.autoClear,shadow=R.shadowMap.autoUpdate;
- try{R.autoClear=true;R.shadowMap.autoUpdate=false;R.setRenderTarget(v.target);R.render(v.scene,eye);v.last=[x,y,z];p.visible=true;}
- catch(err){p.visible=false;console.warn('Parallax da recepção indisponível',err);}
- finally{R.setRenderTarget(prev);R.autoClear=auto;R.shadowMap.autoUpdate=shadow;}
-}
 /* tapeçaria: um painel de Aubusson na parede da recepção é citado em descrições do salão, mas não há foto dele a bordo. O desenho é estilizado e novo:
    verdura com árvores, clareira e dois cervos, barra de folhagem e a trama visível do tecido, em cores baixas de lã */
 function rcTapestry(){return ctex(1024,836,(c,W,H)=>{let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,leaf=(x,y,s,a,k)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=k;c.beginPath();c.moveTo(-s,0);c.quadraticCurveTo(0,-s*.55,s,0);c.quadraticCurveTo(0,s*.55,-s,0);c.fill();c.restore();},pick_=q=>q[r()*q.length|0];
@@ -2999,9 +2936,10 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
   pc(g,bx(.05,1.98,2.42),km(0x5a3a1c),w/2-.06,1.75,-1.9);
   pc(g,bx(.05,.06,2.5),km(0xc9a24a),w/2-.05,2.72,-1.9);}
  /* sem placas explicativas no cenário (curadoria v73): a transição e o que não foi reconstruído ficam na ficha e nos créditos */
- /* Janela de parallax: geometria em uma cena isolada, nunca no volume da recepção. */
- rcParallaxBuild(g,R.foot+.97,R.yC+.05);
- pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);
+ /* As duas saídas do patamar C já ligam à Grande Escadaria. Representa só o vão escurecido, sem renderizar a sala seguinte.
+    Se a antepara não puder ser recortada pelo construtor, usa-se a mesma penumbra rasa no plano da passagem. */
+ [-1,1].forEach(sd=>{const x=R.foot+1,z=sd*2.55,y=R.yC,w=1.18,h=2.22,ry=-PI/2,open=holeWall(g,x,y,z,ry,w/2,0,h);
+  const m=open?pzTunel(w+.018,h+.012,.86,-.012):pzVao(w,h);m.position.set(open?x:x-.015,open?y:y+h/2,z);m.rotation.y=ry;m.userData.door='escadaria';g.add(m);});
  /* poltronas de vime, sofás, mesinhas e palmeiras */
  [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach((p,i)=>grp(g,p[0],p[1],4,i%2?WICK:0xb79a68,MAHc,1.0));
  [[-1.5,-d/2+.5,0],[-1.5,d/2-.5,PI],[4.6,-d/2+.5,0],[4.6,d/2-.5,PI]].forEach(p=>sofa(g,p[0],p[1],p[2],GRN,2));
@@ -5144,13 +5082,13 @@ function crFlat(g,x0,x1,z0,z1,y,m,up){if(x1-x0<.02||z1-z0<.02)return;const o=new
 /* parede de um andar entre dois pontos; a face visível fica à esquerda de quem vai de a para b vista de cima (z para baixo) */
 function crWall(g,tx,x0,z0,x1,z1,y,h,n){const w=Math.hypot(x1-x0,z1-z0);if(w<.02)return;return wall(w,h,mT(tx,Math.max(.5,w/1.2),h/1.6),(x0+x1)/2,y+h/2,(z0+z1)/2,Math.atan2(n[0],n[1]),g);}
 /* passagem aberta, sem folha: vão com guarnição e a continuação do corredor à vista; o visitante atravessa andando */
-/* Luz residual das passagens: evitar preto absoluto sem simular um ambiente que ainda não foi montado. */
-const PRF=.065;
+/* Penumbra preta nas passagens entre cenários, com luz só junto ao batente. */
+const PRF=.0035;
 function crPass(g,s,x,y,z,nx,nz,t,o){o=Object.assign({w:1.3,h:2.2,L:2.6,tx:whiteT,fl:linoT,c:CRW,rec:1},o||{});const ry=Math.atan2(nx,nz),hw=o.w/2;holeWall(g,x,y,z,ry,hw,0,o.h);const d=G();d.position.set(x,y,z);d.rotation.y=ry;g.add(d);
  /* Paredes, piso e forro convergem para a mesma penumbra; não deixam retângulos ou frestas entre as superfícies. */
- const D=o.D||Math.max(o.L,3.2);d.userData.pass=[hw,o.h,D,o.dn?1:0,t];const fd=(tx,u,v,P)=>{const m=new T.MeshBasicMaterial({map:tx.isTexture?mT(tx,u,v).map:null,vertexColors:true,side:DS,fog:false}),ge=new T.BufferGeometry(),A=[],U=[],C=[],I=[],N=12;for(let i=0;i<=N;i++){const t=i/N,k=PRF+(o.dn?.35:.69)*Math.pow(1-t,1.7);P(-t*D).forEach((p,j)=>{A.push(p[0],p[1],p[2]);U.push(t,j);C.push(k,k*.95,k*.86);});}for(let i=0;i<N;i++){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}ge.setAttribute('position',new T.Float32BufferAttribute(A,3));ge.setAttribute('uv',new T.Float32BufferAttribute(U,2));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);d.add(new T.Mesh(ge,m));};
- const lo=z=>o.dn?Math.min(0,(z+.2)*.62):0,hi=z=>o.st?o.h-z*.62:o.h;fd(o.tx,D/1.2,o.h/1.6,z=>[[-hw,lo(z),z],[-hw,o.st?o.h-z*.62:o.h,z]]);fd(o.tx,D/1.2,o.h/1.6,z=>[[hw,lo(z),z],[hw,o.st?o.h-z*.62:o.h,z]]);if(!o.dn)fd(o.fl,D/1.1,o.w/1.1,z=>[[-hw,.003,z],[hw,.003,z]]);fd({},1,1,z=>[[-hw,o.st?o.h-z*.62:o.h,z],[hw,o.st?o.h-z*.62:o.h,z]]);
- {const bot=lo(-D),top=hi(-D),e=new T.Mesh(new T.PlaneGeometry(o.w+.004,top-bot+.004),crM().blk||(crM().blk=new T.MeshBasicMaterial({color:new T.Color(PRF*.72,PRF*.65,PRF*.55),side:DS,fog:false})));e.position.set(0,(top+bot)/2,-D+.001);d.add(e);}
+ const D=o.D||Math.max(o.L,3.2);d.userData.pass=[hw,o.h,D,o.dn?1:0,t];const fd=(tx,u,v,P)=>{const m=new T.MeshBasicMaterial({map:tx.isTexture?mT(tx,u,v).map:null,vertexColors:true,side:DS,fog:false}),ge=new T.BufferGeometry(),A=[],U=[],C=[],I=[],N=12;for(let i=0;i<=N;i++){const t=i/N,k=PRF+(o.dn?.35:.69)*Math.pow(1-t,2.35);P(-t*D).forEach((p,j)=>{A.push(p[0],p[1],p[2]);U.push(t,j);C.push(k,k*.96,k*.91);});}for(let i=0;i<N;i++){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}ge.setAttribute('position',new T.Float32BufferAttribute(A,3));ge.setAttribute('uv',new T.Float32BufferAttribute(U,2));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);d.add(new T.Mesh(ge,m));};
+ const lo=z=>o.dn?Math.min(0,(z+.2)*.62-.14):0,hi=z=>o.st?o.h-z*.62:o.h;fd(o.tx,D/1.2,o.h/1.6,z=>[[-hw,lo(z),z],[-hw,o.st?o.h-z*.62:o.h,z]]);fd(o.tx,D/1.2,o.h/1.6,z=>[[hw,lo(z),z],[hw,o.st?o.h-z*.62:o.h,z]]);fd(o.fl,D/1.1,o.w/1.1,z=>[[-hw,o.dn?lo(z):.003,z],[hw,o.dn?lo(z):.003,z]]);fd({},1,1,z=>[[-hw,o.st?o.h-z*.62:o.h,z],[hw,o.st?o.h-z*.62:o.h,z]]);
+ {const bot=lo(-D),top=hi(-D),e=new T.Mesh(new T.PlaneGeometry(o.w+.004,top-bot+.004),crM().blk||(crM().blk=new T.MeshBasicMaterial({color:new T.Color(PRF,PRF*.96,PRF*.91),side:DS,fog:false})));e.position.set(0,(top+bot)/2,-D+.001);d.add(e);}
  if(o.dn){/* escada que desce para o convés de baixo: os degraus somem no escuro */const P=[],C=[],I=[],q4=(a,b,c,e,k)=>{const i=P.length/3;[a,b,c,e].forEach(p=>P.push(...p));for(let j=0;j<4;j++)C.push(k*.62,k*.44,k*.3);I.push(i,i+1,i+2,i,i+2,i+3);};q4([-hw,.004,0],[hw,.004,0],[hw,.004,-.22],[-hw,.004,-.22],.8);for(let i=0;i<10;i++){const z=-.22-i*.27,y=-(i+1)*.17,k=PRF+.9*Math.pow(Math.max(0,1-(.22+i*.27)/D),1.5);q4([-hw,y,z],[hw,y,z],[hw,y+.17,z],[-hw,y+.17,z],k*.4);q4([-hw,y,z],[hw,y,z],[hw,y,z-.27],[-hw,y,z-.27],k);q4([-hw,y+.012,z-.235],[hw,y+.012,z-.235],[hw,y+.012,z-.27],[-hw,y+.012,z-.27],k*1.5);}const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);d.add(new T.Mesh(ge,new T.MeshBasicMaterial({vertexColors:true,side:DS})));[-1,1].forEach(q=>rfAdd(d,[[hrGeo(V(q*(hw-.07),.92,-.1),V(q*(hw-.07),.92-1.6*.62,-1.7),'b'),SCK]],crM().ok));}
  if(o.st){/* primeiros degraus da escada, também sumindo no escuro */const P=[],C=[],I=[],q4=(a,b,c,e,k)=>{const i=P.length/3;[a,b,c,e].forEach(p=>P.push(...p));for(let j=0;j<4;j++)C.push(k*.62,k*.42,k*.27);I.push(i,i+1,i+2,i,i+2,i+3);};for(let i=0;i<8;i++){const z=-.45-i*.27,y=i*.17,k=PRF+.76*Math.pow(Math.max(0,1-(.45+i*.27)/D),1.7);q4([-hw,y,z],[hw,y,z],[hw,y+.17,z],[-hw,y+.17,z],k*.7);q4([-hw,y+.17,z],[hw,y+.17,z],[hw,y+.17,z-.27],[-hw,y+.17,z-.27],k*1.25);}const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);d.add(new T.Mesh(ge,new T.MeshBasicMaterial({vertexColors:true,side:DS})));}
  const L=[];[-1,1].forEach(q=>L.push([fnB(.12,o.h+.02,.05),o.c,q*(hw+.05),(o.h+.02)/2,.02],[fnB(.03,o.h,.2),o.c,q*(hw-.005),o.h/2,-.09]));L.push([fnB(o.w+.3,.14,.06),o.c,0,o.h+.07,.022],[fnB(o.w+.38,.04,.1),o.c,0,o.h+.15,.035]);rfAdd(d,L,crM().wd);
@@ -7403,9 +7341,24 @@ function pzVeus(dt){if(!S.fp||S.lad){if(PZ_VE.size)[...PZ_VE.keys()].forEach(h=>
  [...PZ_VE.keys()].forEach(h=>{if(!L.some(q=>q.h===h))pzVeu(h,1);});
  L.forEach(q=>{if(q.d.rev||/^(esta|corr)$/.test(q.h.userData.sv))return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,(d-.16)/(mv?.48:.36)));o=.13+.87*k*k*(3-2*k);}
   if(o<1||o0<1)pzVeu(q.h,o0+(o-o0)*Math.min(1,dt*(o<o0?16:7)));});}
-/* Vão onde a antepara real não permite profundidade. Uma textura compartilhada, sem borda branca nem preto absoluto, mantém a mesma penumbra dos corredores. */
-let PZ_VAO_M=null;
-function pzVao(w,h){if(!PZ_VAO_M){const t=ctex(128,256,(c,W,H)=>{c.fillStyle='#383028';c.fillRect(0,0,W,H);[[0,0,W*.42,0],[W,0,W*.58,0],[0,0,0,H*.22],[0,H,0,H*.66]].forEach(q=>{const g=c.createLinearGradient(...q);[[0,.44],[.4,.22],[1,0]].forEach(e=>g.addColorStop(e[0],'rgba(119,101,81,'+e[1]+')'));c.fillStyle=g;c.fillRect(0,0,W,H);});});t.wrapS=t.wrapT=T.ClampToEdgeWrapping;PZ_VAO_M=new T.MeshBasicMaterial({fog:false,map:t});}return new T.Mesh(new T.PlaneGeometry(w,h),PZ_VAO_M);}
+/* Penumbra estática compartilhada. Sem câmera auxiliar, alvo de renderização, textura por sala ou luz adicional.
+   O vão raso tem uma textura única; o vão profundo tem cinco superfícies numa única malha, sem face na boca. */
+let PZ_VAO_M=null,PZ_TUN_M=null;
+function pzVao(w,h){if(!PZ_VAO_M){const t=ctex(128,256,(c,W,H)=>{c.fillStyle='#040405';c.fillRect(0,0,W,H);
+  [[0,0,W*.34,0],[W,0,W*.66,0],[0,0,0,H*.32],[0,H,0,H*.62]].forEach((q,i)=>{const g=c.createLinearGradient(...q);g.addColorStop(0,i===3?'rgba(67,62,55,.48)':'rgba(48,46,43,.38)');g.addColorStop(.45,'rgba(24,23,22,.18)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);});
+ });t.wrapS=t.wrapT=T.ClampToEdgeWrapping;PZ_VAO_M=new T.MeshBasicMaterial({fog:false,map:t,side:T.DoubleSide,toneMapped:false});}
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),PZ_VAO_M);m.userData.penumbra=1;return m;}
+function pzTunel(w,h,D,z0=-.16){
+ const hw=w/2,y0=.002,N=12,P=[],C=[],I=[],f=.0035,gr=t=>f+.16*Math.pow(Math.max(0,1-t),2.45);
+ const v=(p,t)=>{const k=gr(t);P.push(...p);C.push(k,k*.96,k*.91);};
+ const quad=(a,b,c,d)=>{I.push(a,b,c,a,c,d);};
+ const strips=[z=>[[-hw,y0,z],[-hw,h,z]],z=>[[hw,h,z],[hw,y0,z]],z=>[[-hw,y0,z],[hw,y0,z]],z=>[[hw,h,z],[-hw,h,z]]];
+ for(const side of strips){const base=P.length/3;for(let i=0;i<=N;i++){const t=i/N;side(z0-D*t).forEach(p=>v(p,t));}for(let i=0;i<N;i++){const k=base+i*2;quad(k,k+2,k+3,k+1);}}
+ const z=z0-D,base=P.length/3;[[-hw,y0,z],[hw,y0,z],[hw,h,z],[-hw,h,z]].forEach(p=>v(p,1));quad(base,base+1,base+2,base+3);
+ const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);
+ if(!PZ_TUN_M)PZ_TUN_M=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false,toneMapped:false});
+ const m=new T.Mesh(ge,PZ_TUN_M);m.userData.penumbra=1;return m;
+}
 /* chegada: ponto livre diante da porta e olhar para onde há espaço. Calculado uma vez por porta */
 function pzPouso(s,d){if(!s||!d)return;if(!d.po){const O=s.O||Z0,y=O.y+d.p[1],pi=(x,z)=>surfY(s.surf,O,x,z,y)!==null,livre=(x,z)=>pi(x,z)&&[[.14,0],[-.14,0],[0,.14],[0,-.14]].filter(q=>pi(x+q[0],z+q[1])).length>2;let x=F.p.x,z=F.p.z;
   if(!livre(x,z)){let ac_=null;for(const f of [livre,pi]){for(const a of [1.3,1.1,.95,1.5,.8,1.7,.65,.5]){for(const l of [0,.25,-.25,.5,-.5,.8,-.8,1.1,-1.1]){const X=O.x+d.p[0]+d.n[0]*a+d.n[1]*l,Z=O.z+d.p[2]+d.n[1]*a-d.n[0]*l;if(f(X,Z)){ac_=[X,Z];break;}}if(ac_)break;}if(ac_)break;}if(ac_){x=ac_[0];z=ac_[1];}}
@@ -10883,7 +10836,7 @@ function startFP(from){S.lastArrivalDoor=null;F.sit=null;F.eye=1.62;F.fovT=fpFov
    do destino é montado (compilação de materiais). WAIT.hold segura a renderização por dois quadros, para o véu entrar na tela
    antes da etapa pesada; ele sai quando o primeiro quadro do destino já foi desenhado. Uma transição nova substitui a anterior. */
 const WAIT={tok:0,hold:0,need:0,frame:0,t:0,retry:null,back:null};
-function waitArm(retry,back){const w=$('#wait');if(!w)return;w.classList.toggle('ppKeep',!!(S.ppOk&&ppKeeping()));if(S.ppOk&&ppPrepared()){++WAIT.tok;clearTimeout(WAIT.t);w.classList.remove('arm','out','err');WAIT.hold=WAIT.holdT=WAIT.need=0;WAIT.retry=retry||null;WAIT.back=back||null;return;}const tok=++WAIT.tok;clearTimeout(WAIT.t);w.classList.remove('out','err');w.classList.toggle('porta',!!(S.visit||S.walk));void w.offsetWidth;w.classList.add('arm');
+function waitArm(retry,back){const w=$('#wait');if(!w)return;const tok=++WAIT.tok;clearTimeout(WAIT.t);w.classList.remove('out','err');w.classList.toggle('porta',!!(S.visit||S.walk));void w.offsetWidth;w.classList.add('arm');
  WAIT.hold=2;WAIT.holdT=performance.now()+170;WAIT.need=WAIT.frame+2;WAIT.retry=retry||null;WAIT.back=back||null;WAIT.late=0;
  /* prazo de segurança de 20 s, contado só com a página visível: em segundo plano o navegador não desenha quadros */
  let left=20;const tick=()=>{if(tok!==WAIT.tok||!w.classList.contains('arm'))return;if(!document.hidden)left--;if(left>0){WAIT.t=setTimeout(tick,1000);return;}waitFail(WAIT.retry,WAIT.back,null,true);};WAIT.t=setTimeout(tick,1000);}
@@ -10900,9 +10853,9 @@ $('#wait')?.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if
 /* portas e escadas: preto e rápido. O azul fica só para as grandes mudanças (cenaDo) */
 function fadeDo(fn){const f=$('#fade');if(!f.classList.contains('on'))f.classList.remove('cena');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),160);},260);}
 /* portas repetidas para o mesmo destino: sai pela que tem o mesmo número de ordem do outro lado */
-function doorNo(d){if(S.ppOk)PPX.lastDoor=d||null;S.dvia=!!(d&&(d.leaf&&!d.rev||d.fd));const l=(S.visit?SETS[S.visit]:WALK[S.walk]).doors;S.dm=d?Math.max(0,l.filter(q=>q.t===d.t).indexOf(d)):0;}
+function doorNo(d){S.dvia=!!(d&&(d.leaf&&!d.rev||d.fd));const l=(S.visit?SETS[S.visit]:WALK[S.walk]).doors;S.dm=d?Math.max(0,l.filter(q=>q.t===d.t).indexOf(d)):0;}
 /* cada classe tem um só modelo de cabine, atrás de todas as portas do corredor: na saída, volta-se ao corredor e à porta por onde se entrou */
-function travel(t,from){if(S.ppOk&&(PPX.pending||PPX.cross?.switching))return;/* dois toques seguidos na mesma porta valem um */{const n=performance.now();if(n<(S.tvT||0))return;S.tvT=n+300;}const via=S.dvia;S.dvia=false;from=from||S.walk;if(/^cabines_/.test(S.visit||'')&&/^corr/.test(t)&&S.cabFrom&&classNumber(null,null,S.cabFrom)===+S.visit.slice(-1)){t=S.cabFrom;S.dm=S.cabDm;}if(/^cabines/.test(t)){S.cabFrom=/^(corr|esc3[FP]$)/.test(from)?from:null;S.cabDm=S.dm||0;}if(t==='lift'){if(S.ppOk)PPX.lastDoor=null;pLock=true;S.liftFrom=from;const m=elNear(F.p.x,F.p.y+1.15,F.p.z);if(elIsOpen(m,.4))elEnter(m);else elCall(m);return;}/* entrada da 2ª classe: volta para o mesmo bordo por onde entrou */if(from==='w:ponte:esc2')S.e2p=F.p.z<0;else if(from==='escada2'&&t==='w:ponte:esc2'&&S.e2p)t='w:ponte:esc2b';if(t.slice(0,2)==='w:'){const fn=()=>{S.swap=1;try{walk(t.slice(2));}finally{S.swap=0;}pLock=true;if(via)dkChega();};if(S.ppOk)ppSlide(fn,t,from);else fadeDo(fn);return;}const fp=S.fp,lm=t==='leme';if(lm)t='ponte';t=classRoom(t,null,from);const fn=()=>{/* quem está andando continua andando do outro lado da porta */S.swap=1;try{visit(t);if(fp)startFP(from);}finally{S.swap=0;}if(SETS[t]&&SETS[t].ship&&S.walk&&WALK[S.walk].doors){const d=WALK[S.walk].doors.find(q=>q.t===from&&(!!q.k===lm));if(d){F.p.set(d.p[0]+d.n[0]*1.3,d.p[1],d.p[2]+d.n[1]*1.3);F.yaw=Math.atan2(-d.n[0],-d.n[1]);pLock=true;F.ys=undefined;applyLook();}}if(via)dkChega();if(S.tab==='lift')closeSheet();};if(S.ppOk)ppSlide(fn,t,from);else fadeDo(fn);}
+function travel(t,from){/* dois toques seguidos na mesma porta valem um */{const n=performance.now();if(n<(S.tvT||0))return;S.tvT=n+300;}const via=S.dvia;S.dvia=false;from=from||S.walk;if(/^cabines_/.test(S.visit||'')&&/^corr/.test(t)&&S.cabFrom&&classNumber(null,null,S.cabFrom)===+S.visit.slice(-1)){t=S.cabFrom;S.dm=S.cabDm;}if(/^cabines/.test(t)){S.cabFrom=/^(corr|esc3[FP]$)/.test(from)?from:null;S.cabDm=S.dm||0;}if(t==='lift'){pLock=true;S.liftFrom=from;const m=elNear(F.p.x,F.p.y+1.15,F.p.z);if(elIsOpen(m,.4))elEnter(m);else elCall(m);return;}/* entrada da 2ª classe: volta para o mesmo bordo por onde entrou */if(from==='w:ponte:esc2')S.e2p=F.p.z<0;else if(from==='escada2'&&t==='w:ponte:esc2'&&S.e2p)t='w:ponte:esc2b';if(t.slice(0,2)==='w:'){fadeDo(()=>{S.swap=1;try{walk(t.slice(2));}finally{S.swap=0;}pLock=true;if(via)dkChega();});return;}const fp=S.fp,lm=t==='leme';if(lm)t='ponte';t=classRoom(t,null,from);fadeDo(()=>{/* quem está andando continua andando do outro lado da porta */S.swap=1;try{visit(t);if(fp)startFP(from);}finally{S.swap=0;}if(SETS[t]&&SETS[t].ship&&S.walk&&WALK[S.walk].doors){const d=WALK[S.walk].doors.find(q=>q.t===from&&(!!q.k===lm));if(d){F.p.set(d.p[0]+d.n[0]*1.3,d.p[1],d.p[2]+d.n[1]*1.3);F.yaw=Math.atan2(-d.n[0],-d.n[1]);pLock=true;F.ys=undefined;applyLook();}}if(via)dkChega();if(S.tab==='lift')closeSheet();});}
 /* grades pantográficas dos elevadores: recolhem sozinhas quando alguém chega perto e fecham devagar quando se afasta */
 let _pT=0;function portals(){const s=S.visit?SETS[S.visit]:WALK[S.walk],O=S.visit?s.O:Z0;if(!s||!s.doors)return;const now=performance.now(),dt=Math.min(.1,(now-(_pT||now))/1000);_pT=now;let near=false;const fx_=-Math.sin(F.yaw),fz_=-Math.cos(F.yaw);for(let i=0;i<s.doors.length;i++){const d=s.doors[i],dx=F.p.x-(O.x+d.p[0]),dz=F.p.z-(O.z+d.p[2]),dy=Math.abs(F.p.y-(O.y+d.p[1])),r=Math.hypot(dx,dz),reach=.8;if(d.leaf){/* abre por toque ou insistência; fecha quando o visitante se afasta */const tg=dkAlvo(d,r,dy,now);if(d.rev){/* porta giratória: cada passagem empurra a folha um quarto de volta, no sentido de quem entra; o atrito a faz parar */if(tg&&!d.on){d.on=1;d.dir=(dx*d.n[1]-dz*d.n[0])<-.02?-1:1;d.from=d.to;d.to+=d.dir*PI/2;tqSnd([['n',.9,240,.035],['n',.5,520,.018,.05],['t',92,.16,'sine',.03,.78],['n',.06,900,.03,.8]]);}else if(!tg&&d.on&&r>1.5){d.on=0;d.want=0;}const q=d.to-d.w;d.w+=q*Math.min(1,dt*3.4);if(Math.abs(q)<.002)d.w=d.to;d.leaf.rotation.y=d.w;d.a=d.on?1-Math.min(1,Math.abs(d.to-d.w)/(PI/2)):0;}else{const a0=d.a,sv=d.leaf.userData.sv;if(sv&&tg!==(d.tg0||0)){if(d.tg0!==undefined||tg)svSom(sv,tg);d.tg0=tg;}dkMove(d,a0+(tg-a0)*Math.min(1,dt*(sv?SVV[sv]:tg?4.5:3)));}}if(dy>1)continue;if(r<1.05)near=true;/* folha aberta e o visitante andando de frente para o vão: atravessa, sem precisar de outro clique */if(d.leaf&&d.a>.82&&keys.w&&Math.abs(dx*d.n[0]+dz*d.n[1])<(d.rr||.78)&&Math.abs(dx*d.n[1]-dz*d.n[0])<.6&&-(fx_*d.n[0]+fz_*d.n[1])>.6&&now-(portals.t||0)>900){portals.t=now;d.want=0;d.on=0;doorNo(d);travel(d.t,d.k?'leme':(d.as||S.visit||S.walk));return;}if(r<reach&&!pLock&&!d.leaf&&(S.visit||S.walk!=='ponte'||!dkFrente(d)||dkLivre(d.fd))&&(d.t!=='lift'||(r<.62&&elPortal(d,O)))){doorNo(d);travel(d.t,d.k?'leme':(d.as||S.visit||S.walk));return;}}if(!near)pLock=false;}
 function walk(id){const id0=id,q=(id||'').split(':');id=q[0];if(id==='maquinas'){id='caldeiras';q[1]=q[1]||'maq';}/* a casa de máquinas e as salas de caldeiras são um passeio só, ligadas pela porta estanque */
@@ -10925,7 +10878,7 @@ const Z0=V(0,0,0);
 /* caminhada: escolhe, entre as superfícies sob o ponto, a mais próxima da altura atual */
 function surfY(list,O,x,z,y){/* áreas bloqueadas por móveis (ex.: conjunto de cordas) */if(list.blk)for(const b of list.blk)if(x>O.x+b[0]&&x<O.x+b[1]&&z>O.z+b[2]&&z<O.z+b[3]&&(b.length<6||(y>O.y+b[4]&&y<O.y+b[5])))return null;if(list.solid){let b=null,blk=false;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(isNaN(sy))continue;const d=sy-y;if(d>.4&&d<2)blk=true;else if(d<=.4&&d>=-.75&&(b===null||sy>b))b=sy;}return blk?null:b;}let best=null;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);/* escada inclinada sobre um piso: o degrau vale mais que o piso embaixo dele */if(s.up&&Math.abs(sy-y)<=.75)return sy;if(Math.abs(sy-y)<=.75&&(best===null||Math.abs(sy-y)<Math.abs(best-y)))best=sy;}return best;}
 const keys={};
-function fpMove(dt){if(document.body.classList.contains('v360')||S.ppOk&&(PPX.pending||PPX.cross?.switching))return;if(NG.g||KELVIN.dialog?.open||S.gavea||S.lad||S.pianoLock||S.strLock||S.desLock||sitStep(dt)||adrStep(dt))return;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(!f&&!r){pzParou();if(S.visit||S.walk==='caldeiras')portals();return;}let sp=(S.walk==='ponte'&&kelvinClimbing(F.p.x,F.p.y,F.p.z)?1.35:S.walk==='ponte'&&WALK.ponte.surf.some(q=>q.slow&&F.p.x>q[0]&&F.p.x<q[1]&&F.p.z>q[2]&&F.p.z<q[3]&&F.p.y>22.9&&F.p.y<25.9)?.7:S.walk?5:2.6*tqDrag())*dt,sx=-Math.sin(F.yaw),sz=-Math.cos(F.yaw),dx=(sx*f-sz*r)*sp,dz=(sz*f+sx*r)*sp;
+function fpMove(dt){if(document.body.classList.contains('v360'))return;if(NG.g||KELVIN.dialog?.open||S.gavea||S.lad||S.pianoLock||S.strLock||S.desLock||sitStep(dt)||adrStep(dt))return;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(!f&&!r){pzParou();if(S.visit||S.walk==='caldeiras')portals();return;}let sp=(S.walk==='ponte'&&kelvinClimbing(F.p.x,F.p.y,F.p.z)?1.35:S.walk==='ponte'&&WALK.ponte.surf.some(q=>q.slow&&F.p.x>q[0]&&F.p.x<q[1]&&F.p.z>q[2]&&F.p.z<q[3]&&F.p.y>22.9&&F.p.y<25.9)?.7:S.walk?5:2.6*tqDrag())*dt,sx=-Math.sin(F.yaw),sz=-Math.cos(F.yaw),dx=(sx*f-sz*r)*sp,dz=(sz*f+sx*r)*sp;
  const list=S.visit?SETS[S.visit].surf:WALK[S.walk].surf,O=S.visit?SETS[S.visit].O:Z0;pzEmpurra(dx,dz,f);if(pzGuia(dx,dz,f)||pzBarra(F.p.x,F.p.z,F.p.x+dx,F.p.z+dz)){portals();return;}const pzY=(x,z)=>{if(pzBarra(F.p.x,F.p.z,x,z))return null;const y=surfY(list,O,x,z,F.p.y);return y!==null&&pzCega(x,z,y)?null:y;};
  if(S.walk==='ponte'&&NAV.d){const nS=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)),ex=dx/nS,ez=dz/nS;const at=(x,z)=>{/* porta fechada barra antes de qualquer piso: a grade do convés e os pisos internos são dois caminhos */if(dkBarra(F.p.x,F.p.z,x,z,F.p.y)||pzBarra(F.p.x,F.p.z,x,z))return null;for(const q of list)if(q.up&&x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]){const h=q[4]({x,z});if(Math.abs(h-F.p.y)<=.45)return h;}const a=navMove(F.p.x,F.p.z,F.p.y,x,z);if(a!==null)return a;return surfY(list,O,x,z,F.p.y);};
   for(let i=0;i<nS;i++){let y=at(F.p.x+ex,F.p.z+ez);if(y!==null){F.p.x+=ex;F.p.z+=ez;F.p.y=y;continue;}/* insistindo de frente contra uma porta fechada: firme até ela abrir, sem escorregar pela parede (a base dos guindastes é redonda) */if(PZ.d)break;
@@ -12219,7 +12172,7 @@ function preLiga(mt){const gl=R.getContext(),g0=gl.getProgramParameter,X={},fr=n
 function preEspera(cb){const gl=R.getContext(),t0=performance.now();let L=PRE.ext?R.info.programs.slice():[];
  (function f(){L=L.filter(p=>p.program&&!gl.getProgramParameter(p.program,PRE.ext.COMPLETION_STATUS_KHR));if(!L.length||gl.isContextLost()||performance.now()-t0>60000)cb();else setTimeout(f,40);})();}
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.max(0,Math.min(.3,(now-last)/1000)),dt=Math.min(.05,rdt);last=now;if(S.mq){/* maquete aberta: o navio inteiro fica suspenso */mqPasso(rdt);waitFrame();return;}animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);resAdapt(rdt);camUpdate(rdt);rcParallaxView();if(S.ppOk)ppFrameSafe(now,rdt);root.updateWorldMatrix(true,false);vdPasso(rdt);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(LCAB.on){/* a cabine do elevador é desenhada no lugar do navio; o destino só é desenhado por baixo enquanto se prepara */if(WAIT.hold>0)WAIT.hold--;else if(WAIT.need){R.render(scene,cam);waitFrame();}liftCabDraw(rdt);return;}if(WAIT.hold>0||performance.now()<(WAIT.holdT||0)){if(WAIT.hold>0)WAIT.hold--;return;}if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else if(KELVIN.vista&&KELVIN.rr===innerWidth+'x'+innerHeight&&!WAIT.need){/* bússola aberta: a última imagem do navio fica parada ao fundo */}else if(!lunRender()){R.render(scene,cam);if(KELVIN.vista)KELVIN.rr=innerWidth+'x'+innerHeight;waitFrame();if(S.ppOk)ppAfterFrame();return;}waitFrame();}
+function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.max(0,Math.min(.3,(now-last)/1000)),dt=Math.min(.05,rdt);last=now;if(S.mq){/* maquete aberta: o navio inteiro fica suspenso */mqPasso(rdt);waitFrame();return;}animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);resAdapt(rdt);camUpdate(rdt);root.updateWorldMatrix(true,false);vdPasso(rdt);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(LCAB.on){/* a cabine do elevador é desenhada no lugar do navio; o destino só é desenhado por baixo enquanto se prepara */if(WAIT.hold>0)WAIT.hold--;else if(WAIT.need){R.render(scene,cam);waitFrame();}liftCabDraw(rdt);return;}if(WAIT.hold>0||performance.now()<(WAIT.holdT||0)){if(WAIT.hold>0)WAIT.hold--;return;}if(S.tab==='sink'&&sk.t>=SPL&&(sk.t<161.2||sk.t>=161.5))sinkRender();else if(KELVIN.vista&&KELVIN.rr===innerWidth+'x'+innerHeight&&!WAIT.need){/* bússola aberta: a última imagem do navio fica parada ao fundo */}else if(!lunRender()){R.render(scene,cam);if(KELVIN.vista)KELVIN.rr=innerWidth+'x'+innerHeight;}waitFrame();}
 resize();C.r=Math.max(185,rFor(105));applyLook();camUpdate(0);
 /* pré-aquecimento do fundo do mar: compila os shaders e envia à GPU leito, destroços, partículas e sedimentos. so=1: só entrega os materiais à placa, sem desenhar */
 function uwWarm(so){const L=[bedG,snow].concat(sedi),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
@@ -12472,7 +12425,7 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
   for(let x=xa+1.9;x<xb-.4;x+=1.9)L.push([fnB(.07,.045,1.1),cqP,x,YK-.022,zD]);
   L.push([npTube([[50.4,Y0+.94,z1-.075],[57,Y0+.94,z1-.075],[64.0,Y0+.94,z1-.075]],.019,30,12),cqM]);for(let x=50.7;x<64;x+=1.65)L.push([npTube([[x,Y0+.94,z1-.072],[x,Y0+.915,z1-.05],[x,Y0+.9,z1-.004]],.0065,8,6),cqB],[fnC(.022,.022,.006,16),cqB,x,Y0+.9,z1-.004,PI/2]);
   /* atrás das duas portas que abrem: escuro em degradê até o ambiente seguinte */
-  const esc=(x,z,ry)=>{const g=new T.BoxGeometry(.86,2.06,1.3,1,1,6),P=g.attributes.position,C=[];g.translate(0,1.02,-.65);for(let i=0;i<P.count;i++){const k=Math.max(0,1+P.getZ(i)/1.3),v=.045+.22*k*k;C.push(v,v*.88,v*.73);}g.setAttribute('color',new T.Float32BufferAttribute(C,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false}));m.position.set(x,Y0,z);m.rotation.y=ry;rg.add(m);};
+  const esc=(x,z,ry)=>{const g=new T.BoxGeometry(.86,2.06,1.3,1,1,6),P=g.attributes.position,C=[];g.translate(0,1.02,-.65);for(let i=0;i<P.count;i++){const k=Math.max(0,1+P.getZ(i)/1.3),v=.0035+.22*Math.pow(k,2.35);C.push(v,v*.96,v*.91);}g.setAttribute('color',new T.Float32BufferAttribute(C,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false}));m.position.set(x,Y0,z);m.rotation.y=ry;rg.add(m);};
   esc(xa,zD,PI/2);esc(58.6,z0-.05,0);/* a antepara do casco passa 8 cm atrás da porta da escadaria: o fundo escuro fica antes dela */{const p=pzVao(.88,2.06);p.position.set(xa-.055,Y0+1.02,zD);p.rotation.y=PI/2;rg.add(p);}
   {const hp=G();hp.position.set(xa+.03,Y0,zD-.39);rg.add(hp);dLeaf(hp,.78,2,-PI/2);CMD.doors.push({h:hp,a:0,open:1.45,c:V(xa,Y0,zD),lab:'Grande Escadaria',n:[1,0],lp:'Grande Escadaria',lm:'Corredor dos oficiais',lat:.9,r:1.5});}
   /* cabines dos oficiais: vão de verdade na antepara, com batente, soleira de latão e folha recuada na espessura da parede */
@@ -13704,7 +13657,7 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
  {const n=14,rise=(CY-18.65)/n,run=(WX0-WX1)/n;for(let i=0;i<n;i++){const x=WX0-run*(i+.5);bx3(x-run/2,x+run/2+.02,CY-rise*(i+1)-.04,CY-rise*(i+1),-WZ+.05,WZ-.05,teak);bx3(x+run/2+.004,x+run/2+.02,CY-rise*(i+1),CY-rise*i-.04,-WZ+.05,WZ-.05,M(0x3a3a38));}
   bx3(WX1-1.2,WX1,18.6,18.65,-WZ-.6,WZ+.6,red);[-1,1].forEach(s=>bx3(WX1-1.2,WX0,18.6,CY-.04,s*(WZ-.012),s*(WZ+.05),pine));
   /* a escada seguia para os conveses de baixo: o patamar termina num vão escuro, sem inventar porta */
-  {const y0=18.652,hh_=2.02,k=new T.Mesh(new T.PlaneGeometry(1.0,hh_),new T.MeshBasicMaterial({fog:false,map:ctex(64,128,(c,w,h)=>{const g=c.createLinearGradient(0,h,0,0);g.addColorStop(0,'#2a1a14');g.addColorStop(.16,'#0b0706');g.addColorStop(.35,'#000');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(0,0,w,h);[0,1].forEach(s=>{const q=c.createLinearGradient(s?w:0,0,s?w-14:14,0);q.addColorStop(0,'rgba(74,66,54,.55)');q.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=q;c.fillRect(0,0,w,h);});})}));k.position.set(WX1-1.19,y0+hh_/2,0);k.rotation.y=PI/2;pg.add(k);
+  {const y0=18.652,hh_=2.02,k=pzVao(1.0,hh_);k.position.set(WX1-1.19,y0+hh_/2,0);k.rotation.y=PI/2;pg.add(k);
    [-1,1].forEach(s=>bx3(WX1-1.2,WX1-1.15,y0,y0+hh_+.08,s*.5,s*.58,teak));bx3(WX1-1.2,WX1-1.15,y0+hh_,y0+hh_+.08,-.5,.5,teak);}bx3(WX1-1.25,WX1-1.2,18.6,CY,-WZ-.6,WZ+.6,pine);bx3(WX1-1.2,WX0,18.55,18.6,-WZ-.6,WZ+.6,M(0x222222));
   /* balaustrada em volta do poço */
   {const L=[],wd=0x7a4e2c,dk=0x5c3a20,ir=0x2c2d2f,nw=(x,z)=>L.push([fnTorn('e3nw',[[.075,0],[.075,.1],[.062,.115],[.062,.135],[.05,.15],[.046,.5],[.05,.88],[.062,.9],[.062,.925],[.074,.94],[.074,.985],[.06,1.0],[.064,1.03],[.05,1.06],[.02,1.078],[0,1.08]],20),wd,x,CY,z]);
@@ -14006,9 +13959,9 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  /* piso junto às portas: a mesma madeira do convés do modelo, com o mesmo mapeamento (as tábuas continuam as de fora) */
  let dkT=null;root.traverse(o=>{if(!dkT&&o.isMesh&&(o.name==='M_super_1'||o.name==='M_hdeck')&&!Array.isArray(o.material)&&o.material.map)dkT=o.material.map;});
  const mPis=new T.MeshStandardMaterial({map:dkT,vertexColors:true,roughness:.6,metalness:0,side:DS,clippingPlanes:CLIP});
- const piso=(p,x,y,z,n,w,dp,k)=>{if(!dkT)return;const N=8,P=[],U=[],C=[],I=[],R=[];for(let i=0;i<=N;i++)[-1,1].forEach(s=>{const d=dp*i/N,X=x-n[0]*d+n[1]*s*w/2,Z=z-n[1]*d+n[0]*s*w/2,v=k?.12+.68*Math.pow(Math.max(0,1-i/N),2)+(i===0?.2:0):1;P.push(X,y,Z);U.push(Z/8,-X/16);C.push(v,v,v);R.push(0,1,0);});for(let i=0;i<N;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2);}
+ const piso=(p,x,y,z,n,w,dp,k)=>{if(!dkT)return;const N=8,P=[],U=[],C=[],I=[],R=[];for(let i=0;i<=N;i++)[-1,1].forEach(s=>{const d=dp*i/N,X=x-n[0]*d+n[1]*s*w/2,Z=z-n[1]*d+n[0]*s*w/2,v=k?.005+.795*Math.pow(Math.max(0,1-i/N),2.35)+(i===0?.2:0):1;P.push(X,y,Z);U.push(Z/8,-X/16);C.push(v,v,v);R.push(0,1,0);});for(let i=0;i<N;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2);}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(R,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);const m=new T.Mesh(g,mPis);m.userData.noEdge=true;m.receiveShadow=true;p.add(m);return m;};
- const vaoEsc=(p,x,y,z,n,w,h,dp,liso)=>{/* liso: dentro do navio, sem as tábuas do convés */if(!liso)piso(p,x+n[0]*.03,y+.014,z+n[1]*.03,n,w,dp,1);const g=new T.BoxGeometry(w,h,dp,1,1,6),P=g.attributes.position,C=[];g.translate(0,h/2,-dp/2);for(let i=0;i<P.count;i++){const k=Math.max(0,1+P.getZ(i)/dp),v=.045+.155*k*k;C.push(v,v*.925,v*.825);}g.setAttribute('color',new T.Float32BufferAttribute(C,3));
+ const vaoEsc=(p,x,y,z,n,w,h,dp,liso)=>{/* liso: dentro do navio, sem as tábuas do convés */if(!liso)piso(p,x+n[0]*.03,y+.014,z+n[1]*.03,n,w,dp,1);const g=new T.BoxGeometry(w,h,dp,1,1,6),P=g.attributes.position,C=[];g.translate(0,h/2,-dp/2);for(let i=0;i<P.count;i++){const k=Math.max(0,1+P.getZ(i)/dp),v=.0035+.19*Math.pow(k,2.35);C.push(v,v*.96,v*.91);}g.setAttribute('color',new T.Float32BufferAttribute(C,3));
   const m=new T.Mesh(g,vMat);m.position.set(x,y,z);m.rotation.y=Math.atan2(n[0],n[1]);m.userData.noEdge=true;p.add(m);return m;};
  /* ---- proa: um par de portas de cada bordo na antepara do castelo, por fora da escada (foto do Olympic, 1911); vestíbulo até os refeitórios ---- */
  const vg=G();vg.visible=false;root.add(vg);A.v=vg;
@@ -15777,134 +15730,6 @@ function mqUI(){if(!S.mq)return;$('#deckbar').classList.add('show');$('#cutbar')
  addEventListener('resize',()=>{if(S.mq){mqUI();MQ.sujo=1;}});
  new MutationObserver(()=>{if(S.mq)mqUI();}).observe($('#sheet'),{attributes:true,attributeFilter:['class']});}
 CMD.mq=MQ;
-
-await mntVez();
-/* ================= PORTAIS 2.5D ENTRE AS SALAS =================
-   A prévia usa a sala real, vista pela porta recíproca, numa textura de pequenas dimensões.
-   Uma única captura por vez; o quadro do outro lado fica congelado até o visitante se mover de modo significativo.
-   Nenhuma sala distante é desenhada no loop, nenhuma textura é gerada para passagens sem destino comprovado. */
-const PPX={cache:new Map(),spec:new Set(),candidate:null,since:0,job:null,lastDraw:0,sc:null,cam:null,lastDoor:null,pending:null,cross:null,failed:new WeakSet()};
-const ppMobile=()=>matchMedia('(any-pointer:coarse)').matches||innerWidth<800;
-const ppOwner=()=>S.visit||S.walk||null;
-const ppUsable=()=>S.fp&&!S.mq&&!S.lad&&!S.gavea&&!S.tk&&!S.pianoLock&&!S.strLock&&!S.desLock&&!LCAB.on&&!KELVIN.dialog?.open&&!CENA.in;
-function ppDestination(d,from){
- let t=d&&d.t;if(typeof t!=='string'||t==='lift'||t.startsWith('w:')||t==='leme')return null;
- if(/^cabines_/.test(S.visit||'')&&/^corr/.test(t)&&S.cabFrom&&classNumber(null,null,S.cabFrom)===+S.visit.slice(-1))t=S.cabFrom;
- t=classRoom(t,null,from);const s=SETS[t];return s&&!s.ship&&s.build&&t!==S.visit?{id:t,s}:null;
-}
-function ppReturnDoor(s,id,from,num){const all=s.doors||[],ex=all.filter(q=>q.t===from),ds=ex.length?ex:/^cabines_/.test(id)?all.filter(q=>q.t===classBase(from)):[];return ds[num]||ds[0]||null;}
-function ppAnchor(d){
- if(d.pp)return d.pp;
- /* As portas de convés já registradas têm um centro físico (fd), separado do ponto de travessia.
-    Só aceitar a ligação se a folha, sua direção e a ficha do trajeto forem compatíveis. */
- if(S.visit||!d.as||!d.as.startsWith('w:')||!S.walk)return null;
- const f=dkFrente(d);if(!f||!f.h||!f.n||Math.abs(d.n[0]*f.n[0]+d.n[1]*f.n[1])<.9||Math.abs(f.c.y-d.p[1])>.5)return null;
- return {fd:f,w:.78,h:1.88,z:-.09};
-}
-function ppDoorOpen(d,a){if(d.rev)return true;if(d.leaf)return (d.a||0)>.035;if(a.fd)return Math.abs(a.fd.a/a.fd.open)>.035;return true;}
-function ppRemove(e){if(!e)return;e.mesh?.parent?.remove(e.mesh);e.mesh?.geometry?.dispose();e.mesh?.material?.dispose();e.rt?.dispose();if(e.own)e.g?.parent?.remove(e.g);PPX.cache.delete(e.d);}
-function ppLimit(){const max=ppMobile()?2:3;while(PPX.cache.size>max){let first=null;for(const v of PPX.cache.values())if(!first||v.used<first.used)first=v;ppRemove(first);}}
-function ppEntry(q,dst){
- const old=PPX.cache.get(q.d);if(old&&old.id===q.dest.id&&old.dst===dst){old.used=performance.now();return old;}if(old)ppRemove(old);
- let a=q.a,g=a.g,own=false;
- if(!g&&a.fd){g=G();g.position.copy(a.fd.c);g.rotation.y=Math.atan2(q.d.n[0],q.d.n[1]);root.add(g);own=true;}
- if(!g)return null;
- const h=a.h,w=a.w,lim=ppMobile()?360:560,mx=Math.max(h,w),rt=new T.WebGLRenderTarget(Math.max(96,Math.round(lim*w/mx)),Math.max(96,Math.round(lim*h/mx)),{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});
- rt.texture.generateMipmaps=false;rt.texture.encoding=R.outputEncoding;
- const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:rt.texture,side:T.FrontSide,fog:false,toneMapped:false}));
- mesh.position.set(0,h/2,a.z??-.155);mesh.visible=false;mesh.userData.mv=1;mesh.userData.ppPreview=1;mesh.raycast=()=>{};g.add(mesh);
- const e={d:q.d,a,g,own,mesh,rt,id:q.dest.id,dst,s:q.dest.s,src:q.src,used:performance.now(),last:null,ready:false};PPX.cache.set(q.d,e);ppLimit();return e;
-}
-function ppChoose(){
- const src=ppOwner(),s=S.visit?SETS[S.visit]:WALK[S.walk];if(!s||!s.doors)return null;const O=S.visit?s.O:Z0,fx=-Math.sin(F.yaw),fz=-Math.cos(F.yaw);let best=null;
- for(const d of s.doors){if(!d.p||!d.n)continue;const from=d.k?'leme':d.as||src,dest=ppDestination(d,from);if(!dest||PPX.failed.has(d))continue;
-  const dx=O.x+d.p[0]-F.p.x,dz=O.z+d.p[2]-F.p.z,r=Math.hypot(dx,dz);if(r>3.8||Math.abs(O.y+d.p[1]-F.p.y)>1.1||r>.5&&(dx*fx+dz*fz)/Math.max(.01,r)<.25)continue;
-  const a=ppAnchor(d);if(!a)continue;const num=/^cabines_/.test(S.visit||'')&&/^corr/.test(d.t)&&S.cabFrom&&dest.id===S.cabFrom?(S.cabDm||0):Math.max(0,s.doors.filter(q=>q.t===d.t).indexOf(d)),score=r+(ppDoorOpen(d,a)?0:.45);
-  if(!best||score<best.score)best={d,a,src,from,dest,num,score};
- }return best;
-}
-function ppPrepare(q){
- if(PPX.job||q.dest.s.g||PPX.spec.size>=(ppMobile()?2:3))return;
- const job={q};PPX.job=job;
- const run=()=>{if(PPX.job!==job)return;PPX.job=null;
-  if(!ppUsable()||document.hidden||PPX.pending||PPX.cross||ppOwner()!==q.src||PPX.candidate?.d!==q.d||q.dest.s.g)return;
-  /* buildSet é o mesmo de uma visita; só a próxima sala é criada, e fica invisível. Não descartar grupos que o museu já usa. */
-  try{const s=buildSet(q.dest.id);s.g.visible=S.visit===q.dest.id;PPX.spec.add(q.dest.id);}
-  catch(err){PPX.failed.add(q.d);console.warn('Prévia de porta indisponível',err);}
- };
- if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:850});else setTimeout(run,120);
-}
-function ppView(e){
- const p=e.g.worldToLocal(cam.position.clone()),z=e.a.z??-.155,dist=p.z-z;if(dist<.10)return null;
- const d=e.dst,a=d.pp||{w:e.a.w,h:e.a.h},w=a.w,h=a.h,nx=d.n[0],nz=d.n[1],n=Math.hypot(nx,nz);if(n<.5)return null;
- const W=w||e.a.w,H=h||e.a.h,sx=W/e.a.w,sy=H/e.a.h,ex=Math.max(-W*1.8,Math.min(W*1.8,p.x*sx)),ey=Math.max(.22,Math.min(H+.4,p.y*sy)),D=Math.max(.12,dist*Math.min(sx,sy)),N=D+.055,k=N/D;
- const ox=e.s.O.x+d.p[0],oy=e.s.O.y+d.p[1],oz=e.s.O.z+d.p[2],fx=nx/n,fz=nz/n;
- return {x:ox-fx*D-fz*ex,y:oy+ey,z:oz-fz*D+fx*ex,fx,fz,left:(-W/2-ex)*k,right:(W/2-ex)*k,bottom:-ey*k,top:(H-ey)*k,near:N,far:N+45,at:[p.x,p.y,p.z]};
-}
-function ppScene(){if(PPX.sc)return;
- PPX.sc=new T.Scene();PPX.sc.background=new T.Color(0x544638);PPX.cam=new T.PerspectiveCamera();PPX.hemi=new T.HemisphereLight(0xffe1b6,0x4a3420,.34);PPX.sun=new T.DirectionalLight(0xffecd4,.045);PPX.sun.position.copy(sun.position);PPX.fill=new T.DirectionalLight(0x88aaff,.04);PPX.fill.position.copy(fillL.position);PPX.sc.add(PPX.hemi,PPX.sun,PPX.fill);PPX.pad=Array.from({length:7},()=>{const l=new T.PointLight(0,0,1);l.userData.pad=1;l.position.set(0,-9e3,0);PPX.sc.add(l);return l;});
-}
-function ppRender(e,v){ppScene();const c=PPX.cam,g=e.s.g,sc=PPX.sc,oldParent=g.parent,oldVis=g.visible,oldTarget=R.getRenderTarget(),oldAuto=R.autoClear,oldShadow=R.shadowMap.autoUpdate,oldNeed=R.shadowMap.needsUpdate,oldA=RMB.a.slice(),oldB=RMB.b.slice(),changed=[],lights=[];
- c.position.set(v.x,v.y,v.z);c.up.set(0,1,0);c.lookAt(v.x+v.fx,v.y,v.z+v.fz);c.near=v.near;c.far=v.far;c.projectionMatrix.makePerspective(v.left,v.right,v.top,v.bottom,v.near,v.far);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();c.updateMatrixWorld(true);
- try{
-  /* Cena auxiliar temporária, não altera S.visit nem executa a simulação do destino. Restaura sempre os objetos/luzes/estado do renderer. */
-  sc.add(g);g.visible=true;g.updateMatrixWorld(true);
-  const dst=e.dst,hide=[dst.leaf,dst.leaf?.userData.par].filter(Boolean);for(const q of hide){changed.push([q,q.visible]);q.visible=false;}
-  g.traverse(o=>{if(o.userData.ppPreview){changed.push([o,o.visible]);o.visible=false;}if(o.isPointLight){const p=V().setFromMatrixPosition(o.matrixWorld);lights.push({o,mask:o.layers.mask,dist:p.distanceTo(c.position)-(o.distance||100)});}});
-  lights.sort((a,b)=>a.dist-b.dist);let num=0;for(const l of lights){let enabled=l.o.visible&&l.o.intensity>.002&&num<7;if(enabled)num++;l.o.layers.mask=enabled?1:0;}PPX.pad.forEach((l,i)=>l.layers.mask=i<7-num?1:0);
-  const nf=S.nf||0,dia=typeof LZ_DIA!=='undefined'&&LZ_DIA.test(e.id)?1-nf:0;PPX.hemi.intensity=(e.id==='escadaria'?.27:/^(cabines_3|jantar_3|geral3|fumar3|aberto3|travE|travF)$/.test(e.id)?.35:.25)*(1-.2*nf)+.07*dia;PPX.sun.intensity=.035+.055*dia;PPX.fill.intensity=.03+.03*dia;
-  rmSet(e.s);RMB.b[3]=1;R.autoClear=true;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=false;R.setRenderTarget(e.rt);R.render(sc,c);e.ready=true;e.last=v.at;e.used=performance.now();
- }catch(err){console.warn('Captura de porta indisponível',err);if(!e.ready)PPX.failed.add(e.d);}
- finally{R.setRenderTarget(oldTarget);R.autoClear=oldAuto;R.shadowMap.autoUpdate=oldShadow;R.shadowMap.needsUpdate=oldNeed;RMB.a.set(oldA);RMB.b.set(oldB);for(const [o,vis]of changed)o.visible=vis;for(const l of lights)l.o.layers.mask=l.mask;if(oldParent)oldParent.add(g);else sc.remove(g);g.visible=oldVis;g.updateMatrixWorld(true);}
-}
-function ppFrame(now,dt){
- if(PPX.disabled)return;
- if(S.visit)PPX.spec.delete(S.visit);
- const active=ppUsable()&&!document.hidden,src=ppOwner();
- for(const e of PPX.cache.values()){e.mesh.visible=active&&e.ready&&e.src===src&&ppDoorOpen(e.d,e.a);if(e.mesh.visible)e.used=now;}
- if(!active||PPX.pending||PPX.cross||V360.on||WAIT.hold||WAIT.need||performance.now()<WAIT.holdT||PRE.on){PPX.candidate=null;return;}
- const q=ppChoose();if(!q){PPX.candidate=null;return;}if(PPX.candidate?.d!==q.d){PPX.candidate=q;PPX.since=now;return;}PPX.candidate=q;
- if(now-PPX.since<170)return;if(!q.dest.s.g){ppPrepare(q);return;}
- const dst=ppReturnDoor(q.dest.s,q.dest.id,q.from,q.num);if(!dst||!dst.n||!dst.p){PPX.failed.add(q.d);return;}
- /* refresco no máximo uma vez por 0,65s no celular, e somente se a posição do observador mudar. */
- const e=ppEntry(q,dst);if(!e)return;const v=ppView(e);if(!v){e.mesh.visible=false;return;}
- const elapsed=now-PPX.lastDraw;if(elapsed<(ppMobile()?650:420))return;
- if(e.ready&&!ppDoorOpen(e.d,e.a))return;
- if(e.ready&&(dt>.055||Math.hypot(...v.at.map((x,i)=>x-e.last[i]))<(ppMobile()?.32:.2)))return;
- PPX.lastDraw=now;ppRender(e,v);e.mesh.visible=e.ready&&ppDoorOpen(e.d,e.a);
-}
-/* Uma falha isolada de GPU/geometria nunca interrompe a renderização do museu. */
-function ppFrameSafe(now,dt){try{ppFrame(now,dt);}catch(err){const d=PPX.candidate?.d;if(d){PPX.failed.add(d);ppRemove(PPX.cache.get(d));}else PPX.disabled=true;PPX.candidate=null;console.warn('Prévia de porta desativada',err);}}
-/* Travessia: conserva uma cópia leve do último quadro real, enquanto o próximo é preparado.
-   O velho quadro desaparece somente DEPOIS de o primeiro quadro do destino ter sido desenhado. */
-function ppKeeping(){return !!PPX.cross?.shot;}
-function ppPrepared(){return !!(PPX.cross?.switching&&PPX.cross?.prepared);}
-function ppSlide(fn,target,from){if(!S.fp||CENA.in||!S.ppOk){fadeDo(fn);return;}if(PPX.pending||PPX.cross?.switching)return;
- const d=PPX.lastDoor;PPX.lastDoor=null;const e=d?PPX.cache.get(d):null,prepared=!!(e?.ready&&SETS[e.id]?.g&&e.id===target&&e.src===ppOwner());
- PPX.pending={fn,src:ppOwner(),e:prepared?e:null,d,prepared,yaw:F.yaw,pitch:F.pitch};
-}
-function ppShot(){const shot=document.createElement('canvas'),src=R.domElement,s=Math.min(1,900/Math.max(1,src.width,src.height));shot.width=Math.max(1,Math.round(src.width*s));shot.height=Math.max(1,Math.round(src.height*s));
- const ctx=shot.getContext('2d');if(!ctx)return null;ctx.drawImage(src,0,0,shot.width,shot.height);
- shot.setAttribute('aria-hidden','true');shot.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:1;transition:opacity .24s ease-out;';$('#app').insertBefore(shot,$('#fade'));return shot;
-}
-function ppEnd(){const t=PPX.cross;if(!t)return;PPX.cross=null;if(t.timer)clearTimeout(t.timer);if(!t.shot)return;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){t.shot.remove();return;}t.shot.style.opacity='0';setTimeout(()=>t.shot.remove(),280);
-}
-function ppAfterFrame(){
- if(PPX.pending){const p=PPX.pending;PPX.pending=null;if(ppOwner()!==p.src||!S.fp)return;
- if(PPX.cross)ppEnd();let shot=null;try{shot=ppShot();}catch(_){}
- PPX.cross={shot,switching:true,prepared:p.prepared,timer:0};
- try{p.fn();
-  const e=p.e;if(e&&S.visit===e.id&&S.lastArrivalDoor===e.dst&&p.d?.n){const f=Math.atan2(-e.dst.n[0],-e.dst.n[1]),a=Math.atan2(p.d.n[0],p.d.n[1]),off=Math.atan2(Math.sin(p.yaw-a),Math.cos(p.yaw-a)),delta=Math.atan2(Math.sin(F.yaw-f),Math.cos(F.yaw-f));
-   /* Em um corredor apertado, pzPouso conserva a escolha de direção que não encosta na antepara. */
-   if(Math.abs(delta)<.55&&Math.abs(off)<.65)F.yaw=f+off;F.pitch=Math.max(-1.2,Math.min(1.2,p.pitch));}
- }catch(err){console.error('Travessia de porta',err);ppEnd();return;}
- if(PPX.cross){PPX.cross.switching=false;PPX.cross.timer=setTimeout(ppEnd,2200);}return;
- }
- if(PPX.cross&&!PPX.cross.switching)ppEnd();
-}
-{const style=document.createElement('style');style.textContent='#wait.ppKeep:not(.err){background:rgba(26,25,24,.28)!important}';document.head.appendChild(style);}
-S.ppOk=1;
 
 window.__ship={dkExame,VD,VD_L,_col:{YWT,z(){_BT=null;_L0=null;},YAW:t=>YAW(t),pos:t=>bergPos(t),L0:()=>bergL0(),cl:t=>bergClearAt(t,bergL0()),xy:t=>bergXY(t),D:t=>DSK(t)},KELVIN,kelvinOpen,kelvinGo,PV,V360,pvVai,v360Entra,v360Sai,GDX,gdxGo,gdPose,gdxPos,ancPanel,DOORS,INS,insOpen,insClose,GIR,girGo,SQH,sqhGo,sqhOff,DVT,LUN,BIK,CAS,PEN,POC,pocStart,ADR,adrAt,adrGo,adrFrame,adrTap,travel,doorNo,PTG:typeof PTG!=='undefined'?PTG:null,FNV:typeof FNV!=='undefined'?FNV:null,buscar,QT,HTC,CG,NG,ngOpen,ngTouch,damGen,damDo,domFit,qtLeave,qtPlay,qtPause,qtSeek,qtNow,qtOpen,htTap,htPose,folkEnter,folkPick,strPlay,GYM,DYN,CLKS,sitList,sitGo,TQ,WALK,items:items,P:P,ORDER:ORDER,CATS:CATS,STAFF:STAFF,mastG:mastG,berg:berg,bergLZ:bergLZ,bergClear:bergClear,hullHalf:hullHalf,bergL0:bergL0,hbF:hb,bergClearTrue:bergClearTrue,bergMin:bergMin,DSK:DSK,RP:RP,gavea:gavea,S:S,root:root,BF:BF,CMD:typeof CMD!=='undefined'?CMD:null,phoneRing:phoneRing,phoneAnswer:phoneAnswer,wtdToggle:wtdToggle,rootPos:rootPos,ZM:ZM,cam:cam,splitMesh:splitMesh,meshes:meshes,BTS:BTS,probe:(x,y,z,dx,dy,dz)=>{const r=new T.Raycaster(V(x,y,z),V(dx,dy,dz).normalize(),0,60),h=r.intersectObjects(meshes,false).filter(q=>q.object.userData.it.o.visible&&!q.object.userData.door);return h.length?[+h[0].distance.toFixed(2),h[0].object.userData.pid,h[0].object.userData.real.name||'']:null;},nav:nav,fx:fx,blowWhistle:blowWhistle,ringBell:ringBell,items:items,GLX:GLX,glbInfo:()=>({st:GL?'ok':'fallback',has:true}),seaMat:seaMat,SPL:SPL,sk:sk,sinkApply:sinkApply,SETS:SETS,travel:travel,S:S,sim:sim,tel:tel,fl:fl,setMode:setMode,goto:goto,openTab:openTab,visit:visit,walk:walk,MUS:MUS,trkPlay:trkPlay,trkPause:trkPause,trkResume:trkResume,trkStop:trkStop,strEnter:strEnter,strExit:strExit,KELVIN:KELVIN,WAIT:WAIT,waitArm:waitArm,waitFail:waitFail,STR:STR,ARCO:ARCO,AUTO:AUTO,PNO:PNO,arcoEnter:arcoEnter,arcoExit:arcoExit,arcoListen:arcoListen,strPlay:strPlay,pianoEnter:pianoEnter,getAC:()=>AC,NAV:NAV,navNear:navNear,navMove:navMove,act:act,gavea:gavea,startFP:startFP,sendOrder:sendOrder,C:C,F:F,keys:keys,hb:hb,CB:CB,BHTOP:BHTOP,BH:BH,WL:WL,root:root,cam:cam,sfx:sfx,crashSnd:crashSnd,rkBoom:rkBoom,rkLaunch:rkLaunch,ANC:ANC,ancGo:ancGo,ancStep:ancStep,fxG:fxG,sun:sun,hemi:hemi,fillL:fillL,R:R,scene:scene,SHD:SHD,uwPose:uwPose,BED:BED,CALD:CALD,CALNAV:CALNAV,berg:berg,SND:SND,fly:fly,preset:preset,sea:sea};
 try{if(sessionStorage.getItem('titanic.locale.reopen')){sessionStorage.removeItem('titanic.locale.reopen');openTab('sobre');}}catch(_){}

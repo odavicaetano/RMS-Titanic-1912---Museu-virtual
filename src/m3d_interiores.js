@@ -73,65 +73,6 @@ function rcStairArt(){return ctex(768,512,(c,W,H)=>{const vx=W/2,vy=H*.30;
   c.fillStyle='#6a3e18';c.fillRect(xb-sd*12-10,yb-150,20,150);c.fillStyle='#c9a24a';c.beginPath();c.arc(xb-sd*12,yb-158,10,0,PI*2);c.fill();});
  /* vinheta para fundir com a parede */
  const vg=c.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,2,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);});}
-/* Portal com perspectiva fora do eixo: o retângulo é uma janela para uma pequena cena independente.
-   Nenhuma laje, degrau ou parede dessa cena existe fora do vão no cenário principal. */
-function rcParallaxBuild(g,x,y){
- const W=3.6,H=2.4,D=3.15,st=new T.Scene(),eye=new T.PerspectiveCamera();
- st.background=new T.Color(0x292018);
- const target=new T.WebGLRenderTarget(window.innerWidth<900?480:768,window.innerWidth<900?320:512,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});
- target.texture.generateMipmaps=false;
- const portal=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:target.texture,side:T.FrontSide,toneMapped:false}));
- portal.position.set(x,y+H/2,0);portal.rotation.y=-PI/2;portal.visible=false;g.add(portal);
- g.userData.rcPortal=portal;g.userData.rcParallax={scene:st,camera:eye,target,x,y,W,H,D,last:null};
- const wood=triMat(woodGrainT('#a87a44',1,1),.55,{roughness:.45,metalness:.04}),
-       tread=triMat(woodGrainT('#b88a52',1,1),.7,{roughness:.38,metalness:.04}),
-       dark=triMat(woodGrainT('#694827',1,1),.55,{roughness:.65}),
-       panel=mT(oakT,2,1,{roughness:.65}),gold=M(0xb99654,{roughness:.42,metalness:.4}),iron=M(0x28211b,{roughness:.6});
- const n=7,run=.29,rise=.172,lead=.22,sw=2.78,top=n*rise;
- // caixa interna com faces voltadas para dentro; o plano de renderização corta tudo no vão.
- const floor=new T.Mesh(new T.PlaneGeometry(D,W),dark);floor.rotation.x=-PI/2;floor.position.set(D/2,-.012,0);st.add(floor);
- const ceil=new T.Mesh(new T.PlaneGeometry(D,W),M(0x8d7254,{roughness:.9}));ceil.rotation.x=PI/2;ceil.position.set(D/2,3.25,0);st.add(ceil);
- wall(W,3.28,panel,D,1.62,0,-PI/2,st);
- [-1,1].forEach(sd=>{wall(D,3.28,panel,D/2,1.62,sd*W/2,sd>0?PI:0,st);
-  pc(st,bx(D,.09,.10),wood,D/2,2.36,sd*(W/2-.05));
- });
- for(let i=0;i<n;i++){const h=(i+1)*rise,xx=lead+(i+.5)*run;
-  pc(st,bx(run,h,sw),wood,xx,h/2,0);
-  pc(st,bx(run+.018,.023,sw+.04),tread,xx-.008,h+.0115,0);
- }
- const land=D-lead-n*run;
- pc(st,bx(land,top,sw),wood,D-land/2,top/2,0);
- pc(st,bx(land,.025,sw),tread,D-land/2,top+.0125,0);
- [-1,1].forEach(sd=>{const z=sd*(sw/2-.06);
-  rod(V(lead,.92,z),V(lead+n*run,top+.92,z),.048,.048,wood,st,8);
-  rod(V(lead+n*run,top+.92,z),V(D-.12,top+.92,z),.048,.048,wood,st,8);
-  for(let i=0;i<n;i++){const xx=lead+(i+.5)*run,yy=(i+1)*rise;cyl(.021,.025,.79,iron,xx,yy+.395,z,st,null,8);sph(.037,gold,xx,yy+.40,z,st);}
- });
- /* o mesmo painel do relógio do patamar (desenho, relevo e hora), em escala, encostado à parede do fundo */
- {const k=.44,r=clkRelief(true);r.scale.setScalar(k);r.rotation.y=-PI/2;r.position.set(D-.02,top+.04-1.65*k,0);st.add(r);}
- st.add(new T.HemisphereLight(0xfff1d4,0x483320,1.0));
- const key=new T.PointLight(0xffdfad,1.5,7,2);key.position.set(.55,2.8,0);st.add(key);
- const fill=new T.PointLight(0xffdfab,.5,5,2);fill.position.set(2.45,2.8,0);st.add(fill);
-}
-function rcPortalFrustum(x,y,z,W,H,D){
- const n=-x;if(n<.06)return null;
- return {left:-W/2-z,right:W/2-z,top:H-y,bottom:-y,near:n,far:n+D+4};
-}
-function rcParallaxView(){
- const s=SETS.recepcao;if(!s.g)return;const p=s.g.userData.rcPortal,v=s.g.userData.rcParallax;if(!p||!v)return;
- const x=cam.position.x-s.O.x-v.x,y=cam.position.y-s.O.y-v.y,z=cam.position.z-s.O.z;
- // Fora da primeira pessoa, volta a aparecer somente a antepara original, sem desenho da escada.
- const f=S.visit==='recepcao'&&S.fp?rcPortalFrustum(x,y,z,v.W,v.H,v.D):null;
- if(!f){p.visible=false;return;}
- if(v.last&&Math.hypot(x-v.last[0],y-v.last[1],z-v.last[2])<.012){p.visible=true;return;}
- const eye=v.camera;eye.position.set(x,y,z);eye.up.set(0,1,0);eye.lookAt(x+1,y,z);
- eye.near=f.near;eye.far=f.far;eye.projectionMatrix.makePerspective(f.left,f.right,f.top,f.bottom,f.near,f.far);
- eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();eye.updateMatrixWorld(true);
- const prev=R.getRenderTarget(),auto=R.autoClear,shadow=R.shadowMap.autoUpdate;
- try{R.autoClear=true;R.shadowMap.autoUpdate=false;R.setRenderTarget(v.target);R.render(v.scene,eye);v.last=[x,y,z];p.visible=true;}
- catch(err){p.visible=false;console.warn('Parallax da recepção indisponível',err);}
- finally{R.setRenderTarget(prev);R.autoClear=auto;R.shadowMap.autoUpdate=shadow;}
-}
 /* tapeçaria: um painel de Aubusson na parede da recepção é citado em descrições do salão, mas não há foto dele a bordo. O desenho é estilizado e novo:
    verdura com árvores, clareira e dois cervos, barra de folhagem e a trama visível do tecido, em cores baixas de lã */
 function rcTapestry(){return ctex(1024,836,(c,W,H)=>{let sd=11;const r=()=>(sd=(sd*16807)%2147483647)/2147483647,leaf=(x,y,s,a,k)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle=k;c.beginPath();c.moveTo(-s,0);c.quadraticCurveTo(0,-s*.55,s,0);c.quadraticCurveTo(0,s*.55,-s,0);c.fill();c.restore();},pick_=q=>q[r()*q.length|0];
@@ -230,9 +171,10 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
   pc(g,bx(.05,1.98,2.42),km(0x5a3a1c),w/2-.06,1.75,-1.9);
   pc(g,bx(.05,.06,2.5),km(0xc9a24a),w/2-.05,2.72,-1.9);}
  /* sem placas explicativas no cenário (curadoria v73): a transição e o que não foi reconstruído ficam na ficha e nos créditos */
- /* Janela de parallax: geometria em uma cena isolada, nunca no volume da recepção. */
- rcParallaxBuild(g,R.foot+.97,R.yC+.05);
- pc(g,bx(.05,.08,3.8),km(0xc9a24a),R.foot+.96,R.yC+2.49,0);
+ /* As duas saídas do patamar C já ligam à Grande Escadaria. Representa só o vão escurecido, sem renderizar a sala seguinte.
+    Se a antepara não puder ser recortada pelo construtor, usa-se a mesma penumbra rasa no plano da passagem. */
+ [-1,1].forEach(sd=>{const x=R.foot+1,z=sd*2.55,y=R.yC,w=1.18,h=2.22,ry=-PI/2,open=holeWall(g,x,y,z,ry,w/2,0,h);
+  const m=open?pzTunel(w+.018,h+.012,.86,-.012):pzVao(w,h);m.position.set(open?x:x-.015,open?y:y+h/2,z);m.rotation.y=ry;m.userData.door='escadaria';g.add(m);});
  /* poltronas de vime, sofás, mesinhas e palmeiras */
  [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach((p,i)=>grp(g,p[0],p[1],4,i%2?WICK:0xb79a68,MAHc,1.0));
  [[-1.5,-d/2+.5,0],[-1.5,d/2-.5,PI],[4.6,-d/2+.5,0],[4.6,d/2-.5,PI]].forEach(p=>sofa(g,p[0],p[1],p[2],GRN,2));

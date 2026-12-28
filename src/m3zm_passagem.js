@@ -45,9 +45,24 @@ function pzVeus(dt){if(!S.fp||S.lad){if(PZ_VE.size)[...PZ_VE.keys()].forEach(h=>
  [...PZ_VE.keys()].forEach(h=>{if(!L.some(q=>q.h===h))pzVeu(h,1);});
  L.forEach(q=>{if(q.d.rev||/^(esta|corr)$/.test(q.h.userData.sv))return;const u=q.h.userData,mv=Math.abs(q.a-(u.pza===undefined?q.a:u.pza))>1e-4;u.pza=q.a;const o0=u.pzo===undefined?1:u.pzo;let o=1;if(q.a>.004){const d=Math.min(...[q.h].concat(u.par||[]).map(h=>pzDist(pzSeg(h),F.p.x,F.p.z))),k=Math.max(0,Math.min(1,(d-.16)/(mv?.48:.36)));o=.13+.87*k*k*(3-2*k);}
   if(o<1||o0<1)pzVeu(q.h,o0+(o-o0)*Math.min(1,dt*(o<o0?16:7)));});}
-/* Vão onde a antepara real não permite profundidade. Uma textura compartilhada, sem borda branca nem preto absoluto, mantém a mesma penumbra dos corredores. */
-let PZ_VAO_M=null;
-function pzVao(w,h){if(!PZ_VAO_M){const t=ctex(128,256,(c,W,H)=>{c.fillStyle='#383028';c.fillRect(0,0,W,H);[[0,0,W*.42,0],[W,0,W*.58,0],[0,0,0,H*.22],[0,H,0,H*.66]].forEach(q=>{const g=c.createLinearGradient(...q);[[0,.44],[.4,.22],[1,0]].forEach(e=>g.addColorStop(e[0],'rgba(119,101,81,'+e[1]+')'));c.fillStyle=g;c.fillRect(0,0,W,H);});});t.wrapS=t.wrapT=T.ClampToEdgeWrapping;PZ_VAO_M=new T.MeshBasicMaterial({fog:false,map:t});}return new T.Mesh(new T.PlaneGeometry(w,h),PZ_VAO_M);}
+/* Penumbra estática compartilhada. Sem câmera auxiliar, alvo de renderização, textura por sala ou luz adicional.
+   O vão raso tem uma textura única; o vão profundo tem cinco superfícies numa única malha, sem face na boca. */
+let PZ_VAO_M=null,PZ_TUN_M=null;
+function pzVao(w,h){if(!PZ_VAO_M){const t=ctex(128,256,(c,W,H)=>{c.fillStyle='#040405';c.fillRect(0,0,W,H);
+  [[0,0,W*.34,0],[W,0,W*.66,0],[0,0,0,H*.32],[0,H,0,H*.62]].forEach((q,i)=>{const g=c.createLinearGradient(...q);g.addColorStop(0,i===3?'rgba(67,62,55,.48)':'rgba(48,46,43,.38)');g.addColorStop(.45,'rgba(24,23,22,.18)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);});
+ });t.wrapS=t.wrapT=T.ClampToEdgeWrapping;PZ_VAO_M=new T.MeshBasicMaterial({fog:false,map:t,side:T.DoubleSide,toneMapped:false});}
+ const m=new T.Mesh(new T.PlaneGeometry(w,h),PZ_VAO_M);m.userData.penumbra=1;return m;}
+function pzTunel(w,h,D,z0=-.16){
+ const hw=w/2,y0=.002,N=12,P=[],C=[],I=[],f=.0035,gr=t=>f+.16*Math.pow(Math.max(0,1-t),2.45);
+ const v=(p,t)=>{const k=gr(t);P.push(...p);C.push(k,k*.96,k*.91);};
+ const quad=(a,b,c,d)=>{I.push(a,b,c,a,c,d);};
+ const strips=[z=>[[-hw,y0,z],[-hw,h,z]],z=>[[hw,h,z],[hw,y0,z]],z=>[[-hw,y0,z],[hw,y0,z]],z=>[[hw,h,z],[-hw,h,z]]];
+ for(const side of strips){const base=P.length/3;for(let i=0;i<=N;i++){const t=i/N;side(z0-D*t).forEach(p=>v(p,t));}for(let i=0;i<N;i++){const k=base+i*2;quad(k,k+2,k+3,k+1);}}
+ const z=z0-D,base=P.length/3;[[-hw,y0,z],[hw,y0,z],[hw,h,z],[-hw,h,z]].forEach(p=>v(p,1));quad(base,base+1,base+2,base+3);
+ const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);
+ if(!PZ_TUN_M)PZ_TUN_M=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false,toneMapped:false});
+ const m=new T.Mesh(ge,PZ_TUN_M);m.userData.penumbra=1;return m;
+}
 /* chegada: ponto livre diante da porta e olhar para onde há espaço. Calculado uma vez por porta */
 function pzPouso(s,d){if(!s||!d)return;if(!d.po){const O=s.O||Z0,y=O.y+d.p[1],pi=(x,z)=>surfY(s.surf,O,x,z,y)!==null,livre=(x,z)=>pi(x,z)&&[[.14,0],[-.14,0],[0,.14],[0,-.14]].filter(q=>pi(x+q[0],z+q[1])).length>2;let x=F.p.x,z=F.p.z;
   if(!livre(x,z)){let ac_=null;for(const f of [livre,pi]){for(const a of [1.3,1.1,.95,1.5,.8,1.7,.65,.5]){for(const l of [0,.25,-.25,.5,-.5,.8,-.8,1.1,-1.1]){const X=O.x+d.p[0]+d.n[0]*a+d.n[1]*l,Z=O.z+d.p[2]+d.n[1]*a-d.n[0]*l;if(f(X,Z)){ac_=[X,Z];break;}}if(ac_)break;}if(ac_)break;}if(ac_){x=ac_[0];z=ac_[1];}}
