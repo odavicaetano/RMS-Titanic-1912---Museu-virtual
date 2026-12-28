@@ -549,13 +549,13 @@ float crH(vec2 p,vec3 c){if(c.z<=0.)return 0.;vec2 q=(p-c.xy)/vec2(16.,12.);retu
 float locH(vec2 p){float h=shipH(p)+evH(p,uE1)+evH(p,uE2)+crH(p,uC1)+crH(p,uC2);if(uB.w>0.){float d=bergD(p);h+=uB.w*.07*exp(-pow(max(d,0.)/9.,2.))*sin(d*.7-uT*.9)*smoothstep(-1.,2.,d);}return h;}
 float seaH(vec2 p){return amb(p).x*(1.-.35*min(1.,uN))+locH(p);}
 `;
-const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uBA:{value:0},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
+const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uRd:{value:0},uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uBA:{value:0},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
 vertexShader:SEA_H+`#include <clipping_planes_pars_vertex>
 varying vec3 vP;void main(){vec3 p=position;gLod=max(4.,4.+.0645*(max(abs(p.x),abs(p.z))-280.));p.y+=seaH(p.xz);vec4 wp=modelMatrix*vec4(p,1.);vP=vec3(position.x,wp.y,position.z);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
 #include <clipping_planes_vertex>
 }`,
 fragmentShader:SEA_H+`#include <clipping_planes_pars_fragment>
-uniform vec3 uSun,uCam,uFog;uniform float uUW;varying vec3 vP;
+uniform vec3 uSun,uCam,uFog;uniform float uUW,uRd;varying vec3 vP;
 float hsh(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
 const mat2 RT=mat2(.8,.6,-.6,.8);float fbm(vec2 p){return .5*vn(RT*RT*RT*p)+.3*vn(RT*p*2.1+7.)+.2*vn(RT*RT*p*4.3+3.);}
@@ -590,9 +590,11 @@ void main(){
   vec3 C[2];C[0]=uC1;C[1]=uC2;for(int i=0;i<2;i++){vec3 c=C[i];if(c.z>0.){vec2 q=p-c.xy;float ln=length(q),an=atan(q.y,q.x)+uT*.25-ln*.06;vec2 qq=vec2(cos(an),sin(an))*ln;vec2 s2=q/vec2(18.,13.);f+=c.z*exp(-dot(s2,s2))*(.45+fbm(qq*.22+uT*.1));}}}
  float dw=uV<0.?p.x+110.:-110.-p.x;if(dw>0.&&dw<1530.&&az<40.+dw*.95){float pz=p.y-clamp(uK*dw*dw*.5,-dw*.9,dw*.9);az=abs(pz);/* memória da velocidade: cada trecho guarda quanto o navio corria quando passou ali; envelhece e se desfaz com o tempo */
   float R=clamp(abs(uR)/75.,0.,1.),Rc=clamp(uRc/165.,0.,1.),sp=1.7+dw*.05,hs=texture2D(uWk,vec2(clamp(dw/1536.,0.,1.),.5)).r*step(dw,1530.);vec2 q=mp*vec2(.17,.5)+vec2(0.,uT*.05);
-  float s3=hs*(exp(-pow((pz-6.4)/sp,2.))+exp(-pow((pz+6.4)/sp,2.)))+hs*max(Rc,.15)*exp(-pow(pz/sp,2.));float ww=11.+dw*.085,wide=smoothstep(ww,ww*.3,az+4.*(nz-.5))*hs;
+  float s3=hs*(exp(-pow((pz-6.4)/sp,2.))+exp(-pow((pz+6.4)/sp,2.)))+hs*max(Rc,.15)*exp(-pow((pz-uRd*min(dw,70.)*.42)/sp,2.));/* o leme desvia o jato da hélice central */float ww=11.+dw*.085,wide=smoothstep(ww,ww*.3,az+4.*(nz-.5))*hs;
   float sw=.5+.5*sin(mp.x*.42+7.*vn(q*1.7)+pz*.7);float tur=fbm(q*2.2+vec2(sw*.6,uT*.4));
   float wk=mix(s3*(.35+.75*sw),wide*.8,smoothstep(45.,190.,dw))*smoothstep(4.,40.,dw);
+  /* leme em ângulo: a água empurrada para o lado sobe e ferve junto à popa */
+  if(abs(uRd)>.02){float bo=abs(uRd)*exp(-pow((dw-26.)/17.,2.))*exp(-pow((pz-uRd*22.)/(2.6+dw*.09),2.))*max(hs,.35);wk+=bo*1.0*(.25+1.2*tur);f+=bo*.7*smoothstep(.36,.66,tur);}
   /* perto da popa a espuma ferve; mais atrás vira renda e depois só água clara e lisa, que se vê de longe */
   float lace=smoothstep(.34,.7,tur*.62+fbm(mp*.85+nz*2.)*.42),ag=smoothstep(60.,620.,dw);f+=wk*mix(.25+1.05*tur,1.1*lace,smoothstep(30.,170.,dw))*(1.-.55*ag);
   col=mix(col,mix(vec3(.06,.34,.38),vec3(.02,.06,.08),uN),clamp(wk*.62,0.,.62));col=mix(col,mix(vec3(.36,.52,.6),vec3(.05,.07,.09),uN),clamp(hs*smoothstep(ww*1.25,ww*.4,az)*smoothstep(40.,240.,dw)*(.2+.3*tur),0.,.4));}

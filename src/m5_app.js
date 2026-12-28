@@ -1129,13 +1129,23 @@ function debApply(t){const one=(d,o)=>{if(!d.st)d.st=debStart(d,o);const u=Math.
  DEB.forEach((d,i)=>{if(one(d,d.o)===null)_dm.compose(_d0,d.q,_d0);else _dm.compose(_dv,_dq,d.s);debIM.setMatrixAt(i,_dm);});debIM.instanceMatrix.needsUpdate=true;
  BOIL.forEach(d=>{const u=one(d,d.o2);d.o.visible=u!==null;if(u!==null){d.o.position.copy(_dv);d.o.quaternion.copy(_dq);}});
  const k=smo(t,TBL,TBL+1.5);mound.visible=k>.01;mound.scale.set(34+16*k,4.6*k,20+9*k);mastDeb(t);}
-/* micropartículas: malha periódica presa ao mundo e recentrada na câmera (camada próxima e camada distante) */
-const snow=(()=>{const grp=new T.Group();grp.visible=false;scene.add(grp);grp.userData.L=[];
- [[560,150,1.45,.78],[420,950,2.1,.4]].forEach(q=>{const n=q[0],L=q[1],b=new Float32Array(n*3),a=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n*3;i++)b[i]=Math.random()*2*L;for(let i=0;i<n;i++){const v=.2+Math.random()*.5;c[i*3]=v*.82;c[i*3+1]=v*.9;c[i*3+2]=v;}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('color',new T.BufferAttribute(c,3));const p=new T.Points(g,new T.PointsMaterial({size:q[2],sizeAttenuation:false,vertexColors:true,transparent:true,opacity:q[3],depthWrite:false,fog:false}));p.frustumCulled=false;grp.add(p);grp.userData.L.push({p:p,b:b,a:a,L:L,n:n,o:q[3]});});return grp;})();
+/* micropartículas em suspensão: malha periódica presa ao mundo e recentrada na câmera (camada próxima e camada distante). A posição é calculada na placa de vídeo;
+   cada grão é macio, tem o seu tamanho e se alonga no sentido em que a água passa */
+const snow=(()=>{const mb=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),grp=new T.Group();grp.visible=false;scene.add(grp);grp.userData.L=[];
+ [[mb?420:700,42,.045,.8],[mb?380:760,150,.10,.6],[420,950,.9,.35]].forEach(q=>{const n=q[0],L=q[1],b=new Float32Array(n*3),s=new Float32Array(n*2);for(let i=0;i<n*3;i++)b[i]=Math.random()*2*L;for(let i=0;i<n*2;i++)s[i]=Math.random();
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(b,3));g.setAttribute('aR',new T.BufferAttribute(s,2));
+  const U={uO:{value:new T.Vector3()},uC:{value:new T.Vector3()},uV:{value:new T.Vector3()},uL:{value:L},uLo:{value:-1e5},uHi:{value:1e5},uS:{value:q[2]},uA:{value:q[3]},uPx:{value:600},uT:{value:0}},
+  m=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,vertexShader:`attribute vec2 aR;uniform vec3 uO,uC,uV;uniform float uL,uLo,uHi,uS,uA,uPx,uT;varying vec4 vD;varying float vR;
+void main(){float L2=uL*2.;vec3 p=mod(position+uO-uC,L2)-uL;float f=length(p)/uL;p+=uC;if(p.y<uLo)p.y+=uL;if(p.y>uHi)p.y-=uL;p+=vec3(sin(uT*.5+aR.x*40.),sin(uT*.37+aR.y*40.),sin(uT*.43+aR.x*70.))*.12*min(1.,uL*.02);
+ vec4 mv=viewMatrix*vec4(p,1.);float d=-mv.z;if(d<.4||p.y>uHi||p.y<uLo){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vD=vec4(0.);vR=1.;return;}
+ float px=uS*(.45+1.3*aR.x*aR.x)*uPx/d,al=uA*(.35+.65*aR.y)*smoothstep(1.,.72,f)*smoothstep(.4,2.5,d);al*=min(1.,px/1.3);px=clamp(px,1.3,14.);
+ vec4 m2=viewMatrix*vec4(p+uV*.028,1.);vec2 dv=(m2.xy/max(.3,-m2.z)-mv.xy/d)*uPx;float l=min(length(dv),px*3.+3.);
+ gl_Position=projectionMatrix*mv;gl_PointSize=px+l;vD=vec4(length(dv)>.01?normalize(dv):vec2(1.,0.),(px+l)/px,al/(1.+.4*l/px));vR=aR.y;}`,
+  fragmentShader:`varying vec4 vD;varying float vR;void main(){vec2 q=(gl_PointCoord-.5)*2.;q.y=-q.y;float r=length(vec2(dot(q,vD.xy),dot(q,vec2(-vD.y,vD.x))*vD.z));if(r>1.)discard;gl_FragColor=vec4(mix(vec3(.50,.66,.70),vec3(.70,.80,.78),vR),vD.w*(1.-r)*(1.-r*.5));}`});
+  const p=new T.Points(g,m);p.frustumCulled=false;grp.add(p);grp.userData.L.push({p,U,L,o:q[3]});});return grp;})();
 const dustOff=new T.Vector3();
-function dustStep(dt,vx,vy,vz,lo,hi,op){dustOff.x+=vx*dt;dustOff.y+=vy*dt;dustOff.z+=vz*dt;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;
- snow.userData.L.forEach(l=>{const L=l.L,L2=L*2,a=l.a,b=l.b;l.p.material.opacity=l.o*(op===undefined?1:op);for(let i=0;i<l.n;i++){const k=i*3;let x=(b[k]+dustOff.x-cx)%L2,y=(b[k+1]+dustOff.y-cy)%L2,z=(b[k+2]+dustOff.z-cz)%L2;if(x<0)x+=L2;if(y<0)y+=L2;if(z<0)z+=L2;y+=cy-L;if(y<lo)y+=L;if(y>hi)y-=L;if(y>hi)y=hi-((i*7)%40);a[k]=cx+x-L;a[k+1]=y;a[k+2]=cz+z-L;}l.p.geometry.attributes.position.needsUpdate=true;});}
+function dustStep(dt,vx,vy,vz,lo,hi,op){dustOff.x+=vx*dt;dustOff.y+=vy*dt;dustOff.z+=vz*dt;const px=R.domElement.height/(2*Math.tan(cam.fov*PI/360)),w=(a,b)=>((a%b)+b)%b;
+ snow.userData.L.forEach(l=>{const U=l.U,D=2*l.L;U.uO.value.set(w(dustOff.x,D),w(dustOff.y,D),w(dustOff.z,D));U.uC.value.copy(cam.position);U.uV.value.set(vx,vy,vz);U.uLo.value=lo;U.uHi.value=hi;U.uA.value=l.o*(op===undefined?1:op)*(1-.55*S.nf);U.uPx.value=px;U.uT.value=(U.uT.value+dt)%6283.185;});}
 /* nuvens de sedimento no impacto com o fundo, luzes âmbar de observação e névoa submarina */
 const sedi=[];{const sm=new T.SpriteMaterial({map:smokeT,color:0x3f3b34,transparent:true,opacity:0,depthWrite:false});[[395,0],[-300,0]].forEach((c,g)=>{for(let i=0;i<15;i++){const ox=(Math.random()-.5)*(g?90:130),sp=new T.Sprite(sm.clone());sp.material.rotation=Math.random()*6.28;sp.userData={c:c,o:V(ox,5+Math.random()*13,(Math.random()-.5)*46),g:g,k:.6+Math.random()*.7,dl:g?Math.random()*.35:Math.max(0,(40-ox)/130)*.9+Math.random()*.15};sp.visible=false;scene.add(sp);sedi.push(sp);}});}
 const obsL=[[325,BED+58,40],[-300,BED+54,-36]].map(q=>{const l=new T.PointLight(0xffb45a,0,210,1.2);l.position.set(q[0],q[1],q[2]);scene.add(l);const h=new T.Sprite(new T.SpriteMaterial({map:dotT,color:0xffc070,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));h.position.copy(l.position);h.scale.setScalar(26);h.visible=false;scene.add(h);return{l:l,h:h};});
@@ -1496,14 +1506,8 @@ function resize(){const w=window.innerWidth,h=window.innerHeight;if(!w||!h){S.se
  if(S.fp||VO.snap){VO.x=VO.tx;VO.y=VO.ty;VO.snap=false;}voApply();
  cam.updateProjectionMatrix();}
 window.addEventListener('resize',resize);
-/* hélices: micropartículas arrastadas em espiral pelo fluxo (só aparecem com a câmera dentro d'água) */
-const propFx=(()=>{const n=228,a=new Float32Array(n*3),c=new Float32Array(n*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('color',new T.BufferAttribute(c,3));
- const p=new T.Points(g,new T.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,depthTest:true,blending:T.AdditiveBlending,fog:false}));p.frustumCulled=false;p.visible=false;root.add(p);
- const st=[];for(let i=0;i<n;i++)st.push({h:i%3,age:Math.random(),r:.35+Math.random()*(i%3===2?2.2:3.3),th:Math.random()*6.283,b:.22+Math.random()*.4});return{p:p,a:a,c:c,st:st};})();
-const PH=[[-110.7,3.16,-6.45,-1],[-110.7,3.16,6.46,1],[-119,3.63,0,1]];
-function propStep(dt,k){const Rw=Math.min(1,Math.abs(sim.rpm)/75),Rc=Math.min(1,Math.abs(sim.trpm)/165),dir=sim.rpm<0?1:-1,P=propFx;if(k<=0){P.p.visible=false;return;}{root.updateMatrixWorld();const dc=cam.position.distanceTo(_bw.set(-112,3.3,0).applyMatrix4(root.matrixWorld));const fk=Math.max(0,Math.min(1,(170-dc)/120));k=k*fk*fk*(3-2*fk);P.p.material.size=1.2+1.6*fk;}P.p.visible=k>.02&&(Rw>.01||Rc>.01);if(!P.p.visible)return;
- P.st.forEach((s,i)=>{const R=s.h===2?Rc:Rw,h=PH[s.h];s.age+=dt*(.16+.7*R);if(s.age>=1){s.age-=1;s.th=Math.random()*6.283;}const q=s.age,rr=s.r*(1+.9*q),th=s.th+h[3]*q*(2.5+5*R),o=i*3,b=.6*s.b*R*k*Math.min(1,q*9)*(1-q)*(1-q);
-  P.a[o]=h[0]+dir*q*(5+17*R);P.a[o+1]=h[1]+rr*Math.sin(th);P.a[o+2]=h[2]+rr*Math.cos(th);P.c[o]=b*.8;P.c[o+1]=b*.92;P.c[o+2]=b;});P.p.geometry.attributes.position.needsUpdate=true;P.p.geometry.attributes.color.needsUpdate=true;}
+/* bolhas das hélices, do costado e do leme: ver m6z_submersa.js */
+function propStep(dt,k){if(CMD.agua)CMD.agua(dt,k);}
 /* câmera abaixo da superfície na navegação: névoa azul, luz atenuada com a profundidade e micropartículas */
 const fogN=new T.FogExp2(0x0b3a55,.004),cUd=new T.Color(0x0d4a66),cUn=new T.Color(0x04131f),cHem=new T.Color(0xd6e6ff),cHemI=new T.Color(0xffd3a0),cHemU=new T.Color(0x4f9cc4);let nuw=0,nuwOn=false;
 const _bw=new T.Vector3();
@@ -1516,7 +1520,7 @@ function fxStep(dt,time){if(S.tab!=='sink')ancStep(dt);stars.position.copy(cam.p
   else if(nuwOn){nuwOn=false;scene.fog=fog0;sky.visible=sea.visible;$('#app').style.background='';U.uUW.value=0;hemi.color.copy(cHem);snow.visible=false;}
   propStep(dt,S.bp||S.visit||S.fp||S.ex>.02||S.cut||S.ghost?0:nuw);
   U.uBA.value=0;if(berg.visible){berg.scale.setScalar(45);const ry=sea.rotation.y,c=Math.cos(ry),s=Math.sin(ry),X=berg.position.x,Z=berg.position.z;berg.rotation.y=ry;U.uB.value.set(X*c-Z*s,X*s+Z*c,45,S.gavea?berg.material.opacity:1);}else U.uB.value.w=0;BU.uHn.value=0;}
- else{propFx.p.visible=false;}
+ else{propStep(0,0);}
  if(SHD.want&&SHD.on&&!SHD.force&&SHD.n<170){SHD.n++;if(SHD.n>50)SHD.acc+=dt;if(SHD.n===170&&SHD.acc/120>(SHD.mob?.07:.045)){SHD.off=true;shdSet();}}}
 /* O oceano existente aparece por baixo da superfície; névoa e luz acompanham a
    profundidade real da câmera. A última parte não depende de uma camada DOM. */
@@ -1601,7 +1605,7 @@ let last=performance.now();
 function loop(now){requestAnimationFrame(loop);if(S.tk){last=now;return;}const rdt=Math.max(0,Math.min(.3,(now-last)/1000)),dt=Math.min(.05,rdt);last=now;if(S.mq){/* maquete aberta: o navio inteiro fica suspenso */mqPasso(rdt);waitFrame();return;}animate(dt,now/1000);fxStep(dt,now/1000);voStep(rdt);resAdapt(rdt);camUpdate(rdt);if(S.tab==='sink')skWaterView(dt,now/1000);root.updateWorldMatrix(true,false);vdPasso(rdt);/* etiquetas usam a pose atual do navio (sem atraso de um quadro nas curvas) */labelsUpdate();if(LCAB.on){/* a cabine do elevador é desenhada no lugar do navio; o destino só é desenhado por baixo enquanto se prepara */if(WAIT.hold>0)WAIT.hold--;else if(WAIT.need){R.render(scene,cam);waitFrame();}liftCabDraw(rdt);return;}if(WAIT.hold>0||performance.now()<(WAIT.holdT||0)){if(WAIT.hold>0)WAIT.hold--;return;}if(S.tab==='sink'&&sk.t>=SPL)sinkRender();else if(KELVIN.vista&&KELVIN.rr===innerWidth+'x'+innerHeight&&!WAIT.need){/* bússola aberta: a última imagem do navio fica parada ao fundo */}else if(!lunRender()){R.render(scene,cam);if(KELVIN.vista)KELVIN.rr=innerWidth+'x'+innerHeight;}waitFrame();}
 resize();C.r=Math.max(185,rFor(105));applyLook();camUpdate(0);
 /* pré-aquecimento do fundo do mar: compila os shaders e envia à GPU leito, destroços, partículas e sedimentos. so=1: só entrega os materiais à placa, sem desenhar */
-function uwWarm(so){const L=[bedG,snow].concat(sedi),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
+function uwWarm(so){const L=[bedG,snow].concat(sedi,typeof AGS!=='undefined'&&AGS.p?AGS.p:[]),vis=L.map(o=>o.visible),fc=[],rt=new T.WebGLRenderTarget(64,64);rt.texture.encoding=R.outputEncoding;
  try{L.forEach(o=>{o.visible=true;o.traverse(c=>{fc.push([c,c.frustumCulled]);c.frustumCulled=false;});});scene.fog=uwF;R.setRenderTarget(rt);if(so)preLiga();else R.render(scene,cam);}
  catch(e){}finally{R.setRenderTarget(null);scene.fog=fog0;L.forEach((o,i)=>o.visible=vis[i]);fc.forEach(q=>q[0].frustumCulled=q[1]);rt.dispose();}}
 /* a primeira sala paga a compilação de quase todos os materiais dos interiores: isso é feito aqui, e não na primeira porta */

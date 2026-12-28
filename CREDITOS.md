@@ -617,6 +617,11 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - *Reconstrução do museu:* o lugar e o tom de cada chapa, o grão e a faixa levemente lavada junto da linha d'água na tinta anti-incrustante, limpa como no navio novo (v251). Textura calculada, sem imagem externa.
 - Os relevos pequenos (aros das vigias, cantoneiras, rebites) se recolhem aos poucos com a distância, para não aparecerem nem sumirem de repente.
 
+## Tubo do leme e água vista de baixo (v253)
+
+- **Tubo do leme:** a abertura por onde a madre entra no casco foi mantida e ganhou um forro interno preto; antes aparecia por ela o avesso do tabuado do convés. O formato do forro é uma reconstrução simples, só para fechar a vista.
+- **Bolhas das hélices, do costado e do leme:** criação própria, calculada na placa de vídeo. Usa a velocidade, a rotação das hélices laterais e da central e o ângulo do leme que o simulador já tinha. É uma representação visual, não uma simulação de fluidos; quantidade, tamanho e abertura das bolhas são estimativas.
+
 ### Popa, leme e hélices (v252)
 - *Documentado:* leme de aço fundido em cinco seções aparafusadas, 78 pés e 8 pol. de altura e 15 pés e 3 pol. de largura, pinos de 11 pol., madre de 23 1/2 pol. e a moldura maciça do cadaste em volta do vão da hélice (*The Shipbuilder*, 1911: https://www.encyclopedia-titanica.org/building-of-the-hulls.html). Hélices: laterais de 23 pés e 6 pol., passo de 35 pés; central de 17 pés, passo de 14 pés e 6 pol.; três pás cada, segundo o caderno da Harland & Wolff (https://encyclopedia-titanica.org/titanic-centre-propeller-new-evidence.html). Pás aparafusadas a um cubo de aço, com oito porcas cada (https://www.rivieramm.com/news-content-hub/news-content-hub/tragic-titanic-raised-steam-power-profile-42701).
 - *Mudança:* a hélice central do modelo 3D tinha quatro pás; passou a três, como a ficha do museu já informava. O número continua debatido.
