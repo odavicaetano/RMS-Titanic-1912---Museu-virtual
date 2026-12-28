@@ -14,6 +14,7 @@ const CBO={n:0};
   if(!s)seg.push(s={a:lo[0],b:lo[1],A:[],B:[]});p.forEach(v=>(ds(v,s.a)<ds(v,s.b)?s.A:s.B).push(v));}
  const med=l=>{const u=[...new Map(l.map(v=>[v.map(e=>Math.round(e*500)).join(),v])).values()];return [0,1,2].map(j=>u.reduce((t,v)=>t+v[j],0)/u.length);};
  seg.forEach(s=>{s.a=med(s.A);s.b=med(s.B);s.L=ds(s.a,s.b);});
+ const fioR=[];/* estais das chaminés: pontas e faixa de vértices, para poderem arrebentar no naufrágio */
  const P=[],N=[],C=[],I=[],cor=h=>{const c=new T.Color(h);return ['r','g','b'].map(j=>Math.pow(c[j],1.75));};
  const em=(s,t)=>{const u=s.g*4*t*(1-t);return [s.a[0]+(s.b[0]-s.a[0])*t,s.a[1]+(s.b[1]-s.a[1])*t-u,s.a[2]+(s.b[2]-s.a[2])*t];};
  const tubo=(s,r,h,ns,ld,t0)=>{const b=P.length/3,c=cor(h),d=V(s.b[0]-s.a[0],s.b[1]-s.a[1],s.b[2]-s.a[2]).normalize(),u=V(0,1,0);if(Math.abs(d.y)>.98)u.set(1,0,0);const v=new T.Vector3().crossVectors(d,u).normalize();u.crossVectors(v,d).normalize();
@@ -30,7 +31,7 @@ const CBO={n:0};
  const RODA=[134.4,26.3];
  seg.forEach(s=>{const [ax,ay,az]=s.a,[bx_,by,bz]=s.b,dir=()=>{const p=em(s,0),q=em(s,.02);return V(q[0]-p[0],q[1]-p[1],q[2]-p[2]).normalize();};if(s.g===undefined)s.g=0;
   if(s.L<1.9){s.g=s.L*.012;tubo(s,.0085,ACO,2,4,0);return;}                                   /* enfrechates */
-  if(s.L<2.9&&Math.abs(az)>12.3){tubo(s,.0125,CAN,1,5,0);return;}                              /* talhas dos botes: manilha */
+  if(s.L<2.9&&Math.abs(az)>12.3&&BTS&&!/rawboats/.test(location.search))return;                /* talhas dos botes: refeitas com os moitões (m6zb_turcos) */
   if(s.L<2.9){tubo(s,.012,ACO,1,5,0);return;}
   if(ax>42&&ax<44){s.g=s.L*.008;tubo(s,.009,ACO,10,5,0);return;}                               /* descidas da antena */
   /* adriças: a ponta de cima acompanha a barriga do estai em que prende */
@@ -43,12 +44,15 @@ const CBO={n:0};
   const fio=bx_>-52&&bx_<62&&!mast(bx_),r=s.L>40&&est.includes(s)?.021:fio?.018:.024;if(fio)s.g=s.L*.003;
   /* na roda de proa, os dois estais prendem num pino que atravessa a peça de topo, uma chapa de cada lado */
   if(ax>134&&ay>26){s.a=[RODA[0],RODA[1],0];const z=by>62?.088:-.088,D=dir();s.a[2]=z;giro([[fnPad(.07,.44,.016,.004),FER,0,.17,0,0,PI/2]].concat(estic(r,.34)),[RODA[0],RODA[1],z],D);tubo(s,r,ACO,24,12,(.34+.78*r/.024)/s.L);return;}
-  chapa(s.a,r);giro(estic(r,.045),s.a,dir());tubo(s,r,ACO,est.includes(s)?22:fio?6:s.g?12:2,s.L>40?7:5,(.045+.78*r/.024)/s.L);});
+  chapa(s.a,r);giro(estic(r,.045),s.a,dir());{const v0=P.length/3;tubo(s,r,ACO,est.includes(s)?22:fio?6:s.g?12:2,s.L>40?7:5,(.045+.78*r/.024)/s.L);if(fio)fioR.push({a:s.a.slice(),b:s.b.slice(),v0,v1:P.length/3});}});
  /* pino e anéis de reforço do furo na roda de proa */
  F.push([fnC(.026,.026,.25,14),FER,RODA[0],RODA[1],0,PI/2]);[-1,1].forEach(z=>F.push([new T.TorusGeometry(.045,.012,8,20),0xc9c9c4,RODA[0],RODA[1],z*.066],[fnC(.04,.04,.016,6),FER,RODA[0],RODA[1],z*.118,PI/2]));
  const f=fnMerge(F),b=P.length/3,fp=f.attributes.position,fi=f.index.array;for(let i=0;i<fp.array.length;i++){P.push(fp.array[i]);N.push(f.attributes.normal.array[i]);C.push(f.attributes.color.array[i]);}for(let i=0;i<fi.length;i++)I.push(b+fi[i]);
- const g=new T.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(q=>g.setAttribute(q[0],new T.Float32BufferAttribute(q[1],3)));g.setIndex(I);g.applyMatrix4(new T.Matrix4().copy(M0.parent.matrixWorld).invert().multiply(root.matrixWorld));g.computeBoundingSphere();
- const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.05,clippingPlanes:CLIP}));o.name='M_cabos';o.userData=Object.assign({},M0.userData);o.userData.edge=null;o.userData.real=o.material;o.userData.noEdge=true;M0.parent.add(o);meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);
+ const g=new T.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(q=>g.setAttribute(q[0],new T.Float32BufferAttribute(q[1],3)));g.setIndex(I);
+ /* cada estai pertence à chaminé mais próxima da ponta de cima e tem o seu instante: primeiro os do lado contrário ao da queda */
+ {const tq=new Float32Array(P.length/3).fill(1e6);fioR.forEach((q,i)=>{if(q.a[1]>40){/* trechos da antena, no alto: somem com ela na ruptura */for(let v=q.v0;v<q.v1;v++)tq[v]=157.8;return;}let f=0;FX.forEach((x,j)=>{if(Math.abs(x-6.5-q.b[0])<Math.abs(FX[f]-6.5-q.b[0]))f=j;});const s=(f%2?-1:1),k=.5+.5*Math.max(-1,Math.min(1,(q.a[0]-q.b[0])/9)),z=q.a[2]*s>0?.35:0,h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;q.f=f;q.t=[157,157.5,158,158.3][f]-.3+.24*k+.09*z+.1*h;for(let v=q.v0;v<q.v1;v++)tq[v]=q.t;});g.setAttribute('aSt',new T.BufferAttribute(tq,1));CBO.fio=fioR.filter(q=>q.t);CBO.u={value:-99};}
+ g.applyMatrix4(new T.Matrix4().copy(M0.parent.matrixWorld).invert().multiply(root.matrixWorld));g.computeBoundingSphere();
+ const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.05,clippingPlanes:CLIP}));o.name='M_cabos';o.material.onBeforeCompile=sh=>{sh.uniforms.uSt=CBO.u;sh.vertexShader='attribute float aSt;uniform float uSt;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(uSt>=aSt)transformed=vec3(0.,-9999.,0.);');};o.userData=Object.assign({},M0.userData);o.userData.edge=null;o.userData.real=o.material;o.userData.noEdge=true;M0.parent.add(o);meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);
  M0.geometry=M0.geometry.clone();M0.geometry.setIndex([].concat(...fica));CBO.n=seg.length;CBO.tri=I.length/3;CBO.o=o;})();
 /* ===== abertura da roda de proa, por onde passava o cabo de aço da âncora central =====
    É a peça do modelo externo: moldura em losango na frente da roda, com um recuo raso de 19 cm. Forma, posição e medidas são as dos vértices originais. As arestas

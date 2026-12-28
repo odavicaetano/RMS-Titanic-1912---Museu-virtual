@@ -8,6 +8,8 @@
  const pe=P.map(([x,z])=>{rc.set(v.set(x,12,z).applyMatrix4(W),up);const y=rc.intersectObjects(H,false).map(h=>v.copy(h.point).applyMatrix4(Mi).y).filter(y=>y>15.5&&y<21);return y.length?Math.min(...y)+(x>-121.6?.32:.05):18.6;});
  const pos=[],cor=[],ix=[],m=P.length,L=[0,.25,.6,1];L.forEach(k=>P.forEach(([x,z],i)=>{pos.push(x,pe[i]+(YT-pe[i])*k,z);const c=.010*(1-k)*(1-k)+.0025;cor.push(c,c,c*1.08);}));for(let j=0;j<L.length-1;j++)for(let i=0;i<m;i++){const a=j*m+i,b=j*m+(i+1)%m;ix.push(a,b,a+m,b,b+m,a+m);}
  const t=pos.length/3;pos.push((X0+X1)/2,YT,0);cor.push(.002,.002,.002);for(let i=0;i<m;i++)ix.push(t,(L.length-1)*m+i,(L.length-1)*m+(i+1)%m);
+ /* antepara de vante: fecha o vão entre o cadaste e as duas abas do casco, por onde se via o porão de baixo */
+ {const b=pos.length/3,S_=[[16.7,.50],[17,.64],[17.4,.70],[17.8,.94],[18.1,1.36],[18.4,1.52],[19,1.52]];S_.forEach(([y,z])=>{pos.push(X1,y,z,X1,y,-z);cor.push(.011,.011,.012,.011,.011,.012);});for(let i=0;i<S_.length-1;i++){const a=b+i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cor,3));g.setIndex(ix);g.applyMatrix4(new T.Matrix4().copy(hS.matrixWorld).invert().multiply(W));g.computeVertexNormals();g.computeBoundingSphere();
  const mt=new T.MeshBasicMaterial({vertexColors:true,side:DS,clippingPlanes:CLIP}),o=new T.Mesh(g,mt);o.name='POPA_tubo';o.userData=Object.assign({},ref.userData,{edge:null,real:mt,noEdge:true});hS.add(o);o.updateMatrixWorld(true);meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);
 }catch(e){console.warn('tubo do leme',e);}})();

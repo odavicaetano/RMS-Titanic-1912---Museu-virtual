@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v230.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v255.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -207,3 +207,8 @@ Vista isométrica dos interiores, sem o casco. Desde a v230 é o próprio modo C
 | Ligações entre salas | Parcial | a maioria das portas vizinhas coincide em cerca de 0,5 m; algumas (escada da 3ª classe do convés F, escada dos camarotes, escada de ré e trechos entre corredor e escada) ficam de 2 a 18 m afastadas, porque cada sala foi construída à parte. Nenhuma passagem foi inventada para uni-las |
 | Salas que passam da linha do casco | Parcial | em 16 delas um canto ultrapassa a curva do costado, de 0,4 a 3,6 m, por terem paredes retas; as maiores são o túnel de ré, a escada da 3ª classe do convés G e a cabine da 3ª classe do convés F |
 | Fundo das passagens | Corrigido | o preto puro no fim das passagens e atrás das portas virou penumbra quente |
+
+### v255
+- Exterior: turcos com moitões, desmontáveis refeitos, placas de nome conferidas, poço do leme fechado por dentro, caixas de ventilação sem riscas.
+- Naufrágio: câmera contínua da batida ao fundo, ruptura progressiva, estais das chaminés que arrebentam, gelo no poço de vante e marca no iceberg. O que é documentado e o que é reconstrução está em CREDITOS.md.
+- Sem evidência encontrada: juntas dos respiradores da popa, placas nos desmontáveis, estais das chaminés arrebentando.
