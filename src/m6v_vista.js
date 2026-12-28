@@ -1,46 +1,59 @@
-/* ================= PERSPECTIVAS E MODO 360° =================
-   Um botão só na coluna lateral (moldura de câmera). O toque abre uma pílula para baixo com as vistas que existem naquele lugar; escolher uma fecha a pílula.
-   Ao ar livre: andar, maquete dos interiores e visão geral. Dentro das salas, também a isométrica. No celular, também o modo 360°.
-   O modo 360° usa o esconder da interface do modo contemplação (zenOn/zenOff) e a leitura de giro do painel de manobra (GIR): muda só a direção do olhar,
-   nunca a posição. Um toque, ou o voltar do aparelho, devolve tudo como estava. A câmera física do celular não é usada. */
-const PV={ab:false,b:$('#pvB'),w:$('#bWalk'),p:$('#pvP')},V360={on:0,el:null,tip:null,t:0,a:null};
-{const i=(v,p)=>'<svg viewBox="0 0 '+v+' '+v+'" aria-hidden="true">'+p+'</svg>';
- PV.b.innerHTML=i(28,'<path d="M4 10V5h5M19 5h5v5M24 18v5h-5M9 23H4v-5"/><circle cx="14" cy="14" r="4.5"/>');
- PV.p.innerHTML=[['andar','Andar',i(28,'<path d="M2 14s4.6-7 12-7 12 7 12 7-4.6 7-12 7S2 14 2 14Z"/><circle cx="14" cy="14" r="3.2"/>')],
-  ['iso','Isométrica',i(28,'<path d="m14 3 10 5.5v11L14 25 4 19.5v-11L14 3ZM4 8.5l10 5.7 10-5.7M14 14.2V25"/>')],
-  ['maquete','Maquete dos interiores',i(28,'<path d="m14 3 11 5-11 5L3 8l11-5Z"/><path d="m3 14 11 5 11-5M3 20l11 5 11-5"/>')],
-  ['geral','Visão geral',i(28,'<path d="M4 15h22l-4 6H7l-3-6ZM7 15V9h12v6M10 9V5h3v4M15 9V5h3v4M3 24c2 1 4 1 6 0s4-1 6 0 4 1 6 0 4-1 5 0"/>')],
-  ['360','Modo 360°',i(32,'<rect x="10" y="2" width="12" height="20" rx="2.5"/><path d="M14 19h4M5 8a10 10 0 0 0 1 9m-4-3 4 3 2-5M27 16a10 10 0 0 0-1-9m4 3-4-3-2 5"/>')+'<i>360°</i>']]
-  .map(q=>'<button type="button" class="pvo" data-pv="'+q[0]+'" title="'+q[1]+'" aria-label="'+q[1]+'" aria-pressed="false">'+q[2]+'</button>').join('');}
-const pvMob=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
-/* vista em uso agora */
-function pvAtual(){return S.mq?'maquete':S.visit?(S.fp?'andar':'iso'):S.walk||S.gavea||S.fp?'andar':'geral';}
-function pvSync(){if(!PV.p.children.length)return;const a=pvAtual(),v={andar:1,iso:!!S.visit,maquete:1,geral:1,360:pvMob()};[...PV.p.children].forEach(b=>{const k=b.dataset.pv;b.hidden=!v[k];b.setAttribute('aria-pressed',String(k===a));b.tabIndex=PV.ab?0:-1;});if(PV.ab)PV.p.style.height=pvAlt()+'px';}
-const pvAlt=()=>[...PV.p.children].filter(b=>!b.hidden).length*42+8;
-function pvAbre(v){if(PV.ab===v)return;if(v&&!S.mq)setTimeout(()=>mqCarga(()=>{}),300);PV.ab=v;PV.w.classList.toggle('open',v);PV.b.setAttribute('aria-expanded',String(v));PV.p.style.height='0px';pvSync();
- /* em tela baixa a coluna rola: a pílula aberta não pode ficar com o fim escondido */
- let n=0;const seg=()=>{dispatchEvent(new Event('resize'));if(v&&PV.ab){const s=$('#side'),r=PV.w.getBoundingClientRect(),q=s.getBoundingClientRect();if(r.bottom>q.bottom-10)s.scrollTop+=Math.min(r.bottom-q.bottom+14,r.top-q.top-8);}};setTimeout(seg,120);setTimeout(seg,330);}
-function pvVai(k){const a=pvAtual();if(k==='maquete'){if(a!==k)mqAbre();return;}/* da maquete: Andar volta ao lugar de antes; as outras vistas a desfazem primeiro */if(S.mq){if(k==='andar'){if(S.visit||S.walk||S.gavea)cenaDo(()=>{mqFecha();if(S.visit&&!S.fp)startFP();});else cenaDo(()=>walk('ponte'));return;}if(k==='geral'){cenaDo(()=>{mqFecha();exitAll();fly(preset(S.mode));});return;}mqFecha();}if(k==='360'){v360Entra();return;}if(k===a&&k!=='iso'&&k!=='geral')return;
- if(k==='andar'){if(S.visit)startFP();else cenaDo(()=>walk('ponte'));}
- else if(k==='iso')$('#bHome').click();
- else if(S.visit||S.walk||S.gavea)cenaDo(()=>{exitAll();fly(preset(S.mode));});else fly(preset(S.mode));
- syncWalkButtons();}
-PV.b.addEventListener('click',e=>{e.stopPropagation();pvAbre(!PV.ab);});
-PV.p.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;e.stopPropagation();const k=b.dataset.pv;if(k!=='360')[...PV.p.children].forEach(q=>q.setAttribute('aria-pressed',String(q===b)));/* a escolha se acende antes de a pílula recolher */setTimeout(()=>pvAbre(false),k==='360'?0:220);pvVai(k);});
-addEventListener('pointerdown',e=>{if(PV.ab&&!PV.w.contains(e.target))pvAbre(false);},true);
-/* ---- modo 360° ---- */
-{const l=document.createElement('div');l.id='v360';l.hidden=true;l.setAttribute('role','button');l.setAttribute('aria-label','Voltar à interface');l.innerHTML='<p role="status"></p>';document.body.appendChild(l);V360.el=l;V360.tip=l.firstChild;
- /* toque curto sai; arrastar continua virando o olhar, com ou sem sensores */
- l.addEventListener('pointerdown',e=>{e.preventDefault();if(V360.a)return;V360.a={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),d:0};try{l.setPointerCapture(e.pointerId);}catch(_){}});
- l.addEventListener('pointermove',e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;const dx=e.clientX-a.x,dy=e.clientY-a.y;a.d+=Math.hypot(dx,dy);a.x=e.clientX;a.y=e.clientY;if(a.d<8)return;const k=.0042;F.yaw+=dx*k;F.pitch=Math.max(-1.45,Math.min(1.45,F.pitch+dy*k));});
- const fim=e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;V360.a=null;if(e.type==='pointerup'&&a.d<10&&performance.now()-a.t<600)setTimeout(v360Sai,0);};['pointerup','pointercancel'].forEach(k=>l.addEventListener(k,fim));
+/* ================= CAMINHADA E MODO 360° =================
+   O atalho só existe na primeira pessoa: toque no boneco, depois X ou 360° (celular).
+   No panorama não há tela cheia nativa nem instruções sobrepostas. A direção da lente virtual é independente da rolagem do aparelho. */
+const PV={w:$('#walkW'),b:$('#bWalk'),menu:$('#walkMenu'),x:$('#bWalkExit'),m:$('#b360'),open:false};
+const V360={on:0,el:null,x:null,pd:0,a:null,hold:0,seq:0,last:null,angle:null,shape:null,ty:0,tp:0,shortTan:0,fov:0};
+function pvMob(){return matchMedia('(any-pointer:coarse)').matches||matchMedia('(pointer:coarse)').matches;}
+function pvAndando(){return !!S.fp&&!S.mq;}
+function pvAtual(){return pvAndando()?'andar':S.visit?'iso':'geral';}
+function pvMenu(open){PV.open=!!open&&pvAndando();PV.menu.hidden=!PV.open;PV.b.setAttribute('aria-expanded',String(PV.open));}
+function pvSync(){const active=pvAndando();PV.w.hidden=!active;PV.m.hidden=!pvMob();if(!active){pvMenu(false);if(V360.on)v360Sai();else if(V360.pd){V360.pd=0;++V360.seq;}}}
+function pvVai(k){if(k==='360'){if(pvAndando())v360Entra();return;}if(k==='andar'){if(S.visit&&!pvAndando())startFP();return;}
+ if(!pvAndando())return;pvMenu(false);/* visita começada na maquete dos interiores: o X volta a ela */if(S.mqR)cenaDo(mqVolta);else if(S.visit)$('#bHome').click();else cenaDo(exitAll);syncWalkButtons();}
+function pvReady(){return pvAndando()&&!CENA.in&&!$('#fade').classList.contains('on');}
+PV.b.addEventListener('click',e=>{e.stopPropagation();if(pvReady())pvMenu(!PV.open);});
+PV.x.addEventListener('click',e=>{e.stopPropagation();if(pvReady())pvVai('iso');});
+PV.m.addEventListener('click',e=>{e.stopPropagation();if(pvReady()&&pvMob()){pvMenu(false);v360Entra();}});
+document.addEventListener('pointerdown',e=>{if(PV.open&&!PV.w.contains(e.target))pvMenu(false);});
+/* No panorama: apenas a cena e um X sempre visível. Arraste como alternativa ao sensor. */
+{const l=document.createElement('div');l.id='v360';l.hidden=true;l.setAttribute('aria-hidden','true');document.body.appendChild(l);V360.el=l;
+ const b=document.createElement('button');b.id='v360X';b.type='button';b.hidden=true;b.innerHTML=ic('x');b.setAttribute('aria-label','Sair do modo 360°');document.body.appendChild(b);V360.x=b;
+ b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();v360Sai();});
+ l.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(V360.a)return;V360.a={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};v360Reset(0);try{l.setPointerCapture(e.pointerId);}catch(_){}});
+ l.addEventListener('pointermove',e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;e.stopPropagation();const dx=e.clientX-a.x,dy=e.clientY-a.y;a.d+=Math.hypot(dx,dy);a.x=e.clientX;a.y=e.clientY;if(a.d<5)return;const k=.0042;F.yaw+=dx*k;F.pitch=v360Clamp(F.pitch+dy*k);V360.ty=F.yaw;V360.tp=F.pitch;});
+ const fim=e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;V360.a=null;v360Reset(120);e.stopPropagation();};['pointerup','pointercancel','lostpointercapture'].forEach(k=>l.addEventListener(k,fim));
  l.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});l.addEventListener('contextmenu',e=>e.preventDefault());}
-function v360Dica(t){V360.tip.textContent=window.TitanicI18n?.tr?window.TitanicI18n.tr(t):t;V360.tip.classList.add('on');clearTimeout(V360.t);V360.t=setTimeout(()=>V360.tip.classList.remove('on'),3400);}
-/* a permissão do iPhone só pode ser pedida dentro do próprio toque; por isso vem antes de tudo */
-async function v360Entra(){if(V360.on||V360.pd)return;V360.pd=1;let ok=!!window.DeviceOrientationEvent;try{const D=window.DeviceOrientationEvent;if(ok&&typeof D.requestPermission==='function'){try{ok=await D.requestPermission()==='granted';}catch(_){ok=false;}}}finally{V360.pd=0;}
- const liga=()=>{if(!S.fp&&!S.gavea)return;V360.on=1;Object.keys(keys).forEach(k=>keys[k]=0);if(INS.at)girOff();zenOn();document.body.classList.add('v360');V360.el.hidden=false;V360.a=null;const n0=GIR.n;if(ok){GIR.on=1;GIR.s=GIR.h=null;addEventListener('deviceorientation',girRead);}
-  v360Dica(ok?'Mova o celular para olhar em volta. Toque na tela para voltar.':'Arraste para olhar em volta. Toque na tela para voltar.');
-  /* aparelho sem sensor: o evento existe, mas nunca traz leitura */if(ok)setTimeout(()=>{if(V360.on&&GIR.n===n0){girOff();v360Dica('Arraste para olhar em volta. Toque na tela para voltar.');}},1600);};
- if(S.fp||S.gavea)liga();else if(S.visit){startFP();setTimeout(liga,60);}else cenaDo(()=>{walk('ponte');setTimeout(liga,700);});}
-function v360Sai(){if(!V360.on)return;V360.on=0;girOff();clearTimeout(V360.t);V360.tip.classList.remove('on');V360.el.hidden=true;document.body.classList.remove('v360');zenOff();syncWalkButtons();}
+function v360Clamp(p){return Math.max(-1.45,Math.min(1.45,p));}
+function v360Wrap(a){return Math.atan2(Math.sin(a),Math.cos(a));}
+function v360Angle(){return screen.orientation?.angle??window.orientation??null;}
+/* Norma do fundo do aparelho em coordenadas do mundo (Rz Rx Ry). Ao rodar só em torno dessa normal, ela não muda.
+   Não aplicar o ângulo retrato/paisagem à direção do olhar. Isso conserva o horizonte como no panorama fotográfico. */
+function v360View(q){if(![q.alpha,q.beta,q.gamma].every(Number.isFinite))return null;const a=q.alpha*PI/180,b=q.beta*PI/180,c=q.gamma*PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(c),sg=Math.sin(c);
+ const x=-ca*sg-sa*sb*cg,y=-sa*sg+ca*sb*cg,z=-cb*cg;return {h:Math.atan2(x,y),e:Math.asin(Math.max(-1,Math.min(1,z))),safe:x*x+y*y>.018};}
+/* Durante a transição de orientação, descarte as amostras e qualquer interpolação pendente. Na primeira amostra estável, reancore sem mover a imagem. */
+function v360Reset(ms){V360.hold=performance.now()+ms;V360.last=null;V360.ty=F.yaw;V360.tp=F.pitch;}
+function v360Rebase(){if(!V360.on)return;V360.a=null;V360.angle=v360Angle();v360Reset(650);}
+window.addEventListener('orientationchange',v360Rebase);
+screen.orientation?.addEventListener?.('change',v360Rebase);
+matchMedia('(orientation:portrait)').addEventListener?.('change',v360Rebase);
+function v360Read(q){if(!V360.on)return;const angle=v360Angle();if(angle!==V360.angle)v360Rebase();if(V360.a||performance.now()<V360.hold)return;
+ const v=v360View(q);if(!v)return;const prev=V360.last;V360.last=v;if(!prev){V360.ty=F.yaw;V360.tp=F.pitch;return;}
+ const dh=v.safe&&prev.safe?v360Wrap(v.h-prev.h):0,de=v.e-prev.e;
+ /* Discontinuidades do sensor não viram giros da câmera; junto dos polos o azimute é indefinido. */
+ if(Math.abs(dh)>1.1||Math.abs(de)>.85){V360.ty=F.yaw;V360.tp=F.pitch;return;}V360.ty-=dh;V360.tp=v360Clamp(V360.tp+de);}
+function v360Frame(dt){if(!V360.on||V360.a||performance.now()<V360.hold)return;const k=1-Math.exp(-Math.min(.1,dt)*12),cap=v=>Math.max(-3.5*dt,Math.min(3.5*dt,v));const dy=v360Wrap(V360.ty-F.yaw),dp=V360.tp-F.pitch;
+ if(Math.abs(dy)>.002)F.yaw+=cap(dy*k);if(Math.abs(dp)>.002)F.pitch=v360Clamp(F.pitch+cap(dp*k));}
+/* O menor eixo da tela conserva o mesmo ângulo de visão e a mesma escala. Ao trocar retrato por paisagem, o centro fica no lugar e os lados novos aparecem. */
+function v360Resize(w,h){if(!V360.on||!w||!h)return;const shape=w>=h?'landscape':'portrait';if(V360.shape&&V360.shape!==shape)v360Rebase();V360.shape=shape;
+ const f=2*Math.atan(V360.shortTan/Math.min(1,w/h))*180/PI;V360.fov=f;F.fovT=F.fov=cam.fov=f;}
+/* Pedido de permissão de movimento sempre dentro do gesto do visitante. Sem permissão, o arraste continua funcionando sem avisos do museu. */
+async function v360Entra(){if(!pvAndando()||V360.on||V360.pd)return;const seq=++V360.seq;V360.pd=1;let ok=!!window.DeviceOrientationEvent;
+ try{const D=window.DeviceOrientationEvent;if(ok&&typeof D.requestPermission==='function'){try{ok=await D.requestPermission()==='granted';}catch(_){ok=false;}}}catch(_){ok=false;}
+ if(seq!==V360.seq)return;V360.pd=0;if(!pvAndando())return;
+ pvMenu(false);V360.on=1;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();F.followLadder=false;if(INS.at)insClose();if(GIR.on)girOff();
+ V360.shortTan=Math.tan(cam.fov*PI/360)*Math.min(1,cam.aspect);V360.shape=null;V360.angle=v360Angle();V360.a=null;v360Reset(160);
+ document.body.classList.add('v360');zenOn(false);V360.el.hidden=false;V360.x.hidden=false;
+ if(ok)window.addEventListener('deviceorientation',v360Read);V360.x.setAttribute('aria-label',window.TitanicI18n?.tr('Sair do modo 360°')||'Sair do modo 360°');
+ V360.x.focus({preventScroll:true});}
+function v360Sai(){if(!V360.on)return;V360.on=0;V360.pd=0;++V360.seq;window.removeEventListener('deviceorientation',v360Read);V360.el.hidden=true;V360.x.hidden=true;V360.a=null;V360.last=null;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();document.body.classList.remove('v360');zenOff();syncWalkButtons();if(pvAndando())PV.b.focus({preventScroll:true});}
 S.pvOk=1;syncWalkButtons();

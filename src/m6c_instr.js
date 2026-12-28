@@ -82,15 +82,16 @@ function insRose(cv){const c=cv.getContext('2d'),ink='#1d1b18',red='#a3231b',R=2
 /* giro do aparelho: a direção para onde aponta o fundo do aparelho (ou o alto da tela, se ele estiver deitado) gira a vista. Só a variação é aplicada, sempre
    somada ao olhar atual, então arrastar com o dedo ou usar as teclas continua valendo e nada volta ao lugar de repente */
 const GIR={on:0,h:null,e:0,s:null,t:0,n:0};
-function girRead(q){if(q.alpha==null||q.beta==null||q.gamma==null)return;const A=q.alpha*PI/180,B=q.beta*PI/180,C=q.gamma*PI/180,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B),cg=Math.cos(C),sg=Math.sin(C),o=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*PI/180,co=Math.cos(o),so=Math.sin(o);
+function girRead(q){if(q.alpha==null||q.beta==null||q.gamma==null)return;const A=q.alpha*PI/180,B=q.beta*PI/180,C=q.gamma*PI/180,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B),cg=Math.cos(C),sg=Math.sin(C),o=(screen.orientation?.angle??window.orientation??0)*PI/180,co=Math.cos(o),so=Math.sin(o);
  const x=-ca*sg-sa*sb*cg+co*-sa*cb+so*(ca*cg-sa*sb*sg),y=-sa*sg+ca*sb*cg+co*ca*cb+so*(sa*cg+ca*sb*sg);if(x*x+y*y<.05)return;GIR.h=Math.atan2(x,y);GIR.e=Math.asin(Math.max(-1,Math.min(1,-cb*cg)));GIR.o=o;GIR.n++;if(INS.el)INS.el.classList.add('tem');}
 const girTem=()=>!!window.DeviceOrientationEvent&&matchMedia('(pointer:coarse)').matches;
 async function girGo(tap){if(GIR.on||!girTem())return;const D=window.DeviceOrientationEvent;if(typeof D.requestPermission==='function'){if(INS.el)INS.el.classList.add('tem');/* o iOS só pergunta dentro de um toque no botão: fora dele o pedido falha em silêncio e o botão continua à mão */try{if(await D.requestPermission()!=='granted')return;GIR.ok=1;}catch(_){return;}if(!INS.at)return;}
  GIR.on=1;GIR.s=GIR.h=null;window.addEventListener('deviceorientation',girRead);girBt();}
 function girOff(){if(!GIR.on)return;GIR.on=0;GIR.s=GIR.h=null;window.removeEventListener('deviceorientation',girRead);girBt();}
 function girBt(){const b=INS.el&&INS.el.querySelector('.sn');if(b)b.setAttribute('aria-pressed',GIR.on?'true':'false');}
-function girStep(dt){if(!GIR.on||GIR.h===null)return;const w=a=>Math.atan2(Math.sin(a),Math.cos(a));if(GIR.s===null||GIR.so!==GIR.o||ptr.size||S.tab){GIR.s=GIR.h;GIR.p=GIR.e;GIR.so=GIR.o;return;}
- /* filtro: tremor da mão abaixo de 0,2 grau não move a vista; o resto chega em curva suave */const k=1-Math.exp(-dt*11),dh=w(GIR.h-GIR.s),de=GIR.e-GIR.p;/* salto da bússola do aparelho: a vista não passa de 200 graus por segundo */const lim=v=>Math.max(-3.5*dt,Math.min(3.5*dt,v)),pm=V360.on?1.45:1.2;if(Math.abs(dh)>.0035){const v=lim(dh*k);GIR.s=w(GIR.s+v);F.yaw-=v;}if(Math.abs(de)>.0035){const v=lim(de*k);GIR.p+=v;F.pitch=Math.max(-pm,Math.min(pm,F.pitch+v));}}
+function girStep(dt){if(!GIR.on||GIR.h===null)return;const w=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ if(GIR.s===null||GIR.so!==GIR.o||ptr.size||S.tab){GIR.s=GIR.h;GIR.p=GIR.e;GIR.so=GIR.o;return;}
+ /* filtro: tremor da mão abaixo de 0,2 grau não move a vista; o resto chega em curva suave */const k=1-Math.exp(-dt*11),dh=w(GIR.h-GIR.s),de=GIR.e-GIR.p;/* salto da bússola do aparelho: a vista não passa de 200 graus por segundo */const lim=v=>Math.max(-3.5*dt,Math.min(3.5*dt,v)),pm=1.2;if(Math.abs(dh)>.0035){const v=lim(dh*k);GIR.s=w(GIR.s+v);F.yaw-=v;}if(Math.abs(de)>.0035){const v=lim(de*k);GIR.p+=v;F.pitch=Math.max(-pm,Math.min(pm,F.pitch+v));}}
 /* para onde a vista aponta, em graus a partir da proa, por boreste */
 const insRel=()=>Math.atan2(-Math.cos(F.yaw),-Math.sin(F.yaw))*180/PI;
 /* roda de oito malaguetas, na mesma cor do timão da ponte; gira junto com a roda 3D */
@@ -129,6 +130,6 @@ function insUI(dt){const L=window.TitanicI18n?.tr||(v=>v),m=insMag(),rel=insRel(
  s('#insP',fullDegrees(m));s('#insV',fullDegrees(v));s('#insR',nav.rud===0?L('Leme a meio'):Math.abs(nav.rud)+'° '+L(nav.rud>0?'a boreste':'a bombordo'));s('#insO',L(ORD_PT[tel.ord]));s('#insD',L(DOCK_PT[INS.dock]));}
 function instrStep(dt){if(S.walk==='ponte'||(!S.visit&&!S.walk)){const r=insMag()*PI/180;INS.card.forEach(c=>{c.rotation.z=r;});if(INS.wheel&&GLX.wheel)INS.wheel.rotation.x=GLX.wheel.rotation.x;
   INS.tel.forEach(q=>{const a=q.s>0?-(INS.dock/(DOCK_PT.length-1)*2-1)*1.1:-(tel.ord-4)*.36;q.o.rotation.z+=(a-q.o.rotation.z)*Math.min(1,dt*5);});}
- if(V360.on)girStep(dt);
+ if(V360.on)v360Frame(dt);
  if(INS.at){if(S.walk!=='ponte'||S.tab||F.p.distanceTo(INS.at)>5)insClose();else{girStep(dt);insUI(dt);}}}
 insInit();

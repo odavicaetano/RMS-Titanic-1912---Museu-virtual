@@ -446,6 +446,7 @@ const catalog={
  "Reunir": ["Stack","Reunir","Cuir le chéile"],
  "Separar": ["Spread","Separar","Scar"],
  "Botes": ["Boats","Botes","Báid"],
+ "Interiores": ["Interiors","Interiores","An taobh istigh"],
  "Orlop": ["Orlop","Sollado","Orlop"],
  "Fundo": ["Hold","Fondo","Tóin"],
  "Fundo do navio": ["Bottom of the ship","Fondo del barco","Tóin na loinge"],

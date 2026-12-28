@@ -305,10 +305,16 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
  /* ---- asa de boreste: lâmpada de sinais Morse e foguetes de socorro (usados por Boxhall na noite do naufrágio); forma aproximada ----
     Lâmpada elétrica de sinais sobre pedestal, com a cabeça acima da proteção da asa (topo a ~1,38 m do piso) para o facho passar livre.
     O operador abria e fechava um obturador de palhetas: luz contínua por trás, pontos e traços formados pelas palhetas. */
- {const y=29.62,br=M(0xb8924a,{metalness:.8,roughness:.32}),blk=M(0x1c1c1c,{roughness:.6}),wdB=M(0x6e4a28,{roughness:.7});
+ {const y=29.62,br=M(0xb8924a,{metalness:.8,roughness:.32}),blk=M(0x1c1c1c,{roughness:.6}),wdB=M(0xffffff,{map:grainT('#815b36','#3d2514','#b78b58'),roughness:.85,metalness:0});
   const lm=G();cyl(.09,.12,.05,blk,73.62,y+.025,11.2,lm,null,14);cyl(.035,.045,1.55,blk,73.62,y+.8,11.2,lm,null,10);
   const hd=G();hd.position.set(73.62,y+1.73,11.2);hd.rotation.y=-.3;
-  box(.26,.3,.26,br,0,0,0,hd);cyl(.13,.13,.04,br,.13,0,0,hd,'x',24);cyl(.035,.045,.1,br,0,.19,0,hd,null,10);box(.1,.03,.2,br,0,.25,0,hd);
+  /* Carcaça compacta, aros da óptica, tampa traseira, alça e ferragens; forma interpretativa. */
+   const brassD=M(0x8a6a39,{metalness:.65,roughness:.46}),rim=M(0xc9a264,{metalness:.72,roughness:.38});
+   box(.24,.278,.25,brassD,0,0,0,hd);cyl(.127,.14,.065,br,.108,0,0,hd,'x',24);cyl(.139,.139,.022,rim,.139,0,0,hd,'x',28);
+   cyl(.112,.12,.044,br,-.133,0,0,hd,'x',24);cyl(.049,.06,.035,blk,-.166,0,0,hd,'x',16);
+   box(.023,.063,.026,rim,-.035,.159,-.076,hd);box(.023,.063,.026,rim,-.035,.159,.076,hd);box(.027,.022,.174,rim,-.035,.195,0,hd);
+   for(const z of [-.128,.128]){for(const x of [-.09,.09])for(const yy of [-.105,.105])cyl(.009,.009,.008,rim,x,yy,z,hd,'z',8);box(.17,.018,.012,rim,0,-.08,z,hd);}
+   cyl(.055,.068,.055,br,73.62,y+1.57,11.2,lm,null,16);
   const lens=cyl(.11,.11,.02,M(0xf4f1e2,{emissive:0xfff2d0,emissiveIntensity:.05,roughness:.15}),.152,0,0,hd,'x',24);
   /* obturador: cinco palhetas horizontais na frente da lente; fechadas ficam em pé, abertas giram 90° */
   const sl=[];for(let i=0;i<5;i++){const p=G();p.position.set(.17,-.088+i*.044,0);box(.012,.046,.25,br,0,0,0,p);hd.add(p);sl.push(p);}
@@ -324,18 +330,32 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
   MLAMP.sl=sl;MLAMP.tr=tr;MLAMP.lens=lens;MLAMP.beam=beam;MLAMP.bm=bm;MLAMP.glare=glare;
   /* foguetes: soquete de ferro preso por duas braçadeiras à face interna da proteção (x≈73,87), com a boca acima do topo; caixa no piso */
   const rk=G();const so=cyl(.045,.05,.42,blk,73.79,y+1.36,12.25,rk,null,12);[y+1.22,y+1.46].forEach(yy=>{box(.1,.035,.11,blk,73.82,yy,12.25,rk);});
-  box(.7,.3,.4,wdB,72.5,y+.15,12.1,rk);box(.72,.04,.42,M(0x5a3a1e,{roughness:.7}),72.5,y+.32,12.1,rk);for(let i=0;i<4;i++)cyl(.03,.03,.5,M(0xdedad0),72.32+i*.12,y+.16,12.1,rk,'x',8);
+  /* Estojo fechado: madeira, tampa emoldurada, ferragens discretas e plaqueta didática.
+     Dimensões e marcação são ilustrativas; não há confirmação da aparência exata do estojo de 1912. */
+   const chest=G();chest.position.set(72.5,y,12.1);rk.add(chest);
+   const edge=M(0x594021,{roughness:.84,metalness:0}),iron=M(0x3e3b32,{metalness:.64,roughness:.55}),fastener=M(0x998051,{metalness:.7,roughness:.5});
+   box(.69,.27,.39,wdB,0,.155,0,chest);box(.712,.022,.412,edge,0,.022,0,chest);box(.716,.014,.416,iron,0,.293,0,chest);
+   box(.72,.039,.42,wdB,0,.32,0,chest);
+   for(const z of [-.198,.198]){box(.714,.022,.032,edge,0,.343,z,chest);for(const x of [-.326,.326])box(.045,.255,.032,edge,x,.159,z,chest);}
+   for(const x of [-.342,.342]){box(.035,.022,.368,edge,x,.343,0,chest);for(const z of [-.18,.18])box(.016,.255,.045,iron,x,.157,z,chest);}
+   for(const z of [-.065,.065])box(.67,.004,.003,edge,0,.341,z,chest);
+   for(const x of [-.21,.21]){box(.047,.071,.014,iron,x,.279,-.215,chest);box(.031,.033,.022,fastener,x,.269,-.228,chest);box(.06,.046,.014,iron,x,.28,.215,chest);cyl(.008,.008,.064,iron,x,.305,.221,chest,'x',10);}
+   for(const x of [-.355,.355]){for(const z of [-.064,.064])box(.017,.055,.045,iron,x,.18,z,chest);cyl(.012,.012,.13,iron,x*1.05,.147,0,chest,'z',10);}
+   const plateT=ctex(256,64,(c,w,h)=>{c.fillStyle='#493c2c';c.fillRect(0,0,w,h);c.strokeStyle='#bca477';c.lineWidth=3;c.strokeRect(3,3,w-6,h-6);c.font='bold 25px serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e0cfaa';c.fillText('DISTRESS SIGNALS',w/2,h/2);});
+   const plateM=new T.MeshStandardMaterial({map:plateT,roughness:.78,metalness:.28});
+   for(const [x,z,ry] of [[-.351,0,-PI/2],[0,-.199,PI]]){const plate=new T.Mesh(new T.PlaneGeometry(.245,.063),plateM);plate.position.set(x,.203,z);plate.rotation.y=ry;plate.userData.noPick=true;chest.add(plate);}
   regItem(add('foguetes',rk,{ex:V(0,34.5,0),layer:'ext',clip:false}));}
  /* sequenciador da lâmpada: unidade de 0,16 s (ritmo plausível de sinalização luminosa manual); ponto = 1, traço = 3, intervalo entre
     sinais = 1, entre letras = 3, entre palavras = 7. SOS vai como um só sinal (...---...), sem pausa entre as letras. Demonstração, não reprodução de um sinal do Titanic. */
  function lampSeq(groups){const u=.16,q=[];groups.forEach((w,wi)=>{if(wi)q.push([0,7*u]);w.forEach((ch,ci)=>{if(ci)q.push([0,3*u]);ch.split('').forEach((s,si)=>{if(si)q.push([0,u]);q.push([1,(s==='-'?3:1)*u]);});});});q.push([0,u]);return q;}
- CMD.lampTap=()=>{if(MLAMP.q&&MLAMP.i<MLAMP.q.length)return;lampPlay('sos');};function lampPlay(k){const sos='...---...',aa=MORSE.A+MORSE.A;MLAMP.q=k==='sos'?lampSeq([[sos],[sos]]):lampSeq([[aa],[aa],[aa]]);MLAMP.i=0;MLAMP.t=0;MLAMP.k=k;ac();
-  if(S.walk==='ponte')flash(k==='sos'?'Lâmpada: SOS  ···−−−···  (demonstração)':'Lâmpada: chamada geral AA AA AA  (demonstração)');}
- document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-lamp]');if(b){e.preventDefault();lampPlay(b.dataset.lamp);}});
+ CMD.lampTap=()=>{S.sel=['lampadaMorse'];S.pick=null;S.aqui='lampadaMorse';openTab('lamp');};
+ CMD.lampActive=()=>MLAMP.q.length>0;
+ CMD.lampPlay=groups=>{if(!groups.length||!MLAMP.sl)return;MLAMP.q=lampSeq(groups);MLAMP.i=0;MLAMP.t=0;ac();lampUI();};
+ CMD.lampStop=()=>{MLAMP.q=[];MLAMP.i=0;MLAMP.t=0;lampUI();};
  MLAMP.step=lampStep;
  function lampClick(){if(!AC||!S.snd)return;try{lay({D:.035,ty:'bandpass',f:2200,q:3,v:.06,a:.002});}catch(_){}}
- function lampStep(dt){const L=MLAMP;if(!L.sl)return;let want=0;if(L.q.length){L.t+=dt;while(L.i<L.q.length&&L.t>=L.q[L.i][1]){L.t-=L.q[L.i][1];L.i++;}if(L.i>=L.q.length){L.q=[];}else want=L.q[L.i][0];}
-  if(want!==L.on){L.on=want;lampClick();}const a0=L.a;L.a+=(want-L.a)*Math.min(1,dt*45);if(Math.abs(L.a-a0)<1e-4&&L.a<.002&&!want)return;
+ function lampStep(dt){const L=MLAMP;if(!L.sl)return;let want=0;if(L.q.length){L.t+=dt;while(L.i<L.q.length&&L.t>=L.q[L.i][1]){L.t-=L.q[L.i][1];L.i++;}if(L.i>=L.q.length){L.q=[];lampUI();}else want=L.q[L.i][0];}
+  if(want!==L.on){L.on=want;$('#lampIndicator')?.classList.toggle('on',!!want);lampClick();}const a0=L.a;L.a+=(want-L.a)*Math.min(1,dt*45);if(Math.abs(L.a-a0)<1e-4&&L.a<.002&&!want)return;
   const a=L.a;L.sl.forEach(p=>p.rotation.z=a*PI/2);L.tr.rotation.z=-.35*a;L.lens.material.emissiveIntensity=.05+2.2*a;const nt=1+.5*S.nf;L.bm.opacity=.16*a*nt;L.beam.visible=a>.01;L.glare.material.opacity=Math.min(1,a*1.1);}
  /* ---- dica discreta perto de portas (substitui as placas grandes) ---- */
  const tip=document.createElement('div');tip.id='doorTip';tip.style.cssText='position:fixed;left:50%;bottom:132px;transform:translateX(-50%);padding:7px 14px;border-radius:16px;border:1px solid rgba(201,162,74,.4);background:rgba(10,17,32,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#efe3c2;font:500 13px/1.2 Barlow,system-ui,sans-serif;letter-spacing:.03em;pointer-events:none;opacity:0;transition:opacity .35s;z-index:30';document.body.appendChild(tip);CMD.tip=tip;
