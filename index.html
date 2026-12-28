@@ -409,7 +409,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 
 /* Caminhada: um controle só, pós-ingresso, com pílula vertical de ações. */
 #walkW{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
-#walkW.hide,#walkW[hidden],#b360[hidden]{display:none!important}
+#walkW.hide,#walkW[hidden],#b360[hidden],#walkMenu:not(.mobile) #b360{display:none!important}
 #bWalk{background:radial-gradient(circle at 35% 28%,#f8dda0 0%,#d9b36a 52%,#a67a31 100%);border-color:#f6d695;color:#192739;box-shadow:inset 0 1px 0 rgba(255,249,219,.65),inset 0 -2px 4px rgba(92,56,15,.36),0 2px 6px rgba(0,0,0,.35)}
 #bWalk .ic{width:22px;height:22px}
 #walkMenu{display:flex;flex-direction:column;align-items:center;width:40px;height:0;--walkH:44px;box-sizing:border-box;margin-top:-4px;padding:0;border:0;border-radius:22px;background:linear-gradient(160deg,#f9f5e9,#cad8e4);color:#172c40;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 3px 10px rgba(0,0,0,.25);overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px);transition:height .32s cubic-bezier(.22,.75,.23,1),margin-top .32s cubic-bezier(.22,.75,.23,1),opacity .22s ease .06s,transform .32s cubic-bezier(.22,.75,.23,1),visibility 0s linear .32s}
@@ -5289,7 +5289,7 @@ function csCurva(g,o){const fn=v=>typeof v==='function'?v:()=>v,H_=fn(o.half),Z0
    const ix=ge.index?ge.index.array:null,nt=(ix?ix.length:nv)/3,OUT=[],J=[],gr=ge.groups.length>1;if(gr)return;const novo=new Map(),leva=i=>{let q=novo.get(i);if(q===undefined){q=OUT.length;OUT.push(V_[i].slice());novo.set(i,q);}return q;};let mexeu=false;
    for(let t=0;t<nt;t++){const a=ix?ix[t*3]:t*3,b=ix?ix[t*3+1]:t*3+1,c=ix?ix[t*3+2]:t*3+2,A=V_[a],B=V_[b],C=V_[c];
     if(Math.max(out(A[0],A[2]),out(B[0],B[2]),out(C[0],C[2]))<=0||!alt((A[1]+B[1]+C[1])/3)){J.push(leva(a),leva(b),leva(c));continue;}mexeu=true;
-    /* a textura continua com o mesmo tamanho: gradiente dela em z neste triângulo */let gu=0,gw=0;if(iu>=0){const o_=of[iu],e1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],e2=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],d11=e1[0]*e1[0]+e1[1]*e1[1]+e1[2]*e1[2],d12=e1[0]*e2[0]+e1[1]*e2[1]+e1[2]*e2[2],d22=e2[0]*e2[0]+e2[1]*e2[1]+e2[2]*e2[2],D=d11*d22-d12*d12;if(D>1e-12){const p=(d22*e1[2]-d12*e2[2])/D,q=(d11*e2[2]-d12*e1[2])/D;gu=(B[o_]-A[o_])*p+(C[o_]-A[o_])*q;gw=(B[o_+1]-A[o_+1])*p+(C[o_+1]-A[o_+1])*q;}}
+    /* a textura continua com o mesmo tamanho: gradiente dela em z neste triângulo */let gu=0,gw=0;if(iu>=0&&!m.userData.csShade){const o_=of[iu],e1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],e2=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],d11=e1[0]*e1[0]+e1[1]*e1[1]+e1[2]*e1[2],d12=e1[0]*e2[0]+e1[1]*e2[1]+e1[2]*e2[2],d22=e2[0]*e2[0]+e2[1]*e2[1]+e2[2]*e2[2],D=d11*d22-d12*d12;if(D>1e-12){const p=(d22*e1[2]-d12*e2[2])/D,q=(d11*e2[2]-d12*e1[2])/D;gu=(B[o_]-A[o_])*p+(C[o_]-A[o_])*q;gw=(B[o_+1]-A[o_+1])*p+(C[o_+1]-A[o_+1])*q;}}
     let S_=[[A,B,C]];const mx=Math.min(A[0],B[0],C[0]),Mx=Math.max(A[0],B[0],C[0]),my=Math.min(A[1],B[1],C[1]),My=Math.max(A[1],B[1],C[1]),mz=Math.min(A[2],B[2],C[2]),Mz=Math.max(A[2],B[2],C[2]);
     if(Mz-mz>.25)[Z0,Z1].forEach(Z=>{S_=S_.flatMap(p=>csCorta(p,r=>s*(r[2]-cl)-Z(r[0]),0)).filter(p=>p.length>2);});
     if(Mx-mx>1.2)for(let x=Math.ceil(mx+.01);x<Mx-.01;x++)S_=S_.flatMap(p=>csCorta(p,r=>r[0],x)).filter(p=>p.length>2);if(My-my>1.2){const y=(Math.max(yb,my)+Math.min(y1,My))/2;S_=S_.flatMap(p=>csCorta(p,r=>r[1],y)).filter(p=>p.length>2);}
@@ -6092,7 +6092,7 @@ function sfNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const bs=role
 function folkEnter(k){if(S.strLock||S.visit!=='aberto3'||!FK)return;qtStop();sitOff(true);waitArm();if(S.pianoLock)pianoExit(false,true);const mine=MUS.state!=='idle'&&FKI[MUS.inst];if(MUS.state!=='idle'&&!mine)trkStop();
  STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;STR.folk=true;STR.songR=STR.songId;STR.songId=mine?MUS.song:FK.song;if(mine)FK.inst=MUS.inst;
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();const s=SETS.aberto3;if(!S.fp){F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
- S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();const v=STR.view={center:s.O.clone().add(FK.c),yaw:.12,pitch:-.2,hw:.95,r0:1.55,r1:2.15};strLens(v);v.size=innerWidth+':'+innerHeight;F.fovT=v.fov;strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);strUI();trkUI();
+ S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();const v=STR.view={center:s.O.clone().add(FK.c),yaw:.12+FK.g.rotation.y,pitch:-.2,hw:.95,r0:1.55,r1:2.15};strLens(v);v.size=innerWidth+':'+innerHeight;F.fovT=v.fov;strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);strUI();trkUI();
  if(k&&!mine){FK.inst=k;strUI();}}
 /* troca de instrumento sem voltar ao começo da música */
 function folkPick(k){if(!FKI[k]||!FK)return;const was=MUS.state==='playing'&&FKI[MUS.inst],at=was?trkNow()*1000:0;if(!was&&MUS.state!=='idle')trkStop();FK.inst=k;if(was)trkPlay(STR.songId,k,{from:at});strUI();}
@@ -6404,7 +6404,7 @@ function qtSeek(p){const on=QT.state==='play';if(on){QT.pos=qtNow();qtCut();QT.s
 /* o toque num instrumento leva a câmera até o quarteto: enquadramento fechado, com os quatro instrumentos na tela */
 function qtOpen(){if(S.visit!=='aberto3'||S.strLock||!QT.g)return;sitOff(true);if(typeof waitArm==='function')waitArm();if(!S.fp){const s=SETS.aberto3;F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;S.fp=true;applyLook();}
  QT.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT};QT.fr={};QT.show=true;QT.mini=false;trkUI();qtFrame(950);qtUI();}
-function qtFrame(ms){const O=SETS.aberto3.O,a=Math.max(.3,cam.aspect),d=Math.min(3.65,Math.max(2.9,3.6/a)),f=QT.fr;f.p=V(O.x-1.36-(a<.8?.2:0),O.y,O.z+7.2-d);f.a=innerWidth+':'+innerHeight;f.t=performance.now()+ms+120;F.fovT=Math.max(38,Math.min(103,Math.atan(2.2/(d*a))*360/PI));strGlide({p:f.p,yaw:PI,pitch:-.2},ms);}
+function qtFrame(ms){const O=SETS.aberto3.O,a=Math.max(.3,cam.aspect),d=Math.min(3.65,Math.max(2.9,3.6/a)),f=QT.fr;f.p=V(.21+(a<.8?.2:0),0,.4+d).applyQuaternion(QT.g.quaternion).add(QT.g.position).add(O);f.a=innerWidth+':'+innerHeight;f.t=performance.now()+ms+120;F.fovT=Math.max(38,Math.min(103,Math.atan(2.2/(d*a))*360/PI));strGlide({p:f.p,yaw:QT.g.rotation.y,pitch:-.2},ms);}
 /* andar com o menu aberto vale como "Sair e escutar" */
 function qtWalk(){const f=QT.fr;if(performance.now()<f.t)return;if(f.a!==innerWidth+':'+innerHeight){qtFrame(300);return;}if(Math.hypot(F.p.x-f.p.x,F.p.z-f.p.z)>.12)qtLeave(true,true);}
 function qtLeave(keep,here){const p=QT.prev;QT.fr=null;QT.prev=null;/* sair e escutar: a música segue e o indicador do menu lateral assume; fechar: a música some e volta ao início */QT.mini=!!keep&&(QT.state==='play'||QT.state==='load');if(!QT.mini){qtCut(.38);QT.state='idle';QT.pos=0;}QT.show=false;qtUI();trkUI();if(!p)return;F.fovT=p.fov;if(!here)strGlide({p:p.p,yaw:p.yaw,pitch:p.pitch},900);}
@@ -6452,7 +6452,7 @@ function qtStep(dt){if(!QT.g)return;if(S.visit!=='aberto3'){if(QT.mini&&!S.strLo
 
 enrich('aberto3',(g,s)=>{const f=G();f.position.set(1.5,0,-5.2);g.add(f);bench(f,-2.6,-2.4,1.9,0);fkBuild(f);qtBuild(g,-1.15,7.6);
  /* bancos dos instrumentos não são assento */g.traverse(o=>{if(o.isMesh&&/^bench/.test(o.geometry.name)&&(o.parent===f||o.parent===QT.g))Object.defineProperty(o.userData,'sitOk',{value:1,enumerable:false});});
- s.surf.blk.push([.35,1.35,7.2,8],[-3.45,.35,7.1,8]);const {h2,h3}=HTC,b=[];[h2,h3].forEach(q=>b.push([q.x,3.2,q.L,.1],[q.x,-3.2,q.L,.1],[q.x-q.L/2-.12,0,.1,6.2],[q.x+q.L/2+.12,0,.1,6.2]));dtShade(g,s,{w:20,h:2.6,d:16},b.concat([-7.6,-2.25,-.05,6.4].flatMap(x=>[-3.45,3.45].map(z=>[x,z,.3,.3])),[[-3.03,7.48,.6,.4]]));
+ const {h2,h3}=HTC,b=[];[h2,h3].forEach(q=>b.push([q.x,3.2,q.L,.1],[q.x,-3.2,q.L,.1],[q.x-q.L/2-.12,0,.1,6.2],[q.x+q.L/2+.12,0,.1,6.2]));dtShade(g,s,{w:20,h:2.6,d:16},b.concat([-7.6,-2.25,-.05,6.4].flatMap(x=>[-3.45,3.45].map(z=>[x,z,.3,.3])),[]));/* a faixa de sombra acompanha o casco sem esticar o degradê, e o berço recebe sombra na posição final */g.children[g.children.length-1].userData.csShade=1;
  s.lbl=[{p:[h2.x-h2.L/2,0,0],n:[-1,0],lp:'Escotilha de carga nº 2: toque para ver a descida de um caixote (visualização didática)'}];});
 /* sala geral: piso de ladrilhos vermelhos e brancos e vasos de planta, como descreve o Titanic Piano */
 const gerFlT=ctex(128,128,(c,w)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.fillStyle=(i+j)%2?'#e6dfcf':'#93402f';c.fillRect(i*32,j*32,32,32);}c.strokeStyle='rgba(40,20,12,.22)';for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*32,0);c.lineTo(i*32,w);c.moveTo(0,i*32);c.lineTo(w,i*32);c.stroke();}});
@@ -8517,9 +8517,20 @@ enrich('aberto3',(g,s)=>{const {zc,w,f0,f1,r0,r1,C,E,hC,hE,n,cx,ex,rx,dC,dE}=E3V
   s.surf.push([cx+m,f0+.02,z0,z1,C],[rx+m,r0+.02,z0,z1,E]);if(q>0)s.surf.push([f1-.02,ex-m,z0,z1,E]);});}
 /* passagem de embarque de vante: um vão de cada lado para o pé das escadas de ré */
 enrich('travF',(g,s)=>[-1,1].forEach(q=>crPass(g,s,EMX.a,0,q*5.7,-1,0,'aberto3',{w:1.3,h:2.1,tx:pine3T,fl:linoT})));
-/* o espaço ia de bordo a bordo: paredes, piso, forro, vaus e bancos das laterais seguem o casco. Os músicos, os jogos e as escadas ficam onde estavam */
+/* O espaço ia de bordo a bordo: bancos dos músicos também acompanham o costado, mantendo os instrumentos rígidos e interativos. */
 const E3C={X:89.75,y0:DY.D+2.75,half:8,z0:6.6,z1:7.05,h:2.6,lados:[-1,1],fora:o=>o===QT.g||FK&&o===FK.g||o.userData.csNao};
-enrich('aberto3',g=>csCurva(g,E3C));csPisos(SETS.aberto3.surf,E3C,-9.65,9.65,7.6,.85);
+/* Mesmo deslocamento e ângulo dos demais bancos, mas aplicado ao conjunto rígido completo.
+   Câmara, alvos de toque e animações continuam no referencial dos instrumentos. */
+function e3MusAlign(o,x,z){const side=Math.sign(z),y=.43,hw=X=>csMeia(E3C.X+X,E3C.y0+y),a=-Math.atan(side*(hw(x+.4)-hw(x-.4))/.8),D=side*(hw(x)-E3C.half),c=Math.cos(a),sn=Math.sin(a);
+ const pt=p=>{const dx=p.x-x,dz=p.z-z;return V(x+dx*c+dz*sn,p.y,z+D-dx*sn+dz*c);};
+ o.position.copy(pt(o.position));o.rotation.order='YXZ';o.rotation.y+=a;return pt;}
+enrich('aberto3',(g,s)=>{csCurva(g,E3C);
+ if(FK&&FK.g&&FK.g.parent===g){const pt=e3MusAlign(FK.g,-1.1,-7.6);FK.c.copy(pt(FK.c));}
+ if(QT.g&&QT.g.parent===g)e3MusAlign(QT.g,-1.15,7.6);
+ g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),m=new T.Matrix4(),bb=new T.Box3(),block=o=>{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));s.surf.blk.push([bb.min.x-.055,bb.max.x+.055,bb.min.z-.055,bb.max.z+.055]);};
+ [FK&&FK.g,QT.g].filter(o=>o&&o.parent===g).forEach(o=>o.traverse(c=>{if(c.isMesh&&/^bench/.test(c.geometry.name))block(c);}));
+ if(QT.g&&QT.g.parent===g){const p=V(1.88,0,.12).applyQuaternion(QT.g.quaternion).add(QT.g.position);s.surf.blk.push([p.x-.37,p.x+.37,p.z-.32,p.z+.32]);(g.userData.dtR||[]).push([p.x,p.z,.85,.65]);}
+});csPisos(SETS.aberto3.surf,E3C,-9.65,9.65,7.6,.85);
 SETS.aberto3.spB={z_e3v:[9.3,0,3.2,2.35],_:SETS.aberto3.spawn};
 /* popa, convés C: a sala geral (boreste) e a de fumar (bombordo) iam do eixo do navio até o costado, que se fecha para ré */
 const G3C={X:-111,y0:DY.C+2.75,cl:-4.5,half:9,z0:7.95,z1:8.3,h:2.6,lados:[1]},FM3C={X:-110,y0:DY.C+2.75,cl:4,half:8,z0:6.85,z1:7.25,h:2.6,lados:[-1]};
@@ -10963,7 +10974,7 @@ Object.keys(CLASS_ROOM).forEach((id,bi)=>{const base=SETS[id],cfg=CLASS_ROOM[id]
  }};}});
 /* toda montagem de sala termina abrindo no rodapé os vãos de todas as portas, inclusive nas salas remontadas dentro do navio */
 Object.values(SETS).forEach(s=>{if(!s.build)return;const b=s.build;s.build=g=>{b.call(s,g);rfTrimFim(g);};});
-function buildSet(id){const s=SETS[id];if(s.g)return s;const g=G(),cmp=!!CLASS_ROOM[id];g.position.copy(s.O);/* as salas-base só aparecem na comparação lado a lado, vista de cima: portas fechadas rentes à parede (sem o fundo escuro atrás do vão) e sem forro */if(cmp)DOOR_PLAIN=true;try{s.build(g);}finally{DOOR_PLAIN=false;}if(cmp)g.children.slice().forEach(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.x-PI/2)<.01&&o.position.y>1.9)g.remove(o);});lampFit(g,id);const hadDT=!!g.userData.dtF;dtSombras(g);tqBlocks(id,s,g);sitScan(g);if(!cmp){try{curCabCeil(g,id,s.surf);curShade(g,s.surf,{hadDT});}catch(e){console.warn('Curadoria visual: '+id,e);}}s.merged=mergeStatic(g);setsG.add(g);s.g=g;s.meshes=[];g.traverse(o=>{if(o.isMesh)s.meshes.push(o);});return s;}
+function buildSet(id){const s=SETS[id];if(s.g)return s;const g=G(),cmp=!!CLASS_ROOM[id];g.position.copy(s.O);/* as salas-base só aparecem na comparação lado a lado, vista de cima: portas fechadas rentes à parede (sem o fundo escuro atrás do vão) e sem forro */if(cmp)DOOR_PLAIN=true;try{s.build(g);}finally{DOOR_PLAIN=false;}if(cmp)g.children.slice().forEach(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(o.rotation.x-PI/2)<.01&&o.position.y>1.9)g.remove(o);});lampFit(g,id);const hadDT=!!g.userData.dtF;dtSombras(g);tqBlocks(id,s,g);sitScan(g);if(!cmp){try{curCabCeil(g,id,s.surf);curShade(g,s.surf,{hadDT,native:id==='aberto3'});}catch(e){console.warn('Curadoria visual: '+id,e);}}s.merged=mergeStatic(g);setsG.add(g);s.g=g;s.meshes=[];g.traverse(o=>{if(o.isMesh)s.meshes.push(o);});return s;}
 function visit(id,focus){const id0=id,explicit=/_compare$/.test(id);/* aberta pelo menu, a cabine não guarda o corredor de uma visita anterior */if(!S.swap){S.cabFrom=null;S.cabB=null;}id=explicit?classBase(id):classRoom(id,focus,S.visit||S.walk);if(SETS[id].ship){const sp=WALK.ponte&&WALK.ponte.spots||{};walk(sp[focus]?'ponte:'+focus:sp[id]?'ponte:'+id:'ponte');return;}waitArm(()=>visit(id0,focus),exitAll);let s;try{s=buildSet(id);}catch(e){console.error(e);waitFail(()=>visit(id0,focus),exitAll);return;}leave();if(S.tab==='deck'||S.tab==='flood'||S.tab==='sink'||(window.innerWidth<900&&S.tab&&S.tab!=='ficha'&&!focus))closeSheet();S.visit=id;S.bp=false;S.cut=false;if(S.ex||S.exT)exSet(0);Object.keys(SETS).forEach(k=>{if(SETS[k].g)SETS[k].g.visible=k===id;});dkZera(SETS[id].doors);if(SETS[id].spB)SETS[id].spawn=SETS[id].spB[focus]||SETS[id].spB._;rmSet(SETS[id]);applyLook();
  /* uma zona da planta (aberta pela busca) tem coordenadas do navio, não da sala: nesse caso enquadra a sala inteira */
  const fk=focus&&P[focus]&&P[focus].g!=='z'?focus:null;const c=fk?V(P[fk].a[0],P[fk].a[1],P[fk].a[2]):V(s.c[0],s.c[1],s.c[2]);zoomCancel();C.t.copy(s.O).add(c);C.r=fk?Math.max(6,rFor(5)):Math.max(s.r,rFor(s.r)*.8);C.th=focus==='cab2'||focus==='cab3'||focus==='cab1'?1.57:.9;C.ph=1.0;tween=null;if(!explicit)startFP();}
@@ -11945,7 +11956,7 @@ let PE=null;
 function sinkApply(){const t=sk.t;let bow,st,deg;const uw=t>=161.5;
  if(uw){deg=0;const q=uwPose(t);bow=q.bow;st=q.st;}
  else{const q=surfPose(t);bow=q.bow;st=q.st;deg=q.deg;}
- sk.bow=bow;sk.st=st;const move=colShift(t),oldMove=sk.shift||move;sk.shift=move;root.rotation.order='YXZ';root.rotation.set(bow.rx||0,bow.ry||0,bow.a);root.position.set(bow.x,bow.y,bow.z||0);root.scale.set(1,1,1);root.visible=true;sea.rotation.y=uw?0:(bow.ry||0);sea.position.set(move.x,0,move.z);
+ sk.bow=bow;sk.st=st;const move=colShift(t),oldMove=sk.shift||move;sk.shift=move;root.rotation.order='YXZ';root.rotation.set(bow.rx||0,bow.ry||0,bow.a);root.position.set(bow.x,bow.y,bow.z||0);root.scale.set(1,1,1);root.visible=true;sea.rotation.y=uw?0:(bow.ry||0);sea.position.set(move.x,WL,move.z);
  /* ambiente: superfície ou fundo */
  {const U=seaMat.uniforms,cr=(P,ly,str)=>{const sa=Math.sin(P.a),ca=Math.cos(P.a);if(Math.abs(sa)<.02)return null;const lx=(WL-P.y-ly*ca)/sa;if(lx<-134||lx>134)return null;return[lx*ca-ly*sa+P.x,str];},cs=x=>Math.max(0,Math.min(1,x));
   const K1=sk.k1||(sk.k1={}),K2=sk.k2||(sk.k2={}),c1=t>=-.1&&!uw?keepC(cr(bow,9,cs(Math.abs(bow.a)*180/PI/8)*.9),K1,t):null,c2=t>=SPL&&!uw?keepC(cr(st,9,cs(Math.abs(st.a)*180/PI/8)*1.1),K2,t):null;U.uC1.value.set(c1?c1[0]:0,0,c1?c1[1]:0);U.uC2.value.set(c2?c2[0]:0,0,c2?c2[1]:0);
@@ -12053,7 +12064,7 @@ function bergFragStep(t){if(BF.fp===null)bergFragInit();const fp=BF.fp;if(!fp)re
  fp.position.set(BF.c.x+(-4*e-1.5*sk1)*sc,BF.c.y+(-BF.drop*e-(10+BF.c.y*38)*sk1+bob)*sc,BF.c.z-BF.sgn*(2.5*e+3*sk1)*sc);
  fp.rotation.set((.55*e+.9*sk1)*BF.sgn,.35*e+.4*sk1,-.8*e-.5*sk1);fp.scale.setScalar(1-.85*vz);}
 function keepC(r,K,t){if(r){if(K.t!==undefined&&t>K.t&&t-K.t<.6&&K.s>r[1])r[1]=K.s+(r[1]-K.s)*Math.min(1,(t-K.t)*4);K.x=r[0];K.s=r[1];K.t=t;return r;}if(K.t!==undefined&&t>=K.t&&t-K.t<4){const d=t-K.t;return[K.x,K.s*Math.exp(-d/1.3)*(.86+.14*Math.sin(t*29+1.7))];}return null;}
-function sinkReset(){S.nf=1;cmdReset();sk.k1={};sk.k2={};musStop();sk.play=false;sk.t=0;skCh=-1;sk.shift=null;sea.position.set(0,0,0);if(COLCH.g)COLCH.g.visible=false;root.position.set(0,0,0);root.rotation.set(0,0,0);root.scale.set(1,1,1);root.visible=true;bedG.visible=false;snow.visible=false;gash.visible=false;PE=null;uwEnv(-1,0);{const U=seaMat.uniforms;U.uE1.value.set(0,0,0,0);U.uE2.value.set(0,0,0,0);U.uC1.value.set(0,0,0);U.uC2.value.set(0,0,0);}wlab.forEach(l=>{l.on=false;l.e.style.display='none';});$('#app').classList.remove('deep');hemi.color.setHex(0xd6e6ff);berg.scale.setScalar(45);berg.position.set(640,WL,-20);bergFragStep(1e9);seaMat.uniforms.uB.value.w=0;seaMat.uniforms.uBA.value=0;root.updateMatrixWorld(true);S.dark=false;S.night=sk.np;{const v=sk.nv||{kn:21.5,rpm:75,trpm:165,burn:1,ord:8,eng:8,ack:8,stage:3};sim.kn=v.kn;sim.rpm=v.rpm;sim.trpm=v.trpm;sim.burn=v.burn;tel.ord=v.ord;tel.eng=v.eng;tel.ack=v.ack;tel.stage=v.stage;const u=seaMat.uniforms;u.uV.value=sim.kn*.5144;u.uR.value=sim.rpm;u.uRc.value=sim.trpm;sea.rotation.y=-nav.h;if(typeof teleUI==='function')try{teleUI();}catch(e){}}wb.visible=false;antIt.o.visible=true;mastG.children[0].rotation.z=mR0;if(mastG.children[1]){mastG.children[1].rotation.z=M1R;mastG.children[1].rotation.x=0;mastG.children[1].position.y=24.3;}mastG.children.forEach(c=>c.visible=true);STAFF.forEach(o=>o.visible=!o.userData.bpOnly||S.bp);
+function sinkReset(){S.nf=1;cmdReset();sk.k1={};sk.k2={};musStop();sk.play=false;sk.t=0;skCh=-1;sk.shift=null;sea.position.set(0,WL,0);if(COLCH.g)COLCH.g.visible=false;root.position.set(0,0,0);root.rotation.set(0,0,0);root.scale.set(1,1,1);root.visible=true;bedG.visible=false;snow.visible=false;gash.visible=false;PE=null;uwEnv(-1,0);{const U=seaMat.uniforms;U.uE1.value.set(0,0,0,0);U.uE2.value.set(0,0,0,0);U.uC1.value.set(0,0,0);U.uC2.value.set(0,0,0);}wlab.forEach(l=>{l.on=false;l.e.style.display='none';});$('#app').classList.remove('deep');hemi.color.setHex(0xd6e6ff);berg.scale.setScalar(45);berg.position.set(640,WL,-20);bergFragStep(1e9);seaMat.uniforms.uB.value.w=0;seaMat.uniforms.uBA.value=0;root.updateMatrixWorld(true);S.dark=false;S.night=sk.np;{const v=sk.nv||{kn:21.5,rpm:75,trpm:165,burn:1,ord:8,eng:8,ack:8,stage:3};sim.kn=v.kn;sim.rpm=v.rpm;sim.trpm=v.trpm;sim.burn=v.burn;tel.ord=v.ord;tel.eng=v.eng;tel.ack=v.ack;tel.stage=v.stage;const u=seaMat.uniforms;u.uV.value=sim.kn*.5144;u.uR.value=sim.rpm;u.uRc.value=sim.trpm;sea.rotation.y=-nav.h;if(typeof teleUI==='function')try{teleUI();}catch(e){}}wb.visible=false;antIt.o.visible=true;mastG.children[0].rotation.z=mR0;if(mastG.children[1]){mastG.children[1].rotation.z=M1R;mastG.children[1].rotation.x=0;mastG.children[1].position.y=24.3;}mastG.children.forEach(c=>c.visible=true);STAFF.forEach(o=>o.visible=!o.userData.bpOnly||S.bp);
  boatsReset();if(GLX.boats&&!BTS)GLX.boats.forEach(b=>{if(b)b.visible=true;});if(boatIM){for(let i=0;i<16;i++)boatIM.setMatrixAt(i,boatM0[i]);boatIM.instanceMatrix.needsUpdate=true;for(let i=3;i<=6;i++)boatG.children[i].visible=true;}funIt.forEach(it=>{it.o.rotation.set(0,0,it.r0);it.o.position.copy(it.base);it.o.visible=true;});emMats.forEach(mm=>{const e=mm.userData.ec||[1,1,1];mm.emissive.setRGB(e[0],e[1],e[2]);});}
 /* foguetes de sinalização: brancos, um conjunto fixo de partículas reaproveitado (4 foguetes × 64) */
 const RK={n:4,m:64,cd:0,sl:[],T:[65,71,78,86,95,105,116,127]};
@@ -12180,6 +12191,8 @@ function animate(dt,time){const run=S.run;
  bergFadeStep(dt);
  if(S.tab!=='sink'){noitePasso(dt);lightApply(S.nf);if(S.gavea)bergNoite();CG.uN.value=S.nf;}
  const navOn=S.tab!=='sink'&&S.tab!=='flood';
+ /* A linha d'água é fixa no mundo; manobras, cabos e restaurações não podem baixar o plano do mar. O calado muda apenas pela pose do casco. */
+ if(S.tab!=='sink')sea.position.set(0,WL,0);
  if(run&&navOn){const v=sim.kn*.5144;nav.rate+=((nav.rud/35)*.012*Math.min(1,Math.abs(v)/6)*Math.sign(v)-nav.rate)*Math.min(1,dt*.5);nav.h+=nav.rate*dt;seaMat.uniforms.uK.value=Math.abs(v)>.6?nav.rate/v:0;}
  if(KELVIN.dialog?.open)kelvinRead();
  if(navOn){root.rotation.order='YXZ';root.rotation.y=-nav.h;root.rotation.x+=(-nav.rate*3.2-root.rotation.x)*Math.min(1,dt*1.2);root.rotation.z*=Math.max(0,1-dt*3);if(Math.abs(root.rotation.z)<1e-4)root.rotation.z=0;root.position.y*=Math.max(0,1-dt*3);if(Math.abs(root.position.y)<1e-3)root.position.y=0;root.position.x=0;root.position.z=0;if(rudder)rudder.rotation.y+=(nav.rud*PI/180-rudder.rotation.y)*Math.min(1,dt*1.4);}else if(S.tab==='flood'){root.rotation.y=0;root.rotation.x=0;root.rotation.z=0;root.position.y=0;root._rol=0;}sea.rotation.y=navOn?-nav.h:(S.tab==='sink'&&sk.bow&&sk.t<161.5?(sk.bow.ry||0):0);
@@ -15786,12 +15799,12 @@ await mntVez();
    No panorama não há tela cheia nativa nem instruções sobrepostas. A direção da lente virtual é independente da rolagem do aparelho. */
 const PV={w:$('#walkW'),b:$('#bWalk'),menu:$('#walkMenu'),x:$('#bWalkExit'),m:$('#b360'),open:false};
 const V360={on:0,el:null,x:null,pd:0,a:null,hold:0,seq:0,last:null,rollLast:null,angle:null,shape:null,ty:0,tp:0,shortTan:0,fov:0};
-function pvMob(){return matchMedia('(any-pointer:coarse)').matches||matchMedia('(pointer:coarse)').matches;}
+function pvMob(){/* dispositivos móveis reais, inclusive iPadOS com UA de desktop; touch em PC não basta */const ua=navigator.userAgent||'',p=navigator.platform||'';return navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod|Windows Phone/i.test(ua)||(/Mac/i.test(p)&&navigator.maxTouchPoints>1);}
 function pvAndando(){return !!S.fp&&!S.mq;}
 function pvAtual(){return pvAndando()?'andar':S.visit?'iso':'geral';}
 function pvMenu(open){PV.open=!!open&&pvAndando();if(!PV.open&&PV.menu.contains(document.activeElement)&&pvAndando())PV.b.focus({preventScroll:true});PV.menu.classList.toggle('open',PV.open);PV.menu.inert=!PV.open;PV.menu.setAttribute('aria-hidden',String(!PV.open));PV.b.setAttribute('aria-expanded',String(PV.open));}
 function pvSync(){const active=pvAndando();PV.w.hidden=!active;const mobile=pvMob();PV.m.hidden=!mobile;PV.menu.classList.toggle('mobile',mobile);if(!active){pvMenu(false);if(V360.on)v360Sai();else if(V360.pd){V360.pd=0;++V360.seq;}}}
-function pvVai(k){if(k==='360'){if(pvAndando())v360Entra();return;}if(k==='andar'){if(S.visit&&!pvAndando())startFP();return;}
+function pvVai(k){if(k==='360'){if(pvAndando()&&pvMob())v360Entra();return;}if(k==='andar'){if(S.visit&&!pvAndando())startFP();return;}
  if(!pvAndando())return;pvMenu(false);/* visita começada na maquete dos interiores: o X volta a ela */if(S.mqR)cenaDo(mqVolta);else if(S.visit)$('#bHome').click();else cenaDo(exitAll);syncWalkButtons();}
 function pvReady(){return pvAndando()&&!CENA.in&&!$('#fade').classList.contains('on');}
 PV.b.addEventListener('click',e=>{e.stopPropagation();if(pvReady())pvMenu(!PV.open);});
@@ -15837,7 +15850,7 @@ function v360Frame(dt){if(!V360.on)return;if(v360Angle()!==V360.angle)v360Rebase
 function v360Resize(w,h){if(!V360.on||!w||!h)return;const shape=w>=h?'landscape':'portrait';if(V360.shape&&V360.shape!==shape)v360Rebase();V360.shape=shape;
  const f=2*Math.atan(V360.shortTan/Math.min(1,w/h))*180/PI;V360.fov=f;F.fovT=F.fov=cam.fov=f;}
 /* Pedido de permissão de movimento sempre dentro do gesto do visitante. Sem permissão, o arraste continua funcionando sem avisos do museu. */
-async function v360Entra(){if(!pvAndando()||V360.on||V360.pd)return;const seq=++V360.seq;V360.pd=1;let ok=!!window.DeviceOrientationEvent;
+async function v360Entra(){if(!pvMob()||!pvAndando()||V360.on||V360.pd)return;const seq=++V360.seq;V360.pd=1;let ok=!!window.DeviceOrientationEvent;
  try{const D=window.DeviceOrientationEvent;if(ok&&typeof D.requestPermission==='function'){try{ok=await D.requestPermission()==='granted';}catch(_){ok=false;}}}catch(_){ok=false;}
  if(seq!==V360.seq)return;V360.pd=0;if(!pvAndando())return;
  pvMenu(false);V360.on=1;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();F.followLadder=false;if(INS.at)insClose();if(GIR.on)girOff();

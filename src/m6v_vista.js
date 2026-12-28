@@ -3,12 +3,12 @@
    No panorama não há tela cheia nativa nem instruções sobrepostas. A direção da lente virtual é independente da rolagem do aparelho. */
 const PV={w:$('#walkW'),b:$('#bWalk'),menu:$('#walkMenu'),x:$('#bWalkExit'),m:$('#b360'),open:false};
 const V360={on:0,el:null,x:null,pd:0,a:null,hold:0,seq:0,last:null,rollLast:null,angle:null,shape:null,ty:0,tp:0,shortTan:0,fov:0};
-function pvMob(){return matchMedia('(any-pointer:coarse)').matches||matchMedia('(pointer:coarse)').matches;}
+function pvMob(){/* dispositivos móveis reais, inclusive iPadOS com UA de desktop; touch em PC não basta */const ua=navigator.userAgent||'',p=navigator.platform||'';return navigator.userAgentData?.mobile===true||/Android|iPhone|iPad|iPod|Windows Phone/i.test(ua)||(/Mac/i.test(p)&&navigator.maxTouchPoints>1);}
 function pvAndando(){return !!S.fp&&!S.mq;}
 function pvAtual(){return pvAndando()?'andar':S.visit?'iso':'geral';}
 function pvMenu(open){PV.open=!!open&&pvAndando();if(!PV.open&&PV.menu.contains(document.activeElement)&&pvAndando())PV.b.focus({preventScroll:true});PV.menu.classList.toggle('open',PV.open);PV.menu.inert=!PV.open;PV.menu.setAttribute('aria-hidden',String(!PV.open));PV.b.setAttribute('aria-expanded',String(PV.open));}
 function pvSync(){const active=pvAndando();PV.w.hidden=!active;const mobile=pvMob();PV.m.hidden=!mobile;PV.menu.classList.toggle('mobile',mobile);if(!active){pvMenu(false);if(V360.on)v360Sai();else if(V360.pd){V360.pd=0;++V360.seq;}}}
-function pvVai(k){if(k==='360'){if(pvAndando())v360Entra();return;}if(k==='andar'){if(S.visit&&!pvAndando())startFP();return;}
+function pvVai(k){if(k==='360'){if(pvAndando()&&pvMob())v360Entra();return;}if(k==='andar'){if(S.visit&&!pvAndando())startFP();return;}
  if(!pvAndando())return;pvMenu(false);/* visita começada na maquete dos interiores: o X volta a ela */if(S.mqR)cenaDo(mqVolta);else if(S.visit)$('#bHome').click();else cenaDo(exitAll);syncWalkButtons();}
 function pvReady(){return pvAndando()&&!CENA.in&&!$('#fade').classList.contains('on');}
 PV.b.addEventListener('click',e=>{e.stopPropagation();if(pvReady())pvMenu(!PV.open);});
@@ -54,7 +54,7 @@ function v360Frame(dt){if(!V360.on)return;if(v360Angle()!==V360.angle)v360Rebase
 function v360Resize(w,h){if(!V360.on||!w||!h)return;const shape=w>=h?'landscape':'portrait';if(V360.shape&&V360.shape!==shape)v360Rebase();V360.shape=shape;
  const f=2*Math.atan(V360.shortTan/Math.min(1,w/h))*180/PI;V360.fov=f;F.fovT=F.fov=cam.fov=f;}
 /* Pedido de permissão de movimento sempre dentro do gesto do visitante. Sem permissão, o arraste continua funcionando sem avisos do museu. */
-async function v360Entra(){if(!pvAndando()||V360.on||V360.pd)return;const seq=++V360.seq;V360.pd=1;let ok=!!window.DeviceOrientationEvent;
+async function v360Entra(){if(!pvMob()||!pvAndando()||V360.on||V360.pd)return;const seq=++V360.seq;V360.pd=1;let ok=!!window.DeviceOrientationEvent;
  try{const D=window.DeviceOrientationEvent;if(ok&&typeof D.requestPermission==='function'){try{ok=await D.requestPermission()==='granted';}catch(_){ok=false;}}}catch(_){ok=false;}
  if(seq!==V360.seq)return;V360.pd=0;if(!pvAndando())return;
  pvMenu(false);V360.on=1;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();F.followLadder=false;if(INS.at)insClose();if(GIR.on)girOff();

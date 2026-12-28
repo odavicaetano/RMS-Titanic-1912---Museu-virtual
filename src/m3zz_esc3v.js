@@ -56,9 +56,20 @@ enrich('aberto3',(g,s)=>{const {zc,w,f0,f1,r0,r1,C,E,hC,hE,n,cx,ex,rx,dC,dE}=E3V
   s.surf.push([cx+m,f0+.02,z0,z1,C],[rx+m,r0+.02,z0,z1,E]);if(q>0)s.surf.push([f1-.02,ex-m,z0,z1,E]);});}
 /* passagem de embarque de vante: um vão de cada lado para o pé das escadas de ré */
 enrich('travF',(g,s)=>[-1,1].forEach(q=>crPass(g,s,EMX.a,0,q*5.7,-1,0,'aberto3',{w:1.3,h:2.1,tx:pine3T,fl:linoT})));
-/* o espaço ia de bordo a bordo: paredes, piso, forro, vaus e bancos das laterais seguem o casco. Os músicos, os jogos e as escadas ficam onde estavam */
+/* O espaço ia de bordo a bordo: bancos dos músicos também acompanham o costado, mantendo os instrumentos rígidos e interativos. */
 const E3C={X:89.75,y0:DY.D+2.75,half:8,z0:6.6,z1:7.05,h:2.6,lados:[-1,1],fora:o=>o===QT.g||FK&&o===FK.g||o.userData.csNao};
-enrich('aberto3',g=>csCurva(g,E3C));csPisos(SETS.aberto3.surf,E3C,-9.65,9.65,7.6,.85);
+/* Mesmo deslocamento e ângulo dos demais bancos, mas aplicado ao conjunto rígido completo.
+   Câmara, alvos de toque e animações continuam no referencial dos instrumentos. */
+function e3MusAlign(o,x,z){const side=Math.sign(z),y=.43,hw=X=>csMeia(E3C.X+X,E3C.y0+y),a=-Math.atan(side*(hw(x+.4)-hw(x-.4))/.8),D=side*(hw(x)-E3C.half),c=Math.cos(a),sn=Math.sin(a);
+ const pt=p=>{const dx=p.x-x,dz=p.z-z;return V(x+dx*c+dz*sn,p.y,z+D-dx*sn+dz*c);};
+ o.position.copy(pt(o.position));o.rotation.order='YXZ';o.rotation.y+=a;return pt;}
+enrich('aberto3',(g,s)=>{csCurva(g,E3C);
+ if(FK&&FK.g&&FK.g.parent===g){const pt=e3MusAlign(FK.g,-1.1,-7.6);FK.c.copy(pt(FK.c));}
+ if(QT.g&&QT.g.parent===g)e3MusAlign(QT.g,-1.15,7.6);
+ g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),m=new T.Matrix4(),bb=new T.Box3(),block=o=>{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));s.surf.blk.push([bb.min.x-.055,bb.max.x+.055,bb.min.z-.055,bb.max.z+.055]);};
+ [FK&&FK.g,QT.g].filter(o=>o&&o.parent===g).forEach(o=>o.traverse(c=>{if(c.isMesh&&/^bench/.test(c.geometry.name))block(c);}));
+ if(QT.g&&QT.g.parent===g){const p=V(1.88,0,.12).applyQuaternion(QT.g.quaternion).add(QT.g.position);s.surf.blk.push([p.x-.37,p.x+.37,p.z-.32,p.z+.32]);(g.userData.dtR||[]).push([p.x,p.z,.85,.65]);}
+});csPisos(SETS.aberto3.surf,E3C,-9.65,9.65,7.6,.85);
 SETS.aberto3.spB={z_e3v:[9.3,0,3.2,2.35],_:SETS.aberto3.spawn};
 /* popa, convés C: a sala geral (boreste) e a de fumar (bombordo) iam do eixo do navio até o costado, que se fecha para ré */
 const G3C={X:-111,y0:DY.C+2.75,cl:-4.5,half:9,z0:7.95,z1:8.3,h:2.6,lados:[1]},FM3C={X:-110,y0:DY.C+2.75,cl:4,half:8,z0:6.85,z1:7.25,h:2.6,lados:[-1]};

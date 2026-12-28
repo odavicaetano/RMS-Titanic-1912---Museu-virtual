@@ -51,7 +51,7 @@ function sfNote(role,m,at,dur,dest){const a=AC;if(!a||!dest)return;const bs=role
 function folkEnter(k){if(S.strLock||S.visit!=='aberto3'||!FK)return;qtStop();sitOff(true);waitArm();if(S.pianoLock)pianoExit(false,true);const mine=MUS.state!=='idle'&&FKI[MUS.inst];if(MUS.state!=='idle'&&!mine)trkStop();
  STR.prev={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,fov:F.fovT,fp:S.fp,ys:F.ys};STR.pick=false;STR.folk=true;STR.songR=STR.songId;STR.songId=mine?MUS.song:FK.song;if(mine)FK.inst=MUS.inst;
  if(window.__joyEnd)window.__joyEnd();keys.w=keys.a=keys.s=keys.d=false;if(S.tab)closeSheet();const s=SETS.aberto3;if(!S.fp){F.p.set(s.O.x+s.spawn[0],s.O.y,s.O.z+s.spawn[2]);F.yaw=s.spawn[3];F.pitch=0;F.ys=F.p.y;}
- S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();const v=STR.view={center:s.O.clone().add(FK.c),yaw:.12,pitch:-.2,hw:.95,r0:1.55,r1:2.15};strLens(v);v.size=innerWidth+':'+innerHeight;F.fovT=v.fov;strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);strUI();trkUI();
+ S.fp=true;S.strLock=true;document.body.classList.add('pnoOn');applyLook();const v=STR.view={center:s.O.clone().add(FK.c),yaw:.12+FK.g.rotation.y,pitch:-.2,hw:.95,r0:1.55,r1:2.15};strLens(v);v.size=innerWidth+':'+innerHeight;F.fovT=v.fov;strGlide({p:strEye(v.yaw,v.pitch),yaw:v.yaw,pitch:v.pitch},850);strUI();trkUI();
  if(k&&!mine){FK.inst=k;strUI();}}
 /* troca de instrumento sem voltar ao começo da música */
 function folkPick(k){if(!FKI[k]||!FK)return;const was=MUS.state==='playing'&&FKI[MUS.inst],at=was?trkNow()*1000:0;if(!was&&MUS.state!=='idle')trkStop();FK.inst=k;if(was)trkPlay(STR.songId,k,{from:at});strUI();}
