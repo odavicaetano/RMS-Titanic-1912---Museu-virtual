@@ -627,3 +627,12 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - *Mudança:* a hélice central do modelo 3D tinha quatro pás; passou a três, como a ficha do museu já informava. O número continua debatido.
 - *Reconstrução do museu:* contorno e espessura das pás, posição das juntas do leme, dos parafusos e dos olhais. O tamanho do leme segue o casco do modelo.
 - *Letreiro da popa:* as letras "TITANIC" e "LIVERPOOL" são as do modelo 3D, um quarto maiores e assentadas na chapa curva. O tamanho e o traço exatos no navio não foram conferidos em desenho.
+
+## Botes salva-vidas (v254)
+
+Os 14 botes de 30 pés e os 2 de emergência, de 25 pés, foram modelados de novo.
+
+- **Madeiras e construção (documentado):** casco trincado de pinho amarelo, quilha e cavernas de olmo, rodas de proa e de popa de carvalho, bancos de pinho resinoso com joelhos de ferro galvanizado, tanques de cobre, cabo de salvamento em volta da borda e calços de madeira articulados: relatório britânico de 1912 (https://www.titanicinquiry.org/BOTInq/BOTReport/botRepLSApp.php). Bitolas das peças, borda de olmo, verdugo de pinho resinoso e quatro bancos: Bob Read, "The Structure and Function of Titanic's 30 ft. Main Lifeboats" (https://titanic-cad-plans.website/wp-content/uploads/2024/10/30-ft.-lifeboat-article.pdf).
+- **Como ficavam presos (documentado):** nos botes de 30 pés, meio calço só do lado de dentro, com a parte de cima articulada (TRMA, https://www.trmaarchive.com/db/db-02/br-db-2-lb.html), e cintas de corrente também do lado de dentro (Bob Read, artigo acima). Os de emergência ficavam sempre pendurados nas talhas e eram presos contra a amurada por três cintas de corda (Bob Read, "The Structure and Function of Titanic's 25 ft. Emergency Boats", http://titanic-cad-plans.website/wp-content/uploads/2023/06/25-ft.-boats-article.pdf; deste artigo só foi possível ler trechos).
+- **Cores:** guia de pintura da TRMA (https://trmaarchive.com/paint): casco branco, borda marrom, interior cor de pedra, cabo de cânhamo claro e capa de lona crua. A tinta cobria o pinho do casco; a madeira aparece na borda, nos bancos e nos calços.
+- **Reconstrução:** forma exata do casco e altura da borda, número de tábuas, quantidade e lugar dos calços e das cintas de corrente, percurso das cintas de corda, garras e gatos de escape, tom natural dos calços e dos bancos, posição e letra das placas e dos números, amarração da capa, remos, mastro e vela guardados. Os quatro desmontáveis mantêm o modelo anterior; só a capa mudou de cor.
