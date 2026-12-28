@@ -592,3 +592,9 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Refeito com volume:* no modelo essas peças eram folhas sem espessura. Degraus, banzos, tubos e cantoneiras ganharam corpo; o embasamento sob a escada passou de branco puro a tom de chapa pintada.
   - *Conjectural:* a espessura das chapas, as sapatas, os parafusos, as chapas dos cruzamentos, as vigotas sob o piso e as cantoneiras do anteparo e do embasamento. Não foi encontrado desenho construtivo dessa estrutura.
   - *Painel:* os esquemas do leme e dos cabos de amarração são ilustrações do museu; os textos do telégrafo de atracação seguem sem confirmação no mostrador do Titanic.
+
+### Curadoria de acabamento e sombras dos interiores (v237)
+- White Star Line, descrições dos interiores e acabamentos de passageiros em *The Shipbuilder*, junho de 1911: https://www.encyclopedia-titanica.org/passenger-accommodation.html
+- *The Shipbuilder*, arranjos de trabalho e serviços: https://www.encyclopedia-titanica.org/working-arrangements-of-the-ships.html
+- Titanic Museum, moldura original do teto do salão de fumar do Olympic: https://www.titanicmuseum.org/artefacts/rms-olympic-smoking-room-ceiling-architrave/ . Referência da distinção entre acabamento decorativo e instalações aparentes de serviço.
+- A curadoria usa as formas das superfícies existentes e oclusão ambiente aproximada, não um mapa histórico de fotometria. As pequenas juntas dos forros de camarote e as abraçadeiras/unidades de união de canos existentes em copas e cozinhas são interpretações construtivas discretas, sem alegar a disposição exata em 1912. Não foram introduzidas tubulações aparentes nas salas de luxo, fontes de luz extras, ou sombras dinâmicas pesadas.

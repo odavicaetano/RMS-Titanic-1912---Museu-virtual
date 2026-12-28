@@ -179,3 +179,106 @@ enrich('malas',(g,s)=>{const w=10,h=2.5,d=7,L=[];p3Bag(L,-.35,0,.04,1.05,.55,.62
  tqSpot(g,.1,.65,0,1.9,1.3,.8,()=>tqSnd(TQS.leather.concat([['n',.3,420,.06,.1]])));s.surf.blk.push([-1.05,1.2,-.5,.55],[.55,1.6,1.2,1.9]);dtShade(g,s,{w,h,d},[[-.35,0,1.05,.62],[.62,.06,.8,.58],[x,z,.9,.55],[-1.6,0,.2,.2],[1.6,0,.2,.2],[3.9,2.4,.8,.6]]);dtFloor(g,plateT,1.7);});
 /* depósito postal e de bagagens, no órlope: a escada sobe para o convés G */
 enrich('malas',(g,s)=>{crPass(g,s,-5,0,0,1,0,'escSq',{st:1,w:1.1,h:2.1,fl:linoT});});
+
+/* ===== CURADORIA GLOBAL: oclusão ambiente estática de baixo custo =====
+   Recebe apenas superfícies reais, horizontais e compatíveis com os pisos da
+   navegação; as anteparas são as criadas por wall(). As sombras são geradas
+   uma vez por cenário, em uma só malha de vértices com alfa. Sem shadowMap,
+   texturas extras, luzes extras ou consulta por quadro. Tetos não são
+   inventados em escadas/claraboias, e folhas de portas não deixam fantasmas. */
+const CUR_AO={done:new WeakSet(),pending:new WeakSet(),mat:null};
+function curLater(g,surf,opt){if(!g||CUR_AO.done.has(g)||CUR_AO.pending.has(g))return;CUR_AO.pending.add(g);setTimeout(()=>{CUR_AO.pending.delete(g);try{curShade(g,surf,opt);}catch(e){console.warn('Curadoria visual:',e);}},0);}
+function curFloorAt(surf,x0,x1,z0,z1,y,ceil){
+ return !!(surf||[]).some(q=>{const a=Math.max(x0,q[0]),b=Math.min(x1,q[1]),c=Math.max(z0,q[2]),d=Math.min(z1,q[3]);if(b-a<.06||d-c<.06)return false;
+  const h=typeof q[4]==='function'?q[4]({x:(a+b)/2,z:(c+d)/2}):q[4]||0;if(!Number.isFinite(h))return false;
+  return ceil?y-h>1.78&&y-h<4.8:Math.abs(y-h)<.13;
+ });
+}
+/* Registra as faces antes da fusão dos ambientes encaixados no casco. Não
+   utiliza caixas de colisão como piso: a malha visível tem de existir. */
+function curCapture(g,surf){
+ const R=[],iv=new T.Matrix4();g.updateMatrixWorld(true);iv.copy(g.matrixWorld).invert();
+ const m=new T.Matrix4(),b=new T.Box3(),v=new T.Vector3(),valid=o=>o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.material&&!Array.isArray(o.material)&&o.material.visible!==false&&!o.material.transparent&&!o.userData.noEdge&&!o.userData.door;
+ const add=(x0,x1,z0,z1,y,ceil)=>{if(x1-x0<.55||z1-z0<.55||!curFloorAt(surf,x0,x1,z0,z1,y,ceil))return;R.push({x0,x1,z0,z1,y,ceil});};
+ function walk(o){if(o!==g&&(!o.visible||o.userData.mv||o.userData.door||o.userData.noEdge))return;
+  if(valid(o)){const ge=o.geometry,plane=ge.type==='PlaneGeometry',box=ge.type==='BoxGeometry';if(plane||box){if(!ge.boundingBox)ge.computeBoundingBox();m.multiplyMatrices(iv,o.matrixWorld);b.copy(ge.boundingBox).applyMatrix4(m);
+   const w=b.max.x-b.min.x,d=b.max.z-b.min.z,H=b.max.y-b.min.y,e=m.elements;
+   // Não envolve uma placa inclinada/oblíqua com um retângulo maior que ela.
+   const axis=Math.abs(e[0])<.00001||Math.abs(e[2])<.00001;
+   if(axis&&w>.54&&d>.54&&H<.16){
+    if(plane){v.set(0,0,1).transformDirection(m);if(Math.abs(v.y)>.999)add(b.min.x,b.max.x,b.min.z,b.max.z,(b.min.y+b.max.y)/2,v.y<0);}
+    else if(Math.abs(e[5])>.99){add(b.min.x,b.max.x,b.min.z,b.max.z,b.max.y,false);add(b.min.x,b.max.x,b.min.z,b.max.z,b.min.y,true);}
+   }}
+  }o.children.forEach(walk);
+ }walk(g);
+ // Exclui placas/tapetes contidos na mesma superfície: uma única sombra.
+ R.sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0));
+ const out=[];for(const r of R){if(out.length>=128)break;if(out.some(a=>a.ceil===r.ceil&&Math.abs(a.y-r.y)<.027&&a.x0<=r.x0+.019&&a.x1>=r.x1-.019&&a.z0<=r.z0+.019&&a.z1>=r.z1-.019))continue;out.push(r);}
+ return out;
+}
+function curShade(g,surf,opt){
+ opt=opt||{};if(CUR_AO.done.has(g))return;CUR_AO.done.add(g);
+ const R=opt.receivers||curCapture(g,surf),P=[],C=[],I=[],iv=new T.Matrix4();g.updateMatrixWorld(true);iv.copy(g.matrixWorld).invert();
+ const m=new T.Matrix4(),im=new T.Matrix4(),bb=new T.Box3(),v=new T.Vector3(),avoid=new Set();
+ // As mesas/jogos, partes articuladas e portas mantêm apenas as sombras que
+ // lhes pertencem, já implementadas. Nada novo altera colisão ou toque.
+ if(typeof NG==='object'&&NG.tb)Object.values(NG.tb).forEach(t=>{(t.hide||[]).forEach(o=>avoid.add(o));(t.mv||[]).forEach(q=>avoid.add(q.o));});
+ const quad=(pts,alpha)=>{let n=P.length/3;pts.forEach((p,i)=>{P.push(...p);C.push(0,0,0,alpha[i]);});I.push(n,n+1,n+2,n,n+2,n+3);};
+ // Junções reais nas anteparas: faixas finas, respeitando aberturas.
+ if(!opt.native){let walls=0;g.traverse(o=>{if(walls>=200||!o.isMesh||(!CUR_WALL.has(o)&&!o.userData.wall))return;for(let p=o;p&&p!==g;p=p.parent)if(!p.visible||p.userData.mv||p.userData.door||avoid.has(p))return;const wd=o.userData.wall,p=o.geometry.parameters||{},W=wd?wd.W:p.width,H=wd?wd.H:p.height;if(!(W>.45&&H>1.7))return;
+  m.multiplyMatrices(iv,o.matrixWorld);walls++;
+  const gaps=wd?wd.holes||[]:[],w=.15+(opt.hadDT?0:.045),strength=opt.hadDT?.075:.19;
+  for(const top of [false,true]){const y=top?H/2:-H/2,end=y+(top?-w:w),holes=gaps.filter(q=>top?q[3]>end-.025:q[2]<end+.025).sort((a,b)=>a[0]-b[0]);
+   let start=-W/2;const segments=[];for(const q of holes){if(q[0]>start+.025)segments.push([start,Math.min(W/2,q[0])]);start=Math.max(start,q[1]);}if(start<W/2-.025)segments.push([start,W/2]);
+   for(const [a,b] of segments){const pos=(x,Y)=>{v.set(x,Y,.008).applyMatrix4(m);return[v.x,v.y,v.z];},mid=(y+end)/2;quad([pos(a,y),pos(b,y),pos(b,mid),pos(a,mid)],[strength,strength,strength*.34,strength*.34]);quad([pos(a,mid),pos(b,mid),pos(b,end),pos(a,end)],[strength*.34,strength*.34,0,0]);}
+  }
+ });}
+ // Grade adaptativa: respeita as dimensões de cada face e limita vértices.
+ const mobile=matchMedia('(any-pointer:coarse)').matches,active=R.filter(a=>!opt.ceilOnly||a.ceil),area=active.reduce((t,a)=>t+(a.x1-a.x0)*(a.z1-a.z0),0),step=Math.max(.125,Math.sqrt(area/(mobile?2900:opt.native?3400:5000))),grid=[];
+ let cells=0;for(const a of active){const nx=Math.max(2,Math.ceil((a.x1-a.x0)/step)+1),nz=Math.max(2,Math.ceil((a.z1-a.z0)/step)+1);if(cells+nx*nz>9200)continue;cells+=nx*nz;
+  grid.push({...a,nx,nz,dx:(a.x1-a.x0)/(nx-1),dz:(a.z1-a.z0)/(nz-1),A:new Float32Array(nx*nz)});
+ }
+ const E=[],gap=.43,sg=(a,y)=>a.ceil?a.y-y:y-a.y;
+ function collect(o){if(o!==g&&(!o.visible||avoid.has(o)||o.userData.door||o.userData.mv||o.userData.noEdge||o.userData.agua||o.userData.pass||o.userData.serie))return;
+  if(o.isMesh&&!o.isSkinnedMesh&&o.geometry?.attributes.position&&o.material&&!Array.isArray(o.material)&&!o.material.transparent&&o.material.depthWrite!==false&&o.material.visible!==false&&!o.material.isMeshBasicMaterial&&!CUR_WALL.has(o)&&!o.userData.wall&&o.geometry.type!=='PlaneGeometry'){
+   const ge=o.geometry;if(!ge.boundingBox)ge.computeBoundingBox();const n=o.isInstancedMesh?o.count:1,skip=Math.max(1,Math.ceil(n/220));
+   for(let j=0;j<n&&E.length<1200;j+=skip){m.multiplyMatrices(iv,o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(j,im);m.multiply(im);}bb.copy(ge.boundingBox).applyMatrix4(m);
+    const G=grid.filter(a=>bb.max.x>=a.x0-.09&&bb.min.x<=a.x1+.09&&bb.max.z>=a.z0-.09&&bb.min.z<=a.z1+.09&&(a.ceil?bb.max.y>=a.y-gap&&bb.min.y<a.y-.008:bb.min.y<=a.y+gap&&bb.max.y>a.y+.008));
+    if(!G.length)continue;const p=ge.attributes.position,count=Math.floor((ge.index?ge.index.count:p.count)/3);if(count)E.push({ge,m:m.clone(),G,count});
+   }
+  }o.children.forEach(collect);
+ }if(grid.length)collect(g);
+ // Amostragem proporcional das arestas dos próprios triângulos, incluindo
+ // as peças longas (viga/cano). Sem retângulos pretos sob malhas fundidas.
+ const total=E.reduce((s,e)=>s+Math.min(6500,e.count),0),budget=mobile?(opt.native?8000:11500):opt.native?15500:23500;
+ let stamps=0;const lim=mobile?42000:opt.native?55000:82000;
+ function stamp(a,x,y,z){
+  if(stamps>=lim)return;const h=sg(a,y);if(h<.008||h>gap||x<a.x0-.10||x>a.x1+.10||z<a.z0-.10||z>a.z1+.10)return;stamps++;
+  const rx=Math.max(a.dx*1.4,.10+h*.2),rz=Math.max(a.dz*1.4,.10+h*.2),k=(a.ceil?.30:opt.hadDT?.23:.40)*(1-h/gap);
+  for(let j=Math.max(0,Math.floor((z-rz-a.z0)/a.dz));j<=Math.min(a.nz-1,Math.ceil((z+rz-a.z0)/a.dz));j++)for(let i=Math.max(0,Math.floor((x-rx-a.x0)/a.dx));i<=Math.min(a.nx-1,Math.ceil((x+rx-a.x0)/a.dx));i++){const d=((a.x0+i*a.dx-x)/rx)**2+((a.z0+j*a.dz-z)/rz)**2;if(d<1){const n=j*a.nx+i,q=k*(1-d)**2;if(q>a.A[n])a.A[n]=q;}}
+ }
+ const p0=new T.Vector3(),p1=new T.Vector3(),p2=new T.Vector3();
+ for(const e of E){if(stamps>=lim)break;const {ge,G,count}=e,attr=ge.attributes.position,ix=ge.index,n=Math.max(1,Math.floor(Math.min(6500,count)*Math.min(1,budget/Math.max(1,total)))),stride=Math.max(1,Math.ceil(count/n));
+  for(let t=0;t<count&&stamps<lim;t+=stride){const i=t*3;[p0,p1,p2].forEach((p,k)=>p.fromBufferAttribute(attr,ix?ix.getX(i+k):i+k).applyMatrix4(e.m));const lo=Math.min(p0.y,p1.y,p2.y),hi=Math.max(p0.y,p1.y,p2.y);
+   for(const a of G){if(a.ceil?hi<a.y-gap||lo>a.y-.008:lo>a.y+gap||hi<a.y+.008)continue;
+    const edge=(p,q)=>{const h=sg(a,p.y),j=sg(a,q.y),d=j-h;let l=0,r=1;if(Math.abs(d)<1e-8){if(h<.008||h>gap)return;}else{const x=(.008-h)/d,y=(gap-h)/d;l=Math.max(0,Math.min(x,y));r=Math.min(1,Math.max(x,y));if(l>r)return;}
+     const N=Math.min(24,Math.max(1,Math.ceil(Math.hypot(q.x-p.x,q.z-p.z)*(r-l)/Math.max(.09,step*.78))));for(let b=0;b<=N;b++){const k=l+(r-l)*b/N;stamp(a,p.x+(q.x-p.x)*k,p.y+(q.y-p.y)*k,p.z+(q.z-p.z)*k);}
+    };edge(p0,p1);edge(p1,p2);edge(p2,p0);
+   }
+  }
+ }
+ for(const a of grid){const {nx,nz,A}=a,ids=new Int32Array(nx*nz).fill(-1),y=a.y+(a.ceil?-.011:.012),put=(k)=>{if(ids[k]>=0)return ids[k];let i=P.length/3;ids[k]=i;P.push(a.x0+k%nx*a.dx,y,a.z0+Math.floor(k/nx)*a.dz);C.push(0,0,0,A[k]);return i;};
+  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a0=j*nx+i,b=a0+1,c=b+nx,d=c-1;if(Math.max(A[a0],A[b],A[c],A[d])<.013)continue;I.push(put(a0),put(b),put(c),put(a0),put(c),put(d));}
+ }
+ if(!I.length)return;const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setAttribute('color',new T.Float32BufferAttribute(C,4));geo.setIndex(I);
+ CUR_AO.mat=CUR_AO.mat||new T.MeshBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,depthWrite:false,side:DS,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+ const o=new T.Mesh(geo,CUR_AO.mat);o.name='curadoria: sombras de contato';o.userData.noEdge=true;o.userData.noPick=true;o.raycast=()=>{};g.add(o);
+}
+/* Camarotes de representação: forro pintado, com juntas/rebaixo fino, sem
+   tubulação aparente nem ornamento incompatível com o tipo de ambiente. */
+function curCabCeil(g,id,surf){
+ if(!/^(cabBPort|cabBStar|camA1|camA3|cabines_1)$/.test(id))return;
+ const R=curCapture(g,surf).filter(a=>a.ceil);if(!R.length)return;
+ const a=R[0],w=a.x1-a.x0,d=a.z1-a.z0;if(w<1.8||d<1.8||w>6||d>6)return;
+ const L=[],col=0xe6e1d6;for(let k=-1;k<=1;k+=2){const x=(a.x0+a.x1)/2+k*(w/2-.13),z=(a.z0+a.z1)/2+k*(d/2-.13);L.push([fnB(.025,.016,d-.24),col,x,a.y-.009,(a.z0+a.z1)/2],[fnB(w-.24,.016,.025),col,(a.x0+a.x1)/2,a.y-.009,z]);}rfAdd(g,L,rfCeilMat());
+}

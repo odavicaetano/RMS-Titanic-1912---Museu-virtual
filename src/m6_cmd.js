@@ -285,7 +285,7 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
     sh.vertexShader='varying vec3 vWinW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWinW=(modelMatrix*vec4(transformed,1.)).xyz;');
     sh.fragmentShader='uniform float uWin;uniform mat4 uWinI;varying vec3 vWinW;\n'+sh.fragmentShader.replace('void main() {','void main() {\nif(uWin>.5){vec3 cq=(uWinI*vec4(vWinW,1.)).xyz;'+(w[1]==='76'||w[1]==='78'?'if(cq.x>65.62&&cq.x<68.02&&cq.y>29.7&&cq.y<31.81&&cq.z>.5&&cq.z<3.08)discard;':'')+(w[1]==='79'?'if(cq.y>30.2&&cq.y<31.95&&cq.x>56.&&((abs(cq.z)>6.85&&abs(cq.z)<7.&&cq.x<69.)||(cq.x>68.99&&cq.x<69.06&&abs(cq.z)>5.)))discard;':'')+/* bocas de ventilador do convés de cima que furavam o forro das salas */(w[1]==='76'?'if(cq.x>41.4&&cq.x<64.46&&cq.y>29.7&&cq.y<31.675&&cq.z>-4.52&&cq.z<-3.4)discard;if(cq.x>64.45&&cq.x<68.95&&cq.y>29.7&&cq.y<31.95&&abs(cq.z)>3.45&&abs(cq.z)<6.8)discard;':'')+'if(abs(cq.z)<7.12&&('+vg+'))discard;}');};
    m.customProgramCacheKey=()=>pk+'win'+w[1];if(o.userData.real===o.material)o.userData.real=m;o.material=m;});}
- regItem(add('interiorComando',rg,{ex:V(0,34.5,0),shell:true,layer:'super'}));
+ regItem(add('interiorComando',rg,{ex:V(0,34.5,0),shell:true,layer:'super'}));CMD.curBridge=rg;
  CMD.lights.forEach(l=>l.visible=false);
 
  await mntVez();
@@ -1614,7 +1614,12 @@ function caldLights(){if(S.walk!=='caldeiras'||!CMD.fog)return;const all=CMD.poo
   /* o peso cai a zero quando a luz deixa de ser uma das quatro mais próximas: nenhuma acende ou apaga de repente */
   if(v)l.intensity=l.userData.i0*Math.min(1,Math.max(0,(A[4]?A[4][1]-q[1]:9)/2.2));});}
 function cmdStep(dt){caldLights();cutHideStep();{const k=1-(S.nf||0);MCEU.color.setRGB(.02+.73*k,.03+.79*k,.055+.8*k);}const cw=S.walk==='caldeiras'&&!S.visit,zk=cw?calKey(F.p.x,F.p.y,F.p.z):null,ZV=n=>cw&&calVis(zk,n,F.p.x);
- if((cw||CMD.needMg)&&!CMD._mg){CMD._mg=1;const keep=new Set([CMD.fog&&CMD.fog.door,CMD.aloj&&CMD.aloj.h,CMD.holdDoor&&CMD.holdDoor.h,CMD.hold&&CMD.hold.car,CMD.hold&&CMD.hold.crate,POC.g,...(CMD.dkN||[])].filter(Boolean));CMD.mgN=['fog','hold','aloj','mess','wind','popa','maq'].map(k=>CMD[k]&&CMD[k].g?[k].concat(cmdMerge(CMD[k].g,keep)):null);}CMD.zk=zk;if(CMD.lpG)CMD.lpG.visible=S.walk==='caldeiras';
+ if((cw||CMD.needMg)&&!CMD._mg){CMD._mg=1;const keep=new Set([CMD.fog&&CMD.fog.door,CMD.aloj&&CMD.aloj.h,CMD.holdDoor&&CMD.holdDoor.h,CMD.hold&&CMD.hold.car,CMD.hold&&CMD.hold.crate,POC.g,...(CMD.dkN||[])].filter(Boolean));CMD.curRecv=Object.create(null);CMD.mgN=['fog','hold','aloj','mess','wind','popa','maq'].map(k=>{const g=CMD[k]?.g;if(!g)return null;try{CMD.curRecv[k]=curCapture(g,WALK.caldeiras.surf);}catch(e){console.warn('Curadoria de faces:',k,e);}return [k].concat(cmdMerge(g,keep));});}CMD.zk=zk;if(CMD.lpG)CMD.lpG.visible=S.walk==='caldeiras';
+ /* O mesmo acabamento nas áreas reais do casco, só na primeira aproximação.
+    Guarda as faces antes da fusão e monta a sombra depois, por compartimento. */
+ if(cw&&zk&&zk!=='out'){const k=zk==='br'?'cald':zk==='tun'||zk==='esc'?'fog':zk,g=CMD[k]?.g;if(g)curLater(g,WALK.caldeiras.surf,{native:true,receivers:CMD.curRecv?.[k]});if(zk==='mess'&&CMD.acc?.v)curLater(CMD.acc.v,WALK.caldeiras.surf,{native:true});}
+ else if(!S.visit&&S.walk==='ponte'&&S.fp&&(ofIn()||nbIn())&&CMD.curBridge)curLater(CMD.curBridge,WALK.ponte.surf,{native:true});
+
  /* zonas: nas salas de caldeiras, no túnel, no porão e nas escadas em espiral (ambientes fechados) só ficam à vista as caldeiras e o piso das salas; as peças do modelo das outras partes do navio somem */
  if(cw&&zk&&zk!=='out'){const kp=zk==='mess'?'mastro':zk==='wind'?'ancora':'';const cg=ZV('cg'),mq=ZV('maq');for(const it of items){const v=(cg&&(it.id==='caldeira'||it.id==='salaCald'||it.id==='bombasC'||it.id==='guinchos'))||(mq&&MAQV.has(it.id))||(!!kp&&it.id===kp);if(it.o.visible!==v){CMD.zh.add(it);it.o.visible=v;}}}
  else if(CMD.zh.size){const back=cw;CMD.zh.clear();if(back)items.forEach(it=>{if(!it.shell&&it.layer!=='zone'&&it.layer!=='flood')it.o.visible=true;});else applyLook();}
