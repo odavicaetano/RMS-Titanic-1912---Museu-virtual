@@ -125,6 +125,108 @@ function loadShip(cb){const ld=$('#load');let done=false;const fin=g=>{if(done)r
    Ld.parse(u.buffer,'',g=>{rst();setTimeout(()=>fin(g.scene),30);},()=>{rst();fin(null);});}catch(e){rst();fin(null);}};
  setTimeout(()=>fin(null),150000);document.head.appendChild(sc);}
 const EXH=23.6;/* altura a que sobem, no explodido, o convés e as peças das pontas do navio */
+/* v246 | Curadoria exterior. As caixas e centros abaixo foram medidos na malha original, em metros do navio.
+   Os quatro guinchos para recolher os botes (15 cwt; Sunderland Forge) são identificados pela peça e posição,
+   não pela cor verde. Fonte: The Shipbuilder (1911), fig. 130 e Bob Read, Winch article, fig. 7 e 18.
+   Dimensões e tom da pintura são aproximações visuais. A carcaça fechada protege motor e transmissão. */
+function curadoriaExterior(o){
+ const superG=o.getObjectByName('G_super');if(!superG)return;
+ const VV=()=>new T.Vector3(),v=VV(),r2=n=>Math.round(n*500),stat=GLX.exterior246={skin:[],vigias:[],guinchos:[]};
+ const coords=m=>{const p=m.geometry.attributes.position,a=new Float64Array(p.count*3);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);v.toArray(a,3*i);}return a;};
+ const ixOf=g=>g.index?g.index.array:Array.from({length:g.attributes.position.count},(_,i)=>i);
+ const withIndex=(g,ids)=>{const z=new T.BufferGeometry();Object.keys(g.attributes).forEach(k=>z.setAttribute(k,g.attributes[k]));z.setIndex(new T.BufferAttribute(new (g.attributes.position.count>65535?Uint32Array:Uint16Array)(ids),1));z.computeBoundingSphere();return z;};
+ /* Separa APENAS o componente conectado de maior extensão dos seis costados originais.
+    O mesmo material era compartilhado com escovéns, acessórios e outras peças; estes ficam na malha original.
+    Sem novos vértices, só dois índices; as futuras divisões do explodido preservam o nome _skin. */
+ for(const s of ['P','S'])for(const suf of ['', '_7','_9']){
+  const name='M_hull'+s+suf,m=o.getObjectByName(name);if(!m||!m.isMesh||!m.geometry.index)continue;
+  const g=m.geometry,a=coords(m),ix=ixOf(g),ids=new Int32Array(a.length/3),par=[],map=new Map(),find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
+  for(let i=0;i<ids.length;i++){const k=r2(a[3*i])+','+r2(a[3*i+1])+','+r2(a[3*i+2]);let j=map.get(k);if(j===undefined){j=par.length;map.set(k,j);par.push(j);}ids[i]=j;}
+  for(let i=0;i<ix.length;i+=3){const k=find(ids[ix[i]]),l=find(ids[ix[i+1]]),n=find(ids[ix[i+2]]);par[l]=k;par[n]=k;}
+  const counts=new Map();for(let i=0;i<ix.length;i+=3){const k=find(ids[ix[i]]);counts.set(k,(counts.get(k)||0)+1);}
+  let best=-1,n=0;counts.forEach((q,k)=>{if(q>n){best=k;n=q;}});if(n<400||n<ix.length*(suf?.15:.115))continue;
+  const skin=[],rest=[];for(let i=0;i<ix.length;i+=3){const dst=find(ids[ix[i]])===best?skin:rest;dst.push(ix[i],ix[i+1],ix[i+2]);}
+  const plate=new T.Mesh(withIndex(g,skin),m.material.clone());plate.name=name+'_skin';plate.position.copy(m.position);plate.quaternion.copy(m.quaternion);plate.scale.copy(m.scale);plate.userData=Object.assign({},m.userData,{noEdge:true});plate.castShadow=m.castShadow;plate.receiveShadow=m.receiveShadow;m.parent.add(plate);
+  m.geometry=withIndex(g,rest);stat.skin.push([name,n,rest.length/3]);
+ }
+ /* Recorta com caixas fechadas somente as peças conhecidas. Se a versão da geometria mudar, exige a
+    contagem esperada de triângulos antes de substituir; não corta objetos por semelhança de cor. */
+ const ports=[
+ [45.789,31.142,-6.991,.411,.411,.144],[60.658,31.397,7.005,.411,.411,.140],[45.298,31.132,7.005,.407,.407,.140],[65.339,31.481,7.005,.411,.407,.140],
+ [53.926,31.282,7.005,.407,.411,.140],[60.658,31.397,-6.991,.411,.411,.144],[53.926,31.282,-6.991,.407,.411,.144],[65.339,31.481,-6.991,.411,.407,.144]];
+ const wins=[[42.759,29.036,8.348,1],[42.759,29.036,-8.334,-1],[-30.144,28.485,4.591,1],[-30.144,28.485,-4.574,-1]];
+ const pb=ports.map(q=>[q[0]-q[3]/2-.006,q[1]-q[4]/2-.006,q[2]-q[5]/2-.006,q[0]+q[3]/2+.006,q[1]+q[4]/2+.006,q[2]+q[5]/2+.006]);
+ const wb=wins.map(([x,y,z,s])=>[x-.83,y-.009,z-1.016,x+.83,y+1.23,z+1.016]);
+ const inB=(a,i,b)=>a[i*3]>=b[0]&&a[i*3]<=b[3]&&a[i*3+1]>=b[1]&&a[i*3+1]<=b[4]&&a[i*3+2]>=b[2]&&a[i*3+2]<=b[5];
+ const plan=(name,boxes)=>{const m=o.getObjectByName(name);if(!m||!m.isMesh||!m.geometry.index)return null;const g=m.geometry,a=coords(m),ix=ixOf(g),keep=[],counts=boxes.map(()=>0);for(let i=0;i<ix.length;i+=3){const k=boxes.findIndex(b=>inB(a,ix[i],b)&&inB(a,ix[i+1],b)&&inB(a,ix[i+2],b));if(k>=0)counts[k]++;else keep.push(ix[i],ix[i+1],ix[i+2]);}return{m,g,keep,counts};};
+ const drop=p=>{p.m.geometry=withIndex(p.g,p.keep);};
+ /* Pequenas geometrias por material, já reunidas em coordenadas do navio: uma chamada de desenho por
+    material para os quatro guinchos e oito vigias, sem instâncias de parafusos ou luzes dinâmicas. */
+ const batch=new Map(),deck=G();deck.name='Detalhes_externos_246';superG.add(deck);new T.Matrix4().copy(superG.matrixWorld).invert().decompose(deck.position,deck.quaternion,deck.scale);
+ const mat={
+  green:M(0x3e704e,{roughness:.57,metalness:.08}),black:M(0x272c2b,{roughness:.67,metalness:.13}),
+  steel:M(0x5c6662,{roughness:.46,metalness:.55}),
+  brass:M(0xb29150,{roughness:.4,metalness:.58}),
+  glass:M(0x172c36,{roughness:.21,metalness:.09})};
+ mat.glass.userData.gl=1;mat.glass.userData.win=true;mat.glass.userData.ec=[1,.82,.5];mat.glass.emissive=new T.Color(1,.82,.5);mat.glass.emissiveIntensity=0;
+ function put(k,geo,x,y,z,rx=0,ry=0,rz=0){const mt=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(1,1,1));geo.applyMatrix4(mt);const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position,n=g.attributes.normal;let a=batch.get(k);if(!a)batch.set(k,a={p:[],n:[]});for(let i=0;i<p.count;i++){a.p.push(p.getX(i),p.getY(i),p.getZ(i));a.n.push(n.getX(i),n.getY(i),n.getZ(i));}if(g!==geo)g.dispose();geo.dispose();}
+ const cylinder=(r,R,H,n=24)=>new T.CylinderGeometry(r,R,H,n),tor=(r,t)=>new T.TorusGeometry(r,t,8,40);
+ const p=plan('M_super_82',pb);
+ if(p&&p.counts.every(n=>n===184)){
+  drop(p);ports.forEach(q=>{const [x,y,z,w,h,d]=q,s=Math.sign(z),R=(w+h)/4,front=z+s*d/2,ry=s>0?0:Math.PI;
+   /* vidro e os dois aros são concêntricos com o centro real da peça, não com um recorte vertical parcial.
+      Vidro ligeiramente atrás da boca do aro. O costado permanece fechado atrás do vidro. */
+   put('brass',new T.LatheGeometry([[.70*R,-.035],[.70*R,.01],[.79*R,.020],[.91*R,.019],[R,.002],[R,-.036],[.70*R,-.035]].map(a=>new T.Vector2(...a)),40),x,y,front-s*.025,s*Math.PI/2,0,0);
+   put('brass',tor(R*.725,.008),x,y,front-s*.006,0,ry);
+   put('glass',new T.CircleGeometry(R*.728,40),x,y,front-s*.019,0,ry);
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;put('brass',cylinder(.008,.008,.005,10),x+Math.cos(a)*R*.91,y+Math.sin(a)*R*.91,front-s*.005,Math.PI/2);}
+   stat.vigias.push([x,y,z]);});
+ }
+ const a=plan('M_super_18',wb),b=plan('M_super_78',wb);
+ if(a&&b&&a.counts.every(n=>n===332)&&b.counts.every(n=>n===500)){
+  drop(a);drop(b);const box=(w,h,d)=>new T.BoxGeometry(w,h,d);
+  wins.forEach(([x,y,z,s])=>{
+   const p=(k,g,u,v,w,rx=0,ry=0,rz=0)=>put(k,g,x+u,y+v,z+s*w,rx,ry,rz);
+   const bx=(k,w,h,d,u,v,t)=>p(k,box(w,h,d),u,v,t);
+   const ax=(k,r,R,len,u,v,t,n=24)=>p(k,cylinder(r,R,len,n),u,v,t,0,0,Math.PI/2);
+   const zz=(k,r,R,len,u,v,t,n=24)=>p(k,cylinder(r,R,len,n),u,v,t,Math.PI/2,0,0);
+   /* base preta baixa, sapatas, porcas de fixação no convés, corpo verde sem marcação de chapas. */
+   bx('black',.82,.085,1.97,0,.043,0);bx('black',.76,.13,1.84,0,.117,0);bx('green',.70,.045,1.77,0,.195,0);
+   for(const u of [-.335,.335])for(const w of [-.88,-.43,.40,.88]){p('steel',cylinder(.028,.028,.020,6),u,.211,w);}
+   /* engrenagem sem-fim em cárter estanque, tampa circular flangeada e nervuras de fundição */
+   bx('green',.39,.36,.57,0,.39,.53);ax('green',.355,.355,.255,0,.80,.53,40);
+   for(const side of [-1,1]){
+    ax('green',.30,.30,.065,side*.16,.80,.53,36);ax('green',.218,.218,.060,side*.205,.80,.53,32);
+    ax('steel',.081,.081,.23,side*.26,.80,.53,24);
+    for(let i=0;i<10;i++){const f=i*Math.PI/5;ax('green',.016,.016,.018,side*.202,.80+.268*Math.sin(f),.53+s*.268*Math.cos(f),6);}
+    /* pontas de manobra côncavas, com flanges e cubo rebaixado (a foto histórica mostra o interior raiado) */
+    const P=[[.095,0],[.20,0],[.222,.035],[.178,.09],[.139,.19],[.15,.28],[.217,.36],[.226,.40],[.205,.42],[.176,.42],[.166,.36],[.11,.26],[.087,.11],[.095,0]];
+    const prof=new T.LatheGeometry(P.map(q=>new T.Vector2(q[0],q[1])),36);
+    p('green',prof,side*.34,.80,.53,0,0,-side*Math.PI/2);
+    ax('green',.084,.084,.048,side*.73,.80,.53);
+    for(let i=0;i<3;i++){const f=i*2*Math.PI/3;const rib=box(.043,.13,.028);p('green',rib,side*.718,.80+.11*Math.cos(f),.53+s*.11*Math.sin(f),s*f);}
+   }
+   /* motor fechado e acoplamento, controlador com alavanca, pedal de freio e tubo de alimentação */
+   zz('green',.223,.223,.56,0,.48,-.51,32);zz('green',.249,.249,.065,0,.48,-.80,32);zz('green',.249,.249,.065,0,.48,-.22,32);
+   bx('green',.48,.075,.57,0,.73,-.51);
+   for(const u of [-.23,.23]){bx('green',.07,.25,.48,u,.326,-.49);bx('green',.047,.12,.58,u,.665,-.50);}
+   zz('green',.12,.12,.19,0,.48,-.08);zz('steel',.055,.055,.23,0,.48,.10);
+   bx('green',.14,.25,.16,.29,.32,-.08);bx('black',.13,.033,.16,.29,.46,-.08);
+   p('steel',cylinder(.014,.014,.25,12),.29,.54,-.08,0,0,-.30);
+   p('black',new T.SphereGeometry(.031,12,8),.327,.66,-.08);
+   for(const u of [-.31,.31]){bx('steel',.095,.028,.17,u,.24,.14);bx('black',.09,.018,.14,u,.257,.14);}
+   p('green',cylinder(.035,.035,.28,14),-.24,.51,-.16,Math.PI/2);
+   bx('steel',.105,.052,.005,.12,.65,.821);
+   stat.guinchos.push([x,y,z,s]);
+  });
+ }
+ // As linhas das peças antigas no blueprint não podem sobreviver como silhueta duplicada.
+ const rm=[...(stat.vigias.length===8?pb:[]),...(stat.guinchos.length===4?wb:[])];
+ if(rm.length){superG.traverse(m=>{if(!m.isLineSegments||!m.geometry.index)return;const g=m.geometry,a=coords(m),ix=ixOf(g),keep=[];let removed=0;for(let i=0;i<ix.length;i+=2){if(rm.some(q=>inB(a,ix[i],q)&&inB(a,ix[i+1],q)))removed++;else keep.push(ix[i],ix[i+1]);}if(removed)m.geometry=withIndex(g,keep);});}
+ batch.forEach((a,k)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.computeBoundingSphere();const m=new T.Mesh(g,mat[k]);m.name='M_curadoria_exterior_'+k;m.userData.noEdge=true;deck.add(m);});
+ deck.updateMatrixWorld(true);
+}
+
 function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sz=b.getSize(new T.Vector3()),s=269.1/sz.x,c=b.getCenter(new T.Vector3());
  w.scale.setScalar(s);w.position.set(-c.x*s,-b.min.y*s,-c.z*s);w.updateMatrixWorld(true);
  const lm=new T.LineBasicMaterial({color:0xe6f2ff,transparent:true,opacity:.9});
@@ -134,6 +236,7 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
   if(m.isMesh){m.userData.noEdge=true;const mm=m.material,nm=mm.name||'';if(nm==='material'||nm==='0134_DimGray'||/glass/i.test(nm)){mm.userData.win=true;mm.userData.ec=[1,.82,.5];mm.emissive=new T.Color(1,.82,.5);mm.emissiveIntensity=0;if(nm==='0134_DimGray'){mm.color.multiplyScalar(.5);
     if(!mm.userData.gl){mm.userData.gl=1;}}}
    else if(mm.color&&!mm.map){const cc=mm.color,l=(cc.r+cc.g+cc.b)/3;if(Math.abs(cc.r-cc.g)<.04&&Math.abs(cc.g-cc.b)<.04&&l>.1&&l<.45)cc.multiplyScalar(.27);else if(l>.85)cc.multiplyScalar(.9);}}});
+ curadoriaExterior(o);
  const N=k=>o.getObjectByName('G_'+k),put=(g,k)=>{const n=N(k);if(n){g.updateMatrixWorld(true);g.attach(n);}return g;};
  const mkI=(id,k,pos,opt)=>{const g=G();if(pos)g.position.copy(pos);const it=add(id,g,opt);put(g,k);return it;};
  mkI('casco','hullP',null,{ex:V(0,0,-46),shell:true,layer:'casco'});mkI('casco','hullS',null,{ex:V(0,0,46),shell:true,layer:'casco'});if(N('hdeck'))mkI('casco','hdeck',null,{ex:V(0,EXH,0),shell:true,layer:'casco'});

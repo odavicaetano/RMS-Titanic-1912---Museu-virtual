@@ -712,6 +712,108 @@ function loadShip(cb){const ld=$('#load');let done=false;const fin=g=>{if(done)r
    Ld.parse(u.buffer,'',g=>{rst();setTimeout(()=>fin(g.scene),30);},()=>{rst();fin(null);});}catch(e){rst();fin(null);}};
  setTimeout(()=>fin(null),150000);document.head.appendChild(sc);}
 const EXH=23.6;/* altura a que sobem, no explodido, o convés e as peças das pontas do navio */
+/* v246 | Curadoria exterior. As caixas e centros abaixo foram medidos na malha original, em metros do navio.
+   Os quatro guinchos para recolher os botes (15 cwt; Sunderland Forge) são identificados pela peça e posição,
+   não pela cor verde. Fonte: The Shipbuilder (1911), fig. 130 e Bob Read, Winch article, fig. 7 e 18.
+   Dimensões e tom da pintura são aproximações visuais. A carcaça fechada protege motor e transmissão. */
+function curadoriaExterior(o){
+ const superG=o.getObjectByName('G_super');if(!superG)return;
+ const VV=()=>new T.Vector3(),v=VV(),r2=n=>Math.round(n*500),stat=GLX.exterior246={skin:[],vigias:[],guinchos:[]};
+ const coords=m=>{const p=m.geometry.attributes.position,a=new Float64Array(p.count*3);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);v.toArray(a,3*i);}return a;};
+ const ixOf=g=>g.index?g.index.array:Array.from({length:g.attributes.position.count},(_,i)=>i);
+ const withIndex=(g,ids)=>{const z=new T.BufferGeometry();Object.keys(g.attributes).forEach(k=>z.setAttribute(k,g.attributes[k]));z.setIndex(new T.BufferAttribute(new (g.attributes.position.count>65535?Uint32Array:Uint16Array)(ids),1));z.computeBoundingSphere();return z;};
+ /* Separa APENAS o componente conectado de maior extensão dos seis costados originais.
+    O mesmo material era compartilhado com escovéns, acessórios e outras peças; estes ficam na malha original.
+    Sem novos vértices, só dois índices; as futuras divisões do explodido preservam o nome _skin. */
+ for(const s of ['P','S'])for(const suf of ['', '_7','_9']){
+  const name='M_hull'+s+suf,m=o.getObjectByName(name);if(!m||!m.isMesh||!m.geometry.index)continue;
+  const g=m.geometry,a=coords(m),ix=ixOf(g),ids=new Int32Array(a.length/3),par=[],map=new Map(),find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
+  for(let i=0;i<ids.length;i++){const k=r2(a[3*i])+','+r2(a[3*i+1])+','+r2(a[3*i+2]);let j=map.get(k);if(j===undefined){j=par.length;map.set(k,j);par.push(j);}ids[i]=j;}
+  for(let i=0;i<ix.length;i+=3){const k=find(ids[ix[i]]),l=find(ids[ix[i+1]]),n=find(ids[ix[i+2]]);par[l]=k;par[n]=k;}
+  const counts=new Map();for(let i=0;i<ix.length;i+=3){const k=find(ids[ix[i]]);counts.set(k,(counts.get(k)||0)+1);}
+  let best=-1,n=0;counts.forEach((q,k)=>{if(q>n){best=k;n=q;}});if(n<400||n<ix.length*(suf?.15:.115))continue;
+  const skin=[],rest=[];for(let i=0;i<ix.length;i+=3){const dst=find(ids[ix[i]])===best?skin:rest;dst.push(ix[i],ix[i+1],ix[i+2]);}
+  const plate=new T.Mesh(withIndex(g,skin),m.material.clone());plate.name=name+'_skin';plate.position.copy(m.position);plate.quaternion.copy(m.quaternion);plate.scale.copy(m.scale);plate.userData=Object.assign({},m.userData,{noEdge:true});plate.castShadow=m.castShadow;plate.receiveShadow=m.receiveShadow;m.parent.add(plate);
+  m.geometry=withIndex(g,rest);stat.skin.push([name,n,rest.length/3]);
+ }
+ /* Recorta com caixas fechadas somente as peças conhecidas. Se a versão da geometria mudar, exige a
+    contagem esperada de triângulos antes de substituir; não corta objetos por semelhança de cor. */
+ const ports=[
+ [45.789,31.142,-6.991,.411,.411,.144],[60.658,31.397,7.005,.411,.411,.140],[45.298,31.132,7.005,.407,.407,.140],[65.339,31.481,7.005,.411,.407,.140],
+ [53.926,31.282,7.005,.407,.411,.140],[60.658,31.397,-6.991,.411,.411,.144],[53.926,31.282,-6.991,.407,.411,.144],[65.339,31.481,-6.991,.411,.407,.144]];
+ const wins=[[42.759,29.036,8.348,1],[42.759,29.036,-8.334,-1],[-30.144,28.485,4.591,1],[-30.144,28.485,-4.574,-1]];
+ const pb=ports.map(q=>[q[0]-q[3]/2-.006,q[1]-q[4]/2-.006,q[2]-q[5]/2-.006,q[0]+q[3]/2+.006,q[1]+q[4]/2+.006,q[2]+q[5]/2+.006]);
+ const wb=wins.map(([x,y,z,s])=>[x-.83,y-.009,z-1.016,x+.83,y+1.23,z+1.016]);
+ const inB=(a,i,b)=>a[i*3]>=b[0]&&a[i*3]<=b[3]&&a[i*3+1]>=b[1]&&a[i*3+1]<=b[4]&&a[i*3+2]>=b[2]&&a[i*3+2]<=b[5];
+ const plan=(name,boxes)=>{const m=o.getObjectByName(name);if(!m||!m.isMesh||!m.geometry.index)return null;const g=m.geometry,a=coords(m),ix=ixOf(g),keep=[],counts=boxes.map(()=>0);for(let i=0;i<ix.length;i+=3){const k=boxes.findIndex(b=>inB(a,ix[i],b)&&inB(a,ix[i+1],b)&&inB(a,ix[i+2],b));if(k>=0)counts[k]++;else keep.push(ix[i],ix[i+1],ix[i+2]);}return{m,g,keep,counts};};
+ const drop=p=>{p.m.geometry=withIndex(p.g,p.keep);};
+ /* Pequenas geometrias por material, já reunidas em coordenadas do navio: uma chamada de desenho por
+    material para os quatro guinchos e oito vigias, sem instâncias de parafusos ou luzes dinâmicas. */
+ const batch=new Map(),deck=G();deck.name='Detalhes_externos_246';superG.add(deck);new T.Matrix4().copy(superG.matrixWorld).invert().decompose(deck.position,deck.quaternion,deck.scale);
+ const mat={
+  green:M(0x3e704e,{roughness:.57,metalness:.08}),black:M(0x272c2b,{roughness:.67,metalness:.13}),
+  steel:M(0x5c6662,{roughness:.46,metalness:.55}),
+  brass:M(0xb29150,{roughness:.4,metalness:.58}),
+  glass:M(0x172c36,{roughness:.21,metalness:.09})};
+ mat.glass.userData.gl=1;mat.glass.userData.win=true;mat.glass.userData.ec=[1,.82,.5];mat.glass.emissive=new T.Color(1,.82,.5);mat.glass.emissiveIntensity=0;
+ function put(k,geo,x,y,z,rx=0,ry=0,rz=0){const mt=new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(1,1,1));geo.applyMatrix4(mt);const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position,n=g.attributes.normal;let a=batch.get(k);if(!a)batch.set(k,a={p:[],n:[]});for(let i=0;i<p.count;i++){a.p.push(p.getX(i),p.getY(i),p.getZ(i));a.n.push(n.getX(i),n.getY(i),n.getZ(i));}if(g!==geo)g.dispose();geo.dispose();}
+ const cylinder=(r,R,H,n=24)=>new T.CylinderGeometry(r,R,H,n),tor=(r,t)=>new T.TorusGeometry(r,t,8,40);
+ const p=plan('M_super_82',pb);
+ if(p&&p.counts.every(n=>n===184)){
+  drop(p);ports.forEach(q=>{const [x,y,z,w,h,d]=q,s=Math.sign(z),R=(w+h)/4,front=z+s*d/2,ry=s>0?0:Math.PI;
+   /* vidro e os dois aros são concêntricos com o centro real da peça, não com um recorte vertical parcial.
+      Vidro ligeiramente atrás da boca do aro. O costado permanece fechado atrás do vidro. */
+   put('brass',new T.LatheGeometry([[.70*R,-.035],[.70*R,.01],[.79*R,.020],[.91*R,.019],[R,.002],[R,-.036],[.70*R,-.035]].map(a=>new T.Vector2(...a)),40),x,y,front-s*.025,s*Math.PI/2,0,0);
+   put('brass',tor(R*.725,.008),x,y,front-s*.006,0,ry);
+   put('glass',new T.CircleGeometry(R*.728,40),x,y,front-s*.019,0,ry);
+   for(let i=0;i<8;i++){const a=i*Math.PI/4;put('brass',cylinder(.008,.008,.005,10),x+Math.cos(a)*R*.91,y+Math.sin(a)*R*.91,front-s*.005,Math.PI/2);}
+   stat.vigias.push([x,y,z]);});
+ }
+ const a=plan('M_super_18',wb),b=plan('M_super_78',wb);
+ if(a&&b&&a.counts.every(n=>n===332)&&b.counts.every(n=>n===500)){
+  drop(a);drop(b);const box=(w,h,d)=>new T.BoxGeometry(w,h,d);
+  wins.forEach(([x,y,z,s])=>{
+   const p=(k,g,u,v,w,rx=0,ry=0,rz=0)=>put(k,g,x+u,y+v,z+s*w,rx,ry,rz);
+   const bx=(k,w,h,d,u,v,t)=>p(k,box(w,h,d),u,v,t);
+   const ax=(k,r,R,len,u,v,t,n=24)=>p(k,cylinder(r,R,len,n),u,v,t,0,0,Math.PI/2);
+   const zz=(k,r,R,len,u,v,t,n=24)=>p(k,cylinder(r,R,len,n),u,v,t,Math.PI/2,0,0);
+   /* base preta baixa, sapatas, porcas de fixação no convés, corpo verde sem marcação de chapas. */
+   bx('black',.82,.085,1.97,0,.043,0);bx('black',.76,.13,1.84,0,.117,0);bx('green',.70,.045,1.77,0,.195,0);
+   for(const u of [-.335,.335])for(const w of [-.88,-.43,.40,.88]){p('steel',cylinder(.028,.028,.020,6),u,.211,w);}
+   /* engrenagem sem-fim em cárter estanque, tampa circular flangeada e nervuras de fundição */
+   bx('green',.39,.36,.57,0,.39,.53);ax('green',.355,.355,.255,0,.80,.53,40);
+   for(const side of [-1,1]){
+    ax('green',.30,.30,.065,side*.16,.80,.53,36);ax('green',.218,.218,.060,side*.205,.80,.53,32);
+    ax('steel',.081,.081,.23,side*.26,.80,.53,24);
+    for(let i=0;i<10;i++){const f=i*Math.PI/5;ax('green',.016,.016,.018,side*.202,.80+.268*Math.sin(f),.53+s*.268*Math.cos(f),6);}
+    /* pontas de manobra côncavas, com flanges e cubo rebaixado (a foto histórica mostra o interior raiado) */
+    const P=[[.095,0],[.20,0],[.222,.035],[.178,.09],[.139,.19],[.15,.28],[.217,.36],[.226,.40],[.205,.42],[.176,.42],[.166,.36],[.11,.26],[.087,.11],[.095,0]];
+    const prof=new T.LatheGeometry(P.map(q=>new T.Vector2(q[0],q[1])),36);
+    p('green',prof,side*.34,.80,.53,0,0,-side*Math.PI/2);
+    ax('green',.084,.084,.048,side*.73,.80,.53);
+    for(let i=0;i<3;i++){const f=i*2*Math.PI/3;const rib=box(.043,.13,.028);p('green',rib,side*.718,.80+.11*Math.cos(f),.53+s*.11*Math.sin(f),s*f);}
+   }
+   /* motor fechado e acoplamento, controlador com alavanca, pedal de freio e tubo de alimentação */
+   zz('green',.223,.223,.56,0,.48,-.51,32);zz('green',.249,.249,.065,0,.48,-.80,32);zz('green',.249,.249,.065,0,.48,-.22,32);
+   bx('green',.48,.075,.57,0,.73,-.51);
+   for(const u of [-.23,.23]){bx('green',.07,.25,.48,u,.326,-.49);bx('green',.047,.12,.58,u,.665,-.50);}
+   zz('green',.12,.12,.19,0,.48,-.08);zz('steel',.055,.055,.23,0,.48,.10);
+   bx('green',.14,.25,.16,.29,.32,-.08);bx('black',.13,.033,.16,.29,.46,-.08);
+   p('steel',cylinder(.014,.014,.25,12),.29,.54,-.08,0,0,-.30);
+   p('black',new T.SphereGeometry(.031,12,8),.327,.66,-.08);
+   for(const u of [-.31,.31]){bx('steel',.095,.028,.17,u,.24,.14);bx('black',.09,.018,.14,u,.257,.14);}
+   p('green',cylinder(.035,.035,.28,14),-.24,.51,-.16,Math.PI/2);
+   bx('steel',.105,.052,.005,.12,.65,.821);
+   stat.guinchos.push([x,y,z,s]);
+  });
+ }
+ // As linhas das peças antigas no blueprint não podem sobreviver como silhueta duplicada.
+ const rm=[...(stat.vigias.length===8?pb:[]),...(stat.guinchos.length===4?wb:[])];
+ if(rm.length){superG.traverse(m=>{if(!m.isLineSegments||!m.geometry.index)return;const g=m.geometry,a=coords(m),ix=ixOf(g),keep=[];let removed=0;for(let i=0;i<ix.length;i+=2){if(rm.some(q=>inB(a,ix[i],q)&&inB(a,ix[i+1],q)))removed++;else keep.push(ix[i],ix[i+1]);}if(removed)m.geometry=withIndex(g,keep);});}
+ batch.forEach((a,k)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(a.n,3));g.computeBoundingSphere();const m=new T.Mesh(g,mat[k]);m.name='M_curadoria_exterior_'+k;m.userData.noEdge=true;deck.add(m);});
+ deck.updateMatrixWorld(true);
+}
+
 function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sz=b.getSize(new T.Vector3()),s=269.1/sz.x,c=b.getCenter(new T.Vector3());
  w.scale.setScalar(s);w.position.set(-c.x*s,-b.min.y*s,-c.z*s);w.updateMatrixWorld(true);
  const lm=new T.LineBasicMaterial({color:0xe6f2ff,transparent:true,opacity:.9});
@@ -721,6 +823,7 @@ function shipFromGLB(o){HTB=true;const w=new T.Group();w.add(o);o.updateMatrixWo
   if(m.isMesh){m.userData.noEdge=true;const mm=m.material,nm=mm.name||'';if(nm==='material'||nm==='0134_DimGray'||/glass/i.test(nm)){mm.userData.win=true;mm.userData.ec=[1,.82,.5];mm.emissive=new T.Color(1,.82,.5);mm.emissiveIntensity=0;if(nm==='0134_DimGray'){mm.color.multiplyScalar(.5);
     if(!mm.userData.gl){mm.userData.gl=1;}}}
    else if(mm.color&&!mm.map){const cc=mm.color,l=(cc.r+cc.g+cc.b)/3;if(Math.abs(cc.r-cc.g)<.04&&Math.abs(cc.g-cc.b)<.04&&l>.1&&l<.45)cc.multiplyScalar(.27);else if(l>.85)cc.multiplyScalar(.9);}}});
+ curadoriaExterior(o);
  const N=k=>o.getObjectByName('G_'+k),put=(g,k)=>{const n=N(k);if(n){g.updateMatrixWorld(true);g.attach(n);}return g;};
  const mkI=(id,k,pos,opt)=>{const g=G();if(pos)g.position.copy(pos);const it=add(id,g,opt);put(g,k);return it;};
  mkI('casco','hullP',null,{ex:V(0,0,-46),shell:true,layer:'casco'});mkI('casco','hullS',null,{ex:V(0,0,46),shell:true,layer:'casco'});if(N('hdeck'))mkI('casco','hdeck',null,{ex:V(0,EXH,0),shell:true,layer:'casco'});
@@ -10288,7 +10391,7 @@ antena:['e','Antena Marconi','Marconi aerial','D',[0,58,0],140,'Quatro fios para
 bote:['e','Botes salva-vidas','Lifeboats and davits','D',[48,28.6,12.6],60,'Vinte botes: 14 de madeira para 65 pessoas, 2 cúteres de emergência para 40 (mantidos prontos, fora da borda) e 4 desmontáveis Engelhardt para 47. Total: 1.178 lugares, para cerca de 2.200 pessoas a bordo - acima do exigido pela regra da época, baseada na tonelagem. Turcos Welin de duplo efeito, capazes de servir mais botes do que os instalados.'],
 ancora:['e','Âncoras','Anchors','D',[129.2,21,2.7],46,'Duas âncoras de leva nos escovéns (cerca de 8 t cada) e uma âncora central de 15,5 t sobre o castelo, movimentada por um guindaste próprio.'],
 corrente:['e','Amarras','Anchor chains','D',[118,23,2],46,'Correntes de elos com travessão, movidas pelos molinetes a vapor do castelo e guardadas no paiol da amarra.'],
-conves_eq:['e','Guindastes e amarração','Cranes and mooring gear','R',[-83,24,8],70,'Guindastes elétricos nos poços de proa e de ré e no passeio do convés A, a ré, com cabrestantes e cabeços de amarração. Quantidade e posição no modelo são aproximadas.'],
+conves_eq:['e','Guindastes e amarração','Cranes and mooring gear','R',[-83,24,8],70,'Guindastes elétricos nos poços de proa e de ré e no passeio do convés A, a ré, com cabrestantes e cabeços de amarração. Quatro guinchos elétricos de 15 cwt (cerca de 762 kg), da Sunderland Forge, recolhiam os botes depois de lançados: dois junto aos oficiais e dois junto à cobertura da escadaria de ré. Tinham motor e engrenagens fechados, freios e pontas de manobra. A cor verde e a base preta seguem a interpretação das fotografias e especificações da classe Olympic; o tom exato é incerto. Quantidade e posição dos demais equipamentos no modelo são aproximadas.'],
 apito:['e','Apito a vapor','Steam whistle','D',[62.5,44,0],60,'Apitos de bronze de três câmaras (três notas simultâneas), montados na face de vante das chaminés e alimentados com vapor das caldeiras. Só os das duas primeiras chaminés funcionavam; os demais eram decorativos. Eram acionados eletricamente da ponte pelo sistema Willett-Bruce: o oficial fechava uma chave de alavanca e uma válvula liberava o vapor. Havia duas chaves na antepara de vante da ponte e outras nas cabines das asas, e um temporizador elétrico podia tocá-los sozinho por 8 a 10 segundos a cada minuto em tempo fechado. No museu, segure a alavanca da esquerda para apitar; a da direita liga e desliga o temporizador. As chaves são uma reconstrução aproximada, baseada em fotos de chaves Willett-Bruce posteriores e em descrições do Olympic; forma e posição exatas não são conhecidas. O som é a gravação fornecida pelo autor do museu.'],
 telefones:['e','Telefones da casa do leme','Wheelhouse telephones','D',[68.3,31.0,-1.2],7,'Na antepara de ré da casa do leme ficavam os telefones alto-falantes de padrão naval, cada um num circuito próprio: castelo de proa, gávea, casa das máquinas alternativas e ponte de atracação na popa. Na noite de 14 de abril, depois de dar três toques no sino, o vigia Frederick Fleet chamou a ponte; quem atendeu foi o sexto oficial James Moody. Quando o telefone da gávea tocar, toque nos aparelhos para atender. Os aparelhos são os do próprio modelo 3D.'],quadroWTD:['e','Quadro indicador das portas estanques','Watertight door indicator','D',[68.3,31.5,2.2],7,'Quadro do modelo 3D, redesenhado com base no filme Titanic (1997): uma lâmpada por porta estanque, que acende quando a porta está fechada. Use a chave preta logo abaixo. A existência e a forma exata de um quadro assim no Titanic não são documentadas.'],lampadaMorse:['e','Lâmpada de sinais Morse','Morse signalling lamp','D',[73.4,30.8,11.2],4,'Na asa de boreste da ponte. Nos inquéritos de 1912, o 4º oficial Joseph Boxhall contou que tentou chamar com a lâmpada de sinais um navio cujas luzes se viam ao longe, sem resposta. O obturador transforma a luz em pontos e traços do código Morse. Toque na lâmpada para digitar e transmitir uma mensagem luminosa. Forma e suporte: reconstrução aproximada.'],
 cadeiras:['e','Cadeiras de convés','Deck chairs','R',[54,26.8,10.4],9,'Espreguiçadeiras dobráveis de teca com palhinha, que os passageiros alugavam para descansar ao ar livre, muitas vezes com uma manta. Os bancos de ripas de teca com pés de bronze eram de uso livre. O tipo das peças é documentado; a quantidade e a arrumação em cada convés são reconstrução.'],
@@ -10817,16 +10920,42 @@ let bpLines=false;function bpPrep(){bpLines=true;const a=new T.Vector3(),b=new T
   const ng=new T.BufferGeometry();ng.setAttribute('position',new T.Float32BufferAttribute(out,3));l.geometry=ng;g.dispose();});}
 let edgesBuilt=false;const edgeCache=new Map();
 function buildEdges(){meshes.forEach(m=>{if(m.isInstancedMesh||m.isSkinnedMesh||m.userData.keep||m.userData.noEdge)return;let e=edgeCache.get(m.geometry.uuid);if(!e){e=new T.EdgesGeometry(m.geometry,32);edgeCache.set(m.geometry.uuid,e);}const l=new T.LineSegments(e,BPL.n);l.visible=false;m.add(l);m.userData.edge=l;});edgesBuilt=true;}
-/* chapeamento do casco: fiadas, topos de chapa, rebites (só de perto) e variação sutil de tom, calculados no shader */
-if(GL){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert();meshes.forEach(m=>{const it=m.userData.it;if(!m.userData.noEdge||(it.id!=='casco'&&it.id!=='leme'))return;const mm=m.userData.real;if(Array.isArray(mm)||mm.map||!mm.color)return;const c=mm.color,red=c.r>.2&&c.r>c.g*1.8,blk=Math.max(c.r,c.g,c.b)<.12;if(!red&&!blk)return;
-  const U={uShip:{value:new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)},uSeam:{value:red?-.2:.55},uVar:{value:red?.16:.3}};mm.roughness=red?.78:.6;mm.metalness=red?.1:.3;mm.extensions={derivatives:true};mm.customProgramCacheKey=()=>'hullplate';
-  mm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='uniform mat4 uShip;varying vec3 vSh;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSh=(uShip*vec4(transformed,1.)).xyz;');
-   sh.fragmentShader='uniform float uSeam,uVar;varying vec3 vSh;float hRgh=0.;float hh1(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}float hvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh1(i),hh1(i+vec2(1,0)),f.x),mix(hh1(i+vec2(0,1)),hh1(i+vec2(1,1)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   {float tt=vSh.y<1.1?abs(vSh.z)*.9+1.1:vSh.y,sy=tt/1.48,row=floor(sy),fy=fract(sy)*1.48,u=vSh.x/9.2+fract(row*.37)+.5*mod(row,2.),pl=floor(u),fx=min(fract(u),1.-fract(u))*9.2;
-    float fw=max(fwidth(vSh.x),fwidth(tt)),lf=clamp(1.3-fw*2.2,0.,1.),lh=1.-smoothstep(0.,.03+fw,fy),lv=1.-smoothstep(0.,.025+fw,fx);
-    float pn=hh1(vec2(row,pl))-.5,mo=hvn(vec2(vSh.x*.21,tt*.5))-.5,st=hvn(vec2(vSh.x*1.7,tt*.12))-.5;
-    float d=length(vec2(fract(vSh.x/.3)-.5,(fy-.11)/.3)),rv=(1.-smoothstep(.1,.2,d))*clamp(1.-fw*16.,0.,1.);
-    float k=1.+uVar*(pn*.55+mo*.6+st*.35)+uSeam*max(lh,lv)*lf+abs(uSeam)*.6*rv;diffuseColor.rgb*=max(k,.2);hRgh=pn*.2+mo*.25;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+hRgh,.3,1.);');};mm.needsUpdate=true;});}
+/* v246 | Chapeamento: exclusivamente as peles identificadas por conectividade na malha original.
+   The Shipbuilder (1911): dimensões usuais das chapas 6 x 30 pés, não um mapa exato de emendas.
+   Acima do costado estrutural B as casarias tinham chapas mais leves e juntas próprias: ficam lisas.
+   A tinta nova é dielétrica; não transforma equipamentos brancos em chapa rebitada. */
+if(GL){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert();meshes.forEach(m=>{
+ const tag=/^M_hull[PS](_[79])?_skin(?:_corte)?$/.exec(m.name||'');if(!tag||!m.userData.noEdge)return;
+ const mm=m.userData.real;if(Array.isArray(mm)||mm.map||!mm.color)return;
+ const kind=tag[1]==='_7'?2:tag[1]==='_9'?1:0;
+ const U={uShip:{value:new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)},uKind:{value:kind}};
+ mm.roughness=kind===0?.77:kind===1?.64:.68;mm.metalness=.035;
+ mm.extensions=Object.assign({},mm.extensions,{derivatives:true});mm.customProgramCacheKey=()=>'hullskin246';
+ mm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='uniform mat4 uShip;varying vec3 vSh;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSh=(uShip*vec4(transformed,1.)).xyz;');
+ sh.fragmentShader='uniform float uKind;varying vec3 vSh;float hpR=0.;float hpHash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {
+  /* fiadas longitudinais discretas e topos alternados: 1,83m x 9,14m, não uma grelha pesada.
+     Nas chapas brancas do casco a própria tinta cobre o rebite e a emenda: contraste ainda menor. */
+  float h=vSh.y<1.5?vSh.y+max(0.,abs(vSh.z)*.30):vSh.y;
+  float row=floor(h/1.8288),fy=fract(h/1.8288)*1.8288;
+  float u=vSh.x/9.144+.5*mod(row,2.),fx=min(fract(u),1.-fract(u))*9.144;
+  float pix=max(fwidth(vSh.x),fwidth(h)),fade=1.-smoothstep(.04,.34,pix);
+  float distH=min(fy,1.8288-fy);
+  float edgeH=1.-smoothstep(.009,.027+pix,distH),edgeV=1.-smoothstep(.009,.022+pix,fx);
+  float hi=(1.-smoothstep(.004,.016+pix,abs(fy-.035)))*fade;
+  float rvDist=length(vec2((fract(vSh.x/.26)-.5)*.26,fy-.073));
+  float riv=(1.-smoothstep(.010,.025+pix,rvDist))*(1.-smoothstep(.025,.085,pix));
+  /* a chapa branca verdadeira do costado; não passa ao piso, corrimão, porta, teto ou casaria */
+  vec3 pn=normalize(cross(dFdx(vSh),dFdy(vSh))+vec3(0.000001));
+  float vertical=1.-smoothstep(.27,.72,abs(pn.y));
+  float mask=uKind>1.5?vertical*smoothstep(19.8,20.5,vSh.y)*(1.-smoothstep(23.1,23.75,vSh.y)):1.;
+  float amp=uKind>1.5?.038:uKind>.5?.095:.067;
+  float tone=(hpHash(vec2(floor(u),row))-.5)*amp*.30;
+  float detail=(-max(edgeH,edgeV)*amp+hi*amp*.55+riv*amp*.70+tone)*fade*mask;
+  diffuseColor.rgb*=1.+detail;hpR=(tone+riv*.014)*fade*mask;
+ }`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+hpR,.32,1.);');
+ };mm.needsUpdate=true;
+});}
 /* bandeiras: malha subdividida e ondulação no shader; a tralha (lado do mastro) fica presa */
 let flagU=null;if(GL){flagU={uT:{value:0},uA:{value:1}};root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),FL={BlueEnsign:1,'1024px-White_Star_flag_NEW_svg':1,untitled:1};
  const sub=(g,it)=>{g=g.index?g.toNonIndexed():g;const A={};Object.keys(g.attributes).forEach(n=>{const at=g.attributes[n],ar=at.array,kk=at.normalized?(ar instanceof Int16Array?1/32767:ar instanceof Int8Array?1/127:ar instanceof Uint16Array?1/65535:ar instanceof Uint8Array?1/255:1):1,o=[];for(let i=0;i<at.count;i++)for(let c=0;c<at.itemSize;c++)o.push((c===0?at.getX(i):c===1?at.getY(i):c===2?at.getZ(i):at.getW(i))*kk);A[n]={s:at.itemSize,d:o};});
@@ -11421,6 +11550,9 @@ const REF_V='a verificar',REFS=[
  ['Royal Museums Greenwich','Coleção de bússolas e instrumentos','https://www.rmg.co.uk/collections/objects/rmgc-object-7120'],
  ['Science Museum Group','Aparelhos Marconi','https://collection.sciencemuseumgroup.org.uk/objects/co8405154/marconi-magnetic-detector-or-the-maggie'],
  ['Estudos de Bob Read','Escotilhas e grades da classe Olympic','https://rms-titanic.fr/otb/glossaire/titanic_hatches.pdf'],
+ ['Bob Read, D.M.D.','Paint Color and Application to Titanic’s Winches (fotografias e reconstrução, figs. 7 e 18)','https://titanic-cad-plans.website/wp-content/uploads/2024/11/Winch-article.pdf'],
+ ['The Shipbuilder, 1911','Building of the Hulls (chapas do casco e superestrutura)','https://www.encyclopedia-titanica.org/building-of-the-hulls.html'],
+ ['Bob Read, D.M.D.','The External Appearance of Titanic’s Expansion Joints (planta Harland & Wolff nº 401)','https://titanic-cad-plans.website/wp-content/uploads/2023/06/Expansion-joints-revised.pdf'],
  ['Titanic Piano Blog','Os cinco pianos Steinway de bordo','https://titanicpiano.blog/2012/03/23/titanics-first-class-pianos/'],
  ['Wikipedia - Titanic','Visão geral','https://en.wikipedia.org/wiki/Titanic','CC BY-SA 4.0']]],
 ['Referências cinematográficas',[
@@ -14305,10 +14437,10 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  setFrame(memo('fw'),mS,29.67,28.88,8.36,0);hang('w',30.1,28.88,8.362,[-1,0],[0,1],1.55,EW,'Ginásio','Convés dos Botes',{x:{lat:1.4}});vaoEsc(vo,29.67,28.87,8.33,[0,1],EW+.06,EH+.05,1.6);
  /* bases dos guindastes: tambor, porta e interior ficam em m6l_guindastes.js */
  /* ---- vigias da casa dos oficiais: o modelo trazia só um disco de latão maciço; a mesma peça vira o aro e recebe o vidro escuro ---- */
- {let o=null;root.traverse(q=>{if(q.name==='M_super_82')o=q;});if(o){const P=o.geometry.attributes.position,m=new T.Matrix4().copy(root.matrixWorld).invert().multiply(o.matrixWorld),K=[],v=new T.Vector3();
-  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m);if(Math.abs(v.z)<6.9||v.y<31||v.y>32||v.x<44||v.x>67)continue;let k=K.find(q=>q.z*v.z>0&&Math.abs(q.x0-v.x)<.6);if(!k)K.push(k={x0:v.x,z:v.z,a:9e9,b:-9e9,c:9e9,d:-9e9});k.a=Math.min(k.a,v.x);k.b=Math.max(k.b,v.x);k.c=Math.min(k.c,v.y);k.d=Math.max(k.d,v.y);if(Math.abs(v.z)>Math.abs(k.z))k.z=v.z;}
+ {if(GLX.exterior246?.vigias?.length===8)A.vig=8;else{let o=null;root.traverse(q=>{if(q.name==='M_super_82')o=q;});if(o){const P=o.geometry.attributes.position,m=new T.Matrix4().copy(root.matrixWorld).invert().multiply(o.matrixWorld),K=[],v=new T.Vector3();
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m);if(Math.abs(v.z)<6.9||v.y<30.75||v.y>32||v.x<44||v.x>67)continue;let k=K.find(q=>q.z*v.z>0&&Math.abs(q.x0-v.x)<.6);if(!k)K.push(k={x0:v.x,z:v.z,a:9e9,b:-9e9,c:9e9,d:-9e9});k.a=Math.min(k.a,v.x);k.b=Math.max(k.b,v.x);k.c=Math.min(k.c,v.y);k.d=Math.max(k.d,v.y);if(Math.abs(v.z)>Math.abs(k.z))k.z=v.z;}
   const gg=new T.MeshStandardMaterial({color:0x10171c,roughness:.12,metalness:.35,clippingPlanes:CLIP}),cg0=new T.CircleGeometry(1,36),tg=new T.TorusGeometry(1,.09,8,40);A.vig=K.length;
-  K.forEach(k=>{const r=Math.min(k.b-k.a,k.d-k.c)/2,s=Math.sign(k.z);if(r<.1||r>.4)return;[[cg0,gg,r*.76,.004],[tg,mBr,r*.8,.002]].forEach(q=>{const e=new T.Mesh(q[0],q[1]);e.scale.setScalar(q[2]);e.position.set((k.a+k.b)/2,(k.c+k.d)/2,k.z+s*q[3]);if(s<0)e.rotation.y=PI;e.userData.noEdge=true;ag.add(e);});});}}
+  K.forEach(k=>{const r=Math.min(k.b-k.a,k.d-k.c)/2,s=Math.sign(k.z);if(r<.1||r>.4)return;[[cg0,gg,r*.76,.004],[tg,mBr,r*.8,.002]].forEach(q=>{const e=new T.Mesh(q[0],q[1]);e.scale.setScalar(q[2]);e.position.set((k.a+k.b)/2,(k.c+k.d)/2,k.z+s*q[3]);if(s<0)e.rotation.y=PI;e.userData.noEdge=true;ag.add(e);});});}}}
  /* ---- escadas de mão da popa (convés B ao A): sobe-se andando de frente para elas, devagar ---- */
  [-1,1].forEach(s=>{const r=[-78.5,-77.72,s>0?6.6:-7.4,s>0?7.4:-6.6,({x})=>23.17+2.65*Math.max(0,Math.min(1,(x+78.42)/.7))];r.up=1;r.slow=1;Wp.surf.push(r);});
  /* ---- mecanismo da âncora, visto da sala das máquinas do molinete ---- */
