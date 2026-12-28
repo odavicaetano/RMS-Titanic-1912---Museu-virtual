@@ -30,6 +30,27 @@ function lnLiga(g,LT){const n=LT.length,m=new T.Matrix4(),u=new T.Quaternion(),e
  LT.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<span>'+NM[q.t]+'</span>'+(q.n?' <span>'+q.n+'</span>':'');b.setAttribute('aria-pressed','false');q.bt=b;b.addEventListener('click',()=>vira(i));b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')ev.stopPropagation();});b.addEventListener('focus',()=>{bx_.position.copy(q.o.position);bx_.rotation.y=q.ry;bx_.scale.set(q.b[0],q.b[1],q.b[2]);bx_.visible=true;});b.addEventListener('blur',()=>{bx_.visible=false;});D.appendChild(b);});
  setInterval(()=>{const a=lnAqui();if(D.hidden===a){if(!a&&D.contains(document.activeElement))document.activeElement.blur();D.hidden=!a;}},400);}
 (function(){const A=CMD.acc;if(!GL||!A||!A.v||!WALK.caldeiras)return;const W=WALK.caldeiras,g=A.v,BF=21.66,hw=x=>hb(x,22.4)-.16,{wd,dk,br,st,zn,cu}=TRPK,ir=0x34373a,L=[],gl=0xd9cfa6;
+ /* Acabamento do compartimento de serviço: aço pintado, juntas discretas,
+    pequenos rebites e rodapé mais escuro. Não há foto da sala do Titanic;
+    é uma interpretação de construção naval da época, sem criar janelas.
+    Uma textura repetida, uma malha e nenhuma fonte de luz adicional. */
+ {const tx=ctex(192,384,(c,w,h)=>{c.fillStyle='#d8d2c2';c.fillRect(0,0,w,h);
+  let r=1619;for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){r=(r*1664525+1013904223)>>>0;c.fillStyle=r&1?'rgba(89,82,70,.023)':'rgba(255,255,255,.028)';c.fillRect(x,y,2,2);}
+  c.fillStyle='#b9b3a6';c.fillRect(0,0,2,h);c.fillStyle='#eee8d9';c.fillRect(2,0,1,h);
+  for(let y=15;y<h-10;y+=25){c.fillStyle='#b3ad9f';c.beginPath();c.arc(9,y,1.55,0,2*PI);c.fill();c.fillStyle='#e6dfd0';c.beginPath();c.arc(8.5,y-.55,.65,0,2*PI);c.fill();}
+  c.fillStyle='#a09b91';c.fillRect(0,h-14,w,14);c.fillStyle='#c1bbac';c.fillRect(0,h-15,w,2);
+ });const P=[],U=[],I=[],Y0=BF+.012,Y1=24.375,seg=(x,z,X,Z,ya=Y0,yb=Y1)=>{const j=P.length/3,l=Math.hypot(X-x,Z-z)/.92;if(l<.004||yb<=ya)return;P.push(x,ya,z,X,ya,Z,X,yb,Z,x,yb,z);U.push(0,(ya-Y0)/(Y1-Y0),l,(ya-Y0)/(Y1-Y0),l,(yb-Y0)/(Y1-Y0),0,(yb-Y0)/(Y1-Y0));I.push(j,j+1,j+2,j,j+2,j+3);};
+  /* Faces voltadas só para dentro, sem cobrir a porta ou ultrapassar a curva do casco. */
+  seg(96.25,-7.773,99.087,-7.773);seg(99.087,-7.773,99.087,-hw(99.087)+.013);
+  for(let j=0;j<4;j++){const a=96.2+(99.15-96.2)*j/4,b=96.2+(99.15-96.2)*(j+1)/4;seg(a,-hw(a)+.014,b,-hw(b)+.014);}
+  seg(96.25,-hw(96.3)+.02,96.25,-8.716);seg(96.25,-7.884,96.25,-7.773);
+  /* Vão em x=96,2 e z=-8,3 intocado; acabamento apenas acima do lintel. */
+  seg(96.25,-8.715,96.25,-7.885,Math.max(Y0,BF+2.2),Y1);
+  const ge=new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('uv',new T.Float32BufferAttribute(U,2));ge.setIndex(I);ge.computeVertexNormals();
+  const o=new T.Mesh(ge,new T.MeshStandardMaterial({map:tx,side:DS,roughness:.87,metalness:.08}));o.userData.noEdge=true;o.raycast=()=>{};g.add(o);
+ }
+ /* Dois vaus discretos sob o forro, em uma malha já existente das peças da sala. */
+ [97.05,98.32].forEach(x=>{const z0=-hw(x)+.05,z1=-7.79;L.push([fnB(.075,.09,z1-z0),0xbdb7a9,x,24.335,(z0+z1)/2],[fnB(.13,.025,z1-z0),0xc9c3b5,x,24.295,(z0+z1)/2]);});
  const cs=(x,d)=>{const k=(hw(x+.3)-hw(x-.3))/.6,n=Math.hypot(k,1),nx=k/n,nz=1/n;return{x:x+nx*d,z:-hw(x)+nz*d,ry:Math.atan2(nx,nz)};};
  /* ---- as lanternas que acendem: cada uma é um item próprio, com posição, frente e cor. O metal fica separado do vidro, e a chama, o halo e a claridade na madeira são desenhos somados:
     nenhuma luz nova entra na cena. Formas gerais por lanternas de óleo da época (Royal Museums Greenwich: lampião de fundeio EQA0274, luz de boreste do Discovery EQA0252); não há foto das do Titanic ---- */
