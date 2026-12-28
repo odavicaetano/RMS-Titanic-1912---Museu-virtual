@@ -222,8 +222,9 @@ body:not(.inpTouch) #dpad{display:none!important}
 .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
 .kv div{border:1px solid var(--line2);padding:5px 3px;text-align:center;font:500 13px "IBM Plex Mono",monospace}
 .kv small{display:block;font:600 9px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--line);margin-top:2px}
-#mlamp{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:#111a26;flex:none;transition:background .03s}
+#mlamp,#lampIndicator{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:#111a26;flex:none;transition:background .03s}
 #mlamp.on{background:#bfe6ff;box-shadow:0 0 18px #7fd1ff}
+#lampIndicator.on{background:#fff0ce;box-shadow:0 0 18px #ffdc8f}#lampPlay:disabled{opacity:.42;cursor:default}
 .minp{width:100%;background:rgba(127,209,255,.06);border:1px solid var(--line2);color:var(--ink);font:500 15px "IBM Plex Mono",monospace;padding:9px;outline:none;text-transform:uppercase}
 .mout{font:500 15px/1.6 "IBM Plex Mono",monospace;color:var(--brass);word-break:break-all;margin-top:8px;min-height:24px;letter-spacing:.08em}
 .mout b{color:#fff;background:rgba(127,209,255,.3)}
