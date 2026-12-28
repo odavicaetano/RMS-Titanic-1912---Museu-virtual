@@ -40,7 +40,7 @@ mkRoom('piscina','Piscina (convés F, boreste)',14,3,7.5,bhSteelT,wtileT,(g,w,d,
  {const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(.75,0);sh.quadraticCurveTo(.16,-.1,.1,-.95);sh.lineTo(0,-.95);const br=new T.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false,curveSegments:10});br.rotateY(-PI/2);
   for(let x=-6.3;x<=6.4;x+=1.26){pc(k,bx(.07,.24,d),wh,x,h-.12,0);pc(k,bx(.07,h,.2),wh,x,h/2,-d/2+.1);pc(k,br,wh,x+.025,h-.23,-d/2+.19);}}
  /* vigias entre as cavernas */
- for(const n of [0,1,3,6,8]){const x=-5.67+1.26*n;/* os vãos que coincidem com as vigias do costado */const v=G();v.position.set(x,1.75,-d/2+.02);k.add(v);v.add(seaGlass(new T.CircleGeometry(.16,24)));v.add(new T.Mesh(new T.TorusGeometry(.175,.026,8,26),mBrass));}
+ for(const n of [1,3,6,8,9]){const x=-5.67+1.26*n;/* os vãos que coincidem com as vigias do costado */const v=G();v.position.set(x,1.75,-d/2+.02);k.add(v);v.add(seaGlass(new T.CircleGeometry(.16,24)));v.add(new T.Mesh(new T.TorusGeometry(.175,.026,8,26),mBrass));}
  /* reforços verticais das anteparas (livres as portas) */
  for(let z=-3.3;z<=2.6;z+=.94){pc(k,bx(.07,h,.05),wh,-w/2+.035,h/2,z);if(Math.abs(Math.abs(z)-2)>.68)pc(k,bx(.07,h,.05),wh,w/2-.035,h/2,z);}
  /* tubulação no teto */

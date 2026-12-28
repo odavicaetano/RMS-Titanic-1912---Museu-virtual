@@ -166,7 +166,7 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
   const dk=dkNavio(CMD.maq.g,EGC.XP,EGC.YT,z,0,-s,as,t),l=dk.leaf;while(l.children.length)l.remove(l.children[0]);const w=G();w.position.set(.02,.01,-.022);[A.mk.wood,A.mk.brass].forEach((g,i)=>w.add(new T.Mesh(g,A.mk.mats()[i])));l.add(w);
   (Wc.doors=Wc.doors||[]).push({p:[EGC.XP,EGC.YT,s*(EGC.zb-.3)],n:[0,-s],t,as,...dk});Wc.spots[k]=[[EGC.XP,EGC.YT,s*(EGC.zb-1.15)],s>0?0:PI];});
  A.fn=V6;})();
-{const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[65.7,y,-4.7],-PI/2+.3],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-2.75],PI],ofc:[[43.2,y,-3.95],-PI/2],ofic:[[58.6,y,-3.95],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5],pratico:[[67.4,y,1.1],PI/2-.25],tetoOficiais:[[72,32.16,1.5],PI/2]});
+{const Wp=WALK.ponte,y=29.62;Wp.spots=Object.assign(Wp.spots||{},{cartas:[[65.7,y,-4.7],-PI/2+.3],capitao:[[63.4,y,5.3],PI/2-.25],radio:[[46.7,y,-2.75],PI],ofc:[[43.2,y,-3.95],-PI/2],ofic:[[58.6,y,-3.95],-PI/2],telefones:[[69.75,y,-1.15],PI/2],quadroWTD:[[69.75,y,2.0],PI/2],wtd:[[69.55,y,2.05],PI/2],interiorComando:[[70.3,y,-2.2],PI/2-.5],pratico:[[67.55,y,1.1],PI/2-.55],tetoOficiais:[[72,32.16,1.5],PI/2]});
   (Wp.doors=Wp.doors||[]).push({p:[40.75,y,-3.95],n:[1,0],t:'escadaria',as:'w:ponte:ofc'},{p:[58.6,y,-5.2],n:[0,1],t:'oficial',as:'w:ponte:ofic'});}
 /* troca entre o passeio do convés e o dos ambientes internos, no mesmo ponto do navio: um piscar curto cobre a mudança de luz */
 /* d: a porta por onde se passa. A chegada é do outro lado dela, em piso livre; na proa, já em linha com a passagem interna */

@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v223.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v224.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -176,3 +176,20 @@ Nas v213 e v214 os corredores de vante da 1ª classe nos conveses D (dois bordos
 Busca de fontes feita na v215: o acervo dos National Museums NI lista plantas do estaleiro na escala 1/16 (conveses D, E e F, e do fundo do casco ao órlope), que devem resolver boa parte destes itens, mas a lista não traz as imagens. O site titanic-plan.de mostra só miniaturas, ilegíveis.
 
 Os esquemas citados no prompt mestre (panorama, conveses superiores, conveses inferiores e engenharia) não vieram dentro do documento; este inventário foi feito sem eles.
+
+## Janelas, lateralidade e geometria (v224)
+
+Conferência de todas as salas visitáveis: bordo, proa e popa, portas e o que se vê por cada janela.
+
+| Item | Situação | Observação |
+|---|---|---|
+| Vigias no costado (Café Parisien, suíte, cabines, piscina, hospital, dormitórios, copas do convés D, cirurgião e outras) | Certo | dão para o mar. Na piscina, as cinco vigias passaram a coincidir com os vãos do casco depois do giro da sala |
+| Janelas nas casarias (Grande Escadaria, Verandah nos dois bordos, cabines do convés A, copa do Lounge, cabine de oficial) | Corrigido | mostravam só o mar; agora mostram o modelo do navio visto daquele ponto: passeio, grades, botes e turcos |
+| Orientação no mapa | Corrigido | suíte de bombordo e seus quartos, piscina, banho turco, sala de jantar da 1ª classe, sala de jantar, copa e cozinha da 3ª classe estavam giradas; a cabine da 1ª classe do convés B foi para junto da porta que a serve |
+| Vitrais iluminados (Lounge, leitura, restaurante, salas de jantar, fumar, bibliotecas, banho turco) | Mantido | vidro opaco aceso, sem vista. Na sala de jantar é o que as fontes descrevem; nas demais, o que havia por trás não foi confirmado caso a caso |
+| Camarote do prático | Refeito | interno, 2,44 m de largura; a janela abre para o duto dos ventiladores, sem mar |
+| Sala de cartas | Lacuna | o estudo consultado põe a sala, de 12 pés, logo a ré da casa do leme, com duas janelas para o mesmo duto. No museu ela segue a bombordo; a mudança depende de reconstruir a casa dos oficiais |
+| Mapa visto de cima, proa e popa | Corrigido | os pisos da proa e da popa eram desenhados como retângulos e passavam da linha do casco; o contorno agora é aparado pela mesma tabela de larguras que dá forma às salas |
+| Porta dupla da 3ª classe, sob o tombadilho | Pronto | entrada principal da 3ª classe a ré, com a escada até o convés G (relatório britânico). As escadas do poço de ré ao tombadilho existem; do lado de vante do poço ao convés B não há evidência no estudo de Bob Read, e nenhuma foi criada |
+
+Exceções que ficam fora da linha do casco por motivo histórico: asas da passarela, turcos e botes, guindastes, plataforma de atracação e âncoras.
