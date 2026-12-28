@@ -4475,6 +4475,43 @@ function kelvinTris(group,y0){
     tb.makeEmpty().expandByPoint(a).expandByPoint(b).expandByPoint(c);if(!tb.intersectsBox(box))continue;const sd=side(i);if(sd===undefined)continue;
     if(flip)P.push(a.x,a.y,a.z,c.x,c.y,c.z,b.x,b.y,b.z);else P.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);O.push(m);Sd.push(sd);}}});
  return {P:new Float32Array(P),O,Sd,s:group.parent.matrixWorld.getMaxScaleOnAxis()};}
+/* peças da plataforma com espessura, no referencial do navio: p = esmalte, d = piso de desgaste. Eixos, larguras e alturas são os das folhas do modelo;
+   a espessura das chapas, as sapatas dos pés, os parafusos e os reforços sob o piso são reconstrução, porque não foi encontrado desenho dessa estrutura */
+function kelvinEstrutura(f){const p=[],d=[],zc=.01,xc=7.545,UP=V(0,1,0),
+ caixa=(L,x0,x1,y0,y1,z0,z1)=>{const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);L.push(g);},
+ tubo=(L,a,b,r,n)=>{const u=b.clone().sub(a),g=new T.CylinderGeometry(r,r,u.length(),n||12);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(UP,u.clone().normalize())));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);L.push(g);},
+ bola=(L,q,r)=>{const g=new T.SphereGeometry(r,14,10);g.translate(q.x,q.y,q.z);L.push(g);},
+ /* sólido entre duas faces de quatro cantos */
+ prisma=(L,A,B)=>{const v=[],q=(a,b,c,e)=>[a,b,c,a,c,e].forEach(k=>v.push(k.x,k.y,k.z)),m=V(),k=V();A.concat(B).forEach(t=>m.add(t));m.multiplyScalar(1/8);const face=(a,b,c,e)=>{const n=b.clone().sub(a).cross(c.clone().sub(a));k.copy(a).add(c).multiplyScalar(.5).sub(m);if(n.dot(k)<0)q(a,e,c,b);else q(a,b,c,e);};
+  face(A[0],A[1],A[2],A[3]);face(B[0],B[1],B[2],B[3]);for(let i=0;i<4;i++){const j=(i+1)%4;face(A[i],A[j],B[j],B[i]);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();L.push(g);},
+ lam=(L,poly,z0,z1)=>prisma(L,poly.map(q=>V(q[0],q[1],z0)),poly.map(q=>V(q[0],q[1],z1)));
+ /* escada: degraus um a um, banzos em perfil U e corrimão de tubo */
+ const dx=.1686,dy=.1647,X=i=>3.95+dx*i,Y=i=>30.03+dy*i,k=dy/dx,y0=29.852,x1=6.5,yl=(x,o)=>30.03+(x-3.95)*k+o,xl=(y,o)=>3.95+(y-o-30.03)/k,W=.42;
+ for(let i=0;i<15;i++){caixa(d,X(i)-.012,X(i)+dx+.03,Y(i)-.032,Y(i),zc-W,zc+W);tubo(p,V(X(i)-.012,Y(i)-.0165,zc-W),V(X(i)-.012,Y(i)-.0165,zc+W),.0165,10);caixa(p,X(i)+dx+.012,X(i)+dx+.03,Y(i)-.075,Y(i)-.031,zc-W,zc+W);}
+ caixa(d,X(15)-.012,6.665,Y(15)-.04,Y(15),zc-W,zc+W);tubo(p,V(X(15)-.012,Y(15)-.02,zc-W),V(X(15)-.012,Y(15)-.02,zc+W),.02,10);
+ [-1,1].forEach(s=>{const z=o=>zc+s*o,al=(o0,o1,a,b)=>lam(p,[[xl(y0,o0),y0],[xl(y0,o1),y0],[x1,yl(x1,o1)],[x1,yl(x1,o0)]],z(a),z(b));
+  al(-.19,.07,W,W+.022);al(.045,.07,W,W+.07);al(-.19,-.165,W,W+.07);
+  caixa(p,xl(y0,.07)-.05,xl(y0,-.19)+.05,y0-.004,y0+.018,Math.min(z(W-.02),z(W+.1)),Math.max(z(W-.02),z(W+.1)));[[.02,W+.045],[.3,W+.045]].forEach(q=>tubo(p,V(xl(y0,.07)+q[0]-.03,y0,z(q[1])),V(xl(y0,.07)+q[0]-.03,y0+.034,z(q[1])),.013,6));
+  const zr=z(W+.046),A=V(4.14,31.185,zr),B=V(6.585,31.185+(6.585-4.14)*k,zr);tubo(p,A,B,.021,14);bola(p,A,.034);[[4.14,A.y],[5.49,31.185+1.35*k]].forEach(q=>{const b=yl(q[0],.06);tubo(p,V(q[0],b,zr),V(q[0],q[1],zr),.017,12);tubo(p,V(q[0],b-.01,zr),V(q[0],b+.035,zr),.03,12);bola(p,V(q[0],q[1],zr),.031);});
+  /* chegada do corrimão no anteparo */tubo(p,V(B.x,B.y,zr),V(6.615,B.y+.03*k,zr),.036,14);});
+ /* pernas: cantoneiras que engrossam para cima, com as duas abas em chapa, sapata e parafusos */
+ const c0=V(5.112,29.625,-2.43),c1=V(6.5,32.26,-1.035),sg=[[1,1],[-1,1],[1,-1],[-1,-1]];
+ sg.forEach(m=>{const M=q=>V(m[0]>0?q.x:2*xc-q.x,q.y,m[1]>0?q.z:2*zc-q.z),e=.026,aba=(a0,a1,n)=>{const A=[c0,a0,a1,c1],B=A.map(q=>q.clone().add(n));prisma(p,A.map(M),B.map(M));};
+  aba(V(5.255,29.625,-2.43),V(6.76,32.26,-1.035),V(0,0,e));aba(V(5.112,29.625,-2.287),V(6.5,32.26,-.775),V(e,0,0));
+  const q=M(V(5.18,0,-2.36));caixa(p,q.x-.16,q.x+.16,29.6,29.648,q.z-.16,q.z+.16);[-1,1].forEach(i=>[-1,1].forEach(j=>tubo(p,V(q.x+i*.12,29.64,q.z+j*.12),V(q.x+i*.12,29.672,q.z+j*.12),.018,6)));
+  /* esquadro no encontro da perna com o quadro */prisma(p,[V(6.5,32.27,-1.03),V(6.98,32.27,-1.03),V(6.98,32.25,-1.03),V(6.4,32.05,-1.11)].map(M),[V(6.5,32.27,-1.006),V(6.98,32.27,-1.006),V(6.98,32.25,-1.006),V(6.4,32.05,-1.086)].map(M));});
+ /* tirantes cruzados, com chapa e rebite no cruzamento */
+ const cr=(a,b,c)=>{tubo(p,a,b,.021,10);tubo(p,b,c,.021,10);},no=(q,n)=>{const a=q.clone().addScaledVector(n,-.022),b=q.clone().addScaledVector(n,.022);tubo(p,a,b,.085,20);tubo(p,q.clone().addScaledVector(n,-.036),q.clone().addScaledVector(n,.036),.02,8);};
+ [-1,1].forEach(s=>{const z=o=>zc+s*o;[-1,1].forEach(m=>{const x=o=>xc+m*o;cr(V(x(2.15),29.875,z(2.3)),V(xc,31.258,z(1.58)),V(x(-1.02),31.905,z(1.235)));});no(V(xc,31.258,z(1.58)),V(0,-.46,s*.89).normalize());
+  const x=o=>xc+s*o;[-1,1].forEach(m=>{cr(V(x(2.3),29.875,zc+m*2.15),V(x(1.562),31.258,zc),V(x(1.225),31.905,zc-m*1.0));});no(V(x(1.562),31.258,zc),V(s*.89,-.46,0).normalize());});
+ /* vigotas sob o piso da plataforma */
+ [-.55,0,.55].forEach(z=>{caixa(p,6.6,8.49,32.262,32.35,zc+z-.018,zc+z+.018);caixa(p,6.6,8.49,32.25,32.268,zc+z-.05,zc+z+.05);});
+ /* cantoneira em volta do embasamento baixo */
+ [-1,1].forEach(s=>{const a=zc+s*1.83,b=zc+s*1.875;caixa(p,-1.935,4.695,29.6,29.872,Math.min(a,b),Math.max(a,b));});[[-1.935,-1.89],[4.65,4.695]].forEach(q=>caixa(p,q[0],q[1],29.6,29.872,zc-1.875,zc+1.875));
+ /* rodapé e cantoneiras do anteparo */
+ [-1,1].forEach(s=>{const z=o=>zc+s*o,cx=(a,b,y0,y1,o0,o1)=>caixa(p,a,b,y0,y1,Math.min(z(o0),z(o1)),Math.max(z(o0),z(o1)));cx(6.592,8.51,32.478,32.56,.938,.96);[[6.592,6.65],[8.452,8.51]].forEach(q=>cx(q[0],q[1],32.478,33.728,.938,.956));cx(8.488,8.506,32.478,33.728,.882,.956);cx(6.594,6.612,32.478,33.728,.885,.956);});caixa(p,8.488,8.51,32.478,32.56,zc-.95,zc+.95);
+ const junta=L=>{const Q=L.map(g=>g.index?g.toNonIndexed():g),n=Q.reduce((t,g)=>t+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;Q.forEach(g=>{P.set(g.attributes.position.array,o);N.set(g.attributes.normal.array,o);o+=g.attributes.position.count*3;});const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));return g;};
+ return {p:junta(p),d:junta(d)};}
 let _kS=null;
 /* pontos atingidos por um raio que desce em (x,z) a partir da altura y, do mais alto para o mais baixo; far em unidades do mundo */
 function kelvinDown(K,x,y,z,far,dbl){const W=_kS||(_kS={r:new T.Ray(),a:V(),b:V(),c:V(),p:V()}),_kR=W.r,_kA=W.a,_kB=W.b,_kC=W.c,_kP=W.p,P=K.P,hs=[];_kR.origin.set(x,y,z);_kR.direction.set(0,-1,0);
@@ -4516,21 +4553,23 @@ function kelvinInit(){
     if(slit){const s=new T.Mesh(new T.BoxGeometry(.006,.045,.003),dark);s.position.y=.042;g.add(s);}else{const w=new T.Mesh(new T.BoxGeometry(.0015,.066,.0015),dark);w.position.set(.003,.038,0);g.add(w);}return g;};
    al.add(vane(R,false),vane(-R,true));const pr=new T.Mesh(new T.BoxGeometry(.02,.02,.02),glass);pr.position.set(-R+.016,.016,0);al.add(pr);
    group.parent.add(al);KELVIN.alid=al;}}catch(e){console.warn('kelvin binnacle',e);}
- /* estrutura metálica da plataforma: escada e treliça são barras do modelo dentro da grande malha branca da superestrutura, com o
-    mesmo cinza fosco de tudo. As faces dentro do volume da plataforma passam para uma malha própria (mesmos vértices, sem mudar a
-    geometria): estrutura em esmalte acetinado, com tom um pouco mais baixo para que a luz do sol desenhe as barras em vez de estourar em branco, e a face de pisar dos degraus em cinza fosco de desgaste. */
+ /* estrutura metálica da plataforma: no modelo, a escada, os corrimãos, as pernas e os tirantes são folhas sem espessura, com os pés terminando no ar.
+    Essas faces saem da grande malha da superestrutura e kelvinEstrutura refaz cada peça com volume, no mesmo lugar e no mesmo tamanho. O quadro da plataforma
+    fica como era. O embasamento baixo sob a escada e os ventiladores também sai para ter tom de chapa pintada: em branco puro ele estourava no sol. */
  try{const big=group.getObjectByName('M_super_76');if(big&&big.geometry.index){group.updateMatrixWorld(true);
   const G=big.geometry,P=G.attributes.position,I=G.index.array,toP=new T.Matrix4().multiplyMatrices(group.parent.matrixWorld.clone().invert(),big.matrixWorld),
-   a=V(),b=V(),c=V(),n=V(),keep=[],frame=[],tread=[];
-  for(let i=0;i<I.length;i+=3){a.fromBufferAttribute(P,I[i]).applyMatrix4(toP);b.fromBufferAttribute(P,I[i+1]).applyMatrix4(toP);c.fromBufferAttribute(P,I[i+2]).applyMatrix4(toP);
-   const cx=(a.x+b.x+c.x)/3,cy=(a.y+b.y+c.y)/3,cz=(a.z+b.z+c.z)/3;
-   if(!(cx>3.85&&cx<floor.end+1.6&&cy>29.9&&cy<floor.y+.1&&Math.abs(cz)<2.4)){keep.push(I[i],I[i+1],I[i+2]);continue;}
-   n.subVectors(b,a).cross(c.clone().sub(a)).normalize();
-   (n.y>.9&&cx<floor.lip&&Math.abs(cz)<.5?tread:frame).push(I[i],I[i+1],I[i+2]);}
-  if(frame.length+tread.length&&frame.length+tread.length<3000){
-   const paint=new T.MeshStandardMaterial({color:0xb9b5ab,roughness:.35,metalness:.08,clippingPlanes:CLIP}),wear=new T.MeshStandardMaterial({color:0x6f6b63,roughness:.9,metalness:.1,clippingPlanes:CLIP});
-   [[frame,paint,'M_super_kelvinFrame'],[tread,wear,'M_super_kelvinTreads']].forEach(([ix,mat,nm])=>{if(!ix.length)return;const gs=new T.BufferGeometry();for(const k in G.attributes)gs.setAttribute(k,G.attributes[k]);gs.setIndex(ix);
-    const st=new T.Mesh(gs,mat);st.name=nm;st.position.copy(big.position);st.quaternion.copy(big.quaternion);st.scale.copy(big.scale);st.userData=Object.assign({},big.userData,{real:mat});big.parent.add(st);});
+   v=[V(),V(),V()],keep=[],frame=[],base=[],em=(q,x0,x1,y0,y1,z)=>q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1&&Math.abs(q.z-.01)<z,lado=q=>Math.abs(Math.abs(q.z-.01)-.42)<.015;let fora=0;
+  for(let i=0;i<I.length;i+=3){for(let j=0;j<3;j++)v[j].fromBufferAttribute(P,I[i+j]).applyMatrix4(toP);const t=[I[i],I[i+1],I[i+2]],x=Math.min(v[0].x,v[1].x,v[2].x),y=Math.min(v[0].y,v[1].y,v[2].y);
+   if(v.every(q=>em(q,-1.95,4.7,29.55,29.858,1.87)))base.push(...t);
+   else if(v.every(q=>em(q,3.7,6.72,29.8,33.7,.44)&&lado(q))&&x<6.6)fora++;
+   else if(v.every(q=>em(q,3.7,10.05,29.62,floor.y+.1,2.46))){if(y>32.24)frame.push(...t);else fora++;}
+   else keep.push(...t);}
+  if(fora>300&&fora+frame.length/3<1200){
+   const paint=new T.MeshStandardMaterial({color:0xb9b5ab,roughness:.42,metalness:.08,clippingPlanes:CLIP}),wear=new T.MeshStandardMaterial({color:0x4b4944,roughness:.9,metalness:.1,clippingPlanes:CLIP}),chapa=new T.MeshStandardMaterial({color:0x5a5852,roughness:.85,metalness:.04,clippingPlanes:CLIP});
+   const pos=(m,nm)=>{m.name=nm;m.userData=Object.assign({},big.userData,{real:m.material});m.castShadow=big.castShadow;return m;};
+   [[frame,paint,'M_super_kelvinFrame'],[base,chapa,'M_super_kelvinBase']].forEach(([ix,mat,nm])=>{if(!ix.length)return;const gs=new T.BufferGeometry();for(const k in G.attributes)gs.setAttribute(k,G.attributes[k]);gs.setIndex(ix);
+    const st=pos(new T.Mesh(gs,mat),nm);st.position.copy(big.position);st.quaternion.copy(big.quaternion);st.scale.copy(big.scale);big.parent.add(st);});
+   const E=kelvinEstrutura(floor);[[E.p,paint,'M_super_kelvinPecas'],[E.d,wear,'M_super_kelvinTreads']].forEach(([g,mat,nm])=>{const m=pos(new T.Mesh(g,mat),nm);group.parent.add(m);m.updateMatrixWorld(true);big.parent.attach(m);});
    G.setIndex(keep);}}}catch(e){console.warn('kelvin frame',e);}
  /* fundo da plataforma: no modelo, o piso é uma chapa sem espessura e a base de madeira da bitácula termina na mesma altura dela (32,419 m). Vistas de baixo, as duas
     disputavam os mesmos pixels: a madeira aparecia através do branco e piscava com a câmera. Um forro opaco, com espessura, fecha o fundo por dentro do quadro */
@@ -10798,7 +10837,7 @@ function preset(m){const full=rFor(225);
 let walkRequest=0;
 function leave(){if(S.mq)mqFecha();S.aqui=null;walkRequest++;pzAguas();F.sit=null;F.eye=1.62;if(S.lad){S.lad=null;S.nestOpen=false;}F.followLadder=false;if(KELVIN.dialog?.open){KELVIN.vista=null;KELVIN.dialog.close();}if(S.pianoLock)pianoExit(true,true);if(S.strLock)strExit(true,true);if(S.desLock)duLarga();S.visit=null;S.fp=false;S.walk=null;S.gavea=false;morseStop();}
 function setMode(m,noFly){S.mqR=0;if(S.tab==='sink'||S.tab==='flood'||S.tab==='gavea')closeSheet();leave();S.dry=false;S.pick=null;S.mode=m;S.bp=m==='blueprint';S.cut=m==='corte';S.exT=m==='explodido'?1:0;S.ghost=m==='maq'||m==='cald';S.labels=m!=='navio';
- $$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));applyLook();if(!noFly)fly(preset(m));if(m==='conveses'){if(cam.aspect>=1&&S.tab!=='ficha')openTab('deck');else if(cam.aspect<1&&S.tab&&S.tab!=='ficha')closeSheet();}else if(S.tab==='deck')closeSheet();}
+ $$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));applyLook();if(!noFly)fly(preset(m));if(m==='conveses'&&!MQ.ab){if(cam.aspect>=1&&S.tab!=='ficha')openTab('deck');else if(cam.aspect<1&&S.tab&&S.tab!=='ficha')closeSheet();}else if(S.tab==='deck')closeSheet();}
 /* junta, num só objeto por material, as peças fixas de um cenário (menos chamadas de desenho). Ficam de fora peças clicáveis,
    animadas, portas, luminárias, transparentes, instanciadas e tudo o que o cenário guarda em userData. */
 function mergeStatic(g){const keep=new Set();Object.values(g.userData).forEach(v=>{(Array.isArray(v)?v:[v]).forEach(o=>{if(o&&o.isObject3D)keep.add(o);else if(o&&o.o&&o.o.isObject3D)keep.add(o.o);});});
@@ -11040,9 +11079,12 @@ function goto(id,room){S.pick=null;const p=P[id];if(!p)return;
  if(p.walk||(room&&p.walkLabel)){S.sel=[id];if(S.tab)closeSheet();walk(p.walk||'ponte:'+id);return;}
  /* instalações técnicas já navegáveis: busca direta, sem abrir o corte como destino. */
  if(room&&(id==='salaMaq'||id==='salaCald')){walk(id==='salaMaq'?'maquinas':'caldeiras');S.sel=[id];if(window.innerWidth>=900)openTab('ficha');return;}
+ /* na maquete dos conveses, a lista de ambientes aponta a sala no lugar dela; a visita sai do Andar aqui */
+ if(S.mq&&!room&&p.g==='z'&&mqFoco(id))return;
  /* na busca, um ambiente que tem cenário 3D abre direto o cenário (a planta continua acessível pela ficha) */
  if((room||S.tab==='deck'||S.mode==='conveses')&&p.set&&SETS[p.set]){visit(p.set,id);S.sel=[id];if(!S.fp||window.innerWidth>=900)openTab('ficha');return;}
  if(p.g==='s'){visit(p.set,id);S.sel=[id];if(!S.fp||window.innerWidth>=900)openTab('ficha');return;}
+ if(p.g==='z'&&!MQ.off){mqAbre(0,id);return;}
  if(p.g==='z'){S.deck=p.deck;setMode('conveses',true);S.sel=[id];applyLook();openTab('ficha');fly({t:anchor(p),th:cam.aspect<1?-PI/2:.001,ph:.45,r:Math.max(p.r*1.7,rFor(p.r)*.9)},800);return;}
  if(S.visit||S.walk||S.gavea||S.mode==='conveses')setMode(p.g==='m'?'maq':'navio',true);
  if(p.g==='m'&&S.mode==='navio'&&!S.bp)setMode('maq',true);else if(id==='tanques'&&!S.bp)setMode('blueprint',true);else if(p.g==='i'&&S.mode==='navio'&&!S.bp){S.ax='z';S.cutV=50;setMode('corte',true);}
@@ -11353,7 +11395,7 @@ function cenaDo(fn,msg){const f=$('#fade'),c=$('#cenaT'),tok=++CENA.tok;f.classL
  /* só mexe na cena depois que o véu cobriu mesmo a tela, por mais lento que seja o aparelho */
  const t1=performance.now(),cov=()=>{if(tok!==CENA.tok)return;if(+getComputedStyle(f).opacity>.995||performance.now()-t1>2000)requestAnimationFrame(()=>setTimeout(go,0));else requestAnimationFrame(cov);};requestAnimationFrame(cov);}
 /* abrir a vista explodida é a própria animação e dispensa o véu; sair dela passa sempre pela tela azul, com o navio já remontado por trás */
-function modeGo(m){const plain=!S.visit&&!S.walk&&!S.gavea&&S.tab!=='flood'&&S.tab!=='sink';if(plain&&!S.bp&&(m===S.mode||(m==='explodido'&&S.mode==='navio'))){setMode(m);return;}cenaDo(()=>{if(S.tab==='flood'||S.tab==='sink')closeSheet();setMode(m);});}
+function modeGo(m){if(m==='conveses'){mqAbre();return;}const plain=!S.visit&&!S.walk&&!S.gavea&&S.tab!=='flood'&&S.tab!=='sink';if(plain&&!S.bp&&(m===S.mode||(m==='explodido'&&S.mode==='navio'))){setMode(m);return;}cenaDo(()=>{if(S.tab==='flood'||S.tab==='sink')closeSheet();setMode(m);});}
 function sheetEnd(){if(S.tab==='sink'||S.tab==='flood'){const k=S.tab;cenaDo(()=>{closeSheet();if(k==='sink')fly(preset('navio'));});}else closeSheet();}
 /* capítulos do naufrágio: dentro do mesmo capítulo o salto é direto; entre um e outro a cena muda */
 const skCap=t=>t<.6?0:t<161.5?1:t<171?2:3;
@@ -11397,12 +11439,9 @@ function panelRoomWalk(b){if(b.dataset.walkPending)return;const [set,id]=b.datas
 $$('#cutbar [data-ax]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.ax;if(a==='none'){S.cut=false;applyLook();fly(preset(S.mode));return;}S.ax=a;S.cut=true;S.cutV=50;$('#cut').value=50;applyLook();fly(preset('corte'));}));
 $('#cut').addEventListener('input',e=>{S.cutV=+e.target.value;applyLook();});
 $('#deckbar').innerHTML=DECKS.slice().reverse().map(d=>'<button class="chip" data-d="'+d[0]+'">'+(d[0]==='BT'?'Botes':d[0]==='T'?'Fundo':d[0]==='O'?'Orlop':d[0])+'</button>').join('');
-/* Seleção de convés: abre um ambiente real já reconstruído, sem inventar corredores contínuos.
-   O modo CONVESES permanece uma planta técnica acessível separadamente. Orlop não tem ambiente navegável. */
-const DECK_ENTRY={BT:'z_ponte',A:'z_lounge',B:'z_corr',C:'z_cabC',D:'z_recep',E:'z_cabE1',F:'z_pisc',G:'z_squash'};
+/* Escolha de convés: mostra só aquela camada do navio, sem levar o visitante a uma sala. O modo Conveses é a maquete (m6w_maquete.js), que trata os botões por conta própria;
+   daqui sai a planta simples, usada quando a maquete não pôde ser carregada. */
 function selectDeck(d){S.deck=d;S.sel=[];
- if(d==='T'){walk('maquinas');return;}
- const id=DECK_ENTRY[d],p=id&&P[id];if(p&&p.set&&SETS[p.set]){visit(p.set,id);S.sel=[id];return;}
  applyLook();fly(preset('conveses'));if(cam.aspect>=1)openTab('deck');else if(S.tab)closeSheet();}
 $$('#deckbar .chip').forEach(b=>b.addEventListener('click',()=>selectDeck(b.dataset.d)));
 /* textos longos em tópicos curtos: uma ideia por linha; “Assunto: frase” ganha destaque no assunto. A tradução é feita antes de separar */
@@ -11472,7 +11511,7 @@ function renderTab(){const t=S.tab;let h='';
   h+='<circle id="evd" cx="0" cy="0" r="4" fill="none" stroke="#ff6b5e" stroke-width="1.5"/><text x="170" y="124" font-size="5.5" fill="#93a7bf" text-anchor="middle" font-family="Arial">mapa esquemático · tracejado: trecho não percorrido</text></svg>';
   EVENTS.forEach((e,i)=>{h+='<div class="ev'+(i===0?' on':'')+'" data-ev="'+i+'"><b>'+e[0]+'</b><strong>'+e[1]+'</strong><p>'+esc(e[2])+'</p></div>';});}
  else if(t==='comp'){h='<table class="cmp"><tr><th></th><th style="color:#d9b36a">1ª classe</th><th style="color:#6fa8dc">2ª classe</th><th style="color:#7fc98f">3ª classe</th></tr>'+COMP_T.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><div class="row"><button class="btn on" data-a="visit" data-v="cabines_compare">'+ic('walk')+' Cabines lado a lado</button><button class="btn on" data-a="visit" data-v="jantar_compare">'+ic('walk')+' Salões de jantar lado a lado</button></div><div class="row">'+[['cabines:cab1','Cabine 1ª'],['cabines:cab2','Cabine 2ª'],['cabines:cab3','Cabine 3ª'],['jantar:jan1','Salão 1ª'],['jantar:jan2','Salão 2ª'],['jantar:jan3','Salão 3ª']].map(q=>'<button class="btn" data-a="visit" data-v="'+q[0]+'">'+ic('walk')+' '+q[1]+'</button>').join('')+'</div><p class="note">Nos cenários 3D, da esquerda para a direita: 1ª, 2ª e 3ª classes, na mesma escala. São reconstruções visuais a partir de descrições e fotografias da época (em boa parte, do gêmeo Olympic).</p>';}
- else if(t==='deck'){const d=DECKS.find(x=>x[0]===S.deck),zs=ZD.filter(z=>z[1]===S.deck);h='<h4>'+d[1]+'</h4>';if(S.deck==='T')h+='<p class="txt">Sobre o teto do fundo duplo ficam as seis salas de caldeiras, a casa de máquinas, a sala da turbina e a dos dínamos. Toque nas máquinas para abrir as fichas.</p>';
+ else if(t==='deck'){const d=DECKS.find(x=>x[0]===S.deck),zs=ZD.filter(z=>z[1]===S.deck);h='<h4>'+d[1]+'</h4>';if(S.deck==='T')h+='<p class="txt">'+(S.mq?'Sobre o teto do fundo duplo ficam as seis salas de caldeiras, a casa de máquinas, a sala da turbina e a dos dínamos.':'Sobre o teto do fundo duplo ficam as seis salas de caldeiras, a casa de máquinas, a sala da turbina e a dos dínamos. Toque nas máquinas para abrir as fichas.')+'</p>';
   h+='<div class="rooms">'+zs.map(z=>'<button data-go="'+z[0]+'"><i style="background:#'+ZCOL[z[6]].toString(16)+'"></i>'+esc(z[7])+'</button>').join('')+'</div><div class="tags"><span class="tg c1">■ 1ª classe</span><span class="tg c2">■ 2ª classe</span><span class="tg c3">■ 3ª classe</span><span class="tg">■ tripulação/serviço</span></div><p class="note">Planta esquemática: mostra os ambientes principais nas posições aproximadas, não cada camarote.</p>';}
  else if(t==='gavea'){h=''+topicos('Dois vigias ficavam aqui, a cerca de 29 m acima da água, em turnos de duas horas, atentos a luzes, navios, destroços e gelo. Ao avistar algo, tocavam o sino - um toque para objeto a bombordo, dois a boreste, três bem à frente - e telefonavam à ponte, onde o oficial de quarto decidia a manobra.')+'<div class="row"><button class="btn hot" data-act="aviso">'+ic('bell')+' Tocar sino 3 vezes</button>'+(CMD.lad?'<button class="btn" data-act="ladDown">'+ic('down')+' Descer pela escada do mastro</button>':'')+'<button class="btn dn'+(S.night?' nite':'')+'" data-act="night" title="Alternar dia e noite"><span class="dnI">'+ic('sun')+ic('moon')+'</span><span class="dnL sw'+(S.night?' b':'')+'"><span>Dia</span><span>Noite</span></span></button><button class="btn eyT'+(S.berg?'':' shut')+'" data-act="berg" aria-pressed="'+(S.berg?'true':'false')+'">'+ic('eyeT')+'<span class="sw'+(S.berg?' b':'')+'"><span>Exibir iceberg</span><span>Ocultar iceberg</span></span></button></div><div id="gst" class="note" style="color:var(--brass);min-height:40px"></div>'+
   '<details class="moreInfo"><summary>Binóculos e visibilidade</summary>'+topicos('Os binóculos da gávea não estavam disponíveis na travessia: ficaram trancados num armário depois de uma troca de oficiais em Southampton. Seu efeito é discutido - binóculos ajudam a identificar o que já foi visto, mas estreitam o campo de busca. Pesaram mais as condições da noite: sem lua e com mar parado, não havia espuma quebrando na base do gelo, e o iceberg só se destacou do horizonte a poucas centenas de metros.')+'</details>';}
@@ -14122,22 +14161,25 @@ function insDock(d){INS.dock=(INS.dock+d+DOCK_PT.length)%DOCK_PT.length;ac();bel
  #insHud .proa{position:absolute;inset:0;will-change:transform;pointer-events:none}#insHud .proa:before{content:"";position:absolute;left:50%;top:-3px;width:16px;height:17px;margin-left:-8px;background:#a3231b;clip-path:polygon(50% 100%,0 0,100% 0);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
  #insHud button{box-sizing:border-box;flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(201,162,74,.55);background:rgba(10,17,32,.6);color:#f0dfb2;cursor:pointer;display:flex;align-items:center;justify-content:center;font:600 13.5px Barlow,system-ui,sans-serif}#insHud button:focus-visible{outline:2px solid #f6e6b8;outline-offset:2px}#insHud button:active{background:rgba(201,162,74,.28)}
  #insHud button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
- #insHud .cl,#insHud .sn{position:absolute;z-index:2;top:-18px;background:rgba(10,17,32,.88)}#insHud .cl{right:-12px}#insHud .sn{left:-12px;display:none}#insHud.tem .sn{display:flex}#insHud .sn[aria-pressed=true]{background:#e6c77e;color:#1a1206}
+ #insHud .sn{position:absolute;z-index:2;top:-18px;background:rgba(10,17,32,.88);left:-12px;display:none}/* fechar: um X discreto na linha dos rumos, dentro do quadro; a área de toque é maior que o desenho */#insHud .cl{position:relative;align-self:center;width:24px;height:24px;border:0;background:none;color:#b7c0cf}#insHud .cl:before{content:"";position:absolute;inset:-10px -9px -10px -10px}#insHud .cl svg{width:14px;height:14px;stroke-width:2.2}@media(hover:hover){#insHud .cl:hover{color:#f6e6b8}}#insHud.tem .sn{display:flex}#insHud .sn[aria-pressed=true]{background:#e6c77e;color:#1a1206}
  #insHud .pn{margin-top:10px;padding:9px 9px 10px;border-radius:18px;background:#0a1120;border:1px solid rgba(201,162,74,.45);box-shadow:0 10px 26px rgba(0,0,0,.35)}/* fundo opaco e sem desfoque: nada do que está atrás aparece, e o navegador não refaz o desfoque sobre o 3D a cada quadro */
- #insHud .lt{display:flex;justify-content:space-around;text-align:center;font-size:11.5px;color:#b7c0cf}#insHud .lt b{display:block;font:600 19px/1.15 Barlow,system-ui,sans-serif;color:#f6ecd2;font-variant-numeric:tabular-nums}#insHud .lt div:first-child b{color:#f0a89c}
+ #insHud .lt{display:flex;justify-content:space-between;padding:0 0 0 6px;text-align:center;font-size:11.5px;color:#b7c0cf}#insHud .lt b{display:block;font:600 19px/1.15 Barlow,system-ui,sans-serif;color:#f6ecd2;font-variant-numeric:tabular-nums}#insHud .lt div:first-child b{color:#f0a89c}
  #insHud .r{display:flex;gap:6px;align-items:center;margin-top:7px}#insHud .r>span{flex:1;text-align:center;line-height:1.2}
  #insHud .rd{width:74px;height:74px;flex:none!important;margin:0 auto;cursor:grab;touch-action:none;color:#d9ab57;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}#insHud .rd:active{cursor:grabbing}#insHud .rd svg{display:block;width:100%;height:100%;overflow:visible;will-change:transform}#insHud .rt{display:block;text-align:center;margin-top:5px}
  #insHud input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:none}#insHud input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(240,223,178,.28) 49.4%,#e6c77e 49.4%,#e6c77e 50.6%,rgba(240,223,178,.28) 50.6%)}#insHud input::-moz-range-track{height:4px;border-radius:2px;background:rgba(240,223,178,.28)}#insHud input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-13px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e3b75e' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='17' stroke-width='5' fill='%230b1a2e'/%3E%3Ccircle cx='32' cy='32' r='4.5' stroke-width='3.5'/%3E%3Cpath stroke-width='3.5' d='M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(var(--r,0deg))}#insHud input::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e3b75e' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='17' stroke-width='5' fill='%230b1a2e'/%3E%3Ccircle cx='32' cy='32' r='4.5' stroke-width='3.5'/%3E%3Cpath stroke-width='3.5' d='M32 27.5V3M32 36.5V61M27.5 32H3M36.5 32H61M28.8 28.8L11.5 11.5M35.2 35.2l17.3 17.3M35.2 28.8L52.5 11.5M28.8 35.2L11.5 52.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(var(--r,0deg))}#insHud input:focus-visible{outline:2px solid #f6e6b8;outline-offset:-2px;border-radius:12px}
  #insHud .gv,#insHud .cb{display:block;width:100%;height:auto;margin-top:4px;fill:none;stroke:#d9c698;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#insHud .gv .fx{stroke:#8fc7e8;stroke-dasharray:3 5}#insHud .cb .cr{stroke:#e6c77e;stroke-width:2.6}
  #insHud .fi{width:100%;margin-top:8px;border-radius:22px}
  @media(max-width:899px){#insHud{right:62px;top:168px;width:196px}#insHud .dial{width:176px;height:176px}#insHud canvas{width:152px;height:152px}#insHud .vid{width:154px;height:154px}#insHud .pn{margin-top:8px}}
- @media(max-width:899px) and (max-height:720px) and (min-height:641px){#insHud .gv{display:none}}
  @media(max-height:640px),(max-height:800px) and (min-width:900px){#insHud{top:58px;width:auto;display:none;gap:12px;align-items:flex-start}#insHud.on{display:flex}#insHud .dial{width:164px;height:164px}#insHud canvas{width:140px;height:140px}#insHud .vid{width:142px;height:142px}#insHud .pn{margin-top:0;width:196px;order:-1}}
- /* pouco espaço até a barra de baixo: primeiro saem os desenhos de apoio e a bússola encolhe; com a tela deitada, os comandos se abrem em duas colunas. Só em último caso o painel rola por dentro */
- #insHud.cp .gv,#insHud.cp .cb{display:none}#insHud.cp .rt{margin-top:0}#insHud.cp .rd{width:56px;height:56px}#insHud.cp .r{margin-top:3px}#insHud.cp .fi{height:38px;margin-top:5px}#insHud.cp .pn{padding:7px 9px 8px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#insHud.cp .pn::-webkit-scrollbar{display:none}
- @media(max-width:899px) and (min-height:641px){#insHud.cp .dial{width:140px;height:140px}#insHud.cp canvas{width:116px;height:116px}#insHud.cp .vid{width:118px;height:118px}}
- @media(max-height:640px){#insHud.cp .pn{width:326px;column-count:2;column-gap:14px}#insHud.cp .pn>*{break-inside:avoid}#insHud.cp .lt{margin-bottom:4px}}
- @media(max-height:640px) and (max-width:700px){#insHud.cp .dial{display:none}}
+ /* pouco espaço até a barra de baixo: nada some. O quadro se aperta em etapas (insCabe): cp encolhe a rosa, a roda e as folgas; c2 abre os comandos em duas colunas,
+    com o esquema do leme e o dos cabos no lugar deles; c3 tira só a rosa grande, porque os rumos continuam escritos. A rolagem por dentro é o último recurso */
+ #insHud.cp .dial{width:128px;height:128px}#insHud.cp canvas{width:104px;height:104px}#insHud.cp .vid{width:106px;height:106px}#insHud.cp .pn{padding:7px 9px 8px;margin-top:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#insHud.cp .pn::-webkit-scrollbar{display:none}
+ #insHud.cp .rt{margin-top:0}#insHud.cp .rd{width:54px;height:54px}#insHud.cp .r{margin-top:2px}#insHud.cp .r button{width:38px;height:38px}#insHud.cp input[type=range]{height:26px}#insHud.cp .gv,#insHud.cp .cb{margin-top:1px;height:36px}#insHud.cp .fi{height:34px;margin-top:5px}
+ #insHud.c2 .pn{width:min(304px,calc(100vw - 86px));box-sizing:border-box;column-count:2;column-gap:14px}#insHud.c2 .pn>*{break-inside:avoid}#insHud.c2 .lt{column-span:all;margin-bottom:2px}#insHud.c2 .fi{margin-top:7px}
+ @media(max-height:640px),(max-height:800px) and (min-width:900px){#insHud.cp .pn{margin-top:0}}
+ @media(max-width:560px){#insHud.c2{width:auto;display:none;flex-direction:column;align-items:flex-end;gap:0}#insHud.c2.on{display:flex}#insHud.c2 .dial{order:0;margin:0 0 6px auto}#insHud.c2 .pn{order:1}#insHud.c2{top:128px}#insHud.c2 .dial{width:92px;height:92px}#insHud.c2 canvas{width:68px;height:68px}#insHud.c2 .vid{width:70px;height:70px}}
+ #insHud.c3 .dial{display:none}@media(min-width:561px){#insHud.c3 .pn{width:min(452px,calc(100vw - 86px));column-count:3}}
+ @media(max-width:420px){#insHud.c2 .pn{column-gap:8px}#insHud.c2 .r{gap:1px}#insHud.c2 .r button{width:36px;height:36px}#insHud.c2 .rd{width:46px;height:46px}}@media(max-height:640px) and (max-width:560px){#insHud{top:128px}}
  @media(prefers-reduced-motion:reduce){#insHud{transition:none}}`;document.head.appendChild(st);}
 /* rosa do painel: graus de 5 em 5 no aro, algarismos de 30 em 30, estrela de 32 pontas em claro e escuro e a flor de lis no norte */
 function insRose(cv){const c=cv.getContext('2d'),ink='#1d1b18',red='#a3231b',R=256;cv.width=cv.height=512;c.translate(R,R);const p=c.createRadialGradient(-50,-70,10,0,0,R);p.addColorStop(0,'#fffaea');p.addColorStop(.8,'#f3e8cb');p.addColorStop(1,'#d8c79f');c.fillStyle=p;c.beginPath();c.arc(0,0,R,0,7);c.fill();
@@ -14182,15 +14224,15 @@ function insMove(dt){const G=INS.g,w=GLX.wheel?GLX.wheel.rotation.x*180/PI:nav.r
  if(!re)return;/* cabo: [barriga, tensão, virando, voltas, solto] */const o=INS.dock,T_=[[9,0,0,0],[17,0,0,0],[2,0,0,0],[1,1,0,0],[4,0,1,0],[0,0,0,1]][o];G.k+=(T_[0]-G.k)*(1-Math.exp(-dt*4));G.o+=(T_[3]-G.o)*(1-Math.exp(-dt*3));if(T_[1])G.t=(G.t||0)+dt*22;const y=26+G.k,s=G.o,vx=T_[1]?Math.sin((G.t||0)*.9)*.5:0;
  G.cr.setAttribute('d',s>.02?'M136 30Q'+(110-s*8).toFixed(1)+' '+(32+s*4).toFixed(1)+' '+(26+s*86).toFixed(1)+' '+(28+s*16).toFixed(1):'M20 28Q78 '+(y+y-27+vx).toFixed(1)+' '+(T_[2]?'130 30M130 30c8 -7 12 5 0 1c-6 -4 18 -6 12 2c-6 5 -14 -4 -12 -3':'136 30'+(T_[1]?'L168 28M167 26h26M167 30h26':'')));G.bs.setAttribute('transform','translate('+(T_[1]?((G.t%7)-3.5).toFixed(1):0)+' 0)');}
 function insOpen(k){if(typeof MAPA!=='undefined'&&innerWidth<900)MAPA.set(false);let h=INS.el;if(!h){h=INS.el=document.createElement('div');h.id='insHud';h.setAttribute('role','group');h.setAttribute('aria-label','Instrumentos de manobra');const I=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',e=I('M15 5l-7 7 7 7'),d=I('M9 5l7 7-7 7');
-  h.innerHTML='<div class="dial"><canvas aria-hidden="true"></canvas><div class="proa"></div><div class="vid"></div><i class="olh"></i><button type="button" class="sn" data-i="g" aria-pressed="false" title="Girar com o aparelho" aria-label="Girar com o aparelho">'+I('M8 4h8a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3.5 9a6 6 0 0 0 0 6M20.5 9a6 6 0 0 1 0 6')+'</button><button type="button" class="cl" data-i="x" title="Fechar" aria-label="Fechar">'+I('M6 6l12 12M18 6L6 18')+'</button></div>'+
-  '<div class="pn"><div class="lt"><div><b id="insP"></b><span>Proa</span></div><div><b id="insV"></b><span>Olhar</span></div></div>'+
+  h.innerHTML='<div class="dial"><canvas aria-hidden="true"></canvas><div class="proa"></div><div class="vid"></div><i class="olh"></i><button type="button" class="sn" data-i="g" aria-pressed="false" title="Girar com o aparelho" aria-label="Girar com o aparelho">'+I('M8 4h8a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM3.5 9a6 6 0 0 0 0 6M20.5 9a6 6 0 0 1 0 6')+'</button></div>'+
+  '<div class="pn"><div class="lt"><div><b id="insP"></b><span>Proa</span></div><div><b id="insV"></b><span>Olhar</span></div><button type="button" class="cl" data-i="x" title="Fechar" aria-label="Fechar">'+I('M6 6l12 12M18 6L6 18')+'</button></div>'+
   '<div class="r"><button type="button" data-i="rb" aria-label="Leme a bombordo">'+e+'</button><span class="rd" aria-hidden="true">'+insRoda()+'</span><button type="button" data-i="re" aria-label="Leme a boreste">'+d+'</button></div><span class="rt" id="insR"></span><input type="range" min="-35" max="35" step="1" value="0" aria-label="Leme">'+insGov()+'<div class="r"><button type="button" data-i="om" aria-label="Ordem anterior">'+e+'</button><span id="insO"></span><button type="button" data-i="op" aria-label="Próxima ordem">'+d+'</button></div>'+
   '<div id="insDk">'+insCabo()+'<div class="r"><button type="button" data-i="dm" aria-label="Ordem de cabos anterior">'+e+'</button><span id="insD"></span><button type="button" data-i="dp" aria-label="Próxima ordem de cabos">'+d+'</button></div></div><button type="button" class="fi" data-i="f">Ver a história</button></div>';
   h.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=b.dataset.i;if(i==='x')insClose();else if(i==='g'){if(GIR.on)girOff();else girGo(true);}else if(i==='rb')insRud(-5);else if(i==='re')insRud(5);else if(i==='om')insOrd(-1);else if(i==='op')insOrd(1);else if(i==='dm')insDock(-1);else if(i==='dp')insDock(1);
    else if(i==='f'){const id=INS.k==='helm'?'timao':INS.k==='comp'?'bussola':INS.k==='dock'||INS.at.x<0?'ponteAtrac':'telegrafoP';insClose();S.sel=[id];openTab('ficha');}});insRose(h.querySelector('canvas'));$('#app').appendChild(h);INS.cv=h.querySelector('canvas');INS.pr=h.querySelector('.proa');insLiga(h);}
  const novo=!INS.at;INS.k=k;INS.at=F.p.clone();$('#insDk').style.display=F.p.x<0?'':'none';clearTimeout(INS.tm);h.classList.add('on');insCabe();void h.offsetWidth;h.classList.add('in');if(novo){INS.a=undefined;girGo();}insUI(0);}
 /* o painel nunca passa por cima da barra de baixo */
-function insCabe(){const h=INS.el;if(!h||!INS.at)return;const p=h.querySelector('.pn'),t=$('#tools').getBoundingClientRect();h.classList.remove('cp');p.style.maxHeight='';const y=h.offsetTop+$('#app').getBoundingClientRect().top,lim=(t.height?t.top:innerHeight)-8;if(y+h.offsetHeight<=lim)return;h.classList.add('cp');const o=y+p.offsetTop;if(o+p.offsetHeight>lim)p.style.maxHeight=Math.max(120,lim-o)+'px';}
+function insCabe(){const h=INS.el;if(!h||!INS.at)return;const p=h.querySelector('.pn'),t=$('#tools').getBoundingClientRect();h.classList.remove('cp','c2','c3');p.style.maxHeight='';const y=h.offsetTop+$('#app').getBoundingClientRect().top,lim=(t.height?t.top:innerHeight)-8,ok=()=>y+h.offsetHeight<=lim&&h.offsetLeft>=0&&p.scrollWidth<=p.clientWidth+2;if(ok())return;for(const c of['cp','c2','c3']){h.classList.add(c);if(ok())return;}const o=y+p.offsetTop;if(o+p.offsetHeight>lim)p.style.maxHeight=Math.max(120,lim-o)+'px';}
 addEventListener('resize',()=>setTimeout(insCabe,60));
 function insClose(){const h=INS.el;if(h){h.classList.remove('in');clearTimeout(INS.tm);INS.tm=setTimeout(()=>h.classList.remove('on'),300);}INS.at=null;girOff();}
 function insUI(dt){const L=window.TitanicI18n?.tr||(v=>v),m=insMag(),rel=insRel(),s=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v;},v=bearing(m+rel);
@@ -15484,7 +15526,7 @@ S.pvOk=1;syncWalkButtons();
 
 await mntVez();
 /* ================= MAQUETE DOS INTERIORES =================
-   Terceira forma de ver o navio, dentro do mesmo menu de perspectivas: os conveses sem o casco, em projeção isométrica.
+   É o próprio modo Conveses: o navio sem o casco, em projeção isométrica, camada por camada. Escolher um convés mostra só ele; ninguém é levado a uma sala sem pedir.
    Não é um modelo à parte: pisos, paredes, móveis e portas foram tirados das próprias salas do passeio (assets/models/maquete.js, feito por
    tools/gerar-maquete.mjs) e vão para o lugar que MAPA_POS e ZD já dão a cada uma; máquinas e caldeiras saem dos pisos do passeio (WALK).
    Enquanto ela está aberta, o navio, a água, os efeitos e a física param; a imagem só é refeita quando algo muda. */
@@ -15566,7 +15608,7 @@ function mqRaio(x,y){mqCam();const a=new T.Vector3(x/innerWidth*2-1,1-y/innerHei
 function mqAlvo(x,y){const {a,d}=mqRaio(x,y);if(d.y>-.02)return null;for(const k of mqDecks()){const Y=MQ.dk?DY[k]:mqY(k),t=(Y-a.y)/d.y,X=a.x+d.x*t,Z=a.z+d.z*t;if(!mqTem(k,X)||Math.abs(Z)>mqMeio(k,X)+.2)continue;if(MQ.pl.normal.x*X+MQ.pl.normal.z*Z+MQ.pl.constant<0)continue;
   let b=null,ba=1e9;const v=(L,f)=>L.forEach(s=>s.r.forEach(r=>{if(r[0]===k&&X>r[1]-f&&X<r[2]+f&&Z>r[3]-f&&Z<r[4]+f&&s.a<ba){ba=s.a;b=s;}}));v(MQ.L,.15);if(!b)v(MQ.L,Math.min(1.4,MQ.c.h/innerHeight*14));if(!b)v(MQ.Z,.1);return{s:b,d:k,x:X,z:Z};}return null;}
 const mqLado=z=>z>1.5?'boreste':z<-1.5?'bombordo':'no centro',mqTrecho=x=>x>45?'a vante':x<-45?'a ré':'a meia-nau';
-function mqTexto(){const w=$('#where'),h=MQ.sel;w.classList.add('show');w.dataset.i18nSkip='1';let t,s;if(h){const q=MQ.ph,d=q?q.d:h.ld[0];t=tr_(h.n);s=[MQ_N[d],mqTrecho(q?q.x:h.r[0][1]),mqLado(q?q.z:h.r[0][3])].map(tr_).join(' · ')+(h.zi?'<br>'+tr_(h.id==='cabines'?'Ainda sem sala própria: a visita mostra um exemplo':'Trecho ainda não modelado'):'');}else{t=tr_('Maquete dos interiores');s=tr_(MQ.dk?MQ_N[MQ.dk]:'Toque num ambiente');}w.innerHTML='';const b=document.createElement('span');b.textContent=t;const m=document.createElement('small');m.innerHTML=s;w.append(b,m);}
+function mqTexto(){const w=$('#where'),h=MQ.sel;w.classList.add('show');w.dataset.i18nSkip='1';let t,s;if(h){const q=MQ.ph,d=q?q.d:h.ld[0];t=tr_(h.n);s=[MQ_N[d],mqTrecho(q?q.x:h.r[0][1]),mqLado(q?q.z:h.r[0][3])].map(tr_).join(' · ')+(h.zi?'<br>'+tr_(h.id==='cabines'?'Ainda sem sala própria: a visita mostra um exemplo':'Trecho ainda não modelado'):'');}else{t=tr_(MQ.dk?MQ_N[MQ.dk]:'Conveses');s=tr_('Toque num ambiente');}w.innerHTML='';const b=document.createElement('span');b.textContent=t;const m=document.createElement('small');m.innerHTML=s;w.append(b,m);}
 function mqEscolhe(h,x,y){MQ.sel=h&&h.s||null;MQ.ph=h&&h.s?h:null;MQ.sujo=1;mqTexto();if(!MQ.sel||!h||x===undefined){adrClose();return;}const s=MQ.sel,vai=!s.zi||s.rep;
  adrMenu({mq:1,n:s.n,go:vai?()=>mqAndar(h):null,ver:s.z&&P[s.z]?()=>{S.pickKeep=1;try{select([s.z]);}finally{S.pickKeep=0;}}:null},x,y);}
 /* ---- da maquete para o passeio: chega no ponto tocado, olhando para onde a maquete olhava ---- */
@@ -15577,19 +15619,26 @@ function mqOcupa(s,x,y,z){const m=s.mqP||(s.mqP=pzMapa(s,.3,1.8,.5));if(!m.ok)pz
 function mqAndar(h){const s=h.s,az=MQ.c.az;cenaDo(()=>{mqFecha();if(s.zi)visit(s.id,s.z);else if(s.casa)walk(s.id);else if(s.wk)walk('caldeiras');else visit(s.id);S.mqR=1;if(s.zi||WAIT.err)return;const p=S.fp?mqLivre(s,h):null;if(p){F.p.set(p[0],p[1],p[2]);F.ys=undefined;F.yaw=az+(s.k<0?PI:0);F.pitch=0;pLock=true;}syncWalkButtons();});}
 /* ---- entrar e sair ---- */
 function mqAqui(){/* sala em que o visitante está */if(S.visit)return MQ.L.find(s=>s.id===S.visit)||null;if(S.walk){const n=S.walk==='ponte'?navZone(F.p.x,F.p.y,F.p.z):calZone();return MQ.L.find(s=>s.n===n&&(S.walk==='ponte'?s.casa:s.wk))||null;}return null;}
-function mqEntra(volta){mqMonta();const a=volta?null:mqAqui();S.mq=1;S.mqR=0;if(!volta)MQ.mo=S.mode;S.mqT=S.tab;if(S.tab)closeSheet();adrClose();if(ADR.cur)adrHover(null);Object.keys(keys).forEach(k=>keys[k]=0);document.body.classList.add('mqOn');$('#mqE').hidden=false;
+function mqEntra(volta,a){S.mq=1;S.mqR=0;if(!volta){MQ.dk=null;MQ.sel=MQ.ph=null;}S.mqT=S.tab;if(S.tab)closeSheet();adrClose();if(ADR.cur)adrHover(null);Object.keys(keys).forEach(k=>keys[k]=0);document.body.classList.add('mqOn');$('#mqE').hidden=false;
  if(a&&a!==MQ.sel){MQ.sel=a;MQ.ph=null;if(MQ.dk&&!a.ld.includes(MQ.dk))MQ.dk=null;const q=mqCentro(a);MQ.ph={s:a,d:a.ld[0],x:q[0],z:q[1]};}
- mqTexto();mqUI();if(!MQ.vi){MQ.vi=1;mqEnquadra(true);}sbPede();syncWalkButtons();MQ.W=0;MQ.sujo=1;$('#mqE').focus({preventScroll:true});}
+ mqTexto();mqUI();if(!volta)mqEnquadra(true);sbPede();syncWalkButtons();MQ.W=0;MQ.sujo=1;$('#mqE').focus({preventScroll:true});}
 function mqCentro(s){let a=[1e9,-1e9,1e9,-1e9];s.r.filter(r=>r[0]===s.ld[0]).concat(s.r.slice(0,1)).forEach(r=>{a=[Math.min(a[0],r[1]),Math.max(a[1],r[2]),Math.min(a[2],r[3]),Math.max(a[3],r[4])];});return[(a[0]+a[1])/2,(a[2]+a[3])/2,Math.max(a[1]-a[0],a[3]-a[2])];}
-function mqAbre(volta){if(S.mq||MQ.ab)return;MQ.ab=1;cenaDo(()=>{mqCarga(ok=>{MQ.ab=0;if(ok)mqEntra(volta);else{const w=$('#where');w.textContent=tr_('Sem conexão para abrir a maquete. Tente de novo.');w.classList.add('show');setTimeout(()=>{if(!S.mq)applyLook();},4500);}});});}
+/* foco: id de um ambiente da planta, para abrir já apontando para ele */
+function mqAbre(volta,foco){if(MQ.ab)return;if(S.mq){if(foco)mqFoco(foco);else{MQ.dk=null;mqEscolhe(null);mqEnquadra();mqUI();mqTexto();}return;}MQ.ab=1;cenaDo(()=>{mqCarga(ok=>{MQ.off=!ok;if(S.tab==='flood'||S.tab==='sink')closeSheet();if(ok){mqMonta();const a=volta||foco?null:mqAqui();try{setMode('conveses',true);}finally{MQ.ab=0;}mqEntra(volta,a);if(foco)mqFoco(foco);}else{MQ.ab=0;if(foco)goto(foco);else setMode('conveses');const w=$('#where');w.textContent=tr_('Sem conexão para abrir a maquete. Tente de novo.');w.classList.add('show');setTimeout(()=>{if(!S.mq)applyLook();},4500);}});});}
+/* aponta um ambiente da planta: mostra o convés dele, aproxima e oferece as opções no próprio lugar */
+function mqFoco(id){const p=P[id],d=p&&p.deck;if(!d||!MQ.G[d])return false;const s=MQ.L.find(q=>q.z===id&&q.r.some(r=>r[0]===d))||(p.set&&MQ.L.find(q=>q.id===p.set&&q.r.some(r=>r[0]===d)))||MQ.Z.find(q=>q.z===id);if(!s)return false;
+ const R0=s.r.filter(r=>r[0]===d),b=R0.reduce((a,r)=>[Math.min(a[0],r[1]),Math.max(a[1],r[2]),Math.min(a[2],r[3]),Math.max(a[3],r[4])],[1e9,-1e9,1e9,-1e9]),h={s,d,x:(b[0]+b[1])/2,z:(b[2]+b[3])/2};MQ.dk=S.deck=d;
+ mqEscolhe(h);mqUI();Object.assign(MQ.g,{x:h.x,z:h.z,y:DY[d],h:Math.max(7,Math.min(30,Math.max(b[1]-b[0],b[3]-b[2])*.8/Math.min(1,innerWidth/innerHeight)))});
+ setTimeout(()=>{if(!S.mq||MQ.sel!==s||MQ.dr)return;mqCam();const v=new T.Vector3(h.x,DY[d]+.4,h.z).project(MQ.cam);mqEscolhe(h,(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight);},750);return true;}
 /* chamada também por leave(): qualquer mudança de lugar desfaz a maquete antes */
 function mqFecha(){if(!S.mq)return;S.mq=0;adrClose();document.body.classList.remove('mqOn');$('#mqE').hidden=true;MQ.dr=0;const w=$('#where');delete w.dataset.i18nSkip;PERF.cx='';MQ.ptr.clear();mqBar();applyLook();resize();sbPede();syncWalkButtons();}
-function mqSai(){cenaDo(mqFecha);}
+function mqSai(){cenaDo(()=>setMode('navio'));}
 /* saída do ambiente visitado a partir da maquete: volta a ela como estava */
-function mqVolta(){const r=S.mqR;exitAll();S.mqR=0;if(r){if(MQ.mo&&S.mode!==MQ.mo)setMode(MQ.mo);mqEntra(1);}}
+function mqVolta(){const r=S.mqR;exitAll();S.mqR=0;if(r){MQ.ab=1;try{setMode('conveses',true);}finally{MQ.ab=0;}mqEntra(1);}}
 /* ---- controles: as barras de conveses e de corte que o museu já tem ---- */
-{const b=$('#deckbar'),c=(k,t)=>{const e=document.createElement('button');e.className='chip mqc';e.dataset.mq=k;e.textContent=t;return e;};{/* porta de entrada e de saída: fica na barra do modo Conveses */const i=c('int','Interiores');i.classList.remove('mqc');i.classList.add('mqi');i.title='Maquete dos interiores';b.prepend(i,c('tudo','Todos'));}b.append(c('sep','Reunir'));
- b.addEventListener('click',e=>{const q=e.target.closest('.chip');if(MQ.ab){e.stopPropagation();e.preventDefault();return;}if(q&&q.dataset.mq==='int'){e.stopPropagation();e.preventDefault();if(S.mq)mqSai();else mqAbre();return;}if(!S.mq||!q)return;e.stopPropagation();e.preventDefault();if(q.dataset.mq==='sep'){MQ.eT=MQ.eT>.5?0:1;MQ.dk=null;}else MQ.dk=q.dataset.mq?null:q.dataset.d;if(MQ.sel&&MQ.dk&&!MQ.sel.r.some(r=>r[0]===MQ.dk))mqEscolhe(null);adrClose();const s=MQ.sel&&MQ.g.h<40;if(s){MQ.g.y=MQ.dk?DY[MQ.dk]:DY[MQ.sel.ld[0]]+MQ.eT*8*(9-MQ_K.indexOf(MQ.sel.ld[0]));}else mqEnquadra();mqUI();mqTexto();MQ.sujo=1;},true);
+{const b=$('#deckbar'),c=(k,t)=>{const e=document.createElement('button');e.className='chip mqc';e.dataset.mq=k;e.textContent=t;return e;};b.prepend(c('tudo','Todos'));b.append(c('sep','Reunir'));
+ b.addEventListener('click',e=>{const q=e.target.closest('.chip');if(MQ.ab){e.stopPropagation();e.preventDefault();return;}if(!S.mq||!q)return;e.stopPropagation();e.preventDefault();if(q.dataset.mq==='sep'){MQ.eT=MQ.eT>.5?0:1;MQ.dk=null;}else MQ.dk=q.dataset.mq?null:q.dataset.d;if(MQ.sel&&MQ.dk&&!MQ.sel.r.some(r=>r[0]===MQ.dk))mqEscolhe(null);adrClose();const s=MQ.sel&&MQ.g.h<40;if(s){MQ.g.y=MQ.dk?DY[MQ.dk]:DY[MQ.sel.ld[0]]+MQ.eT*8*(9-MQ_K.indexOf(MQ.sel.ld[0]));}else mqEnquadra();/* tela larga: a lista de ambientes acompanha o convés, até ser fechada pelo visitante */if(MQ.dk){S.deck=MQ.dk;if(S.tab==='deck'||(innerWidth>=900&&!MQ.lx&&!S.tab))openTab('deck');}else if(S.tab==='deck')closeSheet();mqUI();mqTexto();MQ.sujo=1;},true);
+ $('#sheetX').addEventListener('click',()=>{if(S.mq&&S.tab==='deck')MQ.lx=1;},true);
  const k=$('#cutbar');k.addEventListener('click',e=>{const q=e.target.closest('[data-ax]');if(MQ.ab){e.stopPropagation();e.preventDefault();return;}if(!S.mq||!q)return;e.stopPropagation();e.preventDefault();const a=q.dataset.ax;MQ.cut=a==='none'?null:a;MQ.cv=a==='y'?0:50;$('#cut').value=MQ.cv;adrClose();mqUI();MQ.sujo=1;},true);
  k.addEventListener('input',e=>{if(!S.mq)return;e.stopPropagation();MQ.cv=+e.target.value;adrClose();MQ.sujo=1;},true);
  const st=document.createElement('style');st.textContent=`#mqE{position:absolute;inset:0;touch-action:none;outline:none;cursor:grab;-webkit-user-select:none;user-select:none}#mqE:active{cursor:grabbing}#deckbar .mqc{display:none}body.mqOn #deckbar .mqc,body.mqOn #cutbar [data-ax=none]{display:block}
@@ -15597,7 +15646,7 @@ body.mqOn #where .wi{display:none}body.mqOn #labels,body.mqOn #dpad,body.mqOn #h
 body.mqOn #deckbar{top:auto;bottom:calc(var(--mqb,96px) + 52px);left:10px;right:auto;max-width:calc(100% - 82px);box-sizing:border-box}body.mqOn #cutbar{top:auto;bottom:var(--mqb,96px);left:10px;right:auto;max-width:calc(100% - 82px);box-sizing:border-box}
 body.mqOn.mqP #deckbar,body.mqOn.mqP #cutbar{visibility:hidden}@media(min-width:900px){body.mqOn #deckbar,body.mqOn #cutbar{left:66px}}
 @media(max-height:480px){body.mqOn #deckbar{bottom:var(--mqb,56px);max-width:46%}body.mqOn #cutbar{bottom:var(--mqb,56px);left:auto;right:64px;max-width:44%}}`;document.head.appendChild(st);}
-function mqBar(){$('#deckbar .mqi').classList.toggle('on',!!S.mq);$('#deckbar [data-mq="tudo"]').classList.toggle('on',!!S.mq&&!MQ.dk);}
+function mqBar(){$('#deckbar [data-mq="tudo"]').classList.toggle('on',!!S.mq&&!MQ.dk);}
 function mqUI(){if(!S.mq)return;$('#deckbar').classList.add('show');$('#cutbar').classList.add('show');$('#cutbar').classList.remove('bpm');$('#cut').style.display=MQ.cut?'':'none';$('#cut').value=MQ.cv;$$('#cutbar [data-ax]').forEach(b=>b.classList.toggle('on',b.dataset.ax===(MQ.cut||'none')));$$('#deckbar [data-d]').forEach(b=>b.classList.toggle('on',b.dataset.d===MQ.dk));mqBar();$('#deckbar [data-mq="sep"]').textContent=tr_(MQ.eT>.5?'Reunir':'Separar');
  document.body.classList.toggle('mqP',!!S.tab&&innerWidth<900);document.body.style.setProperty('--mqb',($('#bottom').offsetHeight+10)+'px');/* área livre entre o letreiro e as barras */const a=$('#where').getBoundingClientRect().bottom+6,b=$('#deckbar').getBoundingClientRect().top-4;MQ.av=Math.max(150,b-a);MQ.of=innerHeight/2-(a+b)/2;MQ.sujo=1;}
 /* ---- gestos ---- */

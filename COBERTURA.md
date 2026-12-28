@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v229.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v230.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -194,9 +194,9 @@ Conferência de todas as salas visitáveis: bordo, proa e popa, portas e o que s
 
 Exceções que ficam fora da linha do casco por motivo histórico: asas da passarela, turcos e botes, guindastes, plataforma de atracação e âncoras.
 
-## Maquete dos interiores (v229)
+## Conveses: maquete dos interiores (v229, v230)
 
-Vista isométrica dos interiores, sem o casco, aberta pelo botão Interiores, no modo Conveses. Usa as mesmas medidas e posições do passeio: cada sala é medida por `tools/gerar-maquete.mjs` e vira uma planta com paredes, móveis e portas.
+Vista isométrica dos interiores, sem o casco. Desde a v230 é o próprio modo Conveses: escolher um convés mostra só aquela camada, sem levar o visitante a uma sala. Sem conexão na primeira abertura, o modo cai na planta simples. Usa as mesmas medidas e posições do passeio: cada sala é medida por `tools/gerar-maquete.mjs` e vira uma planta com paredes, móveis e portas.
 
 | Item | Situação | Observação |
 |---|---|---|

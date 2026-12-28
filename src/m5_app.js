@@ -174,7 +174,7 @@ function preset(m){const full=rFor(225);
 let walkRequest=0;
 function leave(){if(S.mq)mqFecha();S.aqui=null;walkRequest++;pzAguas();F.sit=null;F.eye=1.62;if(S.lad){S.lad=null;S.nestOpen=false;}F.followLadder=false;if(KELVIN.dialog?.open){KELVIN.vista=null;KELVIN.dialog.close();}if(S.pianoLock)pianoExit(true,true);if(S.strLock)strExit(true,true);if(S.desLock)duLarga();S.visit=null;S.fp=false;S.walk=null;S.gavea=false;morseStop();}
 function setMode(m,noFly){S.mqR=0;if(S.tab==='sink'||S.tab==='flood'||S.tab==='gavea')closeSheet();leave();S.dry=false;S.pick=null;S.mode=m;S.bp=m==='blueprint';S.cut=m==='corte';S.exT=m==='explodido'?1:0;S.ghost=m==='maq'||m==='cald';S.labels=m!=='navio';
- $$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));applyLook();if(!noFly)fly(preset(m));if(m==='conveses'){if(cam.aspect>=1&&S.tab!=='ficha')openTab('deck');else if(cam.aspect<1&&S.tab&&S.tab!=='ficha')closeSheet();}else if(S.tab==='deck')closeSheet();}
+ $$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));applyLook();if(!noFly)fly(preset(m));if(m==='conveses'&&!MQ.ab){if(cam.aspect>=1&&S.tab!=='ficha')openTab('deck');else if(cam.aspect<1&&S.tab&&S.tab!=='ficha')closeSheet();}else if(S.tab==='deck')closeSheet();}
 /* junta, num só objeto por material, as peças fixas de um cenário (menos chamadas de desenho). Ficam de fora peças clicáveis,
    animadas, portas, luminárias, transparentes, instanciadas e tudo o que o cenário guarda em userData. */
 function mergeStatic(g){const keep=new Set();Object.values(g.userData).forEach(v=>{(Array.isArray(v)?v:[v]).forEach(o=>{if(o&&o.isObject3D)keep.add(o);else if(o&&o.o&&o.o.isObject3D)keep.add(o.o);});});
@@ -416,9 +416,12 @@ function goto(id,room){S.pick=null;const p=P[id];if(!p)return;
  if(p.walk||(room&&p.walkLabel)){S.sel=[id];if(S.tab)closeSheet();walk(p.walk||'ponte:'+id);return;}
  /* instalações técnicas já navegáveis: busca direta, sem abrir o corte como destino. */
  if(room&&(id==='salaMaq'||id==='salaCald')){walk(id==='salaMaq'?'maquinas':'caldeiras');S.sel=[id];if(window.innerWidth>=900)openTab('ficha');return;}
+ /* na maquete dos conveses, a lista de ambientes aponta a sala no lugar dela; a visita sai do Andar aqui */
+ if(S.mq&&!room&&p.g==='z'&&mqFoco(id))return;
  /* na busca, um ambiente que tem cenário 3D abre direto o cenário (a planta continua acessível pela ficha) */
  if((room||S.tab==='deck'||S.mode==='conveses')&&p.set&&SETS[p.set]){visit(p.set,id);S.sel=[id];if(!S.fp||window.innerWidth>=900)openTab('ficha');return;}
  if(p.g==='s'){visit(p.set,id);S.sel=[id];if(!S.fp||window.innerWidth>=900)openTab('ficha');return;}
+ if(p.g==='z'&&!MQ.off){mqAbre(0,id);return;}
  if(p.g==='z'){S.deck=p.deck;setMode('conveses',true);S.sel=[id];applyLook();openTab('ficha');fly({t:anchor(p),th:cam.aspect<1?-PI/2:.001,ph:.45,r:Math.max(p.r*1.7,rFor(p.r)*.9)},800);return;}
  if(S.visit||S.walk||S.gavea||S.mode==='conveses')setMode(p.g==='m'?'maq':'navio',true);
  if(p.g==='m'&&S.mode==='navio'&&!S.bp)setMode('maq',true);else if(id==='tanques'&&!S.bp)setMode('blueprint',true);else if(p.g==='i'&&S.mode==='navio'&&!S.bp){S.ax='z';S.cutV=50;setMode('corte',true);}
@@ -729,7 +732,7 @@ function cenaDo(fn,msg){const f=$('#fade'),c=$('#cenaT'),tok=++CENA.tok;f.classL
  /* só mexe na cena depois que o véu cobriu mesmo a tela, por mais lento que seja o aparelho */
  const t1=performance.now(),cov=()=>{if(tok!==CENA.tok)return;if(+getComputedStyle(f).opacity>.995||performance.now()-t1>2000)requestAnimationFrame(()=>setTimeout(go,0));else requestAnimationFrame(cov);};requestAnimationFrame(cov);}
 /* abrir a vista explodida é a própria animação e dispensa o véu; sair dela passa sempre pela tela azul, com o navio já remontado por trás */
-function modeGo(m){const plain=!S.visit&&!S.walk&&!S.gavea&&S.tab!=='flood'&&S.tab!=='sink';if(plain&&!S.bp&&(m===S.mode||(m==='explodido'&&S.mode==='navio'))){setMode(m);return;}cenaDo(()=>{if(S.tab==='flood'||S.tab==='sink')closeSheet();setMode(m);});}
+function modeGo(m){if(m==='conveses'){mqAbre();return;}const plain=!S.visit&&!S.walk&&!S.gavea&&S.tab!=='flood'&&S.tab!=='sink';if(plain&&!S.bp&&(m===S.mode||(m==='explodido'&&S.mode==='navio'))){setMode(m);return;}cenaDo(()=>{if(S.tab==='flood'||S.tab==='sink')closeSheet();setMode(m);});}
 function sheetEnd(){if(S.tab==='sink'||S.tab==='flood'){const k=S.tab;cenaDo(()=>{closeSheet();if(k==='sink')fly(preset('navio'));});}else closeSheet();}
 /* capítulos do naufrágio: dentro do mesmo capítulo o salto é direto; entre um e outro a cena muda */
 const skCap=t=>t<.6?0:t<161.5?1:t<171?2:3;
@@ -773,12 +776,9 @@ function panelRoomWalk(b){if(b.dataset.walkPending)return;const [set,id]=b.datas
 $$('#cutbar [data-ax]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.ax;if(a==='none'){S.cut=false;applyLook();fly(preset(S.mode));return;}S.ax=a;S.cut=true;S.cutV=50;$('#cut').value=50;applyLook();fly(preset('corte'));}));
 $('#cut').addEventListener('input',e=>{S.cutV=+e.target.value;applyLook();});
 $('#deckbar').innerHTML=DECKS.slice().reverse().map(d=>'<button class="chip" data-d="'+d[0]+'">'+(d[0]==='BT'?'Botes':d[0]==='T'?'Fundo':d[0]==='O'?'Orlop':d[0])+'</button>').join('');
-/* Seleção de convés: abre um ambiente real já reconstruído, sem inventar corredores contínuos.
-   O modo CONVESES permanece uma planta técnica acessível separadamente. Orlop não tem ambiente navegável. */
-const DECK_ENTRY={BT:'z_ponte',A:'z_lounge',B:'z_corr',C:'z_cabC',D:'z_recep',E:'z_cabE1',F:'z_pisc',G:'z_squash'};
+/* Escolha de convés: mostra só aquela camada do navio, sem levar o visitante a uma sala. O modo Conveses é a maquete (m6w_maquete.js), que trata os botões por conta própria;
+   daqui sai a planta simples, usada quando a maquete não pôde ser carregada. */
 function selectDeck(d){S.deck=d;S.sel=[];
- if(d==='T'){walk('maquinas');return;}
- const id=DECK_ENTRY[d],p=id&&P[id];if(p&&p.set&&SETS[p.set]){visit(p.set,id);S.sel=[id];return;}
  applyLook();fly(preset('conveses'));if(cam.aspect>=1)openTab('deck');else if(S.tab)closeSheet();}
 $$('#deckbar .chip').forEach(b=>b.addEventListener('click',()=>selectDeck(b.dataset.d)));
 /* textos longos em tópicos curtos: uma ideia por linha; “Assunto: frase” ganha destaque no assunto. A tradução é feita antes de separar */
@@ -848,7 +848,7 @@ function renderTab(){const t=S.tab;let h='';
   h+='<circle id="evd" cx="0" cy="0" r="4" fill="none" stroke="#ff6b5e" stroke-width="1.5"/><text x="170" y="124" font-size="5.5" fill="#93a7bf" text-anchor="middle" font-family="Arial">mapa esquemático · tracejado: trecho não percorrido</text></svg>';
   EVENTS.forEach((e,i)=>{h+='<div class="ev'+(i===0?' on':'')+'" data-ev="'+i+'"><b>'+e[0]+'</b><strong>'+e[1]+'</strong><p>'+esc(e[2])+'</p></div>';});}
  else if(t==='comp'){h='<table class="cmp"><tr><th></th><th style="color:#d9b36a">1ª classe</th><th style="color:#6fa8dc">2ª classe</th><th style="color:#7fc98f">3ª classe</th></tr>'+COMP_T.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table><div class="row"><button class="btn on" data-a="visit" data-v="cabines_compare">'+ic('walk')+' Cabines lado a lado</button><button class="btn on" data-a="visit" data-v="jantar_compare">'+ic('walk')+' Salões de jantar lado a lado</button></div><div class="row">'+[['cabines:cab1','Cabine 1ª'],['cabines:cab2','Cabine 2ª'],['cabines:cab3','Cabine 3ª'],['jantar:jan1','Salão 1ª'],['jantar:jan2','Salão 2ª'],['jantar:jan3','Salão 3ª']].map(q=>'<button class="btn" data-a="visit" data-v="'+q[0]+'">'+ic('walk')+' '+q[1]+'</button>').join('')+'</div><p class="note">Nos cenários 3D, da esquerda para a direita: 1ª, 2ª e 3ª classes, na mesma escala. São reconstruções visuais a partir de descrições e fotografias da época (em boa parte, do gêmeo Olympic).</p>';}
- else if(t==='deck'){const d=DECKS.find(x=>x[0]===S.deck),zs=ZD.filter(z=>z[1]===S.deck);h='<h4>'+d[1]+'</h4>';if(S.deck==='T')h+='<p class="txt">Sobre o teto do fundo duplo ficam as seis salas de caldeiras, a casa de máquinas, a sala da turbina e a dos dínamos. Toque nas máquinas para abrir as fichas.</p>';
+ else if(t==='deck'){const d=DECKS.find(x=>x[0]===S.deck),zs=ZD.filter(z=>z[1]===S.deck);h='<h4>'+d[1]+'</h4>';if(S.deck==='T')h+='<p class="txt">'+(S.mq?'Sobre o teto do fundo duplo ficam as seis salas de caldeiras, a casa de máquinas, a sala da turbina e a dos dínamos.':'Sobre o teto do fundo duplo ficam as seis salas de caldeiras, a casa de máquinas, a sala da turbina e a dos dínamos. Toque nas máquinas para abrir as fichas.')+'</p>';
   h+='<div class="rooms">'+zs.map(z=>'<button data-go="'+z[0]+'"><i style="background:#'+ZCOL[z[6]].toString(16)+'"></i>'+esc(z[7])+'</button>').join('')+'</div><div class="tags"><span class="tg c1">■ 1ª classe</span><span class="tg c2">■ 2ª classe</span><span class="tg c3">■ 3ª classe</span><span class="tg">■ tripulação/serviço</span></div><p class="note">Planta esquemática: mostra os ambientes principais nas posições aproximadas, não cada camarote.</p>';}
  else if(t==='gavea'){h=''+topicos('Dois vigias ficavam aqui, a cerca de 29 m acima da água, em turnos de duas horas, atentos a luzes, navios, destroços e gelo. Ao avistar algo, tocavam o sino - um toque para objeto a bombordo, dois a boreste, três bem à frente - e telefonavam à ponte, onde o oficial de quarto decidia a manobra.')+'<div class="row"><button class="btn hot" data-act="aviso">'+ic('bell')+' Tocar sino 3 vezes</button>'+(CMD.lad?'<button class="btn" data-act="ladDown">'+ic('down')+' Descer pela escada do mastro</button>':'')+'<button class="btn dn'+(S.night?' nite':'')+'" data-act="night" title="Alternar dia e noite"><span class="dnI">'+ic('sun')+ic('moon')+'</span><span class="dnL sw'+(S.night?' b':'')+'"><span>Dia</span><span>Noite</span></span></button><button class="btn eyT'+(S.berg?'':' shut')+'" data-act="berg" aria-pressed="'+(S.berg?'true':'false')+'">'+ic('eyeT')+'<span class="sw'+(S.berg?' b':'')+'"><span>Exibir iceberg</span><span>Ocultar iceberg</span></span></button></div><div id="gst" class="note" style="color:var(--brass);min-height:40px"></div>'+
   '<details class="moreInfo"><summary>Binóculos e visibilidade</summary>'+topicos('Os binóculos da gávea não estavam disponíveis na travessia: ficaram trancados num armário depois de uma troca de oficiais em Southampton. Seu efeito é discutido - binóculos ajudam a identificar o que já foi visto, mas estreitam o campo de busca. Pesaram mais as condições da noite: sem lua e com mar parado, não havia espuma quebrando na base do gelo, e o iceberg só se destacou do horizonte a poucas centenas de metros.')+'</details>';}

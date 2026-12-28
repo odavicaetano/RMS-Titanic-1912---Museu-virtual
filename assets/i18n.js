@@ -2798,6 +2798,7 @@ const catalog={
   "En los escenarios 3D, de izquierda a derecha: primera, segunda y tercera clase, a la misma escala. Reconstrucciones visuales a partir de descripciones y fotos de época, en gran parte del gemelo Olympic.",
   "Sna radhairc 3T, ó chlé go deas: an chéad, an dara agus an tríú rang, ar an scála céanna. Athchruthuithe amhairc bunaithe ar thuairiscí agus grianghraif na linne, cuid mhór díobh den chomhlong Olympic."
  ],
+ "Sobre o teto do fundo duplo ficam as seis salas de caldeiras, a casa de máquinas, a sala da turbina e a dos dínamos.": ["Above the tank top are six boiler rooms, the engine room, turbine room and dynamo room.","Sobre el doble fondo están las seis salas de calderas, la sala de máquinas, la de turbina y la de dinamos.","Os cionn an bhoinn dhúbailte tá sé sheomra coirí, seomra na n-inneall, seomra an tuirbín agus seomra na ndinimónna."],
  "Sobre o teto do fundo duplo ficam as seis salas de caldeiras, a casa de máquinas, a sala da turbina e a dos dínamos. Toque nas máquinas para abrir as fichas.": [
   "Above the tank top are six boiler rooms, the engine room, turbine room and dynamo room. Tap machinery to open its fact sheet.",
   "Sobre el doble fondo están las seis salas de calderas, la sala de máquinas, la de turbina y la de dinamos. Toca las máquinas para abrir sus fichas.",

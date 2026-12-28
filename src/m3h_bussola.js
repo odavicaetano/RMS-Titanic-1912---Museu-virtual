@@ -63,6 +63,43 @@ function kelvinTris(group,y0){
     tb.makeEmpty().expandByPoint(a).expandByPoint(b).expandByPoint(c);if(!tb.intersectsBox(box))continue;const sd=side(i);if(sd===undefined)continue;
     if(flip)P.push(a.x,a.y,a.z,c.x,c.y,c.z,b.x,b.y,b.z);else P.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);O.push(m);Sd.push(sd);}}});
  return {P:new Float32Array(P),O,Sd,s:group.parent.matrixWorld.getMaxScaleOnAxis()};}
+/* peças da plataforma com espessura, no referencial do navio: p = esmalte, d = piso de desgaste. Eixos, larguras e alturas são os das folhas do modelo;
+   a espessura das chapas, as sapatas dos pés, os parafusos e os reforços sob o piso são reconstrução, porque não foi encontrado desenho dessa estrutura */
+function kelvinEstrutura(f){const p=[],d=[],zc=.01,xc=7.545,UP=V(0,1,0),
+ caixa=(L,x0,x1,y0,y1,z0,z1)=>{const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);L.push(g);},
+ tubo=(L,a,b,r,n)=>{const u=b.clone().sub(a),g=new T.CylinderGeometry(r,r,u.length(),n||12);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(UP,u.clone().normalize())));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);L.push(g);},
+ bola=(L,q,r)=>{const g=new T.SphereGeometry(r,14,10);g.translate(q.x,q.y,q.z);L.push(g);},
+ /* sólido entre duas faces de quatro cantos */
+ prisma=(L,A,B)=>{const v=[],q=(a,b,c,e)=>[a,b,c,a,c,e].forEach(k=>v.push(k.x,k.y,k.z)),m=V(),k=V();A.concat(B).forEach(t=>m.add(t));m.multiplyScalar(1/8);const face=(a,b,c,e)=>{const n=b.clone().sub(a).cross(c.clone().sub(a));k.copy(a).add(c).multiplyScalar(.5).sub(m);if(n.dot(k)<0)q(a,e,c,b);else q(a,b,c,e);};
+  face(A[0],A[1],A[2],A[3]);face(B[0],B[1],B[2],B[3]);for(let i=0;i<4;i++){const j=(i+1)%4;face(A[i],A[j],B[j],B[i]);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();L.push(g);},
+ lam=(L,poly,z0,z1)=>prisma(L,poly.map(q=>V(q[0],q[1],z0)),poly.map(q=>V(q[0],q[1],z1)));
+ /* escada: degraus um a um, banzos em perfil U e corrimão de tubo */
+ const dx=.1686,dy=.1647,X=i=>3.95+dx*i,Y=i=>30.03+dy*i,k=dy/dx,y0=29.852,x1=6.5,yl=(x,o)=>30.03+(x-3.95)*k+o,xl=(y,o)=>3.95+(y-o-30.03)/k,W=.42;
+ for(let i=0;i<15;i++){caixa(d,X(i)-.012,X(i)+dx+.03,Y(i)-.032,Y(i),zc-W,zc+W);tubo(p,V(X(i)-.012,Y(i)-.0165,zc-W),V(X(i)-.012,Y(i)-.0165,zc+W),.0165,10);caixa(p,X(i)+dx+.012,X(i)+dx+.03,Y(i)-.075,Y(i)-.031,zc-W,zc+W);}
+ caixa(d,X(15)-.012,6.665,Y(15)-.04,Y(15),zc-W,zc+W);tubo(p,V(X(15)-.012,Y(15)-.02,zc-W),V(X(15)-.012,Y(15)-.02,zc+W),.02,10);
+ [-1,1].forEach(s=>{const z=o=>zc+s*o,al=(o0,o1,a,b)=>lam(p,[[xl(y0,o0),y0],[xl(y0,o1),y0],[x1,yl(x1,o1)],[x1,yl(x1,o0)]],z(a),z(b));
+  al(-.19,.07,W,W+.022);al(.045,.07,W,W+.07);al(-.19,-.165,W,W+.07);
+  caixa(p,xl(y0,.07)-.05,xl(y0,-.19)+.05,y0-.004,y0+.018,Math.min(z(W-.02),z(W+.1)),Math.max(z(W-.02),z(W+.1)));[[.02,W+.045],[.3,W+.045]].forEach(q=>tubo(p,V(xl(y0,.07)+q[0]-.03,y0,z(q[1])),V(xl(y0,.07)+q[0]-.03,y0+.034,z(q[1])),.013,6));
+  const zr=z(W+.046),A=V(4.14,31.185,zr),B=V(6.585,31.185+(6.585-4.14)*k,zr);tubo(p,A,B,.021,14);bola(p,A,.034);[[4.14,A.y],[5.49,31.185+1.35*k]].forEach(q=>{const b=yl(q[0],.06);tubo(p,V(q[0],b,zr),V(q[0],q[1],zr),.017,12);tubo(p,V(q[0],b-.01,zr),V(q[0],b+.035,zr),.03,12);bola(p,V(q[0],q[1],zr),.031);});
+  /* chegada do corrimão no anteparo */tubo(p,V(B.x,B.y,zr),V(6.615,B.y+.03*k,zr),.036,14);});
+ /* pernas: cantoneiras que engrossam para cima, com as duas abas em chapa, sapata e parafusos */
+ const c0=V(5.112,29.625,-2.43),c1=V(6.5,32.26,-1.035),sg=[[1,1],[-1,1],[1,-1],[-1,-1]];
+ sg.forEach(m=>{const M=q=>V(m[0]>0?q.x:2*xc-q.x,q.y,m[1]>0?q.z:2*zc-q.z),e=.026,aba=(a0,a1,n)=>{const A=[c0,a0,a1,c1],B=A.map(q=>q.clone().add(n));prisma(p,A.map(M),B.map(M));};
+  aba(V(5.255,29.625,-2.43),V(6.76,32.26,-1.035),V(0,0,e));aba(V(5.112,29.625,-2.287),V(6.5,32.26,-.775),V(e,0,0));
+  const q=M(V(5.18,0,-2.36));caixa(p,q.x-.16,q.x+.16,29.6,29.648,q.z-.16,q.z+.16);[-1,1].forEach(i=>[-1,1].forEach(j=>tubo(p,V(q.x+i*.12,29.64,q.z+j*.12),V(q.x+i*.12,29.672,q.z+j*.12),.018,6)));
+  /* esquadro no encontro da perna com o quadro */prisma(p,[V(6.5,32.27,-1.03),V(6.98,32.27,-1.03),V(6.98,32.25,-1.03),V(6.4,32.05,-1.11)].map(M),[V(6.5,32.27,-1.006),V(6.98,32.27,-1.006),V(6.98,32.25,-1.006),V(6.4,32.05,-1.086)].map(M));});
+ /* tirantes cruzados, com chapa e rebite no cruzamento */
+ const cr=(a,b,c)=>{tubo(p,a,b,.021,10);tubo(p,b,c,.021,10);},no=(q,n)=>{const a=q.clone().addScaledVector(n,-.022),b=q.clone().addScaledVector(n,.022);tubo(p,a,b,.085,20);tubo(p,q.clone().addScaledVector(n,-.036),q.clone().addScaledVector(n,.036),.02,8);};
+ [-1,1].forEach(s=>{const z=o=>zc+s*o;[-1,1].forEach(m=>{const x=o=>xc+m*o;cr(V(x(2.15),29.875,z(2.3)),V(xc,31.258,z(1.58)),V(x(-1.02),31.905,z(1.235)));});no(V(xc,31.258,z(1.58)),V(0,-.46,s*.89).normalize());
+  const x=o=>xc+s*o;[-1,1].forEach(m=>{cr(V(x(2.3),29.875,zc+m*2.15),V(x(1.562),31.258,zc),V(x(1.225),31.905,zc-m*1.0));});no(V(x(1.562),31.258,zc),V(s*.89,-.46,0).normalize());});
+ /* vigotas sob o piso da plataforma */
+ [-.55,0,.55].forEach(z=>{caixa(p,6.6,8.49,32.262,32.35,zc+z-.018,zc+z+.018);caixa(p,6.6,8.49,32.25,32.268,zc+z-.05,zc+z+.05);});
+ /* cantoneira em volta do embasamento baixo */
+ [-1,1].forEach(s=>{const a=zc+s*1.83,b=zc+s*1.875;caixa(p,-1.935,4.695,29.6,29.872,Math.min(a,b),Math.max(a,b));});[[-1.935,-1.89],[4.65,4.695]].forEach(q=>caixa(p,q[0],q[1],29.6,29.872,zc-1.875,zc+1.875));
+ /* rodapé e cantoneiras do anteparo */
+ [-1,1].forEach(s=>{const z=o=>zc+s*o,cx=(a,b,y0,y1,o0,o1)=>caixa(p,a,b,y0,y1,Math.min(z(o0),z(o1)),Math.max(z(o0),z(o1)));cx(6.592,8.51,32.478,32.56,.938,.96);[[6.592,6.65],[8.452,8.51]].forEach(q=>cx(q[0],q[1],32.478,33.728,.938,.956));cx(8.488,8.506,32.478,33.728,.882,.956);cx(6.594,6.612,32.478,33.728,.885,.956);});caixa(p,8.488,8.51,32.478,32.56,zc-.95,zc+.95);
+ const junta=L=>{const Q=L.map(g=>g.index?g.toNonIndexed():g),n=Q.reduce((t,g)=>t+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3);let o=0;Q.forEach(g=>{P.set(g.attributes.position.array,o);N.set(g.attributes.normal.array,o);o+=g.attributes.position.count*3;});const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(n*2),2));return g;};
+ return {p:junta(p),d:junta(d)};}
 let _kS=null;
 /* pontos atingidos por um raio que desce em (x,z) a partir da altura y, do mais alto para o mais baixo; far em unidades do mundo */
 function kelvinDown(K,x,y,z,far,dbl){const W=_kS||(_kS={r:new T.Ray(),a:V(),b:V(),c:V(),p:V()}),_kR=W.r,_kA=W.a,_kB=W.b,_kC=W.c,_kP=W.p,P=K.P,hs=[];_kR.origin.set(x,y,z);_kR.direction.set(0,-1,0);
@@ -104,21 +141,23 @@ function kelvinInit(){
     if(slit){const s=new T.Mesh(new T.BoxGeometry(.006,.045,.003),dark);s.position.y=.042;g.add(s);}else{const w=new T.Mesh(new T.BoxGeometry(.0015,.066,.0015),dark);w.position.set(.003,.038,0);g.add(w);}return g;};
    al.add(vane(R,false),vane(-R,true));const pr=new T.Mesh(new T.BoxGeometry(.02,.02,.02),glass);pr.position.set(-R+.016,.016,0);al.add(pr);
    group.parent.add(al);KELVIN.alid=al;}}catch(e){console.warn('kelvin binnacle',e);}
- /* estrutura metálica da plataforma: escada e treliça são barras do modelo dentro da grande malha branca da superestrutura, com o
-    mesmo cinza fosco de tudo. As faces dentro do volume da plataforma passam para uma malha própria (mesmos vértices, sem mudar a
-    geometria): estrutura em esmalte acetinado, com tom um pouco mais baixo para que a luz do sol desenhe as barras em vez de estourar em branco, e a face de pisar dos degraus em cinza fosco de desgaste. */
+ /* estrutura metálica da plataforma: no modelo, a escada, os corrimãos, as pernas e os tirantes são folhas sem espessura, com os pés terminando no ar.
+    Essas faces saem da grande malha da superestrutura e kelvinEstrutura refaz cada peça com volume, no mesmo lugar e no mesmo tamanho. O quadro da plataforma
+    fica como era. O embasamento baixo sob a escada e os ventiladores também sai para ter tom de chapa pintada: em branco puro ele estourava no sol. */
  try{const big=group.getObjectByName('M_super_76');if(big&&big.geometry.index){group.updateMatrixWorld(true);
   const G=big.geometry,P=G.attributes.position,I=G.index.array,toP=new T.Matrix4().multiplyMatrices(group.parent.matrixWorld.clone().invert(),big.matrixWorld),
-   a=V(),b=V(),c=V(),n=V(),keep=[],frame=[],tread=[];
-  for(let i=0;i<I.length;i+=3){a.fromBufferAttribute(P,I[i]).applyMatrix4(toP);b.fromBufferAttribute(P,I[i+1]).applyMatrix4(toP);c.fromBufferAttribute(P,I[i+2]).applyMatrix4(toP);
-   const cx=(a.x+b.x+c.x)/3,cy=(a.y+b.y+c.y)/3,cz=(a.z+b.z+c.z)/3;
-   if(!(cx>3.85&&cx<floor.end+1.6&&cy>29.9&&cy<floor.y+.1&&Math.abs(cz)<2.4)){keep.push(I[i],I[i+1],I[i+2]);continue;}
-   n.subVectors(b,a).cross(c.clone().sub(a)).normalize();
-   (n.y>.9&&cx<floor.lip&&Math.abs(cz)<.5?tread:frame).push(I[i],I[i+1],I[i+2]);}
-  if(frame.length+tread.length&&frame.length+tread.length<3000){
-   const paint=new T.MeshStandardMaterial({color:0xb9b5ab,roughness:.35,metalness:.08,clippingPlanes:CLIP}),wear=new T.MeshStandardMaterial({color:0x6f6b63,roughness:.9,metalness:.1,clippingPlanes:CLIP});
-   [[frame,paint,'M_super_kelvinFrame'],[tread,wear,'M_super_kelvinTreads']].forEach(([ix,mat,nm])=>{if(!ix.length)return;const gs=new T.BufferGeometry();for(const k in G.attributes)gs.setAttribute(k,G.attributes[k]);gs.setIndex(ix);
-    const st=new T.Mesh(gs,mat);st.name=nm;st.position.copy(big.position);st.quaternion.copy(big.quaternion);st.scale.copy(big.scale);st.userData=Object.assign({},big.userData,{real:mat});big.parent.add(st);});
+   v=[V(),V(),V()],keep=[],frame=[],base=[],em=(q,x0,x1,y0,y1,z)=>q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1&&Math.abs(q.z-.01)<z,lado=q=>Math.abs(Math.abs(q.z-.01)-.42)<.015;let fora=0;
+  for(let i=0;i<I.length;i+=3){for(let j=0;j<3;j++)v[j].fromBufferAttribute(P,I[i+j]).applyMatrix4(toP);const t=[I[i],I[i+1],I[i+2]],x=Math.min(v[0].x,v[1].x,v[2].x),y=Math.min(v[0].y,v[1].y,v[2].y);
+   if(v.every(q=>em(q,-1.95,4.7,29.55,29.858,1.87)))base.push(...t);
+   else if(v.every(q=>em(q,3.7,6.72,29.8,33.7,.44)&&lado(q))&&x<6.6)fora++;
+   else if(v.every(q=>em(q,3.7,10.05,29.62,floor.y+.1,2.46))){if(y>32.24)frame.push(...t);else fora++;}
+   else keep.push(...t);}
+  if(fora>300&&fora+frame.length/3<1200){
+   const paint=new T.MeshStandardMaterial({color:0xb9b5ab,roughness:.42,metalness:.08,clippingPlanes:CLIP}),wear=new T.MeshStandardMaterial({color:0x4b4944,roughness:.9,metalness:.1,clippingPlanes:CLIP}),chapa=new T.MeshStandardMaterial({color:0x5a5852,roughness:.85,metalness:.04,clippingPlanes:CLIP});
+   const pos=(m,nm)=>{m.name=nm;m.userData=Object.assign({},big.userData,{real:m.material});m.castShadow=big.castShadow;return m;};
+   [[frame,paint,'M_super_kelvinFrame'],[base,chapa,'M_super_kelvinBase']].forEach(([ix,mat,nm])=>{if(!ix.length)return;const gs=new T.BufferGeometry();for(const k in G.attributes)gs.setAttribute(k,G.attributes[k]);gs.setIndex(ix);
+    const st=pos(new T.Mesh(gs,mat),nm);st.position.copy(big.position);st.quaternion.copy(big.quaternion);st.scale.copy(big.scale);big.parent.add(st);});
+   const E=kelvinEstrutura(floor);[[E.p,paint,'M_super_kelvinPecas'],[E.d,wear,'M_super_kelvinTreads']].forEach(([g,mat,nm])=>{const m=pos(new T.Mesh(g,mat),nm);group.parent.add(m);m.updateMatrixWorld(true);big.parent.attach(m);});
    G.setIndex(keep);}}}catch(e){console.warn('kelvin frame',e);}
  /* fundo da plataforma: no modelo, o piso é uma chapa sem espessura e a base de madeira da bitácula termina na mesma altura dela (32,419 m). Vistas de baixo, as duas
     disputavam os mesmos pixels: a madeira aparecia através do branco e piscava com a câmera. Um forro opaco, com espessura, fecha o fundo por dentro do quadro */

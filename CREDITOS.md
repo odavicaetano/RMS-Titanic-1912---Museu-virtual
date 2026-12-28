@@ -587,3 +587,8 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Simplificado:* paredes cortadas a meia altura, móveis em blocos, uma cor média por peça. As 29 caldeiras seguem o número e o tamanho do relatório britânico; máquinas e turbina aparecem como volumes.
   - *Conjectural:* a posição exata de parte das salas entre si; os afastamentos conhecidos estão em COBERTURA.md.
   - *Ícone:* desenhado para o museu.
+- Plataforma da bússola padrão, painel do timão e modo Conveses (v230):
+  - *Mantido:* a bitácula, a mira e a posição, a altura e a largura da plataforma, da escada, do corrimão, das pernas e dos tirantes, que são as do modelo 3D.
+  - *Refeito com volume:* no modelo essas peças eram folhas sem espessura. Degraus, banzos, tubos e cantoneiras ganharam corpo; o embasamento sob a escada passou de branco puro a tom de chapa pintada.
+  - *Conjectural:* a espessura das chapas, as sapatas, os parafusos, as chapas dos cruzamentos, as vigotas sob o piso e as cantoneiras do anteparo e do embasamento. Não foi encontrado desenho construtivo dessa estrutura.
+  - *Painel:* os esquemas do leme e dos cabos de amarração são ilustrações do museu; os textos do telégrafo de atracação seguem sem confirmação no mostrador do Titanic.
