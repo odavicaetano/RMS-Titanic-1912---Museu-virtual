@@ -15315,6 +15315,109 @@ const GRD={n:[0,0,0]};
   T_.filter(t=>alto.includes(t)||pe.includes(t)).forEach(t=>{const g0=t[2].geometry,ix=g0.index,p=g0.attributes.position;if(ix){const v=ix.getX(t[0]);ix.setX(t[0]+1,v);ix.setX(t[0]+2,v);ix.needsUpdate=true;}else{[1,2].forEach(j=>p.setXYZ(t[0]+j,p.getX(t[0]),p.getY(t[0]),p.getZ(t[0])));p.needsUpdate=true;}});
   const g={P:[],N:[],I:[]};tubo(g,P,.03,10,true);X.forEach(e=>{const x=e[0]/e[2],z=e[1]/e[2];tubo(g,[[x,yb-.02,z],[x,yr+.045,z]],.026,10,true);});const gm=new T.BufferGeometry();gm.setAttribute('position',new T.Float32BufferAttribute(g.P,3));gm.setAttribute('normal',new T.Float32BufferAttribute(g.N,3));gm.setIndex(g.I);const mt=o.material.clone();mt.side=T.FrontSide;mt.vertexColors=false;const m=new T.Mesh(gm,mt);m.userData=Object.assign({},o.userData);m.userData.edge=null;m.userData.real=mt;m.userData.noEdge=true;m.name='GRADES_g';m.castShadow=o.castShadow;m.receiveShadow=true;root.add(m);m.updateMatrixWorld(true);o.parent.attach(m);meshes.push(m);const id=m.userData.pid;if(id&&byPart[id])byPart[id].push(m);GRD.g++;});(GRD.t||[]).forEach(o=>{delete o._p;});delete GRD.t;})();
 
+/* ===== ACABAMENTO DAS ESCADAS EXTERNAS ORIGINAIS =====
+   O modelo tem chapas sem volume. Reconhecemos somente lances com degraus
+   retangulares repetidos na mesma direção, elevação e largura. Nenhuma
+   escada, piso caminhável ou ligação nova: a altura e posição dos pisos
+   continuam as do modelo. Acabamento metálico é uma aproximação visual. */
+const ESC_EXT={lances:0,degraus:0,banzos:0,corrimaos:0};
+const eeAdd=(a,b)=>a.map((x,i)=>x+b[i]),eeSub=(a,b)=>a.map((x,i)=>x-b[i]),eeMul=(a,k)=>a.map(x=>x*k),eeDot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),eeLen=a=>Math.hypot(...a),eeDist=(a,b)=>eeLen(eeSub(a,b)),eeMid=(a,b)=>eeMul(eeAdd(a,b),.5);
+const eeNorm=a=>{const d=eeLen(a);return d>1e-6?eeMul(a,1/d):[0,0,0];};
+const eeCanon=a=>{const i=a.findIndex(x=>Math.abs(x)>.0001);return i>=0&&a[i]<0?eeMul(a,-1):a;};
+/* Dois triângulos complementares são exigidos para cada retângulo.
+   Não aproxima placas grandes, pisos antigos, polígonos curvos ou degraus maciços. */
+function eeRect(p){
+ const E=[[0,1],[1,2],[2,0]].map(([a,b])=>({a,b,d:eeDist(p[a],p[b])})).sort((a,b)=>b.d-a.d),A=p[E[0].a],B=p[E[0].b],C=p[3-E[0].a-E[0].b],a=eeSub(A,C),b=eeSub(B,C),la=eeLen(a),lb=eeLen(b);
+ if(Math.min(la,lb)<.022||Math.max(la,lb)>7.5||Math.abs(eeDot(a,b))>la*lb*.065)return null;
+ const u=eeCanon(eeNorm(la>=lb?a:b)),v=eeCanon(eeNorm(la>=lb?b:a)),c=eeMid(A,B);
+ return {c,u,v,l:Math.max(la,lb),s:Math.min(la,lb),corner:eeSub(C,c)};
+}
+function eePair(rows){
+ const map=new Map(),out=[],K=(a,k)=>a.map(x=>Math.round(x*k)).join(',');
+ for(const r of rows){const q=r.r,k=K(q.c,80)+'|'+Math.round(q.l*80)+'|'+Math.round(q.s*80),L=map.get(k)||[];
+  let e=L.find(t=>Math.abs(eeDot(t.u,q.u))>.995&&eeDist(t.c,q.c)<.015&&Math.abs(t.l-q.l)<.018&&Math.abs(t.s-q.s)<.018);
+  if(!e){e={...q,rows:[],complete:false};L.push(e);map.set(k,L);}
+  if(e.rows.some(t=>eeDist(t.r.corner,eeMul(q.corner,-1))<.032))e.complete=true;e.rows.push(r);
+ }
+ for(const L of map.values())for(const e of L)if(e.complete)out.push(e);
+ return out;
+}
+/* A sequência precisa de quatro degraus, todos com a subida e a passada
+   constantes. Placas já espessas (dois planos paralelos muito próximos) ficam de fora. */
+function eeFlights(treads){
+ const bins=new Map(),key=(x,z)=>Math.floor(x/.5)+','+Math.floor(z/.5),near=q=>{const i=Math.floor(q.c[0]/.5),j=Math.floor(q.c[2]/.5),L=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)L.push(...(bins.get((i+a)+','+(j+b))||[]));return L;};
+ for(const q of treads){const k=key(q.c[0],q.c[2]);(bins.get(k)||bins.set(k,[]).get(k)).push(q);}
+ for(const q of treads){q.solid=near(q).some(p=>p!==q&&Math.abs(p.c[1]-q.c[1])>.009&&Math.abs(p.c[1]-q.c[1])<.105&&Math.hypot(p.c[0]-q.c[0],p.c[2]-q.c[2])<.025&&Math.abs(p.l-q.l)<.035&&Math.abs(p.s-q.s)<.035);}
+ const L=treads.filter(q=>!q.solid).sort((a,b)=>a.c[1]-b.c[1]),used=new Set(),runs=[];
+ const next=(q,prev)=>{let best=null,b=1e9;for(const p of near(q)){if(p===q||p.solid||used.has(p)||Math.abs(p.l-q.l)>.075||Math.abs(p.s-q.s)>.09||Math.abs(eeDot(q.u,p.u))<.992)continue;
+  const d=eeSub(p.c,q.c),h=d[1],along=eeDot(d,q.v),across=Math.abs(eeDot(d,q.u)),step=Math.abs(along);
+  if(h<.115||h>.365||step<.10||step>.49||across>.045||step<q.s*.64||step>q.s*1.62)continue;
+  if(prev&&(Math.sign(along)!==Math.sign(prev.along)||Math.abs(h-prev.h)>.038||Math.abs(along-prev.along)>.052))continue;
+  const score=across*3+Math.abs(step-q.s)+Math.abs(p.l-q.l)+(prev?Math.abs(prev.h-h)+Math.abs(prev.along-along):0);if(score<b){b=score;best={p,h,along};}}
+ return best;};
+ for(const q of L){if(used.has(q))continue;let a=q,p=next(q,null);if(!p)continue;const seq=[q],prev={h:p.h,along:p.along};
+  while(p&&seq.length<34&&!seq.includes(p.p)){seq.push(a=p.p);p=next(a,prev);}
+  if(seq.length<4)continue;
+  const n=seq.length-1,d=eeSub(seq[n].c,q.c),run=eeNorm([d[0],0,d[2]]),along=eeLen([d[0],0,d[2]]),h=d[1]/n;
+  if(along<.33||eeDist(eeMul(run,along),[d[0],0,d[2]])>.03||Math.abs(eeDot(run,q.u))>.075)continue;
+  // Uma mesma escada não pode ser modelada duas vezes.
+  seq.forEach(t=>used.add(t));runs.push({seq,run,lat:q.u,base:q.c,len:along,rise:h,step:along/n,w:seq.reduce((s,t)=>s+t.l,0)/seq.length,depth:seq.reduce((s,t)=>s+t.s,0)/seq.length});
+ }
+ return runs;
+}
+function eeLocal(f,p){const d=eeSub(p,f.base),x=eeDot(d,f.run),z=eeDot(d,f.lat);return {x,z,y:d[1]-x*f.rise/f.step};}
+function eeSide(f,p){const q=eeLocal(f,p);return q.x>=-f.depth*.5-.20&&q.x<=f.len+f.depth*.5+.20&&Math.abs(Math.abs(q.z)-f.w*.5)<.12?q:null;}
+function eeModel(){
+ if(!GL||typeof rootPos!=='function')return;root.updateMatrixWorld(true);
+ const src=[],uses=new Map();root.traverse(o=>{if(o.isMesh&&o.geometry)uses.set(o.geometry,(uses.get(o.geometry)||0)+1);});root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry?.attributes?.position||Array.isArray(o.material)||!/^M_(super_76|hdeck_11)(_corte)?$/.test(o.name||'')||!/^G_/.test(o.parent?.name||'')||uses.get(o.geometry)!==1)return;
+  const p=o.geometry.attributes.position,ix=o.geometry.index||{count:p.count,getX:i=>i};src.push({o,P:rootPos(o),ix});});
+ const rows=[],bars=[],scan=(r,fn)=>{const {o,P,ix}=r;for(let i=0;i<ix.count;i+=3){const ids=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)];if(ids[0]===ids[1]||ids[1]===ids[2]||ids[2]===ids[0])continue;
+  const p=ids.map(j=>[P[j*3],P[j*3+1],P[j*3+2]]);if(p.some(q=>q[1]<20.5)||p.every(q=>q[0]>3.5&&q[0]<10.2&&Math.abs(q[2])<2.7&&q[1]>29.5))continue;fn({o,i,p});}};
+ // A escada da bitácula Kelvin já tem reconstrução própria e não entra neste processo.
+ for(const r of src)scan(r,t=>{const y=t.p.map(p=>p[1]),h=Math.max(...y)-Math.min(...y),flat=h<.012;if(!flat&&(h<.10||h>6.5))return;const q=eeRect(t.p);if(!q)return;
+  if(flat&&q.l>=.42&&q.l<=2.25&&q.s>=.105&&q.s<=.52&&q.l/q.s>=1.65){t.r=q;rows.push(t);}
+  else if(!flat&&q.s>=.025&&q.s<=.135&&q.l>=.40&&Math.abs(q.u[1])>.16&&Math.abs(q.u[1])<.88&&q.l/q.s>4){t.r=q;bars.push(t);}});
+ const flights=eeFlights(eePair(rows));if(!flights.length)return;
+ const groups=new Map(),kill=new Map(),remove=t=>{(kill.get(t.o)||kill.set(t.o,new Set()).get(t.o)).add(t.i);};
+ const gp=o=>{let g=groups.get(o.parent);if(!g){g={o,paint:[],piso:[]};groups.set(o.parent,g);}return g;};
+ const vec=q=>V(...q),up=V(0,1,0);
+ function box(L,c,x,y,z,u){const g=new T.BoxGeometry(x,y,z),a=Math.atan2(-u[2],u[0]);g.rotateY(a);g.translate(...c);L.push(g);}
+ function tube(L,a,b,r,n=10){const d=vec(eeSub(b,a)),g=new T.CylinderGeometry(r,r,d.length(),n);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(up,d.normalize())));g.translate(...eeMid(a,b));L.push(g);}
+ // Prisma fechado, a partir da chapa efetivamente presente no modelo.
+ function prism(L,p,n){const A=p.map(v=>eeSub(v,n)),B=p.map(v=>eeAdd(v,n)),m=eeMul(p.reduce(eeAdd,[0,0,0]),1/3),P=[];
+  const f=(a,b,c)=>{const h=vec(eeSub(b,a)).cross(vec(eeSub(c,a))),center=eeSub(eeMul(eeAdd(eeAdd(a,b),c),1/3),m);if(h.dot(vec(center))<0)[b,c]=[c,b];P.push(...a,...b,...c);};
+  f(A[0],A[1],A[2]);f(B[0],B[1],B[2]);for(let i=0;i<3;i++){const j=(i+1)%3;f(A[i],A[j],B[j]);f(A[i],B[j],B[i]);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));L.push(g);}
+ for(const f of flights){for(const t of f.seq){const g=gp(t.rows[0].o),c=t.c.slice(),th=.032;c[1]-=th/2;box(g.piso,c,t.l,th,t.s,t.u);
+   // focinho arredondado de metal no bordo inferior da pisada, sem mudar o piso superior
+   const a=eeAdd(eeAdd(t.c,eeMul(f.run,-t.s*.5+.013)),[0,-.015,0]);tube(g.paint,eeAdd(a,eeMul(t.u,-t.l*.5)),eeAdd(a,eeMul(t.u,t.l*.5)),.014,8);t.rows.forEach(remove);ESC_EXT.degraus++;}
+  ESC_EXT.lances++;}
+ // Busca as chapas laterais ainda planas. Só engrossa a peça real quando
+ // ocupa boa parte do lance e o desenho coincide com a inclinação dos degraus.
+ const sides=flights.map(f=>[[],[]]),bounds=flights.map(f=>{const Q=f.seq.map(t=>t.c);return [Math.min(...Q.map(p=>p[0]))-f.w/2-.5,Math.max(...Q.map(p=>p[0]))+f.w/2+.5,Math.min(...Q.map(p=>p[2]))-f.w/2-.5,Math.max(...Q.map(p=>p[2]))+f.w/2+.5,f.base[1]-.65,f.base[1]+f.rise*(f.seq.length-1)+.5];});for(const r of src)scan(r,t=>{if(kill.get(t.o)?.has(t.i))return;const p=t.p[0];for(let i=0;i<flights.length;i++){const b=bounds[i];if(p[0]<b[0]||p[0]>b[1]||p[2]<b[2]||p[2]>b[3]||p[1]<b[4]||p[1]>b[5])continue;const f=flights[i],q=t.p.map(p=>eeSide(f,p));if(q.some(p=>!p))continue;
+   const y=q.map(p=>p.y),x=q.map(p=>p.x),z=q.map(p=>p.z),dz=Math.max(...z)-Math.min(...z);if(dz>.022||Math.min(...y)<-.34||Math.max(...y)>.14||Math.max(...x)-Math.min(...x)<.38||Math.max(...y)-Math.min(...y)<.025)continue;
+   if(z.some(v=>Math.sign(v)!==Math.sign(z[0])))continue;sides[i][z[0]>0?1:0].push({t,x,z});break;}});
+ flights.forEach((f,i)=>sides[i].forEach(L=>{if(L.length<2)return;const x=L.flatMap(q=>q.x),z=L.flatMap(q=>q.z);if(Math.max(...x)-Math.min(...x)<f.len*.68||Math.max(...z)-Math.min(...z)>.037)return;
+  for(const e of L){prism(gp(e.t.o).paint,e.t.p,eeMul(f.lat,.014));remove(e.t);}ESC_EXT.banzos++;}));
+ // Os corrimãos arredondados existentes continuam intactos. Apenas as
+ // fitas diagonais restantes, comprovadas pelos mesmos degraus, viram tubos.
+ for(const b of eePair(bars)){if(b.rows.some(t=>kill.get(t.o)?.has(t.i)))continue;const a=eeAdd(b.c,eeMul(b.u,-b.l/2)),z=eeAdd(b.c,eeMul(b.u,b.l/2));
+  const f=flights.find(f=>{const A=eeSide(f,a),B=eeSide(f,z);return A&&B&&Math.sign(A.z)===Math.sign(B.z)&&Math.abs(A.y-B.y)<.20&&Math.min(A.y,B.y)>.62&&Math.max(A.y,B.y)<1.35;});if(!f)continue;
+  tube(gp(b.rows[0].o).paint,a,z,Math.max(.018,Math.min(.036,b.s*.45)),10);b.rows.forEach(remove);ESC_EXT.corrimaos++;}
+ // Lotes por grupo original: poucas chamadas de desenho; nenhuma nova
+ // lâmpada, sombra dinâmica dedicada, animação ou operação a cada quadro.
+ const materials={paint:new T.MeshStandardMaterial({color:0xc7c6bb,roughness:.62,metalness:.08,clippingPlanes:CLIP}),piso:new T.MeshStandardMaterial({color:0xe4e1d6,map:plateT,roughness:.88,metalness:.06,clippingPlanes:CLIP})};
+ function merge(L){const P=[],N=[],U=[];for(const ge of L){const g=ge.index?ge.toNonIndexed():ge;P.push(g.attributes.position.array);N.push(g.attributes.normal.array);U.push(g.attributes.uv.array);}
+  const join=A=>{const out=new Float32Array(A.reduce((n,a)=>n+a.length,0));let k=0;for(const a of A){out.set(a,k);k+=a.length;}return out;};
+  const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(join(P),3));ge.setAttribute('normal',new T.BufferAttribute(join(N),3));ge.setAttribute('uv',new T.BufferAttribute(join(U),2));ge.computeBoundingSphere();return ge;}
+ // Monta todas as geometrias antes de alterar os triângulos de origem.
+ const built=[];groups.forEach((g,par)=>{for(const k of ['paint','piso']){if(!g[k].length)continue;const m=new T.Mesh(merge(g[k]),materials[k]);m.name='ESC_EXT_'+k;m.userData=Object.assign({},g.o.userData,{edge:null,real:materials[k],noEdge:true});m.castShadow=g.o.castShadow;m.receiveShadow=true;built.push({m,par});}});
+ if(!built.length)return;
+ for(const {m,par} of built){root.add(m);m.updateMatrixWorld(true);par.attach(m);meshes.push(m);const id=m.userData.pid;if(id&&byPart[id])byPart[id].push(m);}
+ for(const [o,L]of kill){const ix=o.geometry.index,p=o.geometry.attributes.position;for(const i of L){if(ix){const v=ix.getX(i);ix.setX(i+1,v);ix.setX(i+2,v);}else for(const j of [1,2])p.setXYZ(i+j,p.getX(i),p.getY(i),p.getZ(i));}(ix||p).needsUpdate=true;}
+}
+try{eeModel();}catch(err){console.warn('Acabamento das escadas externas indisponível',err);}
+
 await mntVez();
 /* ================= ONDE ESTOU, VISTA SUPERIOR: planta do convés em que o visitante está =================
    A planta não é um desenho à parte: sai da geometria montada no museu, sem renderização 3D extra.
