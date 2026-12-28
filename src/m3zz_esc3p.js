@@ -35,6 +35,7 @@ SETS.esc3P={n:'Escada da 3ª classe (conveses E e F, bombordo)',ph:'Titanic thir
  [-1,1].forEach(k=>{const z=(pa+pb)/2+k*w/2;F_.push(Object.assign([p0,p1,z-w/2+.22,z+w/2-.22,crStep(p0,0,p1,H,n)],{up:1}));});F_.push([p1-.02,p2-m,pa+m,pb-m,H],[xr+m,xk-m,pa+m,zi+m+.02,0],[xk-m-.02,p0+.02,pa+m,pb-m,0]);}
 SETS.esc3P.O=V(1200,-3600,0);
 /* na passagem de embarque, o vão fica na parede de bombordo do trecho largo, a vante do pé da escada que vem do convés D */
-enrich('travF',(g,s)=>crPass(g,s,2.28,0,-EMX.cz,0,1,'esc3P',{w:1.3,h:2.1,tx:pine3T,fl:linoT}));
+/* O túnel visual termina antes do túnel transversal do espaço aberto D (z=-5.05); não são compartimentos reais sobrepostos. */
+enrich('travF',(g,s)=>crPass(g,s,2.28,0,-EMX.cz,0,1,'esc3P',{w:1.3,h:2.1,D:1.48,shade:.28,tx:pine3T,fl:linoT}));
 /* a segunda abre na parede de ré da mesma passagem, a bombordo */
-enrich('travF',(g,s)=>crPass(g,s,-EMX.a,0,-6.1,1,0,'esc3P',{w:1.3,h:2.1,tx:pine3T,fl:linoT}));
+enrich('travF',(g,s)=>crPass(g,s,-EMX.a,0,-6.1,1,0,'esc3P',{w:1.3,h:2.1,D:1.48,shade:.28,tx:pine3T,fl:linoT}));
