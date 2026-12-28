@@ -406,17 +406,18 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 .btn.hot:hover{filter:brightness(1.12)}.btn.hot:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(60,35,5,.45),0 1px 2px rgba(0,0,0,.3)}.btn.hot .ic{width:15px;height:15px;flex:none}
 
 
-/* Perspectivas: um botão que se abre em pílula para baixo; os vizinhos descem na mesma coluna */
-.pvw{position:relative;flex:none;width:40px;border-radius:21px;border:1px solid transparent;margin:-1px;box-sizing:content-box;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}.pvw.hide{display:none!important}
-#pvB{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,#46597a 0%,#1f2e49 48%,#0a1220 100%);border-color:rgba(170,205,240,.5);color:#d9b36a;box-shadow:inset 0 1px 0 rgba(200,225,255,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .15s ease}
-#pvB:active{transform:scale(.94)}@media(hover:hover){#pvB:hover{filter:brightness(1.12)}}#pvB svg,.pvo svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#pvB svg{width:23px;height:23px}
-.pvw.open{background:#152a3d;border-color:#63839a;box-shadow:0 6px 18px rgba(0,0,0,.4)}.pvw.open #pvB{background:none;border-color:transparent;box-shadow:none}
-#pvP{position:relative;width:40px;height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;visibility:hidden;transition:height .3s cubic-bezier(.3,.8,.3,1),visibility 0s .3s}.pvw.open #pvP{visibility:visible;transition:height .3s cubic-bezier(.3,.8,.3,1)}#pvP:before{content:'';flex:none;width:22px;height:1px;margin:0 0 3px;background:#466076}
-.pvo{flex:none;position:relative;width:34px;height:34px;margin:4px 0;padding:0;border:0;border-radius:50%;background:transparent;color:#d7e6ef;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translateY(-8px);transition:opacity .22s ease,transform .28s ease,background .2s ease,color .2s ease;-webkit-tap-highlight-color:transparent}.pvo[hidden]{display:none}.pvw.open .pvo{opacity:1;transform:none}.pvw.open .pvo:nth-child(2){transition-delay:.04s}.pvw.open .pvo:nth-child(3){transition-delay:.08s}.pvw.open .pvo:nth-child(4){transition-delay:.12s}
-.pvo svg{width:22px;height:22px}.pvo i{font:600 8.5px/1 'Barlow Condensed',Barlow,sans-serif;font-style:normal;margin-top:-5px;letter-spacing:.02em}.pvo[data-pv="360"] svg{width:23px;height:23px}@media(hover:hover){.pvo:hover{background:rgba(217,179,106,.18)}}.pvo[aria-pressed="true"],.pvo[aria-pressed="true"]:hover{background:#d9b36a;color:#101e2f}.pvo:focus-visible,#pvB:focus-visible{outline:2px solid #f0d08a;outline-offset:1px}
-@media(prefers-reduced-motion:reduce){.pvw,#pvP,.pvo,#pvB{transition:none!important}}
-/* modo 360°: só a cena; a folha invisível recebe o toque que devolve a interface */
-#v360{position:fixed;inset:0;z-index:58;touch-action:none;-webkit-user-select:none;user-select:none;background:transparent}#v360[hidden]{display:none}body.v360 #zenB,body.v360 #zenTip{display:none!important}#v360 p{position:absolute;left:0;right:0;bottom:calc(12% + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:84vw;padding:9px 16px;border-radius:12px;background:rgba(10,17,32,.55);color:#efe6cc;font:500 14px Barlow,system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .6s ease;pointer-events:none}#v360 p.on{opacity:1}
+/* Caminhada e 360°: atalhos independentes, após o ingresso. */
+#bWalk,#b360{background:radial-gradient(circle at 35% 28%,#46597a 0%,#1f2e49 48%,#0a1220 100%);border-color:rgba(170,205,240,.5);color:#eaf3ff;box-shadow:inset 0 1px 0 rgba(200,225,255,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:background .25s ease,border-color .25s ease,color .2s ease,transform .15s ease}
+#bWalk .ic{width:22px;height:22px}#b360 .ic{width:28px;height:28px}
+#bWalk[aria-pressed="true"]{background:radial-gradient(circle at 35% 28%,#f8dda0 0%,#d9b36a 52%,#a67a31 100%);border-color:#f6d695;color:#192739;box-shadow:inset 0 1px 0 rgba(255,249,219,.65),inset 0 -2px 4px rgba(92,56,15,.36),0 2px 6px rgba(0,0,0,.35)}
+#bWalk:active,#b360:active{transform:scale(.94)}@media(hover:hover){#bWalk:hover,#b360:hover{filter:brightness(1.12)}}#bWalk:focus-visible,#b360:focus-visible,#v360X:focus-visible{outline:2px solid #f0d08a;outline-offset:2px}
+@media(pointer:fine){#b360{display:none}}@media(prefers-reduced-motion:reduce){#bWalk,#b360{transition:none!important}}
+/* 360°: somente a cena, o arraste e um X sempre visível no lugar da saída de contemplação. */
+#v360{position:fixed;inset:0;z-index:58;touch-action:none;-webkit-user-select:none;user-select:none;background:transparent}
+#v360X{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px;padding:0;z-index:66;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.38);color:#fbf7ec;background:rgba(12,20,36,.62);backdrop-filter:blur(8px);cursor:pointer}
+#v360X .ic{width:20px;height:20px}#v360X:active{transform:scale(.94)}#v360[hidden],#v360X[hidden]{display:none!important}
+body.v360 #zenB,body.v360 #zenTip,body.v360 #insHud,body.v360 #toast{display:none!important}
+body.v360 #app>:not(canvas):not(#fade):not(#wait):not(#cenaT){visibility:hidden!important;pointer-events:none!important}
 /* Caminhada: ação azul nas fichas, com uma única passada animada. */
 .btn.walkAction{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;white-space:normal;line-height:1.15;background:linear-gradient(180deg,rgba(127,209,255,.18),rgba(64,137,196,.1));border-color:rgba(127,209,255,.65);color:var(--line);box-shadow:inset 0 1px 0 rgba(200,235,255,.2),inset 0 -2px 3px rgba(0,20,45,.25),0 2px 5px rgba(0,0,0,.2);transition:transform .18s ease,filter .18s}
 .btn.walkAction[aria-pressed="true"]{background:rgba(127,209,255,.24);border-color:var(--line)}
@@ -510,9 +511,9 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
  <div id="deckbar"></div>
  <div id="where"></div>
  <div id="side">
-  <button class="rb gold hide" id="bExit" title="Sair do ambiente" data-ic="x"></button>
-  <div class="pvw hide" id="bWalk"><button class="rb" id="pvB" type="button" title="Perspectivas" aria-label="Perspectivas" aria-expanded="false" aria-controls="pvP"></button><div id="pvP" role="group" aria-label="Perspectivas"></div></div>
   <div class="tkw" id="tkW"><button class="rb tk" id="bTk" title="Criar ingresso" data-ic="ticket"></button><div class="tkp"><b>Criar ingresso</b><small>Bilhete de 1912 com um passageiro histórico ou o seu nome</small><button class="btn on" id="tkGo">Abrir gerador</button></div></div>
+  <button class="rb" id="bWalk" type="button" title="Caminhar" aria-label="Caminhar" aria-pressed="false" data-ic="walk"></button>
+  <button class="rb hide" id="b360" type="button" title="Modo 360°" aria-label="Modo 360°"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12a11 11 0 0 1 18-5l3 3M26 4v6h-6M27 20a11 11 0 0 1-18 5l-3-3M6 28v-6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="19.1" text-anchor="middle" fill="currentColor" stroke="none" font-family="Barlow Condensed,Arial,sans-serif" font-size="10" font-weight="700">360°</text></svg></button>
   <button class="rb horn" id="bHorn" title="Apito do navio" data-ic="horn"></button>
     <button class="rb bell" id="bBell" title="Tocar o sino" data-ic="bell"></button>
   <button class="rb rk" id="bRocket" title="Lançar foguete de sinalização" data-ic="rocket"></button>
@@ -3583,7 +3584,7 @@ function trkVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;retur
  <div class="row"><button type="button" class="sk" data-m="prev" title="Música anterior" aria-label="Música anterior"><svg viewBox="0 0 24 24"><path d="M19 5v14L8.5 12zM5 5h2.4v14H5z"/></svg></button><button type="button" class="pp" data-m="pp" aria-label="Pausar ou continuar"></button><button type="button" class="sk" data-m="next" title="Próxima música" aria-label="Próxima música"><svg viewBox="0 0 24 24"><path d="M5 5v14l10.5-7zM16.6 5H19v14h-2.4z"/></svg></button><button type="button" class="st" data-m="stop" title="Encerrar a música" aria-label="Encerrar a música"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
  <button type="button" class="back" data-m="back" title="Voltar ao instrumento" aria-label="Voltar ao instrumento"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
  <label class="vol" title="Volume da música"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><input type="range" min="0" max="100" data-m="vol" aria-label="Volume da música"></label></div></div>`;
- const side=document.getElementById('side'),tk=document.getElementById('tkW');if(side){if(tk&&tk.parentNode===side)tk.after(el);else side.prepend(el);}else document.body.appendChild(el);
+ const side=document.getElementById('side'),anchor=document.getElementById('b360')||document.getElementById('bWalk')||document.getElementById('tkW');if(side){if(anchor&&anchor.parentNode===side)anchor.after(el);else side.appendChild(el);}else document.body.appendChild(el);
  const pn=el.querySelector('.mp');pn.id='musPanel';document.body.appendChild(pn);MUS.pn=pn;MUS.el=el;/* contorno dourado: desenhado a cada quadro pelo relógio do áudio, sem saltos */const ln=el.querySelector('.pg'),RG=2*PI*21.2;let rq=0,ru=-1;const rgF=()=>{rq=0;if(!el.classList.contains('show'))return;const q=qtMini()?[qtNow(),QTEND]:dpMini()?dpTempo():[MUS.state==='idle'?0:trkNow(),MUS.dur],u=q[1]?Math.max(0,Math.min(1,q[0]/q[1])):0;if(Math.abs(u-ru)>2e-4){ru=u;ln.style.strokeDasharray=(u*RG).toFixed(2)+' 200';}if(el.classList.contains('playing'))rq=requestAnimationFrame(rgF);};MUS.line=()=>{if(!rq)rq=requestAnimationFrame(rgF);musViolin();};
  [el,pn].forEach(n=>n.addEventListener('pointerdown',e=>e.stopPropagation()));
  window.addEventListener('pointerdown',()=>musOpen(false));
@@ -10869,7 +10870,7 @@ const Z0=V(0,0,0);
 /* caminhada: escolhe, entre as superfícies sob o ponto, a mais próxima da altura atual */
 function surfY(list,O,x,z,y){/* áreas bloqueadas por móveis (ex.: conjunto de cordas) */if(list.blk)for(const b of list.blk)if(x>O.x+b[0]&&x<O.x+b[1]&&z>O.z+b[2]&&z<O.z+b[3]&&(b.length<6||(y>O.y+b[4]&&y<O.y+b[5])))return null;if(list.solid){let b=null,blk=false;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);if(isNaN(sy))continue;const d=sy-y;if(d>.4&&d<2)blk=true;else if(d<=.4&&d>=-.75&&(b===null||sy>b))b=sy;}return blk?null:b;}let best=null;for(let i=0;i<list.length;i++){const s=list[i];if(x<s[0]+O.x||x>s[1]+O.x||z<s[2]+O.z||z>s[3]+O.z)continue;const sy=O.y+(typeof s[4]==='function'?s[4]({x:x-O.x,z:z-O.z}):s[4]);/* escada inclinada sobre um piso: o degrau vale mais que o piso embaixo dele */if(s.up&&Math.abs(sy-y)<=.75)return sy;if(Math.abs(sy-y)<=.75&&(best===null||Math.abs(sy-y)<Math.abs(best-y)))best=sy;}return best;}
 const keys={};
-function fpMove(dt){if(NG.g||KELVIN.dialog?.open||S.gavea||S.lad||S.pianoLock||S.strLock||S.desLock||sitStep(dt)||adrStep(dt))return;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(!f&&!r){pzParou();if(S.visit||S.walk==='caldeiras')portals();return;}let sp=(S.walk==='ponte'&&kelvinClimbing(F.p.x,F.p.y,F.p.z)?1.35:S.walk==='ponte'&&WALK.ponte.surf.some(q=>q.slow&&F.p.x>q[0]&&F.p.x<q[1]&&F.p.z>q[2]&&F.p.z<q[3]&&F.p.y>22.9&&F.p.y<25.9)?.7:S.walk?5:2.6*tqDrag())*dt,sx=-Math.sin(F.yaw),sz=-Math.cos(F.yaw),dx=(sx*f-sz*r)*sp,dz=(sz*f+sx*r)*sp;
+function fpMove(dt){if(document.body.classList.contains('v360'))return;if(NG.g||KELVIN.dialog?.open||S.gavea||S.lad||S.pianoLock||S.strLock||S.desLock||sitStep(dt)||adrStep(dt))return;let f=(keys.w?1:0)-(keys.s?1:0),r=(keys.d?1:0)-(keys.a?1:0);if(!f&&!r){pzParou();if(S.visit||S.walk==='caldeiras')portals();return;}let sp=(S.walk==='ponte'&&kelvinClimbing(F.p.x,F.p.y,F.p.z)?1.35:S.walk==='ponte'&&WALK.ponte.surf.some(q=>q.slow&&F.p.x>q[0]&&F.p.x<q[1]&&F.p.z>q[2]&&F.p.z<q[3]&&F.p.y>22.9&&F.p.y<25.9)?.7:S.walk?5:2.6*tqDrag())*dt,sx=-Math.sin(F.yaw),sz=-Math.cos(F.yaw),dx=(sx*f-sz*r)*sp,dz=(sz*f+sx*r)*sp;
  const list=S.visit?SETS[S.visit].surf:WALK[S.walk].surf,O=S.visit?SETS[S.visit].O:Z0;pzEmpurra(dx,dz,f);if(pzGuia(dx,dz,f)){portals();return;}const pzY=(x,z)=>{if(pzBarra(F.p.x,F.p.z,x,z))return null;const y=surfY(list,O,x,z,F.p.y);return y!==null&&pzCega(x,z,y)?null:y;};
  if(S.walk==='ponte'&&NAV.d){const nS=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)),ex=dx/nS,ez=dz/nS;const at=(x,z)=>{/* porta fechada barra antes de qualquer piso: a grade do convés e os pisos internos são dois caminhos */if(dkBarra(F.p.x,F.p.z,x,z,F.p.y)||pzBarra(F.p.x,F.p.z,x,z))return null;for(const q of list)if(q.up&&x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]){const h=q[4]({x,z});if(Math.abs(h-F.p.y)<=.45)return h;}const a=navMove(F.p.x,F.p.z,F.p.y,x,z);if(a!==null)return a;return surfY(list,O,x,z,F.p.y);};
   for(let i=0;i<nS;i++){let y=at(F.p.x+ex,F.p.z+ez);if(y!==null){F.p.x+=ex;F.p.z+=ez;F.p.y=y;continue;}/* insistindo de frente contra uma porta fechada: firme até ela abrir, sem escorregar pela parede (a base dos guindastes é redonda) */if(PZ.d)break;
@@ -11358,7 +11359,6 @@ holdWh($('#bHorn'));
  $('#sheetU').addEventListener('click',()=>set(lv()+1));$('#sheetD').addEventListener('click',()=>set(lv()-1));}
 $('#bHome').addEventListener('click',()=>{if(S.visit){const s=SETS[S.visit];S.fp=false;applyLook();fly({t:s.O.clone().add(V(s.c[0],s.c[1],s.c[2])),r:Math.max(s.r,rFor(s.r)*.8),th:.9,ph:1});}else if(!S.fp)fly(preset(S.mode));});
 $('#bPlay').addEventListener('click',()=>{S.run=!S.run;$('#bPlay').innerHTML=ic(S.run?'pause':'play');});
-$('#bExit').addEventListener('click',()=>cenaDo(exitAll));
 /* Uma ação compartilhada para o atalho dourado e as fichas. */
 function walkMotion(b){if(!b)return;b.classList.remove('walkMotion');void b.offsetWidth;b.classList.add('walkMotion');}
 function walkRoomTarget(set,id){return SETS[set]&&SETS[set].ship?set:classRoom(set,id,S.visit||S.walk);}
@@ -12045,7 +12045,7 @@ function wakeStep(dt,u){const N=129,v=Math.max(0,u.uV.value),I=Math.min(1,Math.a
  if(!WAK.ok||S.tab==='sink'){WAK.f=0;const V=Math.max(v,.1);for(let i=0;i<N;i++)WAK.a[i]=v>.2?I*Math.exp(-i*12/V/tau):0;WAK.ok=v>.2&&S.tab!=='sink';}
  else if(dt>0){const k=Math.exp(-dt/tau);for(let i=0;i<N;i++)WAK.a[i]*=k;WAK.f+=v*dt/12;let n=Math.floor(WAK.f);WAK.f-=n;n=Math.min(n,N);if(n){WAK.a.copyWithin(n,0,N-n);WAK.a.fill(I,0,n);}WAK.a[0]=v>.2||sim.rpm>3?I:WAK.a[0];}
  const f=WAK.f;for(let i=0;i<N;i++){const a=WAK.a[Math.max(0,i-1)]*f+WAK.a[i]*(1-f);WAK.d[i*4]=WAK.d[i*4+1]=WAK.d[i*4+2]=Math.round(255*Math.min(1,a));WAK.d[i*4+3]=255;}WAK.tx.needsUpdate=true;}
-function resize(){const w=window.innerWidth,h=window.innerHeight;if(!w||!h){S.semT=1;clearTimeout(resize.t);resize.t=setTimeout(resize,300);return;}if(S.semT){S.semT=0;cam.aspect=w/h;if(!S.fp&&!S.visit&&!S.walk)C.r=Math.max(185,rFor(105));}if(S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();if(S.strLock&&STR.view)strResize();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
+function resize(){const w=window.innerWidth,h=window.innerHeight;if(!w||!h){S.semT=1;clearTimeout(resize.t);resize.t=setTimeout(resize,300);return;}if(S.semT){S.semT=0;cam.aspect=w/h;if(!S.fp&&!S.visit&&!S.walk)C.r=Math.max(185,rFor(105));}if(!document.body.classList.contains('v360')&&S.fp&&!S.pianoLock&&!S.strLock&&!S.gavea&&w&&h){cam.aspect=w/h;F.fovT=fpFov(S.visit?'in':'deck');}R.setSize(w,h,false);cam.aspect=w/h;if(S.pianoLock)pianoCam();if(S.strLock&&STR.view)strResize();const bh=$('#bottom').offsetHeight;sheet.style.bottom=(w>=900?bh+12:bh)+'px';
  /* deslocamento da vista quando o painel abre: só define o alvo; voStep leva a câmera até lá aos poucos */
  if(!S.zen&&S.tab&&sheet.classList.contains('show')&&!S.fp){const r=sheet.getBoundingClientRect();if(r.width<w*.7){VO.tx=r.width/2;VO.ty=0;}else{VO.tx=0;VO.ty=Math.min(r.height,h*.5)/2;}}else{VO.tx=0;VO.ty=0;}
  if(trkLocked())musicFrame();
@@ -14089,14 +14089,21 @@ function insRose(cv){const c=cv.getContext('2d'),ink='#1d1b18',red='#a3231b',R=2
 /* giro do aparelho: a direção para onde aponta o fundo do aparelho (ou o alto da tela, se ele estiver deitado) gira a vista. Só a variação é aplicada, sempre
    somada ao olhar atual, então arrastar com o dedo ou usar as teclas continua valendo e nada volta ao lugar de repente */
 const GIR={on:0,h:null,e:0,s:null,t:0,n:0};
-function girRead(q){if(q.alpha==null||q.beta==null||q.gamma==null)return;const A=q.alpha*PI/180,B=q.beta*PI/180,C=q.gamma*PI/180,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B),cg=Math.cos(C),sg=Math.sin(C),o=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*PI/180,co=Math.cos(o),so=Math.sin(o);
+function girRead(q){if(q.alpha==null||q.beta==null||q.gamma==null)return;const A=q.alpha*PI/180,B=q.beta*PI/180,C=q.gamma*PI/180,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B),cg=Math.cos(C),sg=Math.sin(C),o=(screen.orientation?.angle??window.orientation??0)*PI/180,co=Math.cos(o),so=Math.sin(o);
+ /* No 360°, considere apenas a normal do fundo do celular. Girar em torno desse eixo (retrato/paisagem) não muda a direção do olhar. */
+ if(V360.on){if(GIR.o!==undefined&&GIR.o!==o)v360Rebase();
+  const x=-ca*sg-sa*sb*cg,y=-sa*sg+ca*sb*cg,z=-cb*cg;
+  if(x*x+y*y>.0025)GIR.h=Math.atan2(x,y);else if(GIR.h===null)GIR.h=0;
+  GIR.e=Math.asin(Math.max(-1,Math.min(1,z)));GIR.o=o;GIR.n++;return;
+ }
  const x=-ca*sg-sa*sb*cg+co*-sa*cb+so*(ca*cg-sa*sb*sg),y=-sa*sg+ca*sb*cg+co*ca*cb+so*(sa*cg+ca*sb*sg);if(x*x+y*y<.05)return;GIR.h=Math.atan2(x,y);GIR.e=Math.asin(Math.max(-1,Math.min(1,-cb*cg)));GIR.o=o;GIR.n++;if(INS.el)INS.el.classList.add('tem');}
 const girTem=()=>!!window.DeviceOrientationEvent&&matchMedia('(pointer:coarse)').matches;
 async function girGo(tap){if(GIR.on||!girTem())return;const D=window.DeviceOrientationEvent;if(typeof D.requestPermission==='function'){if(INS.el)INS.el.classList.add('tem');/* o iOS só pergunta dentro de um toque no botão: fora dele o pedido falha em silêncio e o botão continua à mão */try{if(await D.requestPermission()!=='granted')return;GIR.ok=1;}catch(_){return;}if(!INS.at)return;}
  GIR.on=1;GIR.s=GIR.h=null;window.addEventListener('deviceorientation',girRead);girBt();}
 function girOff(){if(!GIR.on)return;GIR.on=0;GIR.s=GIR.h=null;window.removeEventListener('deviceorientation',girRead);girBt();}
 function girBt(){const b=INS.el&&INS.el.querySelector('.sn');if(b)b.setAttribute('aria-pressed',GIR.on?'true':'false');}
-function girStep(dt){if(!GIR.on||GIR.h===null)return;const w=a=>Math.atan2(Math.sin(a),Math.cos(a));if(GIR.s===null||GIR.so!==GIR.o||ptr.size||S.tab){GIR.s=GIR.h;GIR.p=GIR.e;GIR.so=GIR.o;return;}
+function girStep(dt){if(!GIR.on||GIR.h===null)return;const w=a=>Math.atan2(Math.sin(a),Math.cos(a));if(V360.on&&(V360.rebase||V360.a||performance.now()<V360.hold)){GIR.s=GIR.h;GIR.p=GIR.e;GIR.so=GIR.o;if(!V360.a&&performance.now()>=V360.hold)V360.rebase=false;return;}
+ if(GIR.s===null||GIR.so!==GIR.o||ptr.size||S.tab){GIR.s=GIR.h;GIR.p=GIR.e;GIR.so=GIR.o;return;}
  /* filtro: tremor da mão abaixo de 0,2 grau não move a vista; o resto chega em curva suave */const k=1-Math.exp(-dt*11),dh=w(GIR.h-GIR.s),de=GIR.e-GIR.p;/* salto da bússola do aparelho: a vista não passa de 200 graus por segundo */const lim=v=>Math.max(-3.5*dt,Math.min(3.5*dt,v)),pm=V360.on?1.45:1.2;if(Math.abs(dh)>.0035){const v=lim(dh*k);GIR.s=w(GIR.s+v);F.yaw-=v;}if(Math.abs(de)>.0035){const v=lim(de*k);GIR.p+=v;F.pitch=Math.max(-pm,Math.min(pm,F.pitch+v));}}
 /* para onde a vista aponta, em graus a partir da proa, por boreste */
 const insRel=()=>Math.atan2(-Math.cos(F.yaw),-Math.sin(F.yaw))*180/PI;
@@ -14574,7 +14581,7 @@ function volUm(){const on=(q,c)=>{const e=$(q);return !!e&&e.classList.contains(
  if(w&&w.classList.contains('err')){w.querySelector('[data-w="back"]').click();return true;}
  /* troca de ambiente ou elevador em andamento: espera terminar */
  if((w&&w.classList.contains('arm'))||CENA.in||on('#fade','on')||document.body.classList.contains('lifting'))return true;
- if(V360.on){v360Sai();return true;}if(S.zen){zenOff();return true;}if(PV.ab){pvAbre(false);return true;}
+ if(V360.on){v360Sai();return true;}if(S.zen){zenOff();return true;}
  if(KELVIN.dialog?.open){KELVIN.dialog.close();return true;}
  if(NG.kind){ngClose();return true;}if(SQH.on){sqhOff();return true;}if(DU.on){duFecha();return true;}if(NG.g||SQH.rt)return true;
  if(LUN.x){LUN.x();return true;}if(LUN.o)return true;if(BIK.on){bikOff();return true;}
@@ -14984,7 +14991,7 @@ function sbFora(){
  if(S.gavea)return true;if(S.lad)return false;/* a escada fica dentro do mastro */
  if(S.walk==='ponte'){const p=F.p,z=navZone(p.x,p.y,p.z);return z!=='Base do guindaste'&&!NAV_ROOMS.some(r=>r[4]===z);}
  return !S.walk;}/* máquinas, caldeiras e áreas da tripulação: fechadas */
-function sbQuer(){const f=sbFora();return{bExit:!!(S.visit||S.walk||S.gavea),bWalk:!S.lad,bHorn:f,bBell:f,bRocket:f,bBP:!S.visit,rcV:S.visit==='recepcao'};}
+function sbQuer(){const f=sbFora();return{bWalk:true,b360:pvMob(),bHorn:f,bBell:f,bRocket:f,bBP:!S.visit,rcV:S.visit==='recepcao'};}
 /* o botão da recepção usa a classe ao contrário dos outros */
 function sbVe(b){return b.id==='rcV'?b.classList.contains('show'):!b.classList.contains('hide');}
 function sbPoe(b,v){if(b.id==='rcV')b.classList.toggle('show',v);else b.classList.toggle('hide',!v);}
@@ -15356,53 +15363,51 @@ function tetStep(dt){if(S.lad)return;if(S.walk!=='ponte'||S.visit||!S.fp){TET.at
  const g=G();root.add(g);const o=rfAdd(g,L,fnMat());root.updateMatrixWorld(true);sup.o.attach(g);const m=o.material.clone();m.clippingPlanes=CLIP;o.material=m;o.name='ESC_EXT';o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{real:m,it:sup,pid:'superestrutura',noEdge:true});(byPart.superestrutura=byPart.superestrutura||[]).push(o);meshes.push(o);TET.esc=E.length;})();
 
 await mntVez();
-/* ================= PERSPECTIVAS E MODO 360° =================
-   Um botão só na coluna lateral (moldura de câmera). O toque abre uma pílula para baixo com as vistas que existem naquele lugar; escolher uma fecha a pílula.
-   Ao ar livre: andar e visão geral. Dentro das salas: andar, isométrica e visão geral. No celular, também o modo 360°.
-   O modo 360° usa o esconder da interface do modo contemplação (zenOn/zenOff) e a leitura de giro do painel de manobra (GIR): muda só a direção do olhar,
-   nunca a posição. Um toque, ou o voltar do aparelho, devolve tudo como estava. A câmera física do celular não é usada. */
-const PV={ab:false,b:$('#pvB'),w:$('#bWalk'),p:$('#pvP')},V360={on:0,el:null,tip:null,t:0,a:null};
-{const i=(v,p)=>'<svg viewBox="0 0 '+v+' '+v+'" aria-hidden="true">'+p+'</svg>';
- PV.b.innerHTML=i(28,'<path d="M4 10V5h5M19 5h5v5M24 18v5h-5M9 23H4v-5"/><circle cx="14" cy="14" r="4.5"/>');
- PV.p.innerHTML=[['andar','Andar',i(28,'<path d="M2 14s4.6-7 12-7 12 7 12 7-4.6 7-12 7S2 14 2 14Z"/><circle cx="14" cy="14" r="3.2"/>')],
-  ['iso','Isométrica',i(28,'<path d="m14 3 10 5.5v11L14 25 4 19.5v-11L14 3ZM4 8.5l10 5.7 10-5.7M14 14.2V25"/>')],
-  ['geral','Visão geral',i(28,'<path d="M4 15h22l-4 6H7l-3-6ZM7 15V9h12v6M10 9V5h3v4M15 9V5h3v4M3 24c2 1 4 1 6 0s4-1 6 0 4 1 6 0 4-1 5 0"/>')],
-  ['360','Modo 360°',i(32,'<rect x="10" y="2" width="12" height="20" rx="2.5"/><path d="M14 19h4M5 8a10 10 0 0 0 1 9m-4-3 4 3 2-5M27 16a10 10 0 0 0-1-9m4 3-4-3-2 5"/>')+'<i>360°</i>']]
-  .map(q=>'<button type="button" class="pvo" data-pv="'+q[0]+'" title="'+q[1]+'" aria-label="'+q[1]+'" aria-pressed="false">'+q[2]+'</button>').join('');}
-const pvMob=()=>matchMedia('(hover:none) and (pointer:coarse)').matches;
-/* vista em uso agora */
-function pvAtual(){return S.visit?(S.fp?'andar':'iso'):S.walk||S.gavea||S.fp?'andar':'geral';}
-function pvSync(){if(!PV.p.children.length)return;const a=pvAtual(),v={andar:1,iso:!!S.visit,geral:1,360:pvMob()};[...PV.p.children].forEach(b=>{const k=b.dataset.pv;b.hidden=!v[k];b.setAttribute('aria-pressed',String(k===a));b.tabIndex=PV.ab?0:-1;});if(PV.ab)PV.p.style.height=pvAlt()+'px';}
-const pvAlt=()=>[...PV.p.children].filter(b=>!b.hidden).length*42+8;
-function pvAbre(v){if(PV.ab===v)return;PV.ab=v;PV.w.classList.toggle('open',v);PV.b.setAttribute('aria-expanded',String(v));PV.p.style.height='0px';pvSync();
- /* em tela baixa a coluna rola: a pílula aberta não pode ficar com o fim escondido */
- let n=0;const seg=()=>{dispatchEvent(new Event('resize'));if(v&&PV.ab){const s=$('#side'),r=PV.w.getBoundingClientRect(),q=s.getBoundingClientRect();if(r.bottom>q.bottom-10)s.scrollTop+=Math.min(r.bottom-q.bottom+14,r.top-q.top-8);}};setTimeout(seg,120);setTimeout(seg,330);}
-function pvVai(k){const a=pvAtual();if(k==='360'){v360Entra();return;}if(k===a&&k!=='iso'&&k!=='geral')return;
- if(k==='andar'){if(S.visit)startFP();else cenaDo(()=>walk('ponte'));}
- else if(k==='iso')$('#bHome').click();
- else if(S.visit||S.walk||S.gavea)cenaDo(()=>{exitAll();fly(preset(S.mode));});else fly(preset(S.mode));
+/* ================= CAMINHADA E MODO 360° =================
+   Ingresso primeiro; o bonequinho é um interruptor de caminhada, dourado quando ativo. O 360° é independente no celular.
+   No 360°, a câmera virtual mantém a posição, não gira com a rolagem do telefone e não usa a câmera física. */
+const PV={b:$('#bWalk'),m:$('#b360')},V360={on:0,el:null,x:null,pd:0,a:null,hold:0,rebase:false,seq:0,full:false};
+function pvMob(){return matchMedia('(pointer:coarse)').matches;}
+function pvAndando(){return !!(S.fp||S.walk||S.gavea||S.lad);}
+function pvAtual(){return pvAndando()?'andar':S.visit?'iso':'geral';}
+function pvSync(){const active=pvAndando(),t=active?'Sair da caminhada':'Caminhar',tr=v=>window.TitanicI18n?.tr(v)||v;PV.b.setAttribute('aria-pressed',String(active));PV.b.title=tr(t);PV.b.setAttribute('aria-label',tr(t));}
+function pvVai(k){if(k==='360'){v360Entra();return;}if(k==='andar'){if(!pvAndando()){if(S.visit)startFP();else cenaDo(()=>walk('ponte'));}}
+ else if(k==='iso'){if(S.visit)$('#bHome').click();}
+ else if(S.visit||S.walk||S.gavea||S.lad)cenaDo(exitAll);else fly(preset(S.mode));
  syncWalkButtons();}
-PV.b.addEventListener('click',e=>{e.stopPropagation();pvAbre(!PV.ab);});
-PV.p.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;e.stopPropagation();const k=b.dataset.pv;if(k!=='360')[...PV.p.children].forEach(q=>q.setAttribute('aria-pressed',String(q===b)));/* a escolha se acende antes de a pílula recolher */setTimeout(()=>pvAbre(false),k==='360'?0:220);pvVai(k);});
-addEventListener('pointerdown',e=>{if(PV.ab&&!PV.w.contains(e.target))pvAbre(false);},true);
-/* ---- modo 360° ---- */
-{const l=document.createElement('div');l.id='v360';l.hidden=true;l.setAttribute('role','button');l.setAttribute('aria-label','Voltar à interface');l.innerHTML='<p role="status"></p>';document.body.appendChild(l);V360.el=l;V360.tip=l.firstChild;
- /* toque curto sai; arrastar continua virando o olhar, com ou sem sensores */
- l.addEventListener('pointerdown',e=>{e.preventDefault();if(V360.a)return;V360.a={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),d:0};try{l.setPointerCapture(e.pointerId);}catch(_){}});
- l.addEventListener('pointermove',e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;const dx=e.clientX-a.x,dy=e.clientY-a.y;a.d+=Math.hypot(dx,dy);a.x=e.clientX;a.y=e.clientY;if(a.d<8)return;const k=.0042;F.yaw+=dx*k;F.pitch=Math.max(-1.45,Math.min(1.45,F.pitch+dy*k));});
- const fim=e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;V360.a=null;if(e.type==='pointerup'&&a.d<10&&performance.now()-a.t<600)setTimeout(v360Sai,0);};['pointerup','pointercancel'].forEach(k=>l.addEventListener(k,fim));
+PV.b.addEventListener('click',e=>{e.stopPropagation();if(CENA.in||$('#fade').classList.contains('on'))return;if(pvAndando())cenaDo(exitAll);else pvVai('andar');});
+PV.m.addEventListener('click',e=>{e.stopPropagation();if(CENA.in||$('#fade').classList.contains('on'))return;v360Entra();});
+/* 360°: um único botão X no canto inferior direito. Toques na cena não saem; o arraste funciona inclusive sem sensores. */
+{const l=document.createElement('div');l.id='v360';l.hidden=true;l.setAttribute('aria-hidden','true');document.body.appendChild(l);V360.el=l;
+ const b=document.createElement('button');b.id='v360X';b.type='button';b.hidden=true;b.innerHTML=ic('x');b.setAttribute('aria-label','Sair do modo 360°');document.body.appendChild(b);V360.x=b;
+ b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();v360Sai();});
+ l.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(V360.a)return;V360.a={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};try{l.setPointerCapture(e.pointerId);}catch(_){}});
+ l.addEventListener('pointermove',e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;e.stopPropagation();const dx=e.clientX-a.x,dy=e.clientY-a.y;a.d+=Math.hypot(dx,dy);a.x=e.clientX;a.y=e.clientY;if(a.d<5)return;const k=.0042;F.yaw+=dx*k;F.pitch=Math.max(-1.45,Math.min(1.45,F.pitch+dy*k));});
+ const fim=e=>{const a=V360.a;if(!a||a.id!==e.pointerId)return;V360.a=null;V360.rebase=true;e.stopPropagation();};['pointerup','pointercancel','lostpointercapture'].forEach(k=>l.addEventListener(k,fim));
  l.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();});l.addEventListener('contextmenu',e=>e.preventDefault());}
-function v360Dica(t){V360.tip.textContent=window.TitanicI18n?.tr?window.TitanicI18n.tr(t):t;V360.tip.classList.add('on');clearTimeout(V360.t);V360.t=setTimeout(()=>V360.tip.classList.remove('on'),3400);}
-/* a permissão do iPhone só pode ser pedida dentro do próprio toque; por isso vem antes de tudo */
-async function v360Entra(){if(V360.on||V360.pd)return;V360.pd=1;let ok=!!window.DeviceOrientationEvent;try{const D=window.DeviceOrientationEvent;if(ok&&typeof D.requestPermission==='function'){try{ok=await D.requestPermission()==='granted';}catch(_){ok=false;}}}finally{V360.pd=0;}
- const liga=()=>{if(!S.fp&&!S.gavea)return;V360.on=1;Object.keys(keys).forEach(k=>keys[k]=0);if(INS.at)girOff();zenOn();document.body.classList.add('v360');V360.el.hidden=false;V360.a=null;const n0=GIR.n;if(ok){GIR.on=1;GIR.s=GIR.h=null;addEventListener('deviceorientation',girRead);}
-  v360Dica(ok?'Mova o celular para olhar em volta. Toque na tela para voltar.':'Arraste para olhar em volta. Toque na tela para voltar.');
-  /* aparelho sem sensor: o evento existe, mas nunca traz leitura */if(ok)setTimeout(()=>{if(V360.on&&GIR.n===n0){girOff();v360Dica('Arraste para olhar em volta. Toque na tela para voltar.');}},1600);};
- if(S.fp||S.gavea)liga();else if(S.visit){startFP();setTimeout(liga,60);}else cenaDo(()=>{walk('ponte');setTimeout(liga,700);});}
-function v360Sai(){if(!V360.on)return;V360.on=0;girOff();clearTimeout(V360.t);V360.tip.classList.remove('on');V360.el.hidden=true;document.body.classList.remove('v360');zenOff();syncWalkButtons();}
+/* A rotação da interface não deve alterar yaw, pitch ou campo de visão. Reancore os sensores após o breve ajuste de orientação. */
+function v360Rebase(){if(!V360.on)return;V360.hold=performance.now()+350;V360.rebase=true;V360.a=null;GIR.s=GIR.h=null;}
+window.addEventListener('orientationchange',v360Rebase);
+screen.orientation?.addEventListener?.('change',v360Rebase);
+matchMedia('(orientation:portrait)').addEventListener?.('change',v360Rebase);
+/* Tela cheia nativa quando disponível, sem exigir bloqueio de orientação. Se negada, o modo contemplação ocupa toda a área útil. */
+function v360Full(){const root=document.documentElement;if(document.fullscreenElement||!document.fullscreenEnabled||!root.requestFullscreen)return;
+ const seq=V360.seq;try{Promise.resolve(root.requestFullscreen({navigationUI:'hide'})).then(()=>{if(V360.on&&seq===V360.seq)V360.full=document.fullscreenElement===root;else if(!V360.on&&document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});}).catch(()=>{});}catch(_){}}
+document.addEventListener('fullscreenchange',()=>{if(V360.full&&!document.fullscreenElement){V360.full=false;if(V360.on)v360Sai();}});
+/* A permissão do iPhone precisa ser pedida no toque. Quando não houver acesso, o arraste permanece ativo, sem mensagens ou instruções. */
+async function v360Entra(){if(V360.on||V360.pd)return;const seq=++V360.seq;V360.pd=1;let ok=!!window.DeviceOrientationEvent;
+ try{const D=window.DeviceOrientationEvent;if(ok&&typeof D.requestPermission==='function'){try{ok=await D.requestPermission()==='granted';}catch(_){ok=false;}}}catch(_){ok=false;}
+ const liga=()=>{if(seq!==V360.seq)return;V360.pd=0;if(!S.fp&&!S.gavea)return;V360.on=1;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();if(INS.at)insClose();if(GIR.on)girOff();
+  document.body.classList.add('v360');zenOn();V360.el.hidden=false;V360.x.hidden=false;V360.a=null;V360.hold=0;V360.rebase=true;
+  if(ok){GIR.on=1;GIR.s=GIR.h=null;window.addEventListener('deviceorientation',girRead);}V360.x.setAttribute('aria-label',window.TitanicI18n?.tr('Sair do modo 360°')||'Sair do modo 360°');
+  V360.x.focus({preventScroll:true});v360Full();};
+ if(seq!==V360.seq)return;
+ if(S.fp||S.gavea)liga();else if(S.visit){startFP();liga();}else{cenaDo(()=>{if(seq!==V360.seq)return;walk('ponte');liga();});setTimeout(()=>{if(seq===V360.seq&&!V360.on)V360.pd=0;},5000);}}
+function v360Sai(){if(!V360.on)return;V360.on=0;V360.pd=0;++V360.seq;girOff();V360.el.hidden=true;V360.x.hidden=true;V360.a=null;V360.rebase=false;Object.keys(keys).forEach(k=>keys[k]=false);ptr.clear();document.body.classList.remove('v360');
+ const owns=V360.full&&document.fullscreenElement===document.documentElement;V360.full=false;if(owns)document.exitFullscreen().catch(()=>{});zenOff();syncWalkButtons();if(pvMob())PV.m.focus({preventScroll:true});}
 S.pvOk=1;syncWalkButtons();
 
-window.__ship={dkExame,VD,VD_L,_col:{YWT,z(){_BT=null;_L0=null;},YAW:t=>YAW(t),pos:t=>bergPos(t),L0:()=>bergL0(),cl:t=>bergClearAt(t,bergL0()),xy:t=>bergXY(t),D:t=>DSK(t)},KELVIN,kelvinOpen,kelvinGo,PV,V360,pvVai,pvAbre,v360Entra,v360Sai,GDX,gdxGo,gdPose,gdxPos,ancPanel,DOORS,INS,insOpen,insClose,GIR,girGo,SQH,sqhGo,sqhOff,DVT,LUN,BIK,CAS,PEN,POC,pocStart,ADR,adrAt,adrGo,adrFrame,adrTap,travel,doorNo,PTG:typeof PTG!=='undefined'?PTG:null,FNV:typeof FNV!=='undefined'?FNV:null,buscar,QT,HTC,CG,NG,ngOpen,ngTouch,damGen,damDo,domFit,qtLeave,qtPlay,qtPause,qtSeek,qtNow,qtOpen,htTap,htPose,folkEnter,folkPick,strPlay,GYM,DYN,CLKS,sitList,sitGo,TQ,WALK,items:items,P:P,ORDER:ORDER,CATS:CATS,STAFF:STAFF,mastG:mastG,berg:berg,bergLZ:bergLZ,bergClear:bergClear,hullHalf:hullHalf,bergL0:bergL0,hbF:hb,bergClearTrue:bergClearTrue,bergMin:bergMin,DSK:DSK,RP:RP,gavea:gavea,S:S,root:root,BF:BF,CMD:typeof CMD!=='undefined'?CMD:null,phoneRing:phoneRing,phoneAnswer:phoneAnswer,wtdToggle:wtdToggle,rootPos:rootPos,ZM:ZM,cam:cam,splitMesh:splitMesh,meshes:meshes,BTS:BTS,probe:(x,y,z,dx,dy,dz)=>{const r=new T.Raycaster(V(x,y,z),V(dx,dy,dz).normalize(),0,60),h=r.intersectObjects(meshes,false).filter(q=>q.object.userData.it.o.visible&&!q.object.userData.door);return h.length?[+h[0].distance.toFixed(2),h[0].object.userData.pid,h[0].object.userData.real.name||'']:null;},nav:nav,fx:fx,blowWhistle:blowWhistle,ringBell:ringBell,items:items,GLX:GLX,glbInfo:()=>({st:GL?'ok':'fallback',has:true}),seaMat:seaMat,SPL:SPL,sk:sk,sinkApply:sinkApply,SETS:SETS,travel:travel,S:S,sim:sim,tel:tel,fl:fl,setMode:setMode,goto:goto,openTab:openTab,visit:visit,walk:walk,MUS:MUS,trkPlay:trkPlay,trkPause:trkPause,trkResume:trkResume,trkStop:trkStop,strEnter:strEnter,strExit:strExit,KELVIN:KELVIN,WAIT:WAIT,waitArm:waitArm,waitFail:waitFail,STR:STR,ARCO:ARCO,AUTO:AUTO,PNO:PNO,arcoEnter:arcoEnter,arcoExit:arcoExit,arcoListen:arcoListen,strPlay:strPlay,pianoEnter:pianoEnter,getAC:()=>AC,NAV:NAV,navNear:navNear,navMove:navMove,act:act,gavea:gavea,startFP:startFP,sendOrder:sendOrder,C:C,F:F,keys:keys,hb:hb,CB:CB,BHTOP:BHTOP,BH:BH,WL:WL,root:root,cam:cam,sfx:sfx,crashSnd:crashSnd,rkBoom:rkBoom,rkLaunch:rkLaunch,ANC:ANC,ancGo:ancGo,ancStep:ancStep,fxG:fxG,sun:sun,hemi:hemi,fillL:fillL,R:R,scene:scene,SHD:SHD,uwPose:uwPose,BED:BED,CALD:CALD,CALNAV:CALNAV,berg:berg,SND:SND,fly:fly,preset:preset,sea:sea};
+window.__ship={dkExame,VD,VD_L,_col:{YWT,z(){_BT=null;_L0=null;},YAW:t=>YAW(t),pos:t=>bergPos(t),L0:()=>bergL0(),cl:t=>bergClearAt(t,bergL0()),xy:t=>bergXY(t),D:t=>DSK(t)},KELVIN,kelvinOpen,kelvinGo,PV,V360,pvVai,v360Entra,v360Sai,GDX,gdxGo,gdPose,gdxPos,ancPanel,DOORS,INS,insOpen,insClose,GIR,girGo,SQH,sqhGo,sqhOff,DVT,LUN,BIK,CAS,PEN,POC,pocStart,ADR,adrAt,adrGo,adrFrame,adrTap,travel,doorNo,PTG:typeof PTG!=='undefined'?PTG:null,FNV:typeof FNV!=='undefined'?FNV:null,buscar,QT,HTC,CG,NG,ngOpen,ngTouch,damGen,damDo,domFit,qtLeave,qtPlay,qtPause,qtSeek,qtNow,qtOpen,htTap,htPose,folkEnter,folkPick,strPlay,GYM,DYN,CLKS,sitList,sitGo,TQ,WALK,items:items,P:P,ORDER:ORDER,CATS:CATS,STAFF:STAFF,mastG:mastG,berg:berg,bergLZ:bergLZ,bergClear:bergClear,hullHalf:hullHalf,bergL0:bergL0,hbF:hb,bergClearTrue:bergClearTrue,bergMin:bergMin,DSK:DSK,RP:RP,gavea:gavea,S:S,root:root,BF:BF,CMD:typeof CMD!=='undefined'?CMD:null,phoneRing:phoneRing,phoneAnswer:phoneAnswer,wtdToggle:wtdToggle,rootPos:rootPos,ZM:ZM,cam:cam,splitMesh:splitMesh,meshes:meshes,BTS:BTS,probe:(x,y,z,dx,dy,dz)=>{const r=new T.Raycaster(V(x,y,z),V(dx,dy,dz).normalize(),0,60),h=r.intersectObjects(meshes,false).filter(q=>q.object.userData.it.o.visible&&!q.object.userData.door);return h.length?[+h[0].distance.toFixed(2),h[0].object.userData.pid,h[0].object.userData.real.name||'']:null;},nav:nav,fx:fx,blowWhistle:blowWhistle,ringBell:ringBell,items:items,GLX:GLX,glbInfo:()=>({st:GL?'ok':'fallback',has:true}),seaMat:seaMat,SPL:SPL,sk:sk,sinkApply:sinkApply,SETS:SETS,travel:travel,S:S,sim:sim,tel:tel,fl:fl,setMode:setMode,goto:goto,openTab:openTab,visit:visit,walk:walk,MUS:MUS,trkPlay:trkPlay,trkPause:trkPause,trkResume:trkResume,trkStop:trkStop,strEnter:strEnter,strExit:strExit,KELVIN:KELVIN,WAIT:WAIT,waitArm:waitArm,waitFail:waitFail,STR:STR,ARCO:ARCO,AUTO:AUTO,PNO:PNO,arcoEnter:arcoEnter,arcoExit:arcoExit,arcoListen:arcoListen,strPlay:strPlay,pianoEnter:pianoEnter,getAC:()=>AC,NAV:NAV,navNear:navNear,navMove:navMove,act:act,gavea:gavea,startFP:startFP,sendOrder:sendOrder,C:C,F:F,keys:keys,hb:hb,CB:CB,BHTOP:BHTOP,BH:BH,WL:WL,root:root,cam:cam,sfx:sfx,crashSnd:crashSnd,rkBoom:rkBoom,rkLaunch:rkLaunch,ANC:ANC,ancGo:ancGo,ancStep:ancStep,fxG:fxG,sun:sun,hemi:hemi,fillL:fillL,R:R,scene:scene,SHD:SHD,uwPose:uwPose,BED:BED,CALD:CALD,CALNAV:CALNAV,berg:berg,SND:SND,fly:fly,preset:preset,sea:sea};
 try{if(sessionStorage.getItem('titanic.locale.reopen')){sessionStorage.removeItem('titanic.locale.reopen');openTab('sobre');}}catch(_){}
 mntFim();requestAnimationFrame(loop);
 }catch(e){mntFim();console.error('montagem do navio',e);}});

@@ -406,17 +406,18 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 .btn.hot:hover{filter:brightness(1.12)}.btn.hot:active{transform:translateY(1px);box-shadow:inset 0 1px 3px rgba(60,35,5,.45),0 1px 2px rgba(0,0,0,.3)}.btn.hot .ic{width:15px;height:15px;flex:none}
 
 
-/* Perspectivas: um botão que se abre em pílula para baixo; os vizinhos descem na mesma coluna */
-.pvw{position:relative;flex:none;width:40px;border-radius:21px;border:1px solid transparent;margin:-1px;box-sizing:content-box;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}.pvw.hide{display:none!important}
-#pvB{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,#46597a 0%,#1f2e49 48%,#0a1220 100%);border-color:rgba(170,205,240,.5);color:#d9b36a;box-shadow:inset 0 1px 0 rgba(200,225,255,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:background .25s ease,border-color .25s ease,box-shadow .25s ease,transform .15s ease}
-#pvB:active{transform:scale(.94)}@media(hover:hover){#pvB:hover{filter:brightness(1.12)}}#pvB svg,.pvo svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#pvB svg{width:23px;height:23px}
-.pvw.open{background:#152a3d;border-color:#63839a;box-shadow:0 6px 18px rgba(0,0,0,.4)}.pvw.open #pvB{background:none;border-color:transparent;box-shadow:none}
-#pvP{position:relative;width:40px;height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;visibility:hidden;transition:height .3s cubic-bezier(.3,.8,.3,1),visibility 0s .3s}.pvw.open #pvP{visibility:visible;transition:height .3s cubic-bezier(.3,.8,.3,1)}#pvP:before{content:'';flex:none;width:22px;height:1px;margin:0 0 3px;background:#466076}
-.pvo{flex:none;position:relative;width:34px;height:34px;margin:4px 0;padding:0;border:0;border-radius:50%;background:transparent;color:#d7e6ef;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translateY(-8px);transition:opacity .22s ease,transform .28s ease,background .2s ease,color .2s ease;-webkit-tap-highlight-color:transparent}.pvo[hidden]{display:none}.pvw.open .pvo{opacity:1;transform:none}.pvw.open .pvo:nth-child(2){transition-delay:.04s}.pvw.open .pvo:nth-child(3){transition-delay:.08s}.pvw.open .pvo:nth-child(4){transition-delay:.12s}
-.pvo svg{width:22px;height:22px}.pvo i{font:600 8.5px/1 'Barlow Condensed',Barlow,sans-serif;font-style:normal;margin-top:-5px;letter-spacing:.02em}.pvo[data-pv="360"] svg{width:23px;height:23px}@media(hover:hover){.pvo:hover{background:rgba(217,179,106,.18)}}.pvo[aria-pressed="true"],.pvo[aria-pressed="true"]:hover{background:#d9b36a;color:#101e2f}.pvo:focus-visible,#pvB:focus-visible{outline:2px solid #f0d08a;outline-offset:1px}
-@media(prefers-reduced-motion:reduce){.pvw,#pvP,.pvo,#pvB{transition:none!important}}
-/* modo 360°: só a cena; a folha invisível recebe o toque que devolve a interface */
-#v360{position:fixed;inset:0;z-index:58;touch-action:none;-webkit-user-select:none;user-select:none;background:transparent}#v360[hidden]{display:none}body.v360 #zenB,body.v360 #zenTip{display:none!important}#v360 p{position:absolute;left:0;right:0;bottom:calc(12% + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:84vw;padding:9px 16px;border-radius:12px;background:rgba(10,17,32,.55);color:#efe6cc;font:500 14px Barlow,system-ui,sans-serif;text-align:center;opacity:0;transition:opacity .6s ease;pointer-events:none}#v360 p.on{opacity:1}
+/* Caminhada e 360°: atalhos independentes, após o ingresso. */
+#bWalk,#b360{background:radial-gradient(circle at 35% 28%,#46597a 0%,#1f2e49 48%,#0a1220 100%);border-color:rgba(170,205,240,.5);color:#eaf3ff;box-shadow:inset 0 1px 0 rgba(200,225,255,.35),inset 0 -2px 4px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:background .25s ease,border-color .25s ease,color .2s ease,transform .15s ease}
+#bWalk .ic{width:22px;height:22px}#b360 .ic{width:28px;height:28px}
+#bWalk[aria-pressed="true"]{background:radial-gradient(circle at 35% 28%,#f8dda0 0%,#d9b36a 52%,#a67a31 100%);border-color:#f6d695;color:#192739;box-shadow:inset 0 1px 0 rgba(255,249,219,.65),inset 0 -2px 4px rgba(92,56,15,.36),0 2px 6px rgba(0,0,0,.35)}
+#bWalk:active,#b360:active{transform:scale(.94)}@media(hover:hover){#bWalk:hover,#b360:hover{filter:brightness(1.12)}}#bWalk:focus-visible,#b360:focus-visible,#v360X:focus-visible{outline:2px solid #f0d08a;outline-offset:2px}
+@media(pointer:fine){#b360{display:none}}@media(prefers-reduced-motion:reduce){#bWalk,#b360{transition:none!important}}
+/* 360°: somente a cena, o arraste e um X sempre visível no lugar da saída de contemplação. */
+#v360{position:fixed;inset:0;z-index:58;touch-action:none;-webkit-user-select:none;user-select:none;background:transparent}
+#v360X{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px;padding:0;z-index:66;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.38);color:#fbf7ec;background:rgba(12,20,36,.62);backdrop-filter:blur(8px);cursor:pointer}
+#v360X .ic{width:20px;height:20px}#v360X:active{transform:scale(.94)}#v360[hidden],#v360X[hidden]{display:none!important}
+body.v360 #zenB,body.v360 #zenTip,body.v360 #insHud,body.v360 #toast{display:none!important}
+body.v360 #app>:not(canvas):not(#fade):not(#wait):not(#cenaT){visibility:hidden!important;pointer-events:none!important}
 /* Caminhada: ação azul nas fichas, com uma única passada animada. */
 .btn.walkAction{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;white-space:normal;line-height:1.15;background:linear-gradient(180deg,rgba(127,209,255,.18),rgba(64,137,196,.1));border-color:rgba(127,209,255,.65);color:var(--line);box-shadow:inset 0 1px 0 rgba(200,235,255,.2),inset 0 -2px 3px rgba(0,20,45,.25),0 2px 5px rgba(0,0,0,.2);transition:transform .18s ease,filter .18s}
 .btn.walkAction[aria-pressed="true"]{background:rgba(127,209,255,.24);border-color:var(--line)}
@@ -510,9 +511,9 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
  <div id="deckbar"></div>
  <div id="where"></div>
  <div id="side">
-  <button class="rb gold hide" id="bExit" title="Sair do ambiente" data-ic="x"></button>
-  <div class="pvw hide" id="bWalk"><button class="rb" id="pvB" type="button" title="Perspectivas" aria-label="Perspectivas" aria-expanded="false" aria-controls="pvP"></button><div id="pvP" role="group" aria-label="Perspectivas"></div></div>
   <div class="tkw" id="tkW"><button class="rb tk" id="bTk" title="Criar ingresso" data-ic="ticket"></button><div class="tkp"><b>Criar ingresso</b><small>Bilhete de 1912 com um passageiro histórico ou o seu nome</small><button class="btn on" id="tkGo">Abrir gerador</button></div></div>
+  <button class="rb" id="bWalk" type="button" title="Caminhar" aria-label="Caminhar" aria-pressed="false" data-ic="walk"></button>
+  <button class="rb hide" id="b360" type="button" title="Modo 360°" aria-label="Modo 360°"><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12a11 11 0 0 1 18-5l3 3M26 4v6h-6M27 20a11 11 0 0 1-18 5l-3-3M6 28v-6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="16" y="19.1" text-anchor="middle" fill="currentColor" stroke="none" font-family="Barlow Condensed,Arial,sans-serif" font-size="10" font-weight="700">360°</text></svg></button>
   <button class="rb horn" id="bHorn" title="Apito do navio" data-ic="horn"></button>
     <button class="rb bell" id="bBell" title="Tocar o sino" data-ic="bell"></button>
   <button class="rb rk" id="bRocket" title="Lançar foguete de sinalização" data-ic="rocket"></button>

@@ -9,7 +9,7 @@ function sbFora(){
  if(S.gavea)return true;if(S.lad)return false;/* a escada fica dentro do mastro */
  if(S.walk==='ponte'){const p=F.p,z=navZone(p.x,p.y,p.z);return z!=='Base do guindaste'&&!NAV_ROOMS.some(r=>r[4]===z);}
  return !S.walk;}/* máquinas, caldeiras e áreas da tripulação: fechadas */
-function sbQuer(){const f=sbFora();return{bExit:!!(S.visit||S.walk||S.gavea),bWalk:!S.lad,bHorn:f,bBell:f,bRocket:f,bBP:!S.visit,rcV:S.visit==='recepcao'};}
+function sbQuer(){const f=sbFora();return{bWalk:true,b360:pvMob(),bHorn:f,bBell:f,bRocket:f,bBP:!S.visit,rcV:S.visit==='recepcao'};}
 /* o botão da recepção usa a classe ao contrário dos outros */
 function sbVe(b){return b.id==='rcV'?b.classList.contains('show'):!b.classList.contains('hide');}
 function sbPoe(b,v){if(b.id==='rcV')b.classList.toggle('show',v);else b.classList.toggle('hide',!v);}
