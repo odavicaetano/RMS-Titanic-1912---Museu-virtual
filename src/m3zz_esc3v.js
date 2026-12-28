@@ -64,8 +64,8 @@ function e3MusAlign(o,x,z){const side=Math.sign(z),y=.43,hw=X=>csMeia(E3C.X+X,E3
  const pt=p=>{const dx=p.x-x,dz=p.z-z;return V(x+dx*c+dz*sn,p.y,z+D-dx*sn+dz*c);};
  o.position.copy(pt(o.position));o.rotation.order='YXZ';o.rotation.y+=a;return pt;}
 enrich('aberto3',(g,s)=>{csCurva(g,E3C);
- if(FK&&FK.g&&FK.g.parent===g){const pt=e3MusAlign(FK.g,-1.1,-7.6);FK.c.copy(pt(FK.c));}
- if(QT.g&&QT.g.parent===g)e3MusAlign(QT.g,-1.15,7.6);
+ if(FK&&FK.g&&FK.g.parent===g){const pt=e3MusAlign(FK.g,htBankRow(-1)[2],-7.6);FK.c.copy(pt(FK.c));}
+ if(QT.g&&QT.g.parent===g)e3MusAlign(QT.g,htBankRow(1)[2],7.6);
  g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),m=new T.Matrix4(),bb=new T.Box3(),block=o=>{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld));s.surf.blk.push([bb.min.x-.055,bb.max.x+.055,bb.min.z-.055,bb.max.z+.055]);};
  [FK&&FK.g,QT.g].filter(o=>o&&o.parent===g).forEach(o=>o.traverse(c=>{if(c.isMesh&&/^bench/.test(c.geometry.name))block(c);}));
  if(QT.g&&QT.g.parent===g){const p=V(1.88,0,.12).applyQuaternion(QT.g.quaternion).add(QT.g.position);s.surf.blk.push([p.x-.37,p.x+.37,p.z-.32,p.z+.32]);(g.userData.dtR||[]).push([p.x,p.z,.85,.65]);}

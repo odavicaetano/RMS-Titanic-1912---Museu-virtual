@@ -16,6 +16,9 @@ function htRing(L,W,t,h){const rr=(S,a,b,r)=>{S.moveTo(-a+r,-b);S.lineTo(a-r,-b)
 /* tábuas de um vão entre vigas, com os rasgos para as mãos */
 function htBay(o,x0,L,y,i){const n=10,w=5.86/n;for(let k=0;k<n;k++){const z=-2.93+w*(k+.5),c=[0x9c7444,0x946c3d,0xa57c4b,0x98703f][(k*3+i*5)%4];o.push([fnB(L-.012,.065,w-.01),c,x0,y,z]);[-1,1].forEach(s=>o.push([fnB(.13,.004,.035),0x3a2614,x0+s*(L/2-.16),y+.0335,z]));}}
 const htBeam=(o,x,y)=>o.push([fnB(.014,.28,5.98),0xb8b4a8,x,y-.16,0],[fnB(.12,.014,5.98),0xc6c3b8,x,y-.014,0],[fnB(.12,.014,5.98),0xc6c3b8,x,y-.3,0]);
+/* Fileiras: mesma folga longitudinal entre conjuntos; o banco curto e o bumbo
+   ocupam apenas a largura que realmente precisam. As extremidades ficam livres. */
+function htBankRow(q){const gap=.55,edges=[[-1.5,1.5],[-1.5,1.5],q<0?[-.95,.95]:[-2.25,1.5],[-1.5,1.5],[-1.5,1.5]];let x=q<0?-9.1:-9.4;return edges.map(([a,b])=>{const center=x-a;x=center+b+gap;return center;});}
 function htRoom(g,w,d,h){const {h2,h3,H}=HTC,Hs=[h2,h3],wh=0xcfccc2,sh=0xb4b0a4,L=[];
  /* piso e forro lisos dão lugar aos que têm os vãos */g.children.slice().forEach(o=>{if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&Math.abs(Math.abs(o.rotation.x)-PI/2)<.01)g.remove(o);});
  htPlane(g,e3Cut(htRects(w,d,[h2]),e3Piso()),0,true,mT(redFlT,1,1));htPlane(g,e3Cut(htRects(w,d,Hs),e3Teto()),h-.012,false,new T.MeshStandardMaterial({color:0xf4f1e8,roughness:.85,emissive:0xfff3e0,emissiveIntensity:.36}));
@@ -37,7 +40,7 @@ function htRoom(g,w,d,h){const {h2,h3,H}=HTC,Hs=[h2,h3],wh=0xcfccc2,sh=0xb4b0a4,
  HTC.sh=htShaft();g.add(HTC.sh);g.add(cgBuild());
  {/* balaústres e correntes, armados só com o vão aberto */const l=[],a=h2.L/2-.03,b=h2.W/2-.03,P=[[-a+.3,-b],[0,-b],[a-.3,-b],[a,-b+.3],[a,0],[a,b-.3],[a-.3,b],[0,b],[-a+.3,b],[-a,b-.3],[-a,0],[-a,-b+.3]];P.forEach((p,i)=>{l.push([fnC(.013,.015,.46,10),0x9a9c9c,p[0],.23,p[1]],[new T.SphereGeometry(.024,10,8),0xa9abab,p[0],.46,p[1]]);const n=P[(i+1)%P.length];[.22,.43].forEach(y=>l.push([new T.TubeGeometry(new T.QuadraticBezierCurve3(V(p[0],y,p[1]),V((p[0]+n[0])/2,y-.12,(p[1]+n[1])/2),V(n[0],y,n[1])),8,.007,5,false),0x7c7e7e,0,0,0]));});HTC.rail=add(l);HTC.rail.position.set(h2.x,H,0);}
  /* mesas e assentos nas laterais; o centro fica livre. Anteparas com cartazes da companhia e dois bebedouros */
- const F=[];[-1,1].forEach(q=>{const r=q<0?0:PI;[-7.9,-4.5,2.3,5.7].forEach(x=>{bench(g,x,q*(d/2-.4),3,r);ac3Poster(g,x,1.62,q*(d/2-.03),r);});/* as mesas das pontas ficam ao lado das escadas */[[-3.55,5.35],[3.4,5.35],[7.75,1.9]].forEach(([x,zm])=>{const z=q*zm;stab(g,x,z,2.2,.8,0x9a6a3a);bench(g,x,z-.72,2,0);bench(g,x,z+.72,2,PI);B.push([x-1.15,x+1.15,z-.5,z+.5]);});});
+ const F=[];[-1,1].forEach(q=>{const r=q<0?0:PI;const row=htBankRow(q);[0,1,3,4].forEach(i=>{const x=row[i];bench(g,x,q*(d/2-.4),3,r);ac3Poster(g,x,1.62,q*(d/2-.03),r);});/* as mesas das pontas ficam ao lado das escadas */[[-3.55,5.35],[3.4,5.35],[7.75,1.9]].forEach(([x,zm])=>{const z=q*zm;stab(g,x,z,2.2,.8,0x9a6a3a);bench(g,x,z-.72,2,0);bench(g,x,z+.72,2,PI);B.push([x-1.15,x+1.15,z-.5,z+.5]);});});
  [-1,1].forEach(q=>{const x=w/2-.02,z=q*5.9;F.push([fnB(.03,.52,.42),wh,x-.015,1.12,z],[fnB(.012,.46,.36),0xffffff,x-.034,1.12,z],[new T.LatheGeometry([[0,0],[.05,.004],[.13,.05],[.17,.12],[.185,.125],[.18,.105],[.14,.03],[.05,-.03],[0,-.035]].map(p=>new T.Vector2(p[0],p[1])),24),0xf6f5f0,x-.19,.86,z],...npAt([],leiBib(.125,.055),x-.04,1.16,z,-PI/2),[fnC(.022,.022,.86,12),wh,x-.1,.43,z]);B.push([x-.45,x+.1,z-.3,z+.3]);
   const hd=dtMv(g,leiHand(),x-.1025,1.207,z),go=()=>npTap(g,[[x-.165,1.105,.852,z,.0052]],'beb3'+q,{turn:k=>hd.rotation.y=2.6*k});tqTap(hd,go);tqSpot(g,x-.17,1.02,z,.4,.6,.5,go);});
  {/* canecas de ágata e baralho sobre duas mesas */const y=.781;[[-3.55,-5.35],[3.4,5.35]].forEach((p,i)=>{for(let k=0;k<4;k++)fkMug(F,p[0]+[-.88,-.56,.56,.88][k],y,p[1]+(k%2?.22:-.22));if(i){const cx=p[0],cz=p[1],o=bjRest(g,cx,cz);ngTable('bj',tqSpot(g,cx,y+.07,cz,1.0,.24,.62,()=>ngOpen('bj')),{set:'aberto3',x:cx,z:cz,fs:[PI,0],v:{w:.54,d:.42},hide:[o]});}});}
@@ -145,7 +148,7 @@ function qtStep(dt){if(!QT.g)return;if(S.visit!=='aberto3'){if(QT.mini&&!S.strLo
  const pl=QT.state==='play',on=pl||QT.state==='load'||QT.state==='pause'&&(QT.show||QT.mini);if(QT.show&&QT.fr)qtWalk();
  if(!on&&!QT.k)return;QT.k=on?Math.min(1,QT.k+dt/1.05):Math.max(0,QT.k-dt/1.05);if(pl){QT.w=(QT.w||0)+dt;QT.f=(QT.f||0)+1;if(QT.f%8===0)qtProg();}qtPose(QT.k,pl?AC.currentTime-QT.t0:QT.tr?QT.pos:undefined,QT.w);}
 
-enrich('aberto3',(g,s)=>{const f=G();f.position.set(1.5,0,-5.2);g.add(f);bench(f,-2.6,-2.4,1.9,0);fkBuild(f);qtBuild(g,-1.15,7.6);
+enrich('aberto3',(g,s)=>{const f=G();f.position.set(htBankRow(-1)[2]+2.6,0,-5.2);g.add(f);bench(f,-2.6,-2.4,1.9,0);fkBuild(f);qtBuild(g,htBankRow(1)[2],7.6);
  /* bancos dos instrumentos não são assento */g.traverse(o=>{if(o.isMesh&&/^bench/.test(o.geometry.name)&&(o.parent===f||o.parent===QT.g))Object.defineProperty(o.userData,'sitOk',{value:1,enumerable:false});});
  const {h2,h3}=HTC,b=[];[h2,h3].forEach(q=>b.push([q.x,3.2,q.L,.1],[q.x,-3.2,q.L,.1],[q.x-q.L/2-.12,0,.1,6.2],[q.x+q.L/2+.12,0,.1,6.2]));dtShade(g,s,{w:20,h:2.6,d:16},b.concat([-7.6,-2.25,-.05,6.4].flatMap(x=>[-3.45,3.45].map(z=>[x,z,.3,.3])),[]));/* a faixa de sombra acompanha o casco sem esticar o degradê, e o berço recebe sombra na posição final */g.children[g.children.length-1].userData.csShade=1;
  s.lbl=[{p:[h2.x-h2.L/2,0,0],n:[-1,0],lp:'Escotilha de carga nº 2: toque para ver a descida de um caixote (visualização didática)'}];});
