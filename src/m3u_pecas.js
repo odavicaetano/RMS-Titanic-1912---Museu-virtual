@@ -193,11 +193,11 @@ function npCar(w,d,h,c){const L=[],B=[],k=fnDark(c,1.18),z0=-d/2;/* x largura, z
  /* grade da cabine recolhida */for(let i=0;i<7;i++){const x=w/2-.06-i*.014;B.push([fnB(.007,h-.2,.012),i%2?0xc39a4c:0x9a7634,x,(h-.1)/2+.05,d/2-.03+(i%2)*.008]);}for(let i=0;i<9;i++)B.push([fnB(.088,.008,.004),0x9a7634,w/2-.102,.25+i*.225,d/2-.014,0,0,(i%2?1:-1)*.35]);B.push([fnB(w-.08,.02,.03),0x9a7634,0,h-.07,d/2-.03]);
  /* plafon */B.push([fnC(.11,.1,.02,24),0xc9a24a,0,h-.034,0],[new T.TorusGeometry(.098,.008,6,24),0xc9a24a,0,h-.046,0,PI/2]);return{L,B};}
 /* os três elevadores da escadaria, nos dois níveis visíveis */
-function npStairLifts(g){const cars=[],Cz=[-2.4,0,2.4],R=.7,ys=1.62,c=0x4a2c14;if(!_lg){const p=new T.Mesh(new T.PlaneGeometry(1,2),null);lgPan(p);}
- const sh=pc(g,bx(1.4,6.17,7.4),km(0x15100d),7.34,3.105,0);sh.material=sh.material.clone();sh.material.side=T.BackSide;
- [[0,2.95],[3.2,3.08]].forEach(([y,H])=>{const L=npLiftFront({C:Cz,R,ys,x0:-3.7,x1:3.7,H,c,fr:7,pw:[[-3.4,.34,1],[-1.2,.34,1],[1.2,.34,1],[3.4,.34,0]]}),n=G();n.position.set(6.55,y,0);n.rotation.y=-PI/2;g.add(n);rfAdd(n,L,npWood());
+function npStairLifts(g){const Cz=[-2.4,0,2.4],R=.7,ys=1.62,c=0x4a2c14;if(!_lg){const p=new T.Mesh(new T.PlaneGeometry(1,2),null);lgPan(p);}
+ /* convés dos Botes: os elevadores não chegavam até ele. A parede é fechada, de almofadas; atrás dela ficam as máquinas */{const L=[],n=G(),H=3.08;n.position.set(6.55,3.2,0);n.rotation.y=-PI/2;g.add(n);L.push([fnB(7.4,H,.045),c,0,H/2,-.022],[fnB(7.4,.16,.03),fnDark(c,1.12),0,.08,.012],[fnB(7.4,.05,.05),fnDark(c,1.16),0,1.02,.02],[fnB(7.4,.05,.09),fnDark(c,1.16),0,2.72,.045]);for(let i=0;i<7;i++){const x=-3.7+7.4*(i+.5)/7;lgPanel(L,x,.58,.001,0,.88,.7,c);lgPanel(L,x,1.86,.001,0,.88,1.5,c);}[-3.4,-1.2,1.2,3.4].forEach(x=>npPil(L,x,0,2.68,.2,c,0));rfAdd(n,L,npWood());}
+ [[0,2.95]].forEach(([y,H])=>{const L=npLiftFront({C:Cz,R,ys,x0:-3.7,x1:3.7,H,c,fr:7,pw:[[-3.4,.34,1],[-1.2,.34,1],[1.2,.34,1],[3.4,.34,0]]}),n=G();n.position.set(6.55,y,0);n.rotation.y=-PI/2;g.add(n);rfAdd(n,L,npWood());
   Cz.forEach(z=>{const f=new T.Mesh(new T.PlaneGeometry(1.4,2.3),_lg.hid);f.position.set(6.56,y+1.17,z);f.rotation.y=-PI/2;f.userData.door='lift';g.add(f);npLeaves(g,f,R+.02,ys,{x:6.64,y:y+.015,z,ry:-PI/2,sl:.62});});});
- Cz.forEach((z,i)=>{const n=G(),q=G(),{L,B}=npCar(1.5,1.14,2.42,0x54290f);n.position.set(7.32,0,z);q.rotation.y=-PI/2;n.add(q);rfAdd(q,L,npWood());rfAdd(q,B,_lg.br);const b=new T.Mesh(new T.SphereGeometry(.09,16,8,0,PI*2,PI/2,PI/2),glow(0xffe6b4));b.position.y=2.37;b.scale.y=.6;q.add(b);n.userData.mv=1;g.add(n);cars.push({o:n,ph:i*2.1});});g.userData.cars=cars;}
+}
 /* carvalho envernizado com veio: a cor vem de cada peça e o veio é o mesmo desenho de madeira já usado na balaustrada */
 let _npW2=null;const npWood=()=>_npW2||(_npW2=triMat(woodGrainT('#e2dacd',1,1),.55,{vertexColors:true,roughness:.44,metalness:.02,side:DS}));
 /* moldura do relógio, pela foto da escadaria: arco redondo com chave, tímpano com laço e grinaldas, cantos com folhagem, pilastras com pingente e peitoril */

@@ -137,9 +137,9 @@ function crStack(id,name,ph,N,H,o){const X=4.5,Z=1.5,xa=-1.2,xb=2.4,zi=-.3,n=14,
  const m=.32;for(let k=0;k<N;k++){const y=k*H;s.surf.push([-X+m,xa,-Z+m,Z-m,y],[xb,X-m,-Z+m,Z-m,y],[xa-.05,xb+.05,zi+.28,Z-m,y]);if(k<N-1)s.surf.push(Object.assign([xa,xb,-Z+.3,zi-.2,crStep(xa,y,xb,y+H,n)],{up:1}));}
  /* no andar de cima o vão da escada fica atrás do guarda-corpo */}
 /* escadaria de vante abaixo da recepção: conveses D, E e F */
-crStack('escEF','Escadaria de vante da 1ª classe (conveses D, E e F)','Titanic forward staircase F deck',3,2.5,{gold:1,dado:1,tc:SCK,ri:SCD,spawn:[-3.4,2.5,.5,-PI/2],tx:[whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT],gaps:[[['W',.6],['E',.6],['S',-2.9,.65]],[['W',.6],['S',3.35,.6]],[['W',.5,.85],['E',.5,.85]]],doors(g,s,H,X,Z){
+crStack('escEF','Escadaria de vante da 1ª classe (conveses D, E e F)','Titanic forward staircase F deck',3,2.5,{gold:1,dado:1,tc:SCK,ri:SCD,spawn:[-3.4,2.5,.5,-PI/2],tx:[whiteT,whiteT,whiteT],fl:[linoT,linoT,linoT],gaps:[[['W',.6],['E',.6],['S',-2.9,.65]],[['W',.6],['S',3.35,.6],['S',-2.1,.57]],[['W',.5,.85],['E',.5,.85]]],doors(g,s,H,X,Z){
  addDoor(g,s,X,0,.6,-1,0,'piscina');addDoor(g,s,-X,0,.6,1,0,'turco');addDoor(g,s,-X,H,.6,1,0,'tripulacao');crPass(g,s,-X,H*2,.5,1,0,'recepcao',{fl:carpetP});crPass(g,s,X,H*2,.5,-1,0,'corrD',{fl:carpetP,L:9});
- /* elevadores: param no convés E */const L=[],x=-2.1,y=H,z=Z-.03;[-.57,.57].forEach(q=>L.push([fnB(.08,2.3,.1),SCD,x+q,y+1.15,z]));L.push([fnB(1.22,.12,.1),SCD,x,y+2.3,z],[fnB(1.06,2.2,.02),0x1a1410,x,y+1.1,z]);rfAdd(g,L,crM().ok);const p=new T.Mesh(new T.PlaneGeometry(1.04,2.2),rcGateMat());rcCabBack(g,x,y+1.1,z-.03,PI,1.04);p.position.set(x,y+1.1,z-.06);p.rotation.y=PI;p.userData.door='lift';g.add(p);npGate(g,p,1.04,2.2,0x4a2c14,npWood());s.doors.push({p:[x,y,Z],n:[0,-1],t:'lift'});}});
+ /* passagem para o hall dos elevadores, no convés E */crPass(g,s,-2.1,H,Z,0,-1,'elev1',{w:1.04,h:2.1,fl:linoT});}});
 /* descida para a quadra, a boreste, em dois lances que não ficam um sobre o outro: do corredor do convés D ao E, e, mais adiante no corredor do E, a escada que
    passa pelo F (galeria) e termina no G (piso da quadra). Joseph Wheat fala da escada do E para baixo; o trecho do D segue o trajeto indicado para o projeto e fonte secundária. As medidas e o
    acabamento dos lances são reconstrução. Os corredores corrD e corrE estão em m3p_salas.js */
@@ -168,7 +168,6 @@ enrich('squash',(g,s)=>{addDoor(g,s,4.6,0,-2.25,-1,0,'escSq');addDoor(g,s,SQG.x,
 SETS.squash.surf.push([4.95,SQG.x-.32,-2.73,2.73,SQG.y]);
 /* lounge: portas giratórias dos dois corredores (chamada na montagem da sala, antes dos rodapés) */
 function crLounge(g){const s=SETS.lounge;crRevolve(g,s,9,0,3,-1,0,'corrA',{fl:carpetP,c:CROK});crRevolve(g,s,-9,0,-4.5,1,0,'escRe',{fl:carpetP,c:CROK});}
-LIFT.forEach(q=>{if(q[0]==='C'){q[1]='Convés C - corredores da 1ª classe';q[2]='corrC';}if(q[0]==='E'){q[1]='Convés E - escada para a piscina e os banhos (F)';q[2]='escEF';}});
 
 /* ---- agência dos correios: a porta para a escada, a mala registrada atrás de grade dobrável (o National Postal Museum guarda uma grade dessas, do mesmo tipo de agência
    de bordo) e a marcenaria dos escaninhos. O lugar exato da grade e o desenho dos móveis são reconstrução ---- */

@@ -328,7 +328,7 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
 /* portas nos cenários já existentes + banco de elevadores em movimento na Grande Escadaria */
 {const wrap=(id,fn)=>{const b=SETS[id].build;SETS[id].build=g=>{b(g);fn(g,SETS[id]);};};
  wrap('escadaria',(g,s)=>{crPass(g,s,-6.5,0,9,0,-1,'corrA',{fl:carpetP,c:CROK,w:1.4,h:2.3,L:12});addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'w:ponte:esc_b');addDoor(g,s,-8,3.2,6.5,1,0,'w:ponte:esc_e');addDoor(g,s,8,3.2,5.65,-1,0,'w:ponte:ofc');
-  npStairLifts(g);(s.doors=s.doors||[]).push({p:[6.2,0,0],n:[-1,0],t:'lift'});(s.doors).push({p:[6.2,3.2,0],n:[-1,0],t:'lift'});});
+  npStairLifts(g);});
  if(!GL)wrap('ponte',(g,s)=>{addDoor(g,s,-5.84,0,2.6,1,0,'capitao');addDoor(g,s,-5.95,0,-8,1,0,'radio');addDoor(g,s,-5.95,0,8,1,0,'escadaria');});
  wrap('radio',(g,s)=>{addDoor(g,s,-.9,0,1.5,0,-1,'ponte');
  });
@@ -343,5 +343,4 @@ if(GL){SETS.ponte={n:'Ponte de comando',ship:true};
   {const e=G(),tk=M(0x8a5a2e,{roughness:.7});for(let i=0;i<7;i++)box(.085,.035,.9,tk,70.02+i*.11,29.6,.02,e);box(.76,.03,.06,tk,70.35,29.575,-.36,e);box(.76,.03,.06,tk,70.35,29.575,.4,e);add('estrado',e,{ex:V(0,34.5,0),layer:'ext',clip:false});}}}
 SETS.escadaria.surf.solid=true;SETS.escadaria.ph='Titanic grand staircase';SETS.ponte.ph='Titanic bridge wheelhouse';SETS.radio.ph='Titanic Marconi wireless room';SETS.cabines.ph='Titanic stateroom';SETS.jantar.ph='Titanic dining saloon';
 Object.keys(SETS).forEach((k,i)=>{SETS[k].O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);});
-/* destinos do elevador (os elevadores da 1ª classe serviam dos conveses A ao E) */
-const LIFT=[['A','Convés A - Grande Escadaria','escadaria'],['B','Convés B - corredor, camarotes, restaurante','corredor'],['C','Convés C - corredor dos camarotes','corredor:C'],['D','Convés D - recepção e salão de jantar','jantar'],['E','Convés E - escadaria, até a piscina e o banho turco (F)','escEF']];
+

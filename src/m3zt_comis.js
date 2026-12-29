@@ -97,4 +97,3 @@ SETS.entB.surf=SETS.entC.surf.slice(0,11);SETS.entB.O=V(1360,-5000,0);SETS.entB.
 enrich('escadaria',(g,s)=>{s.doors=s.doors.filter(d=>d.t!=='corredor');});
 enrich('recepcao',(g,s)=>s.doors.forEach(d=>{if(d.t==='escadaria'||d.t==='corrC')d.t='entC';}));
 enrich('escadaria',(g,s)=>s.doors.forEach(d=>{if(d.t==='recepcao')d.t='entB';}));
-LIFT.forEach(q=>{if(q[0]==='C'){q[1]='Convés C - entrada, comissário e informações';q[2]='entC';}if(q[0]==='B'){q[1]='Convés B - entrada, corredor e camarotes';q[2]='entB';}});
