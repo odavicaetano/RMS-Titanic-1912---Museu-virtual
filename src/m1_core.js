@@ -36,7 +36,7 @@ function rmSet(s){const q=s&&s.surf;if(!q||!q.length){RMB.b[2]=0;return;}let a=1
 /* pixel fora do alcance de uma luz pontual: a conta do brilho é pulada (o resultado seria zero; a imagem não muda) */
 {const C=T.ShaderChunk,k='lights_fragment_begin',s=C[k],i=s.indexOf('NUM_POINT_LIGHTS > 0'),j=s.indexOf('RE_Direct( directLight',i);if(i>0&&j>0)C[k]=s.slice(0,j)+'if(directLight.visible) '+s.slice(j);}
 const _lzP=new T.Vector3(),_lzL=[];
-function luzFix(){const L=_lzL,N=7;L.length=0;const c=cam.position;
+function luzFix(){const L=_lzL,N=7;L.length=0;const c=(luzFix.cam||cam).position;
  for(const l of LUZ.all){if(l.userData.pad)continue;let o=l,on=l.intensity>.002;while(on&&o.parent){on=o.visible;o=o.parent;}if(!on||o!==scene){if(l.layers.mask)l.layers.mask=0;l.userData.on=0;continue;}_lzP.setFromMatrixPosition(l.matrixWorld);l.userData.dz=_lzP.distanceTo(c)-(l.distance||1e4)-(l.userData.on?3:0);L.push(l);}
  if(L.length>N)L.sort((a,b)=>a.userData.dz-b.userData.dz);
  for(let i=0;i<L.length;i++){const u=i<N?1:0,l=L[i];l.userData.on=u;if(l.layers.mask!==u)l.layers.mask=u;}
