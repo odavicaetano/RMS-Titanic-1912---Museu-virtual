@@ -87,7 +87,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #modes button.on{color:#04101e;background:var(--line)}
 #modes button.on small{color:#0b3a66}
 #sheet{position:absolute;left:0;right:0;bottom:0;max-height:46%;display:none;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:up .25s ease}
-#sheet.show{display:flex}
+#sheet.show{display:flex}/* no naufrágio o painel é opaco: o vidro fosco deixava passar o clarão dos foguetes, das luzes e do convés, e o texto piscava */#sheet.tall{background:#0a1626;backdrop-filter:none;-webkit-backdrop-filter:none}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 #sheetHead{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line2);flex:none}
 #sheetHead h2{margin:0;font:600 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--line)}

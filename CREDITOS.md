@@ -707,3 +707,10 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 - **Placas:** seguem a planta e o artigo de Read: "S.S. TITANIC" no lado de fora e "LIVERPOOL" no de dentro, a vante e a ré, com galhardete embaixo, número na ponta e chapa redonda de lotação na proa, por dentro. É uma leitura diferente da usada na v255, baseada no lote da Christie's (nome dos dois lados da proa). As fontes não concordam entre si.
 - **Reconstrução:** lugar e espessura dos calços, ferragens miúdas, posição das cintas de corrente, número de alças e de fiadas do bote de 25 pés, texto da chapa redonda do bote de 25 pés (medidas do relatório britânico, em pés e décimos), posição exata dos olhais no costado, arrumação dos remos, do mastro e da vela.
 - Também saíram pedaços dos botes de emergência antigos que estavam na malha da superestrutura, escondidos dentro do casco anterior.
+
+## Naufrágio, tubos de vapor e sombra das portas (v262)
+
+- **Batida:** o navio passava a cerca de 3 m do iceberg no instante marcado como contato e a 1 m no ponto mais próximo. A trajetória foi recalibrada na malha: agora a chapa encosta, e o contato corre de x = 79 m até perto de x = 29 m, a boreste.
+- **Guinada:** os dois pontos (22,5 graus) para bombordo continuam. O ritmo máximo na tela caiu de 3,3 para 1,4 grau por segundo. A volta ao rumo, que levava quatro segundos logo depois da batida, foi distribuída ao longo da primeira hora da história. O ritmo é escolha visual, não medição.
+- **Gelo:** os pedaços nascem no ponto de contato, a poucos metros da água, e só enquanto há contato; antes surgiam soltos no ar, até 21 m acima do mar. O gelo no poço de vante é documentado (inquéritos de 1912); tamanho, número e movimento dos pedaços são reconstrução.
+- **Tubos da 3ª chaminé:** doze tubos do modelo refeitos como peças redondas, no mesmo lugar e bitola. Raio das curvas, flanges, luvas e berços são reconstrução.
