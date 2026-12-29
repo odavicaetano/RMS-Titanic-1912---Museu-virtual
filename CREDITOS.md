@@ -733,3 +733,16 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 **Reconstrução**
 - Número de remos nos outros botes (quatro ou seis), banco de cada remador, ritmo e amplitude da remada, desenho da forqueta, percurso e distância de cada bote. O tempo do naufrágio é acelerado, por isso os botes se afastam mais depressa do que uma remada real permitiria.
 - Os botes aparecem sem pessoas, como o resto do navio.
+
+## Janelas, água na proa, antena e modo de naufrágio (v265)
+
+**Documentado**
+- Convés A: anteparo de aço com janelas grandes na parte de vante do passeio, 192 pés de comprimento, relatório britânico, acomodações: https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php . Forma das janelas comparada com fotografia do lado de bombordo do convés A. Nenhuma imagem dessas fontes foi copiada.
+- Antena Marconi de quatro fios entre os mastros, com descidas para a sala de rádio: https://trmaarchive.com/marconi/article.shtml
+- Oito guindastes elétricos Stothert & Pitt: Encyclopedia Titanica, artigo sobre os aparelhos de carga.
+
+**Reconstrução**
+- Perfil e espessura dos caixilhos, quais vidros aparecem abaixados, perfil do corrimão e das mãos-francesas dos vãos abertos.
+- Antena: massa, resistência, ordem e instante em que cada fio parte, forma da queda. É uma conta física plausível, não um fato histórico comprovado: nenhum depoimento consultado descreve a queda dos fios em detalhe.
+- Poço de vante: instante em que a borda-falsa é vencida, volume e desenho das lâminas de água, espuma e respingos.
+- Interior falso que cobria o convés do poço de ré e anel do guindaste que atravessava o teto do convés B: eram defeitos do modelo, retirados.

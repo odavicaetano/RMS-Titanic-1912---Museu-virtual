@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 const catalog={
+"Sair do naufrágio":["Leave the sinking","Salir del naufragio","Fág an longbhriseadh"],
 "Você venceu!":["You won!","¡Ganaste!","Bhuaigh tú!"],
 "Você perdeu!":["You lost!","¡Perdiste!","Chaill tú!"],
 "Empate":["Draw","Empate","Comhscór"],

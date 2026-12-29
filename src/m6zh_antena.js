@@ -1,0 +1,39 @@
+/* ===== ANTENA MARCONI NO NAUFRÁGIO =====
+   Documentado: quatro fios paralelos de bronze entre os dois mastros, presos a vergas de freixo por isoladores, com as descidas saindo do meio para a casa da estação (TRMA, "Titanic's Aerial";
+   Encyclopedia Titanica, "The Marconi Wireless Installation in RMS Titanic").
+   Reconstrução: o que aconteceu com ela na ruptura não foi registrado. Aqui cada fio é uma corrente de pontos com peso (integração de Verlet), presa às vergas das duas metades: afrouxa ou estica conforme elas
+   se movem, arrebenta quando passa do limite, chicoteia, cai e afunda devagar. A conta é feita uma vez, em passos fixos de 1/90 s, e guardada; o desenho lê entre dois estados. Por isso não depende da
+   velocidade do aparelho e pausar ou voltar mostra a mesma queda. */
+const ANT={ok:false,N:27,ND:9,T1:163.4,o:null,parte:null};
+function antDados(){/* pontos das vergas, da descida e da casa, medidos no modelo */const y0=67.05,y1=68.21,x0=-76.77,x1=88.81,Z=[-1.15,-.36,.375,1.165],W=[],des=(CBO.des||[]).slice().sort((a,b)=>a.a[2]-b.a[2]);
+ const fio=z=>{const L=[];for(let i=0;i<ANT.N;i++){const u=i/(ANT.N-1);L.push(V(x0+(x1-x0)*u,y0+(y1-y0)*u-7.55*4*u*(1-u),z));}return L;};Z.forEach(z=>W.push(fio(z)));
+ const k=Math.round((27.4-x0)/(x1-x0)*(ANT.N-1)),D=Z.map((z,i)=>{const a=W[i][k],p=des.length?des[Math.min(des.length-1,Math.round(i*(des.length-1)/3))].a:[43,35.3,0],L=[];for(let j=0;j<ANT.ND;j++){const u=j/(ANT.ND-1);L.push(V(a.x+(p[0]-a.x)*u,a.y+(p[1]-a.y)*u-.9*4*u*(1-u),a.z+(p[2]-a.z)*u));}return L;});return{W,D,k};}
+/* a conta anda em fatias, para não travar a abertura da cena; quem precisar dela antes do fim termina de uma vez */
+function* antCalc(){const {W,D,k}=antDados(),nW=ANT.N,nD=ANT.ND,tot=4*(nW+nD),h=1/90,P=new Float64Array(tot*3),O=new Float64Array(tot*3),v=new T.Vector3(),l=new T.Vector3(),C=[],loc=[];let t=SPL,s=0;const P0=surfPose(t);
+ const im=x=>x<XS?'st':'bow',put=(i,L)=>{poseW(L,P0[im(L.x)],v);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;loc[i]=L;};
+ for(let w=0;w<4;w++){W[w].forEach((L,i)=>put(w*nW+i,L));D[w].forEach((L,i)=>put(4*nW+w*nD+i,L));}
+ /* velocidade inicial: a do navio naquele instante */{const Pa=surfPose(t-.004),dt=.004/skRate(t);for(let i=0;i<tot;i++){poseW(loc[i],Pa[im(loc[i].x)],v);const e=[v.x,v.y,v.z];for(let j=0;j<3;j++)O[i*3+j]=P[i*3+j]-(P[i*3+j]-e[j])/dt*h;}}
+ const ln=(a,b)=>Math.hypot(P[a*3]-P[b*3],P[a*3+1]-P[b*3+1],P[a*3+2]-P[b*3+2]),fx=new Map(),li=[];
+ for(let w=0;w<4;w++){const o=w*nW,d=4*nW+w*nD;fx.set(o,loc[o]);fx.set(o+nW-1,loc[o+nW-1]);fx.set(d+nD-1,loc[d+nD-1]);const F={i:o,n:nW,L:0,lim:1.0035+.0045*rupH(w,301),c:[],ok:true},G_={i:d,n:nD,L:0,lim:1.012+.02*rupH(w,302),c:[],ok:true};
+  for(let i=0;i<nW-1;i++){const c={a:o+i,b:o+i+1,r:ln(o+i,o+i+1),on:true};F.L+=c.r;F.c.push(c);C.push(c);}
+  C.push({a:o+k,b:d,r:0,on:true,j:1});for(let i=0;i<nD-1;i++){const c={a:d+i,b:d+i+1,r:ln(d+i,d+i+1),on:true};G_.L+=c.r;G_.c.push(c);C.push(c);}li.push(F,G_);}
+ const qs=[],br=[];ANT.ev=[];let q=0;const topo=x=>x>96.4?25:x>78?21.6:x>70?27.2:x>-62?32:x>-76?26:x>-103?21.6:25.2;
+ let n_=0;while(t<ANT.T1){if(++n_%24===0)yield;const H=t<161.5?surfPose(t):uwPose(t),wy=WL-(t>161.5?0:0);
+  for(let i=0;i<tot;i++){const a=i*3;if(fx.has(i)){poseW(fx.get(i),H[im(fx.get(i).x)],v);O[a]=P[a];O[a+1]=P[a+1];O[a+2]=P[a+2];P[a]=v.x;P[a+1]=v.y;P[a+2]=v.z;continue;}const ag=P[a+1]<wy,k_=ag?.90:.9968,g=ag?1.1:9.8;for(let j=0;j<3;j++){const x=P[a+j],d=(x-O[a+j])*k_;O[a+j]=x;P[a+j]=x+d;}P[a+1]-=g*h*h;}
+  for(let it=0;it<14;it++)for(let e=0;e<C.length;e++){const c=C[it&1?C.length-1-e:e];if(!c.on)continue;const A=c.a*3,B=c.b*3;let x=P[B]-P[A],y=P[B+1]-P[A+1],z=P[B+2]-P[A+2];const d=Math.sqrt(x*x+y*y+z*z);if(d<=c.r||d<1e-9)continue;const wa=fx.has(c.a)?0:1,wb=fx.has(c.b)?0:1;if(!wa&&!wb)continue;const f=(d-c.r)/d/(wa+wb);P[A]+=x*f*wa;P[A+1]+=y*f*wa;P[A+2]+=z*f*wa;P[B]-=x*f*wb;P[B+1]-=y*f*wb;P[B+2]-=z*f*wb;}
+  /* rompe pelo vão: distância entre as pontas contra o comprimento do cabo */li.forEach((F,e)=>{if(!F.ok)return;const A=F.i,B=F.i+F.n-1;if(ln(A,B)<F.L*F.lim)return;F.ok=false;/* perto dos isoladores ou da emenda da descida */const z=e%2?1+Math.floor(3*rupH(e,310)):[1,k+2,F.n-3,k-3][(e>>1)%4];F.c[z].on=false;ANT.ev.push([t,e,z]);
+   const a=F.c[z].a*3,b=F.c[z].b*3,x=P[b]-P[a],y=P[b+1]-P[a+1],w=P[b+2]-P[a+2],d=Math.hypot(x,y,w)||1;for(let i=0;i<F.n;i++){const m=(F.i+i)*3,sg=i<=z?-1:1,di=Math.abs(i-z-.5),im_=5.5*Math.exp(-di*.28)*h*sg;if(fx.has(F.i+i))continue;O[m]-=x/d*im_;O[m+1]-=y/d*im_-.3*im_*sg*(rupH(e*9+i,311)-.3);O[m+2]-=w/d*im_+(rupH(e*9+i,312)-.5)*4*h*Math.exp(-di*.3);}});
+  /* convés: o cabo que cai deita sobre ele */if(q%3===0&&t<161.5)for(let i=0;i<tot;i++){if(fx.has(i))continue;const a=i*3;if(P[a+1]>WL+34||P[a+1]<WL-2)continue;v.set(P[a],P[a+1],P[a+2]);let feito=false;for(const m of ['bow','st']){poseL(v,H[m],l);if((m==='bow')!==(l.x>XS)||Math.abs(l.x)>130||Math.abs(l.z)>13.4)continue;const y=topo(l.x);if(l.y<y&&l.y>y-5&&!feito){l.y=y;poseW(l,H[m],v);P[a]=v.x;P[a+1]=v.y;P[a+2]=v.z;/* pousa: sem velocidade, para o convés não arremessar o cabo de volta */O[a]=P[a];O[a+1]=P[a+1];O[a+2]=P[a+2];feito=true;}}}
+  if(q%3===0){qs.push(new Float32Array(P));}q++;s+=h;t+=skRate(t)*h;}
+ ANT.Q=qs;ANT.C=C.map(c=>c);ANT.li=li;ANT.nW=nW;ANT.nD=nD;/* segmentos abertos: instante em que cada um deixou de existir */ANT.cut=ANT.ev.map(e=>({s:RUPS(e[0])-RUPS(SPL),i:li[e[1]].i,z:e[2]}));}
+function antPasso(ms){if(ANT.Q)return true;ANT.it=ANT.it||antCalc();const a=performance.now();while(performance.now()-a<ms)if(ANT.it.next().done)return true;return false;}
+function antInit(){if(ANT.ok)return;ANT.ok=true;antPasso(1e9);
+ /* fita voltada para a câmera, nunca mais fina que um ponto da tela */const sg=[];for(let w=0;w<4;w++){for(let i=0;i<ANT.nW-1;i++)sg.push([w*ANT.nW+i,w*ANT.nW+i+1,w*ANT.nW,i]);for(let i=0;i<ANT.nD-1;i++)sg.push([4*ANT.nW+w*ANT.nD+i,4*ANT.nW+w*ANT.nD+i+1,4*ANT.nW+w*ANT.nD,i]);}ANT.sg=sg;
+ const g=new T.BufferGeometry(),n=sg.length,I=[];g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*12),3));for(let i=0;i<n;i++)I.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2);g.setIndex(I);ANT.o=new T.Mesh(g,new T.MeshBasicMaterial({color:0x08090a,side:DS,transparent:true,opacity:.8,depthWrite:false}));ANT.o.frustumCulled=false;ANT.o.name='ANTENA_solta';scene.add(ANT.o);}
+/* na ruptura a antena do modelo dá lugar à calculada, no mesmo lugar e com a mesma barriga */
+function antParte(){if(ANT.parte)return ANT.parte;const g=ANT.parte=new T.Group();const m=root.getObjectByName('M_rig_1');if(m){root.updateMatrixWorld(true);m.parent.add(g);const o=takeComps(m,c=>c.b.min.y>65.9&&(c.b.max.x<-70.5&&c.b.min.x>-76.9||c.b.min.x>77.2&&c.b.max.x<88.95),g);ANT.tirou=!!o;}return g;}
+const _anA=new T.Vector3(),_anB=new T.Vector3(),_anD=new T.Vector3(),_anE=new T.Vector3();
+function antStep(t){const on=t>=SPL&&t<ANT.T1-.05;if(!GL||!CBO.o)return;if(ANT.parte)ANT.parte.visible=t<SPL;else if(on)antParte().visible=false;if(!on){if(ANT.o)ANT.o.visible=false;return;}antInit();const s=RUPS(t)-RUPS(SPL),u=Math.min(ANT.Q.length-1.001,s*30),i=u|0,f=u-i,A=ANT.Q[i],B=ANT.Q[i+1],G_=ANT.o.geometry.attributes.position,a=G_.array,px=2*Math.tan(cam.fov*PI/360)/Math.max(300,R.domElement.height),pt=(k,o)=>o.set(A[k*3]+(B[k*3]-A[k*3])*f,A[k*3+1]+(B[k*3+1]-A[k*3+1])*f,A[k*3+2]+(B[k*3+2]-A[k*3+2])*f);
+ const ab=ANT.cut.filter(c=>c.s<=s);ANT.sg.forEach((q,n)=>{const o=n*12;if(ab.some(c=>c.i===q[2]&&c.z===q[3])){a.fill(0,o,o+12);return;}pt(q[0],_anA);pt(q[1],_anB);_anD.subVectors(_anB,_anA);_anE.subVectors(cam.position,_anA);const d=_anE.length(),w=Math.max(.014,d*px*.42);_anE.cross(_anD).normalize().multiplyScalar(w);[[_anA,1],[_anA,-1],[_anB,1],[_anB,-1]].forEach(([p,k],j)=>{a[o+j*3]=p.x+_anE.x*k;a[o+j*3+1]=p.y+_anE.y*k;a[o+j*3+2]=p.z+_anE.z*k;});});G_.needsUpdate=true;ANT.o.visible=true;}
+function antReset(){if(ANT.o)ANT.o.visible=false;if(ANT.parte)ANT.parte.visible=true;}
+CMD.antena=ANT;

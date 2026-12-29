@@ -16,7 +16,7 @@ const WRK={u:{uWk:{value:new T.Vector4(0,0,0,0)},uWf:{value:new T.Matrix4()},uWi
   const half=(x,y)=>y<21.6?Math.max(.4,hb(x,y)-.28):Math.min(13.6,Math.max(.4,hb(x,21.4)-.6));
   const box=(x,y,z,l,h,w,ry,rz,hex)=>{const e=new T.Euler(0,ry,rz,'YXZ'),v=new T.Vector3(),b=P.length/3;for(let i=0;i<8;i++){v.set((i&1?.5:-.5)*l,(i&2?.5:-.5)*h,(i&4?.5:-.5)*w).applyEuler(e);vt(x+v.x,y+v.y,z+v.z,hex,i&2?1:.72);}[[0,1,2,3],[4,6,5,7],[0,4,1,5],[2,3,6,7],[0,2,4,6],[1,5,3,7]].forEach(q=>quad(b+q[0],b+q[1],b+q[2],b+q[3]));};
   const LV=[10.6,13.2,15.9,18.6,21.3].concat(s>0?[24.1]:[]),xs=[];for(let d=0;d<Math.abs(xE-XS);d+=d<16?2:d<50?5:9)xs.push(XS+s*d);xs.push(xE);
-  LV.forEach((y0,li)=>{const NZ=10,row=[];xs.forEach((x0,i)=>{const r=[];if((y0>21&&x0>60)||(y0>21.5&&x0<-76))return;/* no poço de vante não há casa por cima: o convés postiço apareceria */for(let j=0;j<=NZ;j++){const u=j/NZ*2-1,x=i?x0:x0+s*(.3+2.6*R()+li%2),w=half(x,y0),z=u*w;r.push(vt(x,sag(x,y0,z)-(i<4?R()*.3:0),z,j%2?0x6d5a44:0x5a4a39,.75+.4*R()));}row.push(r);});
+  LV.forEach((y0,li)=>{const NZ=10,row=[];xs.forEach((x0,i)=>{const r=[];if(y0>21&&(x0>60||x0<-75))return;/* no poço de vante não há casa por cima: o convés postiço apareceria */for(let j=0;j<=NZ;j++){const u=j/NZ*2-1,x=i?x0:x0+s*(.3+2.6*R()+li%2),w=half(x,y0),z=u*w;r.push(vt(x,sag(x,y0,z)-(i<4?R()*.3:0),z,j%2?0x6d5a44:0x5a4a39,.75+.4*R()));}row.push(r);});
    for(let i=0;i<row.length-1;i++)for(let j=0;j<NZ;j++){const xm=(xs[i]+xs[i+1])/2,cz=j>=3&&j<=6;
     /* vãos das praças: máquinas (ré) e dutos das caldeiras (vante) */
     if(cz&&(s<0?xm<-31&&xm>-55&&y0<20:(xm<-3&&xm>-11)||(xm>24&&xm<31))&&y0<24)continue;if(i<3&&R()<.12)continue;quad(row[i][j],row[i+1][j],row[i][j+1],row[i+1][j+1]);}

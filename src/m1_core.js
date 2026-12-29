@@ -552,13 +552,19 @@ float crH(vec2 p,vec3 c){if(c.z<=0.)return 0.;vec2 q=(p-c.xy)/vec2(16.,12.);retu
 float locH(vec2 p){float h=shipH(p)+evH(p,uE1)+evH(p,uE2)+evH(p,uE3)+agH(p)+crH(p,uC1)+crH(p,uC2);if(uB.w>0.){float d=bergD(p);h+=uB.w*.07*exp(-pow(max(d,0.)/9.,2.))*sin(d*.7-uT*.9)*smoothstep(-1.,2.,d);}return h;}
 float seaH(vec2 p){return amb(p).x*(1.-.35*min(1.,uN))+locH(p);}
 `;
-const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uRd:{value:0},uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uE3:{value:new T.Vector4()},uF:{value:new T.Vector4()},uG:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uBA:{value:0},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
+/* espuma em textura que se repete sem emenda: r manchas largas, g renda (paredes de bolhas, por distância às células), b grão fino. Lida pela placa de vídeo, custa menos que o ruído calculado ponto a ponto */
+const espTx=(()=>{const n=256,D=new Uint8Array(n*n*4),h=(x,y,k)=>{const v=Math.sin(x*127.1+y*311.7+k*74.7)*43758.5453;return v-Math.floor(v);},vn=(x,y,P,k)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),w=(a,b)=>h((a%P+P)%P,(b%P+P)%P,k);return(w(i,j)*(1-u)+w(i+1,j)*u)*(1-v)+(w(i,j+1)*(1-u)+w(i+1,j+1)*u)*v;},
+ wo=(x,y,P,k)=>{const i=Math.floor(x),j=Math.floor(y);let a=9,b=9;for(let q=-1;q<2;q++)for(let r=-1;r<2;r++){const X=((i+q)%P+P)%P,Y=((j+r)%P+P)%P,d=Math.hypot(i+q+h(X,Y,k)-x,j+r+h(X,Y,k+5)-y);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;};
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n,o=(y*n+x)*4,r=.5*vn(u*5,v*5,5,1)+.3*vn(u*11,v*11,11,2)+.2*vn(u*23,v*23,23,3),wx=(r-.5)*.09,wy=(vn(u*7,v*7,7,9)-.5)*.09,c1=Math.max(0,1-wo((u+wx)*9,(v+wy)*9,9,11)*2.6),c2=Math.max(0,1-wo((u+wy)*21,(v+wx)*21,21,12)*2.4);
+  D[o]=255*Math.max(0,Math.min(1,(r-.5)*1.7+.5));D[o+1]=255*Math.min(1,.72*c1*c1+.5*c2*c2);D[o+2]=255*(.55*vn(u*64,v*64,64,21)+.45*vn(u*128,v*128,128,22));D[o+3]=255;}
+ const t=new T.DataTexture(D,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;})();
+const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uRd:{value:0},uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uE3:{value:new T.Vector4()},uF:{value:new T.Vector4()},uG:{value:new T.Vector4()},uEs:{value:espTx},uEq:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uBA:{value:0},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
 vertexShader:SEA_H+`#include <clipping_planes_pars_vertex>
 varying vec3 vP;void main(){vec3 p=position;gLod=max(4.,4.+.0645*(max(abs(p.x),abs(p.z))-280.));p.y+=seaH(p.xz);vec4 wp=modelMatrix*vec4(p,1.);vP=vec3(position.x,wp.y,position.z);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
 #include <clipping_planes_vertex>
 }`,
 fragmentShader:SEA_H+`#include <clipping_planes_pars_fragment>
-uniform vec3 uSun,uCam,uFog;uniform float uUW,uRd;varying vec3 vP;
+uniform vec3 uSun,uCam,uFog;uniform float uUW,uRd;uniform sampler2D uEs;uniform vec4 uEq;varying vec3 vP;
 float hsh(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
 const mat2 RT=mat2(.8,.6,-.6,.8);float fbm(vec2 p){return .5*vn(RT*RT*RT*p)+.3*vn(RT*p*2.1+7.)+.2*vn(RT*RT*p*4.3+3.);}
@@ -568,6 +574,10 @@ vec2 gn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.),du=30.*f*f
 /* micro-ondulação: 9 ondas curtas com gradiente analítico (sem grade); somem com a distância */
 vec2 micro(vec2 q,float k0){vec2 g=vec2(0.);if(k0<.004)return g;for(int i=0;i<7;i++){float fi=float(i),L=3.2*pow(.78,fi),a=fi*2.399+1.1,k=6.2832/L;vec2 d=vec2(cos(a),sin(a));float ph=dot(d,q+vec2(sin(q.y*.21+fi),sin(q.x*.19-fi))*1.4)*k-sqrt(9.81*k)*uT*1.1+fi*4.1;g+=d*(.016*k*L/3.2)*cos(ph)*exp(sin(ph)-1.);}
  vec2 r1=RT*q*.9+vec2(uT*.31,uT*.17),r2=RT*RT*q*2.3-vec2(uT*.23,-uT*.29);g+=(gn(r1)+.5*gn(r2))*.06;return g*k0;}
+/* renda de espuma num ponto do mundo; d de 0 a 1 é quanto há. Com pouco só sobram fios; com muito abre buracos */
+float renda1(vec2 q,float d){vec4 a=texture2D(uEs,RT*q*.0117);vec2 w=(a.rb-.5)*vec2(7.,5.);float m=.62*a.r+.38*texture2D(uEs,q*.031+.37).r,g=.62*texture2D(uEs,(q+w)*.047).g+.5*texture2D(uEs,RT*(q+w*.5)*.118+.21).g+.16*texture2D(uEs,q*.27).b,v=g*(.42+.75*m)+.42*m;return smoothstep(1.06-d,1.42-d,v);}
+/* a espuma é levada pela corrente fl: duas camadas defasadas que se revezam, sem salto nem emenda */
+float renda(vec2 q,float d,vec2 fl){if(d<.02)return 0.;float c=uT*.19,a=fract(c),b=fract(c+.5);vec2 s=vec2(floor(c)*3.7,floor(c+.5)*5.3);return mix(renda1(q-fl*(a-.5)*5.3+s.x,d),renda1(q-fl*(b-.5)*5.3+s.y+11.,d),abs(2.*a-1.));}
 void main(){
 #include <clipping_planes_fragment>
 if(uUW>.5&&length(vP-uCam)>430.){/* de baixo e de longe só resta a cor da água */gl_FragColor=vec4(uFog,1.);return;}
@@ -590,9 +600,12 @@ if(uUW>.5&&length(vP-uCam)>430.){/* de baixo e de longe só resta a cor da água
  float pa=0.;if(A>.002&&az<130.&&abs(p.x)<330.){pa=smoothstep(.42,.78,fbm(RT*mp*.42+vec2(uT*.35,0.))*.6+nf*.55);float sl=exp(-pow((az-w-bw-2.5)/(3.+(134.-mx)*.03),2.))*smoothstep(134.,100.,mx)*smoothstep(.05,1.2,w);f+=A*.36*sl*smoothstep(.42,.8,fbm(mp*vec2(.5,1.6)+nz));}
  float d=134.-mx,zc=w+.5+d*.13*smoothstep(0.,50.,d);f+=A*.95*exp(-pow((az-zc)/(1.3+d*.07),2.))*exp(-d/100.)*smoothstep(-.5,6.,d)*pa;f+=A*.8*exp(-pow((az-w)/1.9,2.))*smoothstep(-1.,2.,d)*exp(-d/60.)*(.35+pa);
  if(A>.002&&az<60.&&abs(p.x)<200.)f+=A*.45*smoothstep(.8,1.6,shipH(p))*(.3+nf);
- {vec4 E[3];E[0]=uE1;E[1]=uE2;E[2]=uE3;for(int i=0;i<3;i++){vec4 e=E[i];if(e.z>0.&&e.w>0.){float r=length(p-e.xy),rr=r-7.*e.z;f+=e.w*.7*exp(-e.z/9.)*(exp(-pow(rr/4.,2.))*(.25+nf)+exp(-pow(r/(14.+2.*e.z),2.))*smoothstep(.35,.75,nf));}}
-  vec3 C[2];C[0]=uC1;C[1]=uC2;for(int i=0;i<2;i++){vec3 c=C[i];if(c.z>0.){vec2 q=p-c.xy;float ln=length(q),an=atan(q.y,q.x)+uT*.25-ln*.06;vec2 qq=vec2(cos(an),sin(an))*ln;vec2 s2=q/vec2(18.,13.);f+=c.z*exp(-dot(s2,s2))*(.45+fbm(qq*.22+uT*.1));}}
-  if(uF.w>0.){float d=agD(p),R=uF.z;if(d<R*2.){vec2 q=p-vec2(.5*(uF.x+uF.y),uG.y);float w=.75*sin(uT*.085)*exp(-d/R)+d*.012/* vai e volta devagar: girar sempre para o mesmo lado enrolava a espuma num disco riscado depois de alguns minutos */,cs=cos(w),sn=sin(w);q=mat2(cs,-sn,sn,cs)*q;float n1=fbm(q*.13+uT*.05),n2=fbm(q*.5+n1*3.-uT*.16),ed=smoothstep(R*1.3,R*.2,d+(n1-.5)*R*1.3),lc=smoothstep(.4+.16*uG.x,.6+.12*uG.x,n2*.66+n1*.34);float st=.5+.5*sin(length(q)*.9-n1*9.+uT*.5);f+=uF.w*ed*mix(.12+1.15*smoothstep(.24,.74,n2+.12*st),1.35*lc*(.65+.5*st),clamp(.25+uG.x,0.,1.));col=mix(col,mix(vec3(.1,.42,.46),vec3(.022,.075,.09),uN),clamp(ed*.6*uF.w,0.,.7));}}}
+ float fs=0.;{vec4 E[3];E[0]=uE1;E[1]=uE2;E[2]=uE3;for(int i=0;i<3;i++){vec4 e=E[i];if(e.z>0.&&e.w>0.){float r=length(p-e.xy),rr=r-7.*e.z;fs=max(fs,renda(mp,min(.8,e.w*.75*exp(-e.z/9.)*(exp(-pow(rr/4.,2.))+.8*exp(-pow(r/(14.+2.*e.z),2.)))),(p-e.xy)/max(r,2.)*1.4));}}
+  vec3 C[2];C[0]=uC1;C[1]=uC2;for(int i=0;i<2;i++){vec3 c=C[i];if(c.z>0.){vec2 q=p-c.xy;vec2 s2=q/vec2(18.,13.);fs=max(fs,renda(mp,min(.72,c.z*.8*exp(-dot(s2,s2))),q/max(length(q),3.)*1.3));}}
+  if(uF.w>0.){float d=agD(p),R=uF.z;if(d<R*1.8){/* uEq: x espuma presa à linha em que o convés some; y espuma só rente ao casco; z corrente para ré sobre o convés */
+   vec2 o=vec2(p.x-clamp(p.x,uF.x,uF.y),p.y-uG.y);o/=max(length(o),4.);float s=p.x-uF.x,bo=texture2D(uEs,mp*.0061+uT*.0021).r-.5,ed=smoothstep(R*1.35,R*.25,d+bo*R*1.1),fr=exp(-abs(s-3.)/(s>3.?15.:6.)),dn=uF.w*ed*mix(1.,.10+.62*fr,uEq.x)*mix(1.,exp(-max(0.,az-hw(p.x))/4.5),uEq.y);
+   dn=min(dn*mix(1.,.72,uG.x),.92);fs=max(fs,renda(mp,dn,o*.9-vec2(uEq.z*2.2*fr,0.)));
+   /* água batida: mais clara e turva onde o ar sobe, sem virar chapa */col=mix(col,mix(vec3(.1,.42,.46),vec3(.02,.05,.066),uN),clamp(ed*dn*.55,0.,.5));}}}
  float dw=uV<0.?p.x+110.:-110.-p.x;if(dw>0.&&dw<1530.&&az<40.+dw*.95){float pz=p.y-clamp(uK*dw*dw*.5,-dw*.9,dw*.9);az=abs(pz);/* memória da velocidade: cada trecho guarda quanto o navio corria quando passou ali; envelhece e se desfaz com o tempo */
   float R=clamp(abs(uR)/75.,0.,1.),Rc=clamp(uRc/165.,0.,1.),sp=1.7+dw*.05,hs=texture2D(uWk,vec2(clamp(dw/1536.,0.,1.),.5)).r*step(dw,1530.);vec2 q=mp*vec2(.17,.5)+vec2(0.,uT*.05);
   float s3=hs*(exp(-pow((pz-6.4)/sp,2.))+exp(-pow((pz+6.4)/sp,2.)))+hs*max(Rc,.15)*exp(-pow((pz-uRd*min(dw,70.)*.42)/sp,2.));/* o leme desvia o jato da hélice central */float ww=11.+dw*.085,wide=smoothstep(ww,ww*.3,az+4.*(nz-.5))*hs;
@@ -613,6 +626,7 @@ if(uUW>.5&&length(vP-uCam)>430.){/* de baixo e de longe só resta a cor da água
  /* luz das janelas do navio na água, só à noite e perto do costado: manchas compridas quebradas pela ondulação */
  if(uLz>.01){float ld=abs(p.y)-hw(p.x),lx=smoothstep(-126.,-104.,p.x)*smoothstep(126.,106.,p.x);if(ld<70.&&lx>0.){float ln=vn(vec2(p.x*.62+n.x*9.,p.y*.085+n.z*7.+uT*.25));col+=uLz*lx*vec3(1.,.55,.21)*exp(-max(ld,0.)/15.)*(.012+.17*smoothstep(.46,.9,ln)*(.35+.65*fr));}}
  f=clamp(f-.28,0.,1.);f=smoothstep(0.,.75,f);col=mix(col,mix(vec3(.93,.96,.97),vec3(.3,.34,.4),uN),f);
+ if(fs>.003)col=mix(col,mix(vec3(.9,.94,.96),vec3(.25,.29,.345),uN)*(.62+.72*texture2D(uEs,mp*.19).b),fs*.86);
  col=mix(col,mix(vec3(.6,.72,.84),vec3(.045,.06,.09),uN),smoothstep(500.,5200.,dist));
  float al=1.;
  if(uUW>.5){float up=max(-v.y,0.),win=smoothstep(.62,.98,up+.06*(n.x+n.z)*6.);vec3 uc=mix(uFog*1.25,mix(vec3(.2,.5,.6),vec3(.05,.09,.13),uN),win*.85);uc+=mix(vec3(.3,.42,.45),vec3(.04,.05,.06),uN)*f*.5;col=mix(uFog,uc,exp(-dist*.011));al=1.;}
