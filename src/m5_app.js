@@ -1182,7 +1182,7 @@ const wlab=[[V(300,BED+60,0),'PROA · roda de proa enterrada ≈ 18 m'],[V(-300,
 const smo=(t,a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);};
 let skCh=-1;
 /* ritmo da reprodução (minutos de bordo por segundo): lento perto da colisão, rápido nas duas horas de inundação, lento de novo no fim */
-function skRate(t){if(t<0)return .22+(.031-.22)*smo(t,-1.3,-.66)+.019*smo(t,-.16,0);if(t<6)return .05+(2.6-.05)*smo(t,1.3,6);if(t<145)return 2.6;if(t<155)return 2.6-.9*smo(t,145,151);if(t<SPH)return 1.7-1.45*smo(t,155,156.5);if(t<171)return .25-.11*smo(t,SPH-.1,SPH+.15)-.062*smo(t,158.6,159.4)-.022*smo(t,160.4,160.62)+.05*smo(t,160.95,161.3)+.174*smo(t,161.45,162.8)+.04*smo(t,163,166);return .5;}
+function skRate(t){if(t<0)return .22+(.031-.22)*smo(t,-1.3,-.66)+.019*smo(t,-.16,0);if(t<6)return .05+(2.6-.05)*smo(t,1.3,6);if(t<140)return 2.6;if(t<155)return 2.6-1.55*smo(t,140,149);if(t<SPH)return 1.05-.8*smo(t,155,156.5);if(t<171)return .25-.11*smo(t,SPH-.1,SPH+.15)-.062*smo(t,158.6,159.4)-.022*smo(t,160.4,160.62)+.05*smo(t,160.95,161.3)+.174*smo(t,161.45,162.8)+.04*smo(t,163,166);return .5;}
 /* distância percorrida depois da colisão: as máquinas param e o navio perde velocidade aos poucos (≈680 m por minuto a 22 nós) */
 const CT=3.2,vSh=t=>t<0?1:Math.exp(-t/CT);
 /* distância navio–iceberg: função só do instante t (igual em qualquer velocidade de reprodução). Perto da colisão acompanha a água que passa em tempo real; depois soma a deriva lenta do navio */
@@ -1227,9 +1227,9 @@ const lerpP=(a,b,f)=>({a:a.a+(b.a-a.a)*f,ry:(a.ry||0)+((b.ry||0)-(a.ry||0))*f,x:
 let PE=null;
 /* Mergulho contínuo da câmera: a altura do olho cruza a água de verdade.
    As poses das duas metades continuam no mesmo mundo; não há tela colorida. */
-const SK_DIVE_START=161.02,SK_DIVE_END=162.45;
+const SK_DIVE_START=160.4,SK_DIVE_END=162.45;
 function skSetCamera(p){tween=null;zoomCancel();C.t.copy(p.t);C.th=p.th;C.ph=p.ph;C.r=p.r;}
-function skUnderCamera(p){const y=Math.min(WL-15,p.t.y+p.r*Math.cos(p.ph));p.ph=Math.acos(Math.max(-.98,Math.min(.98,(y-p.t.y)/p.r)));return p;}
+function skUnderCamera(p){/* passagem suave de esperar rente à superfície para acompanhar a descida */const q=(p.t.y+p.r*Math.cos(p.ph)-WL+15)/26,y=WL-15-26*(q>30?0:Math.log(1+Math.exp(-q)));p.ph=Math.acos(Math.max(-.98,Math.min(.98,(y-p.t.y)/p.r)));return p;}
 function sinkApply(){const t=sk.t;let bow,st,deg;const uw=t>=161.5;
  if(uw){deg=0;const q=uwPose(t);bow=q.bow;st=q.st;}
  else{const q=surfPose(t);bow=q.bow;st=q.st;deg=q.deg;}

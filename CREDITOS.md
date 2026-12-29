@@ -714,3 +714,9 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 - **Guinada:** os dois pontos (22,5 graus) para bombordo continuam. O ritmo máximo na tela caiu de 3,3 para 1,4 grau por segundo. A volta ao rumo, que levava quatro segundos logo depois da batida, foi distribuída ao longo da primeira hora da história. O ritmo é escolha visual, não medição.
 - **Gelo:** os pedaços nascem no ponto de contato, a poucos metros da água, e só enquanto há contato; antes surgiam soltos no ar, até 21 m acima do mar. O gelo no poço de vante é documentado (inquéritos de 1912); tamanho, número e movimento dos pedaços são reconstrução.
 - **Tubos da 3ª chaminé:** doze tubos do modelo refeitos como peças redondas, no mesmo lugar e bitola. Raio das curvas, flanges, luvas e berços são reconstrução.
+
+## Água e câmera no naufrágio (v263)
+
+- **Documentado:** ar assobiando pelo respiro do pique de vante logo depois da batida (Samuel Hemming, inquérito americano, https://www.titanicinquiry.org/USInq2/AmInq07Hemming01.php, e britânico, https://www.titanicinquiry.org/BOTInq/BOTInq15Hemming01.php). A parte do pique acima do tanque encheu cerca de uma hora depois da batida (relatório britânico, https://www.titanicinquiry.org/BOTInq/BOTReport/botRepGradEff.php). Uma onda levou o desmontável de cima da casa dos oficiais (Harold Bride, https://www.titanicinquiry.org/USInq2/AmInq02Bride05.php). Água descendo pelos ventiladores das caldeiras (Lightoller, https://www.titanicinquiry.org/USInq2/AmInq09Lightoller02.php) e jato de ar e água de volta (https://www.titanicinquiry.org/USInq/AmInq01Lightoller08.php).
+- **Reconstrução:** quantidade e tamanho das bolhas, espuma, força dos esguichos, lugar e hora de cada bolsa de ar, objetos que se soltam e a coroa de água na queda das chaminés.
+- **Câmera:** a descida até a linha d'água levava cerca de quatro segundos; agora começa enquanto a popa ainda afunda e leva mais de dez.

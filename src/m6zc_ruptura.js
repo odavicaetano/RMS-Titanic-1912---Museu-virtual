@@ -9,7 +9,7 @@ const RUPS=(()=>{const a=155,b=170,st=.005,n=Math.round((b-a)/st),A=new Float32A
 /* ---- câmera: uma pose para cada instante, sem cortes entre os capítulos ---- */
 const rupHm=(A,t,c)=>{const n=A.length;if(t<=A[0][0])return A[0][c];if(t>=A[n-1][0])return A[n-1][c];let k=0;while(k<n-2&&t>A[k+1][0])k++;const a=A[k],b=A[k+1],h=b[0]-a[0],f=(t-a[0])/h,m=i=>{if(i<=0||i>=n-1)return 0;const p=(A[i][c]-A[i-1][c])/(A[i][0]-A[i-1][0]),q=(A[i+1][c]-A[i][c])/(A[i+1][0]-A[i][0]);return p*q<=0?0:2/(1/p+1/q);},f2=f*f,f3=f2*f;return(2*f3-3*f2+1)*a[c]+(f3-2*f2+f)*h*m(k)+(-2*f3+3*f2)*b[c]+(f3-f2)*h*m(k+1);};
 /* instante, ponto do navio (x), altura do alvo, metade seguida (0 proa, 1 popa), giro, inclinação, largura do quadro em metros */
-const SKCAM=[[.6,25,10,0,.42,1.36,380],[60,25,10,0,.46,1.35,372],[125,18,11,0,.54,1.36,345],[150,8,13,0,.6,1.39,300],[155.6,8,18,0,.64,1.43,235],[156.7,20,24,0,.62,1.46,160],[157.3,-8,22,0,.52,1.49,122],[157.8,-20,21,.3,.45,1.5,112],[158.25,-28,20,.7,.4,1.5,134],[158.75,-55,20,1,.35,1.48,178],[159.5,-78,25,1,.31,1.46,205],[160.2,-84,24,1,.33,1.44,186],[160.6,-86,15,1,.37,1.41,158],[161.05,-86,10,1,.41,1.4,178]];
+const SKCAM=[[.6,25,10,0,.42,1.36,380],[60,25,10,0,.46,1.35,372],[110,20,11,0,.52,1.37,335],[130,17,12,0,.56,1.395,290],[145,13,14,0,.61,1.425,245],[152,14,17,0,.64,1.45,212],[155.6,17,20,0,.64,1.47,182],[156.7,20,23,0,.62,1.485,152],[157.3,-8,22,0,.52,1.5,124],[157.8,-20,21,.3,.45,1.51,116],[158.25,-28,20,.7,.4,1.515,134],[158.75,-55,20,1,.35,1.52,172],[159.5,-78,23,1,.31,1.525,196],[160.2,-84,20,1,.33,1.53,192],[160.6,-86,15,1,.35,1.535,190],[161.05,-86,10,1,.37,1.535,196]];
 const _rcA=new T.Vector3(),_rcB=new T.Vector3();
 function skUnder(t,bow0,st0){/* no começo enquadra o meio de cada metade; no fundo, os pontos de antes */const kc=1-smo(t,163,168),meio=(P,x)=>{const q=poseW(V(x,14,0),P,V(0,0,0));return{x:P.x+(q.x-P.x)*kc,y:P.y+(q.y-P.y)*kc};},bow=meio(bow0,45),st=meio(st0,-80),dv=Math.abs(bow.y-st.y);const mx=(bow.x+st.x)/2,my=(bow.y+st.y)/2,hx=(bow.x-st.x)/2,w=.5*smo(t,164.5,168.2)-.95*smo(t,169.7,171.2)+.45*smo(t,171.8,174),pk=smo(t,166.5,168.8)*(1-smo(t,171.6,174));
  const fy=w>0?bow.y-my:st.y-my,y=Math.max(BED+20,my+25*(1-kc)*(1-smo(t,166,170))+fy*Math.abs(w)*.8);
@@ -21,7 +21,7 @@ function skPose(t,bow,st){
  if(t<3.4){const k=smo(t,.6,3.4),a=colCamera(Math.min(t,.9)),m0=colShift(Math.min(t,.9)),m1=colShift(t);a.t.x+=m1.x-m0.x;a.t.z+=m1.z-m0.z;o={t:a.t.lerp(o.t,k),th:a.th+(o.th-a.th)*k,ph:a.ph+(o.ph-a.ph)*k,r:a.r+(o.r-a.r)*k};}
  /* tremor curto na ruptura e quando a popa bate de volta na água */
  [[SPL,.75],[158.42,.55]].forEach(z=>{const s=RUPS(t)-RUPS(z[0]);if(s>0&&s<4){const e=z[1]*Math.exp(-s*1.3);o.t.y+=e*Math.sin(s*31);o.t.x+=e*.7*Math.sin(s*23+1);}});
- if(t>SK_DIVE_START){/* a altura do olho cruza a água de verdade, aos poucos */const f=smo(t,SK_DIVE_START,161.5),p=uwPose(161.5),g=skUnder(161.5,p.bow,p.st),e0=o.t.y+o.r*Math.cos(o.ph),e1=g.t.y+g.r*Math.cos(g.ph),r=o.r+(g.r-o.r)*f;o.t.lerp(g.t,f);const e=e0+(e1-e0)*f;o={t:o.t,th:o.th+(g.th-o.th)*f,ph:Math.acos(Math.max(-.98,Math.min(.98,(e-o.t.y)/r))),r};}
+ if(t>SK_DIVE_START){/* a altura do olho cruza a água de verdade, aos poucos */const u=(RUPS(t)-RUPS(SK_DIVE_START))/(RUPS(161.5)-RUPS(SK_DIVE_START)),f=u*u*(3-2*u),p=uwPose(161.5),g=skUnder(161.5,p.bow,p.st),e0=o.t.y+o.r*Math.cos(o.ph),e1=g.t.y+g.r*Math.cos(g.ph),r=o.r+(g.r-o.r)*f;o.t.lerp(g.t,f);const e=e0+(e1-e0)*f;o={t:o.t,th:o.th+(g.th-o.th)*f,ph:Math.acos(Math.max(-.98,Math.min(.98,(e-o.t.y)/r))),r};}
  return o;}
 /* a câmera sempre acompanha o movimento do navio; o que o visitante girou ou aproximou fica guardado como diferença e só se desfaz, devagar, 5 s depois do último toque */
 function skFollow(t,bow,st,corte){const P=skPose(t,bow,st),q=sk.cp,now=performance.now(),dt=Math.min(.1,(now-(sk.cpT||now))/1000);sk.cp=P;sk.cpT=now;
@@ -29,7 +29,10 @@ function skFollow(t,bow,st,corte){const P=skPose(t,bow,st),q=sk.cp,now=performan
  const dx=P.t.x-q.t.x,dy=P.t.y-q.t.y,dz=P.t.z-q.t.z,k=P.r/q.r;C.t.x+=dx;C.t.y+=dy;C.t.z+=dz;
  if(tween){[tween.f,tween.to].forEach(w=>{w.t.x+=dx;w.t.y+=dy;w.t.z+=dz;});return;}
  C.th+=P.th-q.th;C.ph=Math.max(.05,Math.min(3.05,C.ph+P.ph-q.ph));C.r*=k;if(!sk.play)return;
- let v=now-(window.__usr||-1e9)>5000?1-Math.exp(-dt*.9):0;if(t>SK_DIVE_START&&t<161.7)v=Math.max(v,1-Math.exp(-dt*3.2));if(!v)return;
+ let v=now-(window.__usr||-1e9)>5000?1-Math.exp(-dt*.38):0;
+ /* quem está olhando de outro lugar também desce com o navio: do instante em que a popa se ergue até a câmera cruzar a água, a diferença de altura e distância se desfaz devagar; o lado para onde se olha fica */
+ let b=0;if(t>158.8&&t<161.62){const falta=Math.max(dt,RUPS(161.62)-RUPS(t));b=Math.min(1,1.7*dt/falta)*smo(t,158.8,159.5);}
+ if(b>0){const k=b*(1-v);C.t.x+=(P.t.x-C.t.x)*k;C.t.y+=(P.t.y-C.t.y)*k;C.t.z+=(P.t.z-C.t.z)*k;C.r+=(P.r-C.r)*k;C.ph+=(P.ph-C.ph)*k;}if(!v)return;
  let da=P.th-C.th;while(da>PI)da-=2*PI;while(da<-PI)da+=2*PI;C.t.lerp(P.t,v);C.th+=da*v;C.ph+=(P.ph-C.ph)*v;C.r+=(P.r-C.r)*v;}
 /* ---- peças da cena ---- */
 function rupInit(){if(RUP.g)return;const g=RUP.g=new T.Group();g.visible=false;scene.add(g);
