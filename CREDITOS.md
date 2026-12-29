@@ -795,3 +795,21 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 **Defeitos corrigidos**
 - Placa translúcida sobre o convés dos Botes: vidro e caixilho (ABERT_vidros e ABERT_caixilhos) criados na v265 a partir de um vão lido errado, que ligava um bordo ao outro na altura dos botes.
 - Amurada do convés B a vante: faces quebradas e pé de pilar solto na malha original, cobertos por chapa contínua.
+
+## Navio contínuo, vistas reais e mapa completo (v269)
+
+**O que é do próprio museu**
+- O que se vê por portas, janelas, vigias, portalós e pela escotilha nº 2 é o modelo do museu desenhado na hora. Não há fotos nem cenários de fundo nessas aberturas.
+- O mapa isométrico usa a planta tirada das salas (assets/models/maquete.js) e o inventário de portas (assets/models/manifesto.js). O casco do mapa segue o contorno do casco do modelo.
+- Situação de cada passagem e abertura: CONTINUIDADE.md.
+
+**Documentado**
+- O estado "Confirmado" da ficha do mapa repete a marcação que cada ambiente já tinha na planta do museu, com as fontes de COBERTURA.md.
+
+**Reconstrução**
+- Posição das janelas de cada sala em relação às do casco: ajustada para coincidir com a chapa e com o passeio do modelo. Várias salas têm medidas reduzidas, por isso a correspondência é aproximada.
+- Braçola da escotilha vista por dentro: altura até as tampas do modelo, sem fotografia.
+- Rota do mapa: traçada no piso do museu. Onde as duas faces de uma porta não coincidem, a ligação é pontilhada.
+
+**Defeitos corrigidos**
+- Vão preto atrás das portas; passeio parado e sem perspectiva nas janelas; cópia simplificada do convés e céu próprio sobre a escotilha de carga.

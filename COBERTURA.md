@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v259.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v269.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -9,7 +9,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 
 **Fontes principais:** [acomodações e conveses](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) (A), [compartimentos estanques](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php) (E), [máquinas](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php) (M), [esgoto e lastro](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepPumping.php) (P), [eletricidade](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php) (L), [The Shipbuilder, refrigeração](https://www.ggarchives.com/OceanTravel/Titanic/25-ImageLibrary/TheShipbuilder-05-Refrigeration.html) (S), [notas de Thomas Andrews na viagem inaugural do Olympic, 1911](https://markchirnside.co.uk/wp-content/uploads/2025/07/ThomasAndrewsOlympicMaidenVoyageNotes1911-v2025.pdf) (T).
 
-**Limite geral:** as salas são cenários separados, ligados por portas com um escurecimento rápido. O trecho entre caldeiras, máquinas e turbina, a proa, a popa e os conveses externos são contínuos. Corredores longos têm comprimento reduzido.
+**Limite geral:** cada sala é montada à parte na memória, mas a passagem é contínua na maior parte das portas: o outro lado aparece pelo vão e a travessia não tem corte (v269). As portas que ainda usam um escurecimento rápido estão em [CONTINUIDADE.md](CONTINUIDADE.md). O trecho entre caldeiras, máquinas e turbina, a proa, a popa e os conveses externos são contínuos. Corredores longos têm comprimento reduzido.
 
 ## Convés dos Botes e convés A
 
