@@ -689,3 +689,7 @@ A sequência foi refinada sem trocar o modelo do navio, a fragmentação do iceb
 - *Aproximado:* adernamento entre os horários relatados (valores da ordem de 10° para bombordo perto das 2h05), ordem e instante da queda das chaminés 2, 3 e 4, tempo de flutuação delas, trajetória dos cabos e movimento de cada metade logo depois da ruptura.
 - *Reconstrução, sem registro que a meça:* tamanho das erupções de água, bolsas de ar, espuma, ondas, duração da espuma e destroços à deriva. Representam ar expulso e água deslocada, nunca fogo.
 - *Referência cinematográfica, não histórica:* a direção de câmera da aproximação e da submersão se inspira em *Titanic* (1997). Nenhum quadro, som ou objeto do filme foi usado.
+
+## Bases dos botes (v260)
+
+Retiradas as sapatas brancas dos calços do modelo antigo. Elas ficavam no mesmo plano do convés e piscavam sob oito dos botes. Os calços de madeira da v254 não mudaram.
