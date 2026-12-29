@@ -24,7 +24,7 @@ SETS.turcoQ={n:'Banhos turcos - salas temperada, quente e de vapor (convés F)',
 const TUM={h:2.5,x0:-2.3,x1:2.2,xd:-.1,zc:3.4,z1:8,E:[-2.3,-.7,4.45],D:[1,2.2,4.85]};
 SETS.turcoM={n:'Banhos turcos - salas de massagem (convés F)',ph:'Titanic Turkish bath F deck plan',c:[0,1,4],r:8,spawn:[-1.1,0,3.95,-PI/2],surf:[],build(g){const s=SETS.turcoM,{h,x0,x1,xd,zc,z1,E,D}=TUM,L=[],tx=bhTileT,cr=CRW,ct=crM().ceil;s.doors=[];const sd=(a,b,p,r,m,gp)=>crSide(g,L,tx,cr,a,b,p,r,0,h,m,gp);
  crFlat(g,x0,x1,0,z1,0,bhHexT,1);crFlat(g,x0,x1,0,z1,h,ct,-1);
- sd(x0,zc,x0,E[2],[1,0],[[.55,.6]]);sd(x1,zc,x1,D[2],[-1,0]);sd(E[0],E[2],E[1],E[2],[0,-1]);sd(D[0],D[2],D[1],D[2],[0,-1]);sd(E[1],E[2],E[1],z1,[1,0]);sd(D[0],D[2],D[0],z1,[-1,0]);sd(E[1],z1,D[0],z1,[0,-1]);addDoor(g,s,x0,0,zc+.55,1,0,'turco');
+ sd(x0,zc,x0,E[2],[1,0],[[.55,.6]]);sd(x1,zc,x1,D[2],[-1,0]);sd(E[0],E[2],E[1],E[2],[0,-1]);sd(D[0],D[2],D[1],D[2],[0,-1]);sd(E[1],E[2],E[1],z1,[1,0]);sd(D[0],D[2],D[0],z1,[-1,0]);sd(E[1],z1,D[0],z1,[0,-1]);addDoor(g,s,x0,0,zc+.55,1,0,'turco',true);
  [[x0,xd-.05,-1.0,-1.72],[xd+.05,x1,.95,1.62]].forEach(([a,b,c,xm])=>{srVao(g,L,tx,cr,'z',zc,a,b,c-.45,c+.45,h);sd(a,0,b,0,[0,1]);sd(a,0,a,zc,[1,0]);sd(b,0,b,zc,[-1,0]);
   /* mesa de mármore */L.push([fnB(.7,.07,1.9),0xeceae4,xm,.7,1.35],[fnB(.66,.02,1.86),0xdedbd2,xm,.655,1.35]);[.65,2.05].forEach(z=>L.push([fnB(.5,.64,.16),0xe2dfd7,xm,.32,z]));lampCage((a+b)/2,h-.08,1.8,g,.6,5);});
  [-1,1].forEach(q=>crWall(g,tx,xd-.05,zc+q*.03,xd+.05,zc+q*.03,0,h,[0,q]));lampCage(.15,h-.08,5.4,g,.7,7);rfAdd(g,L,crM().wd);tuEsc(g);}};

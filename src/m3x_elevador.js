@@ -20,6 +20,7 @@ function elDentro(){if(!S.fp||!EL_ST[S.visit])return null;const O=SETS[S.visit].
 function elVao(L){if(!S.fp||!S.visit)return false;const k=L.k;if(S.visit===L.set){const O=SETS[L.set].O;return Math.abs(F.p.x-O.x)<.42&&Math.abs(F.p.z-O.z-L.z)<.8&&Math.abs(F.p.y-O.y-L.st[k][0])<.8;}
  const s=SETS[S.visit],d=(s.doors||[]).find(d=>d.el&&d.el.L===L&&d.el.k===k);return !!d&&Math.hypot(F.p.x-s.O.x-d.p[0],F.p.z-s.O.z-d.p[2])<.62&&Math.abs(F.p.y-s.O.y-d.p[1])<.8;}
 function elChama(L,k){ac();const x=ELV.L.includes(L)&&L.st[k];if(!x)return;if(L.k===k&&(L.s==='aberto'||L.s==='abre')){L.t=10;return;}if(L.q.includes(k))return;tqSnd([['n',.02,2100,.12],['t',150,.07,'triangle',.05,.02]]);if(L.k===k&&L.s==='fecha'){L.s='abre';elSom(L,'grade');return;}L.q.push(k);}
+const elPronto=L=>{const id=L.st[L.k][1];return !id||!!(SETS[id].g&&SETS[id].ctq)||!COSTURA.on||!!COSTURA.off;};
 /* escolha feita dentro da cabine: vale antes das chamadas; em movimento, é a próxima parada */
 function elVai(L,k){ac();if(L.s==='anda'||L.s==='parte'){const a=L.q[0];if(a!==k)L.q=[a,k];}else if(L.k===k){if(L.s==='aberto')L.t=10;else L.q=[k];return;}else L.q=[k];if(L.s==='aberto')L.t=0;tqSnd([['n',.03,1500,.14],['t',120,.09,'triangle',.06,.01]]);elPainel();}
 /* ---- um passo de cada carro: vale sempre, esteja o poço desenhado ou não ---- */
@@ -31,7 +32,7 @@ function elPasso(dt){dt=Math.min(dt,.1);const den=elDentro();let mexe=0;for(cons
  else if(L.s==='parte'){/* só parte com as duas grades fechadas; o freio alivia antes */L.fr=go(L.fr,0,3);L.t-=dt;mexe=1;if(L.t<=0){L.s='anda';L.v=0;}}
  else if(L.s==='anda'){const yt=L.st[L.q[0]][0],d=yt-L.y,s=Math.sign(d)||1,a=Math.abs(d);L.dir=s;if(a<=L.v*L.v/(2*ELV.A)+.004)L.v=Math.max(.035,L.v-ELV.A*dt);else L.v=Math.min(ELV.V,L.v+ELV.A*dt);let m=Math.min(a,L.v*dt)*s;if(a-Math.abs(m)<.002){m=d;L.v=0;L.k=L.q.shift();L.s='chega';L.t=.55;elSom(L,'freio');}
   L.y+=m;L.rot-=m/EL_R;mexe=1;if(den===L){F.p.y+=m;if(F.ys!==undefined)F.ys+=m;}}
- else if(L.s==='chega'){L.fr=go(L.fr,1,5);L.t-=dt;mexe=1;if(L.t<=0){L.s='abre';elSom(L,'grade');}}}
+ else if(L.s==='chega'){L.fr=go(L.fr,1,5);L.t-=dt;mexe=1;/* a grade só abre com o convés de destino montado */if(L.t<=0&&(den!==L||elPronto(L)||L.t<-8)){L.s='abre';elSom(L,'grade');}}}
  elRuido(dt);if(den!==ELV.den||mexe&&(ELV.pt=(ELV.pt||0)+1)%12===0||den&&den.s!==ELV.ds){ELV.den=den;ELV.ds=den&&den.s;elPainel();}
  if(den&&den.y!==undefined&&den.s==='anda'&&F.sit)sitOff();ELV.mx=mexe;elPinta();}
 /* ---- som: só perto do elevador; parado, nada soa ---- */
