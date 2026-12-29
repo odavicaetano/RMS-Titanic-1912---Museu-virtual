@@ -776,3 +776,22 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 
 **Defeito corrigido**
 - O forro preto das quatro chaminés fazia parte da malha dos cabos dos mastros e ficava de pé quando elas caíam. Agora cai com cada chaminé.
+
+## Coberturas externas por baixo, da proa à popa (v268)
+
+**Documentado**
+- Vaus em todas as cavernas, do convés dos Botes para baixo: https://www.ggarchives.com/OT/Titanic/01-PlanningBuildingLaunching/Structure.html
+- Convés B a vante (cavernas 72 a 80), convés B a ré e vaus junto ao mastro de ré (cavernas 92 a 94), longarina da escada e cano de água: plano de Bob Read, http://titanic-cad-plans.website/wp-content/uploads/2023/06/A-Deck-Underside-2.pdf
+- Sob a ponte de comando (vaus, longarinas curtas até a borda curva, caixa das correntes dos telégrafos) e fim do convés A (vaus corridos, duas longarinas, quatro pés-direitos): plano de Bob Read, http://titanic-cad-plans.website/wp-content/uploads/2023/06/Boat-Deck-Beams-Plan.pdf ; montantes de cantoneira na frente: http://titanic-cad-plans.website/wp-content/uploads/2023/06/Boat-Deck-Underside.pdf
+- Duas longarinas e quatro pés-direitos sob a borda do tombadilho, a ré das escadas. As fotografias são do Olympic; o plano de ferro 400-1 vale para os dois navios: http://titanic-cad-plans.website/wp-content/uploads/2023/06/Stanchions-Article-2.pdf
+- Ponte de atracação descrita como leve: https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php
+
+**Reconstrução**
+- Medidas das seções, esquadros, emendas e rebites das chapas. Número de montantes do convés B a vante (mantidos os três por bordo do modelo) e uso da cantoneira neles.
+- Vaus sob a quebra do castelo, estrutura por baixo da ponte de atracação, vaus revestidos dos passeios particulares e do Café Parisien: sem fotografia ou plano consultado.
+- O segundo pé-direito sob o tombadilho fica mais perto da antepara do que no plano, porque o recanto do modelo é mais raso.
+- Claridade refletida no teto calculada de forma aproximada.
+
+**Defeitos corrigidos**
+- Placa translúcida sobre o convés dos Botes: vidro e caixilho (ABERT_vidros e ABERT_caixilhos) criados na v265 a partir de um vão lido errado, que ligava um bordo ao outro na altura dos botes.
+- Amurada do convés B a vante: faces quebradas e pé de pilar solto na malha original, cobertos por chapa contínua.
