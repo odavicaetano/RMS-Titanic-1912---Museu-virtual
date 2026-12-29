@@ -1632,7 +1632,7 @@ setTimeout(function f(){if(document.hidden||CENA.in||WAIT.need){setTimeout(f,400
 {const rr=R.render.bind(R);R.render=(s,c)=>{if(s===scene){if(!scene.overrideMaterial)trcCut(c);luzFix();if(!scene.overrideMaterial&&c===cam){const n=performance.now();shdKey(n);miudo(n);if(PRE.on&&!R.getRenderTarget()){PRE.q=1;return;}}}rr(s,c);};}
 /* recortes presos ao navio (forro do ginásio, portas, janelas): a matriz é tirada na hora do desenho. Tirada antes, valia a posição do quadro anterior; com o navio afundando e o celular
    perdendo quadros no zoom, o recorte subia alguns centímetros e abria o teto do ginásio por um quadro: era o clarão branco ao lado da segunda chaminé */
-scene.onBeforeRender=()=>{for(const k of ['cut','ancCut','win'])if(CMD[k]&&CMD[k].inv)CMD[k].inv.value.copy(root.matrixWorld).invert();};
+scene.onBeforeRender=()=>{for(const k of ['cut','ancCut','win'])if(CMD[k]&&CMD[k].inv)CMD[k].inv.value.copy(root.matrixWorld).invert();/* tábuas, teto e lâmpadas dos passeios: coordenadas do navio na pose de cada desenho, inclusive de cada metade na ruptura */if(typeof LVZ==='object'&&LVZ.inv)LVZ.inv.value.copy(root.matrixWorld).invert();};
 /* ABERTURA SEM TRAVAR: o three.js compila cada material no meio do desenho e espera um por um, com a página congelada (numa primeira visita, dezenas de segundos).
    preLiga entrega à placa de vídeo, de uma vez, todos os programas do quadro que vai ser desenhado e volta na hora: o renderizador é interrompido
    no ponto em que pararia para esperar, e o programa já criado fica guardado para o desenho de verdade. preEspera avisa quando a placa terminar. */

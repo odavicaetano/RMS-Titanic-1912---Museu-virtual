@@ -16,7 +16,10 @@ function fnvBlk(x0,z0,x,z,y){for(const b of FNV.blk)if(Math.abs(y-b[4])<1.2&&x>b
  const br=(w,t,x,z0,y0,z1,y1,c)=>{const L=Math.hypot(z1-z0,y1-y0);return[fnB(w,t,L),c,x,(y0+y1)/2,(z0+z1)/2,-Math.atan2(y1-y0,z1-z0),0,0];};
  /* espreguiçadeira: encosto na parede (z=0), pés para o mar (+z) */
  const chair=()=>{const L=[];[-1,1].forEach(s=>{const x=s*.27;L.push(br(.035,.045,x,.08,1.0,.62,.33,TK),br(.035,.045,x,.55,.36,1.12,.38,TK),br(.03,.035,x*.93,1.1,.38,1.68,.19,TK),br(.045,.03,x,.3,.62,.98,.6,TD),br(.03,.035,x,.93,.6,1.06,0,TK),br(.03,.035,x,.2,.02,.95,.42,TD),br(.03,.035,x*.93,1.6,.21,1.62,0,TK));});
-  L.push(br(.48,.012,0,.13,.95,.6,.37,CN),br(.48,.012,0,.62,.365,1.08,.385,CN),[fnB(.56,.05,.03),TK,0,1.0,.07],[fnB(.54,.03,.03),TD,0,.37,1.1]);for(let i=0;i<4;i++){const k=(i+.5)/4;L.push([fnB(.5,.012,.07),TK,0,.385-.19*k,1.13+.55*k,.32]);}return fnMerge(L);};
+  /* encosto e assento de ripas ao comprido, como nas fotografias de 1912 */for(let i=0;i<6;i++){const x=(i-2.5)*.082;L.push(br(.052,.013,x,.1,.985,.6,.365,i%2?TK:TD),br(.052,.013,x,.6,.365,1.08,.385,i%2?TD:TK));}L.push([fnB(.56,.05,.03),TK,0,1.0,.07],[fnB(.54,.03,.03),TD,0,.37,1.1]);for(let i=0;i<4;i++){const k=(i+.5)/4;L.push([fnB(.5,.012,.07),TK,0,.385-.19*k,1.13+.55*k,.32]);}return fnMerge(L);};
+ /* cadeira dobrada, de pé e encostada na antepara, como ficavam arrumadas */
+ const dobr=()=>{const L=[];[-1,1].forEach(s=>{const x=s*.25;L.push(br(.032,.045,x,.10,1.08,.40,.02,TK),br(.03,.04,x*.88,.17,.98,.52,.16,TD),br(.03,.035,x*.88,.52,.17,.46,.0,TK),br(.045,.028,x,.14,1.0,.34,.42,TD));});for(let i=0;i<6;i++){const x=(i-2.5)*.078;L.push(br(.05,.012,x,.125,1.03,.27,.50,i%2?TK:TD));}for(let i=0;i<5;i++)L.push([fnB(.44,.055,.013),i%2?TD:TK,0,.80-i*.125,.265+i*.052,-.40]);
+  L.push([fnB(.55,.055,.028),TK,0,1.08,.105,-.27],[fnB(.50,.03,.025),TD,0,.47,.29],[fnB(.46,.03,.025),TD,0,.15,.52]);return fnMerge(L);};
  /* seis cadeiras dobradas, deitadas em pilha */
  const pile=()=>{const L=[];for(let i=0;i<6;i++){const y=.05+i*.095,dx=(i%3-1)*.02,dz=((i*2)%5-2)*.018;[-.26,.26].forEach(x=>L.push([fnB(.04,.05,1.35),i%2?TK:TD,x+dx,y,.72+dz]));L.push([fnB(.48,.014,.62),CN,dx,y+.012,.42+dz],[fnB(.5,.02,.5),TK,dx,y-.008,1.08+dz],[fnB(.56,.035,.04),TD,dx,y+.02,.06+dz]);}return fnMerge(L);};
  /* banco de ripas de teca com três pés de bronze fundido: o mesmo desenho das salas (fnSlat), encostado na parede em z=0 */
@@ -28,7 +31,7 @@ function fnvBlk(x0,z0,x,z,y){for(const b of FNV.blk)if(Math.abs(y-b[4])<1.2&&x>b
   [[.285,.23],[.2,.235],[.09,.22],[-.02,.205],[-.12,.215]].forEach((q,i)=>pt.push([q[0]-.02,q[1],.24-i*.035]));
   const cv=new T.CatmullRomCurve3(pt.map(q=>V(q[0],q[1],q[2]))),g=new T.TubeGeometry(cv,104,.032,m,false),n=g.attributes.position.count,o=fnMerge([[g,RP]]),C=o.attributes.color;for(let i=0;i<n;i++){const k=((Math.floor(i/(m+1))+(i%(m+1))%m)%3)===0?.68:1.06;C.setXYZ(i,C.getX(i)*k,C.getY(i)*k,C.getZ(i)*k);}return o;};
  const bench2=()=>fnMerge(fnSlat(2.36,[-1.09,0,1.09],TK,BZ,BZ,0));
- const ty={chair,pile,bench,bench2,rug,coil},set={},R=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647;})();
+ const ty={dobr,chair,pile,bench,bench2,rug,coil},set={},R=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647;})();
  /* s = bordo; zw = parede; a peça olha para o mar */
  const put=(k,dk,x,s,zw,o)=>{const y=hy(Y[dk],x),low=dk==='B'||dk==='C',h=x<XS?'S':'B',g=(low?'l':'u')+h;((set[g]=set[g]||{})[k]=set[g][k]||[]).push([x,y,s*zw,(s>0?0:PI)+(o||0)]);return y;};
  const block=(x0,x1,s,z0,z1,y)=>FNV.blk.push([x0-.16,x1+.16,s>0?z0:-z1-.16,s>0?z1+.16:-z0,y]);
@@ -37,6 +40,9 @@ function fnvBlk(x0,z0,x,z,y){for(const b of FNV.blk)if(Math.abs(y-b[4])<1.2&&x>b
  [-1,1].forEach(s=>{const p=s<0,d=p?-.14:0;
   /* convés A, passeio de vante coberto */
   [43.2,51.2,59.2].forEach(x=>rows('A',x,7,s,9.29));one('pile','A',50,s,9.29,.32,1.45);one('pile','A',58,s,9.29,.32,1.45);rows('A',34.2,5,s,8.24);
+  /* convés A: cadeiras dobradas em fila contra a antepara, como nas fotografias do Olympic e do Titanic; afastadas das portas */
+  const fila=(x0,n,zw)=>{let y=0;for(let i=0;i<n;i++)y=put('dobr','A',x0+i*.585,s,zw+.02,(R()-.5)*.03);block(x0-.3,x0+(n-1)*.585+.3,s,zw,zw+.6,y);};
+  fila(-38.4,6,p?7.92:8.06);fila(-7.2,4,p?7.74:8.55);if(!p)fila(6.9,5,8.55);else fila(9.3,3,7.74);
   /* convés A, meia-nau e ré */
   rows('A',-54,4,s,9.24+d);rows('A',-43.6,4,s,9.24+d);rows('A',-32.4,5,s,9.5+(p?-.08:0));one('bench','A',-61.6,s,10.35+d,.97,.66);one('bench','A',-47,s,8.06+d,.97,.66);
   /* convés dos Botes: passeio da 1ª classe ao lado do ginásio e das claraboias; bancos na área da 2ª classe, encostados à casa */

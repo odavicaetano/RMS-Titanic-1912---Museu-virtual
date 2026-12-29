@@ -746,3 +746,17 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 - Antena: massa, resistência, ordem e instante em que cada fio parte, forma da queda. É uma conta física plausível, não um fato histórico comprovado: nenhum depoimento consultado descreve a queda dos fios em detalhe.
 - Poço de vante: instante em que a borda-falsa é vencida, volume e desenho das lâminas de água, espuma e respingos.
 - Interior falso que cobria o convés do poço de ré e anel do guindaste que atravessava o teto do convés B: eram defeitos do modelo, retirados.
+
+## Passeios cobertos por dentro (v266)
+
+**Documentado**
+- Fotografia do passeio do convés A do Olympic, 1912, domínio público: https://commons.wikimedia.org/wiki/File:RMS_Olympic_promenade_deck.jpg . Vaus de aço aparentes e pintados de claro, chapas rebitadas, duto redondo com colares, conduíte escuro, pés-direitos redondos e finos, montantes curvos junto ao costado, cadeiras de ripas dobradas contra a parede. A legenda do arquivo observa que no Titanic essa parte era envidraçada.
+- Fotografia do mesmo passeio no Titanic, a bombordo, abril de 1912: https://commons.wikimedia.org/wiki/File:Titanic's_first_class_portside_promenade_deck.jpg . Mesmo teto e duto, corrimão escuro sob as janelas, filas de cadeiras dobradas.
+- Bob Read, estruturas sob o convés dos Botes: http://titanic-cad-plans.website/wp-content/uploads/2023/06/Boat-Deck-Underside.pdf . Vaus, canos de água com ramais para os hidrantes, luminárias no teto, longarinas sob os turcos, montantes de cantoneira. O artigo não traz medidas e diz que não há fotografia do lado de boreste.
+- Cores, TRMA: https://trmaarchive.com/paint/ . Tabuado de pinho claro, calha preta, balaustrada branca com corrimão de teca.
+- Nenhuma imagem dessas fontes foi copiada para o museu.
+
+**Reconstrução**
+- Medidas dos vaus, do duto e dos canos; vaus a cada 36 polegadas; lugar dos ramais, das luminárias e dos rebites; largura das tábuas; número de cadeiras dobradas; boreste como espelho de bombordo.
+- O artigo descreve dutos de ventilação retangulares; o duto redondo segue as fotografias.
+- Passeios dos conveses B (ré) e C (2ª classe): vaus e tabuado por analogia com o convés A, sem fotografia do interior.
