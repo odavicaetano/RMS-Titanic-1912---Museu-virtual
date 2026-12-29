@@ -4,7 +4,7 @@
    Documentado: a chaminé de vante caiu na água rente ao bote desmontável B e a onda o jogou para longe; ar preso saiu em jato pelos respiros (Lightoller, perguntas
    14057 a 14070 e 14100); a popa se ergueu, desceu devagar e depois mais depressa (14097). Joughin diz que ela deslizou sem grande choque (6255): a força da
    erupção, a altura das colunas e o tempo da espuma são reconstrução plausível, não registro. */
-const AGU={ok:false,g:null,ch:null,N:RUP.pq?7000:17600,NB:RUP.pq?600:1700,NF:RUP.pq?70:150,SL:158.42,FI:160.55},aguPose=(()=>{const C_={};return t=>{const k=Math.round(t*100);return C_[k]||(C_[k]=t<161.5?surfPose(k/100):uwPose(k/100));};})();
+const AGU={ok:false,g:null,ch:null,N:RUP.pq?7800:20000,NB:RUP.pq?600:1700,NF:RUP.pq?70:150,SL:158.42,FI:160.55},aguPose=(()=>{const C_={};return t=>{const k=Math.round(t*100);return C_[k]||(C_[k]=t<161.5?surfPose(k/100):uwPose(k/100));};})();
 /* ---- chaminés: tombam pela base enquanto os estais cedem, soltam-se, batem no convés ou no mar, boiam por instantes, enchem e afundam ---- */
 function chmSim(i){const it=funIt[i],g=9.8,h=1/90,L=17,R_=2.6,NS=9,half=FX[i]<XS?'st':'bow',hx=half==='st'?-1:1;
  /* eixo medido no próprio modelo: a boca é a malha que chega mais alto */
@@ -12,7 +12,7 @@ function chmSim(i){const it=funIt[i],g=9.8,h=1/90,L=17,R_=2.6,NS=9,half=FX[i]<XS
  const top=V(mx+3.6-it.base.x,my-it.base.y,0),ax=V(-.175,.985,0).normalize(),cm=top.clone().addScaledVector(ax,-L*.5),hin=V(top.x+top.y*.178+[.8,.8,1,-.9][i],0,0),lc=cm.clone().sub(hin),kI=1/(L*L/12+R_*R_/4),kA=lc.length()/(lc.lengthSq()+1/kI);
  let t=FT[i],s=0,det=false,wet=0,vis=true;const P0=aguPose(t)[half],E_=new T.Euler(P0.rx||0,P0.ry||0,P0.a,'YXZ'),Q=new T.Quaternion().setFromEuler(E_),X=new T.Vector3(),Vl=new T.Vector3(),W_=new T.Vector3(),n=new T.Vector3(),r=new T.Vector3(),p=new T.Vector3(),v=new T.Vector3(),F_=new T.Vector3(),A_=new T.Vector3(),M_=new T.Vector3(),u=new T.Vector3(),l=new T.Vector3(),dq=new T.Quaternion(),fo=new T.Vector3(),fo0=new T.Vector3(),dn=new T.Vector3(),out=[],hits=[],sd=i%2?-1:1,sub=new Array(NS).fill(false);
  poseW(V(it.base.x+hin.x,it.base.y,0),P0,fo0);
- while(s<34&&vis){const H=aguPose(t)[half];n.copy(ax).applyQuaternion(Q);
+ while(s<62&&vis){const H=aguPose(t)[half];n.copy(ax).applyQuaternion(Q);
   if(!det){/* presa pela base: a chapa rasga aos poucos e o que resta dos estais ainda segura */
    poseW(V(it.base.x+hin.x,it.base.y,0),H,fo);const kb=Math.min(1,s/1.5),kk=kb*kb*(3-2*kb);r.copy(lc).applyQuaternion(Q);u.set(0,-g,0);M_.crossVectors(r,u).multiplyScalar(kA/lc.length()*kk);
    /* cada uma cede um pouco para o seu lado */M_.x+=sd*(.05+.02*i)*kk*Math.exp(-s*.5);W_.addScaledVector(M_,h).multiplyScalar(1-h*(.18+.9*(1-kk)));
@@ -23,12 +23,12 @@ function chmSim(i){const it=funIt[i],g=9.8,h=1/90,L=17,R_=2.6,NS=9,half=FX[i]<XS
    for(let j=0;j<NS;j++){const y=(j/(NS-1)-.5)*L*.96;r.copy(n).multiplyScalar(y);p.copy(X).add(r);v.crossVectors(W_,r).add(Vl);A_.set(0,0,0);const f=Math.max(0,Math.min(1,(WL-p.y+R_)/(2*R_)));
     if(f>0){fs+=f/NS;if(!sub[j]&&f>.3){sub[j]=true;if(v.y<-1.6)hits.push([s,p.x,p.z,-v.y]);}
      A_.y+=g*B*f;const va=v.dot(n),sp=v.length();u.copy(n).multiplyScalar(va);v.sub(u);A_.addScaledVector(v,-(.5*sp+.35)*f).addScaledVector(u,-(.05*sp+.06)*f);
-     /* a boca enche primeiro: a ponta de cima pesa mais e vira para baixo */A_.y-=2.2*fill*(1-fill)*(j/(NS-1)-.5)*2*f;A_.multiplyScalar(1/(1+.9*f));}
+     /* a boca enche primeiro: a ponta de cima pesa mais e vira para baixo */A_.y-=2.2*fill*(1-fill)*(j/(NS-1)-.5)*2*f;/* massa de água que a chapa arrasta consigo: na pancada ela freia, afunda e volta, sem quicar */A_.multiplyScalar(1/(1+.9*f+.5*f*Math.min(1,wet)));}
     /* convés e casas da própria metade: apoio com atrito baixo */
     poseL(p,H,l);if(Math.abs(l.z)<13.2&&(hx>0?l.x>XS&&l.x<128:l.x<XS&&l.x>-128)){const d=(l.x>66||l.x<-62?27:33.6)+R_*.8-l.y;if(d>0&&d<6){dn.set(0,1,0).applyEuler(E_.set(H.rx||0,H.ry||0,H.a,'YXZ'));v.crossVectors(W_,r).add(Vl);const vn=v.dot(dn);A_.addScaledVector(dn,Math.max(0,46*Math.min(d,1.2)-9*vn));v.addScaledVector(dn,-vn);A_.addScaledVector(v,-.5);}}
     F_.addScaledVector(A_,1/NS);M_.add(u.crossVectors(r,A_).multiplyScalar(kI/NS));}
    if(fs>.02){wet+=h*fs;/* água revolta: balanço irregular, nunca igual nas quatro */M_.x+=.05*fs*Math.sin(s*1.9+i*2.1);M_.z+=.04*fs*Math.sin(s*1.37+i*3.7);M_.y+=.03*fs*Math.sin(s*.8+i);}
-   Vl.addScaledVector(F_,h);W_.addScaledVector(M_,h).multiplyScalar(1-h*(.05+.55*fs));X.addScaledVector(Vl,h);if(X.y<WL-58)vis=false;}
+   if(fs>.55){/* cheia, desce de través, planando de um lado para o outro */const k=fill*Math.min(1,Math.max(0,(WL-X.y-4)/20));F_.x+=.55*k*Math.sin(s*.62+i*1.7);F_.z+=.7*k*Math.cos(s*.47+i*2.3);M_.z+=.05*k*Math.sin(s*.62+i*1.7+1.2);}Vl.addScaledVector(F_,h);W_.addScaledVector(M_,h).multiplyScalar(1-h*(.05+.55*fs));X.addScaledVector(Vl,h);if(X.y<WL-190)vis=false;}
   {const w=W_.length();if(w>1e-6){dq.setFromAxisAngle(u.copy(W_).multiplyScalar(1/w),w*h);Q.premultiply(dq).normalize();}}
   if(!det){r.copy(lc).applyQuaternion(Q);X.copy(fo).add(r);}
   if(Math.round(s*90)%2===0){r.copy(cm).applyQuaternion(Q);out.push(X.x-r.x,X.y-r.y,X.z-r.z,Q.x,Q.y,Q.z,Q.w);}
@@ -37,10 +37,12 @@ function chmSim(i){const it=funIt[i],g=9.8,h=1/90,L=17,R_=2.6,NS=9,half=FX[i]<XS
 const _chQ=new T.Quaternion();
 function chmStep(t){const vai=t>=FT[0]&&t<169;if(vai&&!AGU.ch)AGU.ch=funIt.map((_,i)=>chmSim(i));
  funIt.forEach((it,i)=>{const o=it.o;if(o.userData.chP===undefined)o.userData.chP=o.parent;const pr=o.userData.chP,c=vai&&t>=FT[i]?AGU.ch[i]:null;
-  if(!c){if(o.parent!==pr)pr.add(o);o.rotation.set(0,0,it.r0);o.position.copy(it.base);o.visible=t<FT[i];return;}
-  const q=(RUPS(t)-c.s0)*45,k=Math.min(c.n-1,q|0),k1=Math.min(c.n-1,k+1),f=Math.min(1,q-k),a=k*7,b=k1*7,A=c.A;o.visible=q<c.n-1;if(!o.visible)return;if(o.parent!==scene)scene.add(o);
+  if(!c){chmApaga(o,0);if(o.parent!==pr)pr.add(o);o.rotation.set(0,0,it.r0);o.position.copy(it.base);o.visible=t<FT[i];return;}
+  const q=(RUPS(t)-c.s0)*45,k=Math.min(c.n-1,q|0),k1=Math.min(c.n-1,k+1),f=Math.min(1,q-k),a=k*7,b=k1*7,A=c.A;o.visible=q<c.n-1;if(!o.visible)return;chmApaga(o,Math.max(smo(WL-A[a+1],95,170),smo(q/45,54,61)));if(o.parent!==scene)scene.add(o);
   o.position.set(A[a]+(A[b]-A[a])*f,A[a+1]+(A[b+1]-A[a+1])*f,A[a+2]+(A[b+2]-A[a+2])*f);o.quaternion.set(A[a+3],A[a+4],A[a+5],A[a+6]).slerp(_chQ.set(A[b+3],A[b+4],A[b+5],A[b+6]),f);});}
-function chmVolta(){funIt.forEach(it=>{const o=it.o,pr=o.userData.chP;if(pr&&o.parent!==pr)pr.add(o);o.rotation.set(0,0,it.r0);o.position.copy(it.base);o.visible=true;});}
+/* só some bem fundo, já perdida no escuro da água */
+function chmApaga(o,k){if(o.userData.chA===k)return;o.userData.chA=k;o.traverse(m=>{if(!m.isMesh)return;[].concat(m.userData.real||m.material).forEach(q=>{if(q.userData.chO===undefined)q.userData.chO=[q.opacity,q.transparent];q.transparent=k>0||q.userData.chO[1];q.opacity=q.userData.chO[0]*(1-k);});});}
+function chmVolta(){funIt.forEach(it=>{const o=it.o;chmApaga(o,0);const pr=o.userData.chP;if(pr&&o.parent!==pr)pr.add(o);o.rotation.set(0,0,it.r0);o.position.copy(it.base);o.visible=true;});}
 /* ---- onde o mar corta a popa: extremos em x, centro em z ---- */
 const _agV=new T.Vector3();
 function aguCorte0(t){const P=surfPose(Math.min(t,AGU.FI-.03)).st;let a=1e9,b=-1e9,z=0,n=0;for(const y of [1,31])for(let x=-134;x<=XS;x+=1){poseW(V(x,y,0),P,_agV);if(Math.abs(_agV.y-WL)<3.4){a=Math.min(a,_agV.x);b=Math.max(b,_agV.x);z+=_agV.z;n++;}}
@@ -58,7 +60,8 @@ function aguInit(){if(AGU.ok)return;AGU.ok=true;if(!AGU.ch)AGU.ch=funIt.map((_,i
  /* o mar passa por cima da ponte e das casas de vante */
  for(let j=0;j<N*.09;j++){k++;const t=156.4+2.6*R1(k,20);if(borda(k,t,'bow'))jato(k,RUPS(t),2.2+2.6*R1(k,21),2.4);}
  /* chaminés batendo no mar: proporcional à velocidade de cada trecho */
- AGU.ch.forEach((q,i)=>q.hits.forEach((z,m)=>{const n=Math.round((RUP.pq?26:70)*(i?1:1.5)*Math.min(1.8,z[3]/5));for(let j=0;j<n;j++){k++;const a=R1(k,30)*6.28;nr.set(Math.cos(a),0,Math.sin(a));w.set(z[1]+nr.x*2.4,WL+.1,z[2]+nr.z*2.4);/* coroa de água que se abre na pancada e uma segunda leva, quando a cova se fecha */const f2=R1(k,33)<.3;jato(k,q.s0+z[0]+(f2?.7+.5*R1(k,31):.16*R1(k,31)),f2?3+z[3]*.45*R1(k,32):3+z[3]*(.6+.6*R1(k,32)),f2?1.5:2.4+z[3]*.45);}}));
+ AGU.ch.forEach((q,i)=>q.hits.forEach((z,m)=>{const n=Math.round((RUP.pq?30:88)*(i?1:1.5)*Math.min(2,z[3]/4.6));for(let j=0;j<n;j++){k++;const a=R1(k,30)*6.28;nr.set(Math.cos(a),0,Math.sin(a));w.set(z[1]+nr.x*2.4,WL+.1,z[2]+nr.z*2.4);/* coroa de água que se abre na pancada e uma segunda leva, quando a cova se fecha */const f2=R1(k,33)<.3;jato(k,q.s0+z[0]+(f2?.7+.5*R1(k,31):.16*R1(k,31)),f2?3+z[3]*.45*R1(k,32):3+z[3]*(.6+.6*R1(k,32)),f2?1.5:2.4+z[3]*.45);}
+  /* espuma que fica onde cada trecho bateu: abre com a onda, boia e se desfaz */const ne=Math.round((RUP.pq?5:13)*Math.min(2,z[3]/4.6));for(let j=0;j<ne;j++){k++;const a=R1(k,34)*6.28,r=1+3.4*R1(k,35);w.set(z[1]+Math.cos(a)*r,WL+.05,z[2]+Math.sin(a)*r);put(q.s0+z[0]+.12+.7*R1(k,36),w,v.set(Math.cos(a)*(1.1+z[3]*.22*R1(k,37)),0,Math.sin(a)*(1.1+z[3]*.22*R1(k,38))),5+7*R1(k,39),2.2+4.4*R1(k,29),3);}}));
  /* a popa bate de volta na água */
  for(let j=0;j<N*.24;j++){k++;const t=AGU.SL-.12+.3*Math.pow(R1(k,40),1.7);if(borda(k,t,'st'))jato(k,RUPS(t),7+9*R1(k,41)*R1(k,42)+(3+9*Math.exp(-Math.pow((t-AGU.SL-.02)/.05,2)))*Math.pow(Math.sin(w.x*.13+1.7*Math.sin(w.x*.047)),2),8);}
  /* mergulho: a água acompanha a velocidade com que o casco entra; bolsas de ar estouram em instantes irregulares */
@@ -95,17 +98,17 @@ function aguOnda(x,z){const U=seaMat.uniforms;let h=0;[U.uE1,U.uE2,U.uE3].forEac
 const _agO=new T.Object3D();
 function aguStep(t){const U=seaMat.uniforms,on=t>=156.3&&t<169;if(!on){if(!AGU.aq)aguAquece();if(AGU.g){AGU.g.visible=AGU.aq>1;if(AGU.aq>1){AGU.aq--;AGU.U.uS.value=-1e6;AGU.p.visible=AGU.b.visible=AGU.f.visible=true;}}U.uE1.value.set(0,0,0,0);U.uE2.value.set(0,0,0,0);U.uE3.value.set(0,0,0,0);U.uF.value.set(0,0,0,0);U.uG.value.set(0,0,0,0);U.uEq.value.set(0,0,0,0);entStep(t);return;}
  aguInit();AGU.g.visible=true;const s=RUPS(t),sl=s-RUPS(AGU.SL),fi=s-RUPS(AGU.FI),x01=x=>Math.max(0,Math.min(1,x)),anel=(V4,s0,x,z,amp)=>{const e=s-s0;if(e<=0)V4.set(0,0,0,0);else V4.set(x,z,e*.9,amp*(1-smo(t,161.9,162.45)));};
- AGU.U.uS.value=s;AGU.U.uN.value=S.nf;AGU.U.uPx.value=R.domElement.height/(2*Math.tan(cam.fov*PI/360));{const f=scene.fog;AGU.U.uFd.value=f?f.density:0;if(f)AGU.U.uFc.value.copy(f.color);}AGU.p.visible=t<161.9;AGU.b.visible=t>159.5;
+ AGU.U.uS.value=s;AGU.U.uN.value=seaMat.uniforms.uN.value;AGU.U.uPx.value=R.domElement.height/(2*Math.tan(cam.fov*PI/360));{const f=scene.fog;AGU.U.uFd.value=f?f.density:0;if(f)AGU.U.uFc.value.copy(f.color);}AGU.p.visible=t<161.9;AGU.b.visible=t>159.5;
  /* ondas em anel: chaminés, popa batendo de volta, popa sumindo e a água que volta para cima */
  anel(U.uE1.value,RUPS(AGU.SL),-82,0,1.25);anel(U.uE2.value,RUPS(AGU.FI)-1.2,AGU.xm,AGU.zm,1.1);
- if(fi>1.2)anel(U.uE3.value,RUPS(AGU.FI)+1.2,AGU.xm+5,AGU.zm-4,1.5);else{let m=null;AGU.ch.forEach(q=>{const z=q.hits.reduce((a,b)=>!a||b[3]>a[3]?b:a,null);if(z&&q.s0+z[0]<s&&(!m||q.s0+z[0]>m[0]))m=[q.s0+z[0],z[1],z[2],z[3]];});if(m)anel(U.uE3.value,m[0],m[1],m[2],Math.min(1.35,m[3]*.13)*Math.exp(-(s-m[0])*.08)*(1-x01((s-RUPS(159.6))/3)));else U.uE3.value.set(0,0,0,0);}
+ if(fi>1.2)anel(U.uE3.value,RUPS(AGU.FI)+1.2,AGU.xm+5,AGU.zm-4,1.5);else{let m=null;AGU.ch.forEach(q=>{const z=q.hits.reduce((a,b)=>!a||b[3]>a[3]?b:a,null);if(z&&q.s0+z[0]<s&&(!m||q.s0+z[0]>m[0]))m=[q.s0+z[0],z[1],z[2],z[3]];});if(m)anel(U.uE3.value,m[0],m[1],m[2],Math.min(1.7,m[3]*.17)*Math.exp(-(s-m[0])*.08)*(1-x01((s-RUPS(159.6))/3)));else U.uE3.value.set(0,0,0,0);}
  /* mancha de espuma: larga quando a popa bate, fecha em volta do casco no mergulho, cresce e se desfaz em renda depois que ele some */
  const c=aguCorte(t),k=smo(t,158.62,159.5),a=-130+(c[0]+130)*k,b=-28+(c[1]+28)*k,p=x01(sl/.7),da=Math.exp(-Math.max(0,sl)/8),am=smo(t,159.3,160.35),fd=Math.max(0,fi);
  const amt=sl<=0?0:Math.max(p*da*1.05,.35*p*(1-am),am*1.25)*Math.exp(-fd/15)*(1-smo(t,162,162.45)),rad=(20-4*k+6*am)+26*(1-Math.exp(-fd/7));
  U.uEq.value.set(0,0,0,0);U.uF.value.set(a,b,rad,amt*.62);U.uG.value.set(x01(Math.max((sl-3)/9*(1-am),(fi-1.5)/9)),c[2],.0+1.5*am*Math.exp(-Math.pow(Math.max(0,fi+.6)/1.3,2)),Math.min(1.5,p*da*.8+am*.75+1.1*smo(fi,.2,1.4)*Math.exp(-fd/5)));
  entStep(t);/* até a popa bater de volta, a espuma e os anéis são os da proa que afunda */
  /* destroços: puxados para dentro enquanto a popa desce, empurrados para fora pela água que volta */
- AGU.f.visible=t<161.9;if(AGU.f.visible){AGU.F.forEach((q,i)=>{const w=s-q.s;_agO.scale.setScalar(0);if(w>0){const pu=.42*am*(1-smo(fi,-.4,1.2)),em=1+.16*smo(fi,.4,7),r=q.r*(1-pu)*em,an=q.a+.5*pu*(1-q.h)+.03*w*(q.h-.5),x=AGU.xm+Math.cos(an)*r*1.15,z=AGU.zm+Math.sin(an)*r,up=1-Math.exp(-w*1.9)*Math.cos(w*3.1);_agO.position.set(x,WL-3+3*up-.04+aguOnda(x,z)+.09*Math.sin(w*1.3+i),z);_agO.rotation.set(.13*Math.sin(w*1.1+i)+.9*Math.exp(-w*1.4),q.a*3+w*.05*(q.h-.5),.11*Math.cos(w*.9+i*2)+1.2*Math.exp(-w*1.5)*(q.h-.5));_agO.scale.copy(q.sc);}_agO.updateMatrix();AGU.f.setMatrixAt(i,_agO.matrix);});AGU.f.instanceMatrix.needsUpdate=true;}}
+ AGU.f.visible=t<161.9;if(AGU.f.visible){AGU.F.forEach((q,i)=>{const w=s-q.s;_agO.scale.setScalar(0);if(w>0){const pu=.42*am*(1-smo(fi,-.4,1.2)),em=1+.16*smo(fi,.4,7),r=q.r*(1-pu)*em,an=q.a+.5*pu*(1-q.h)+.03*w*(q.h-.5),x=AGU.xm+Math.cos(an)*r*1.15,z=AGU.zm+Math.sin(an)*r,up=1-Math.exp(-w*1.9)*Math.cos(w*3.1);_agO.position.set(x,WL-3+3*up-.04+aguOnda(x,z)+.09*Math.sin(w*1.3+i),z);_agO.rotation.set(.13*Math.sin(w*1.1+i)+.9*Math.exp(-w*1.4),q.a*3+w*.05*(q.h-.5),.11*Math.cos(w*.9+i*2)+1.2*Math.exp(-w*1.5)*(q.h-.5));_agO.scale.copy(q.sc).multiplyScalar(1-smo(t,161.4,161.88));}_agO.updateMatrix();AGU.f.setMatrixAt(i,_agO.matrix);});AGU.f.instanceMatrix.needsUpdate=true;}}
 /* as contas e o desenho das gotas ficam prontos aos poucos logo que a aba abre, para a cena não engasgar quando a primeira chaminé cai */
 /* entrega à placa de vídeo, num quadro minúsculo fora da tela, o interior que só aparece na ruptura */
 function aguMostra(L){L=L.filter(Boolean);if(!L.length)return;const h=[],fc=[],bota=(o,v)=>{h.push([o,o.visible]);o.visible=v;},rt=new T.WebGLRenderTarget(64,64),f=scene.fog;rt.texture.encoding=R.outputEncoding;try{scene.children.forEach(c=>{if(c!==root&&!c.isLight&&L.indexOf(c)<0)bota(c,false);});items.forEach(it=>bota(it.o,L.indexOf(it.o)>=0));L.forEach(o=>{bota(o,true);o.traverse(c=>{fc.push([c,c.frustumCulled]);c.frustumCulled=false;});});if(L[0]===bedG)scene.fog=uwF;R.setRenderTarget(rt);R.render(scene,cam);}catch(e){}finally{R.setRenderTarget(null);scene.fog=f;h.reverse().forEach(q=>q[0].visible=q[1]);fc.forEach(q=>q[0].frustumCulled=q[1]);rt.dispose();}}

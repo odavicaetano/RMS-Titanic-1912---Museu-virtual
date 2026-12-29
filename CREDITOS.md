@@ -760,3 +760,19 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 - Medidas dos vaus, do duto e dos canos; vaus a cada 36 polegadas; lugar dos ramais, das luminárias e dos rebites; largura das tábuas; número de cadeiras dobradas; boreste como espelho de bombordo.
 - O artigo descreve dutos de ventilação retangulares; o duto redondo segue as fotografias.
 - Passeios dos conveses B (ré) e C (2ª classe): vaus e tabuado por analogia com o convés A, sem fotografia do interior.
+
+## Trajetória, metades independentes, cabos, gelo e espuma de contato (v267)
+
+**Documentado**
+- Depois da batida as máquinas pararam. Alfred Olliver viu o comandante telegrafar meia força avante, e outros sobreviventes falaram de um curto movimento antes da parada final (depoimentos reunidos em https://www.encyclopedia-titanica.org/community/threads/titanic-making-way-after-collision.8191/ e https://www.encyclopedia-titanica.org/community/threads/why-titanic-started-moving-again.31040/). A duração e o motivo são discutidos, por isso esse trecho não é encenado.
+- O rumo final do navio parado também é discutido: https://www.encyclopedia-titanica.org/community/threads/final-heading-of-the-titanic.9635/
+- O tempo de descida de cada metade varia de poucos minutos a mais de vinte conforme o autor: https://www.encyclopedia-titanica.org/community/threads/how-long-did-both-pieces-of-the-titanic-take-to-reach-the-bottom.59844/
+
+**Reconstrução**
+- Ritmo da perda de velocidade, deriva de menos de um grau, planeio da proa, ordem e hora em que cada metade chega ao fundo. A profundidade da cena é reduzida.
+- Cabos: folga crescente e transparência no escuro da descida. Estais das chaminés afinam enquanto a chaminé afunda.
+- Gelo no poço de vante: diminui por simplificação visual; não representa o tempo real de derretimento.
+- Espuma na linha de contato: forma, largura e duração. Só a linha em si é calculada, pela forma do casco e pela inclinação do instante.
+
+**Defeito corrigido**
+- O forro preto das quatro chaminés fazia parte da malha dos cabos dos mastros e ficava de pé quando elas caíam. Agora cai com cada chaminé.
