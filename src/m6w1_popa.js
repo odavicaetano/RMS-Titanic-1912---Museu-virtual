@@ -72,7 +72,7 @@ function popHelice(q,o){/* q: raio, raio do cubo, passo, corda máxima, sentido,
  const Mw=new T.Matrix4().copy(root.matrixWorld).invert().multiply(o.matrixWorld);popPoe(popSoma(B_),ref,o,POP.br,'POPA_pas',Mw);popPoe(popSoma(H),ref,o,POP.cb,'POPA_cubo',Mw.clone());}
 
 if(GL&&rudder&&props.length===3)try{root.updateMatrixWorld(true);const mR=root.getObjectByName('M_hullS'),mB=root.getObjectByName('M_hullS_9');
- POP.br=new T.MeshStandardMaterial({color:0x8a5a1e,roughness:.34,metalness:.22,side:DS});POP.cb=new T.MeshStandardMaterial({color:0x5f4524,roughness:.42,metalness:.25});
+ POP.br=new T.MeshStandardMaterial({color:0x7c4716,roughness:.34,metalness:.22,side:DS});POP.cb=new T.MeshStandardMaterial({color:0x573a1a,roughness:.42,metalness:.25});
  if(mR&&mB){popLeme(mR.userData.real,mB.userData.real);popCadaste(mR.userData.real,mB.userData.real);}
  const W=[3.58,.82,10.67,2.17],c=[2.59,.56,4.42,2.2];popHelice([...W,props[0].s,.95,-2.5,.7],props[0].o);popHelice([...W,props[1].s,.95,-2.5,.7],props[1].o);popHelice([...c,1,.75,-1.76,.4],props[2].o);}
 catch(e){console.warn('popa',e);}

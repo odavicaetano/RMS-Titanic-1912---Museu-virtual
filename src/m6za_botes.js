@@ -59,7 +59,7 @@ function botCasco(p){const M=botMonte(),C=BOT.C,Ts=botT(19),n=p.f,ee=t=>.018*(1-
 /* cabo de salvamento: onze alças presas sob o verdugo */
 function botCabo(p){const M=botMonte(),v=1-1/p.f,m=p.al,X=[];for(let i=0;i<=m;i++)X.push(-.895+1.79*i/m)/* começa depois das chapas de nome */;[1,-1].forEach(s=>{for(let i=0;i<m;i++){const Q=[];for(let j=0;j<=8;j++){const u=j/8,t=X[i]+(X[i+1]-X[i])*u,q=botS(p,t,v-(.022+p.sg*4*u*(1-u))/botG(p,t),.030);Q.push([q[0],q[1],q[2]*s]);}M.tubo(Q,.0105,BOT.C.cn,0,4,10);}
   X.forEach(t=>{const q=botS(p,t,v-.022/botG(p,t),.028);M.caixa(q[0],q[1],q[2]*s,.022,.034,.028,BOT.C.fe,0);});});return M.junta();}
-function botDentro(p){const M=botMonte(),C=BOT.C,Ts=botT(13),gr=p===BOT.P30,yb=p.K+p.yb,hw=(t,y,e)=>botS(p,t,botV(p,t,y),e)[2],wi=x=>p.B-p.wb-.05-.235*p.B*Math.pow(x/p.xo,2),tx=x=>x/(p.L-.16);
+function botDentro(p,nr){const M=botMonte(),C=BOT.C,Ts=botT(13),gr=p===BOT.P30,yb=p.K+p.yb,hw=(t,y,e)=>botS(p,t,botV(p,t,y),e)[2],wi=x=>p.B-p.wb-.05-.235*p.B*Math.pow(x/p.xo,2),tx=x=>x/(p.L-.16);
  M.grade(Ts.map(t=>[0,.1,.22,.36,.5,.65,.8,.985].map(v=>botS(p,t*.985,v,-.016))),C.pe,0,1);
  /* cavernas de olmo a cada 9 polegadas */
  const nc=Math.floor(p.L*.92/.2286);for(let i=-nc;i<=nc;i++){const t=tx(i*.2286),P=[0,.14,.32,.52,.74,.985].map(v=>botS(p,t,Math.max(.01,v),-.027)),N=P.map(()=>[1,0,0]),U=P.map((q,j)=>{const a=P[Math.max(0,j-1)],b=P[Math.min(5,j+1)],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dy,dz)||1;return[0,dz/l,-dy/l];});M.regua(P,N,U,.022,.011,C.pe,0,1);}
@@ -75,8 +75,8 @@ function botDentro(p){const M=botMonte(),C=BOT.C,Ts=botT(13),gr=p===BOT.P30,yb=p
  if(gr)[-2.2,-1.12,0,1.12,2.2].forEach(x=>M.caixa(x,p.K+.45,0,.030,.115,wi(x)*2-.04,C.pe,0));
  /* aparelho de Murray: haste do fundo até o gancho, em cada ponta */
  [-1,1].forEach(s=>{const x=s*p.xm;M.tubo([[x,p.K+.08,0],[x,yb,0],[x,yb+.10,0]],.016,C.fe,0,7,4);M.tubo([[x,yb+.08,0],[x+s*.01,yb+.17,0],[x+s*.05,yb+.225,0],[x+s*.11,yb+.21,0],[x+s*.135,yb+.15,0]],.017,C.fe,0,7,12);M.caixa(x,yb+.10,0,.05,.11,.075,C.fe,0);});
- /* remos de 13 e 15 pés, mastro, verga e vela no saco pintado */
- const yr=yb+.03;for(let i=0;i<(gr?8:6);i++){const s=i%2?1:-1,z=s*(.30+Math.floor(i/2)*.10),q=i%4<2?1:-1,l=i<2?3.96:4.57;const g=new T.CylinderGeometry(.021,.025,l,7);g.rotateZ(PI/2);g.translate(0,yr,z);M.g(g,C.re,.7);M.caixa(q*(l/2-.44),yr,z,.88,.016,.125,C.re,.7);}
+ /* remos que ficam guardados (os que vão à água são os de m6za0_remos), mastro, verga e vela no saco pintado */
+ const yr=yb+.03;remPilha(M,gr?'b':'e',nr,gr?8:6);
  {const l=Math.min(6.1,p.L*1.5),g=new T.CylinderGeometry(.045,.066,l,10);g.rotateZ(PI/2);g.translate(0,yr+.05,.10);M.g(g,C.pi,.7);const v=new T.CylinderGeometry(.03,.042,3.9,8);v.rotateZ(PI/2);v.translate(-.2,yr+.03,-.02);M.g(v,C.pi,.7);const h=new T.CylinderGeometry(.10,.10,2.9,12);h.rotateZ(PI/2);h.translate(.2,yr+.08,-.16);M.g(h,C.lo,0);}
  return M.junta();}
 /* capa de lona: cumeeira reta de uma roda à outra, barra em ondas e amarração vertical curta até um cabo sob o verdugo */
@@ -142,7 +142,7 @@ function botCordas(B,p,hd,zc){const M=botMonte(),C=BOT.C,s=B.s,v=new T.Vector3()
   if(y0>90)return;const inc=(A[1]>0&&Z[1]>0)?Math.atan2(Z[1]-A[1],Z[0]-A[0]):0,zc=(zl+zh)/2,Mt=new T.Matrix4().makeTranslation(B.c.x,y0,zc).multiply(new T.Matrix4().makeRotationZ(Math.abs(inc)<.05?inc:0)),si=-B.s;
   old.forEach(popTira);const n=B.n;B.Mt=Mt;
   poe(ge(k+'casco',()=>botCasco(p)),ref,n,mt,'BOTE_casco',Mt,0,ge(k+'lin',()=>linhas(p)));poe(ge(k+'cabo',()=>botCabo(p)),ref,n,mt,'BOTE_cabo',Mt,SHD.mob?60:95);poe(botPlaca(p,num,B.s),ref,n,mp,'BOTE_placa',Mt,45);
-  const den=poe(ge(k+'dentro',()=>botDentro(p)),ref,n,mt,'BOTE_dentro',Mt,cut?150:0);
+  const nr=REM.N[num],den=poe(ge(k+'dentro'+nr,()=>botDentro(p,nr)),ref,n,mt,'BOTE_dentro',Mt,cut?150:0);remPrepara(B,k,num);B.rg=poe(ge(k+'remos'+nr,()=>remPilha(botMonte(),k,0,nr).junta()),ref,n,mt,'BOTE_remos',Mt,cut?120:0);B.rg.visible=B.rv=cut;
   if(cut){B.wood=null;B.cov=[];B.ref=ref;/* as cintas são postas em m6zb_turcos, que acha as cabeças dos turcos */}
   else{B.wood=den;den.visible=false;const mc=botMat({transparent:true,roughness:.92});mc.name='bote_capa';B.cov=[poe(ge('capa',()=>botCapa(p)),ref,n,mc,'BOTE_capa',Mt,0)];B.pea=poe(botCalco(p,si,Math.max(.10,Math.min(.4,y0-(deck[i]===undefined?y0-.18:deck[i])))),ref,bg0,mt,'BOTE_calco',Mt,SHD.mob?55:85);}
   BOT.L.push(i);});

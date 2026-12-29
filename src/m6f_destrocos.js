@@ -8,7 +8,7 @@
 const WRK={u:{uWk:{value:new T.Vector4(0,0,0,0)},uWf:{value:new T.Matrix4()},uWi:{value:new T.Matrix4()}},g:{},on:false};
 (function(){if(!GL)return;let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*R(),st=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:DS,clippingPlanes:CLIP});WRK.mat=mat;
- const build=(s,xE)=>{/* s=1 vante, -1 ré; xE = fim da metade */
+ const build=(s,xE)=>{/* s=1 vante, -1 ré; xE = até onde vai o interior. Na popa para antes da curva final: ali o casco é mais fino que a tabela de seções e as pontas dos conveses furavam o costado */
   const P=[],C=[],I=[],c=new T.Color(),vt=(x,y,z,h,k)=>{c.setHex(h).multiplyScalar(k===undefined?1:k);P.push(x,y,z);C.push(c.r,c.g,c.b);return P.length/3-1;};
   const quad=(a,b,d,e)=>I.push(a,b,d,b,e,d);
   /* perto da quebra os conveses cedem uns sobre os outros */
@@ -16,7 +16,7 @@ const WRK={u:{uWk:{value:new T.Vector4(0,0,0,0)},uWf:{value:new T.Matrix4()},uWi
   const half=(x,y)=>y<21.6?Math.max(.4,hb(x,y)-.28):Math.min(13.6,Math.max(.4,hb(x,21.4)-.6));
   const box=(x,y,z,l,h,w,ry,rz,hex)=>{const e=new T.Euler(0,ry,rz,'YXZ'),v=new T.Vector3(),b=P.length/3;for(let i=0;i<8;i++){v.set((i&1?.5:-.5)*l,(i&2?.5:-.5)*h,(i&4?.5:-.5)*w).applyEuler(e);vt(x+v.x,y+v.y,z+v.z,hex,i&2?1:.72);}[[0,1,2,3],[4,6,5,7],[0,4,1,5],[2,3,6,7],[0,2,4,6],[1,5,3,7]].forEach(q=>quad(b+q[0],b+q[1],b+q[2],b+q[3]));};
   const LV=[10.6,13.2,15.9,18.6,21.3].concat(s>0?[24.1]:[]),xs=[];for(let d=0;d<Math.abs(xE-XS);d+=d<16?2:d<50?5:9)xs.push(XS+s*d);xs.push(xE);
-  LV.forEach((y0,li)=>{const NZ=10,row=[];xs.forEach((x0,i)=>{const r=[];if(y0>21.5&&(x0>70||x0<-76))return;for(let j=0;j<=NZ;j++){const u=j/NZ*2-1,x=i?x0:x0+s*(.3+2.6*R()+li%2),w=half(x,y0),z=u*w;r.push(vt(x,sag(x,y0,z)-(i<4?R()*.3:0),z,j%2?0x6d5a44:0x5a4a39,.75+.4*R()));}row.push(r);});
+  LV.forEach((y0,li)=>{const NZ=10,row=[];xs.forEach((x0,i)=>{const r=[];if((y0>21&&x0>60)||(y0>21.5&&x0<-76))return;/* no poço de vante não há casa por cima: o convés postiço apareceria */for(let j=0;j<=NZ;j++){const u=j/NZ*2-1,x=i?x0:x0+s*(.3+2.6*R()+li%2),w=half(x,y0),z=u*w;r.push(vt(x,sag(x,y0,z)-(i<4?R()*.3:0),z,j%2?0x6d5a44:0x5a4a39,.75+.4*R()));}row.push(r);});
    for(let i=0;i<row.length-1;i++)for(let j=0;j<NZ;j++){const xm=(xs[i]+xs[i+1])/2,cz=j>=3&&j<=6;
     /* vãos das praças: máquinas (ré) e dutos das caldeiras (vante) */
     if(cz&&(s<0?xm<-31&&xm>-55&&y0<20:(xm<-3&&xm>-11)||(xm>24&&xm<31))&&y0<24)continue;if(i<3&&R()<.12)continue;quad(row[i][j],row[i+1][j],row[i][j+1],row[i+1][j+1]);}
@@ -25,15 +25,15 @@ const WRK={u:{uWk:{value:new T.Vector4(0,0,0,0)},uWf:{value:new T.Matrix4()},uWi
    for(let k=-3;k<=3;k++){const z=k/3.4*half(XS+s*8,y0);box(XS+s*8.5,sag(XS+s*7,y0,z)-.22,z,13,.26,.14,0,s*near(XS+s*8)*.12,0x4a3a2e);}
    if(y0>21.5||li===LV.length-1&&s<0)return;
    /* divisórias e pés de carneiro que sobraram */
-   for(let k=0;k<46;k++){const d=k<22?rr(3,26):rr(26,Math.abs(xE-XS)-14),x=XS+s*d,w=half(x,y0);if(w<4)continue;const z=rr(-.86,.86)*w;if(s<0&&x<-30&&x>-56&&Math.abs(z)<6)continue;const al=R()<.55,lean=near(x)*rr(-.5,.5);
+   for(let k=0;k<46;k++){const d=k<22?rr(3,26):rr(26,Math.abs(xE-XS)-14),x=XS+s*d,w=half(x,y0);if(w<4||(y0>21&&x>58))continue;const z=rr(-.86,.86)*w;if(s<0&&x<-30&&x>-56&&Math.abs(z)<6)continue;const al=R()<.55,lean=near(x)*rr(-.5,.5);
     box(x,sag(x,y0,z)+1.12*(1-.35*near(x)),z,al?rr(2,5.5):.1,2.2*(1-.35*near(x)),al?.1:rr(1.6,4),rr(-.06,.06),lean,[0x8b8674,0x7b7462,0x6b5c48][k%3]);}
-   for(let d=5;d<Math.abs(xE-XS)-12;d+=d<30?5:10)[-.36,.36].forEach(f=>{const x=XS+s*d,z=f*half(x,y0);if(s<0&&x<-31&&x>-55&&Math.abs(z)<6)return;box(x,sag(x,y0,z)+1.3*(1-.3*near(x)),z,.16,2.6*(1-.3*near(x)),.16,0,near(x)*.2,0x5d4a3a);});});
+   for(let d=5;d<Math.abs(xE-XS)-12;d+=d<30?5:10)[-.36,.36].forEach(f=>{const x=XS+s*d,z=f*half(x,y0);if(y0>21&&x>58||s<0&&x<-31&&x>-55&&Math.abs(z)<6)return;box(x,sag(x,y0,z)+1.3*(1-.3*near(x)),z,.16,2.6*(1-.3*near(x)),.16,0,near(x)*.2,0x5d4a3a);});});
   /* entulho no fundo, junto à quebra: chapas, canos e carvão */
   for(let k=0;k<60;k++){const d=rr(.5,k<40?9:24),x=XS+s*d,w=half(x,4),z=rr(-.85,.85)*w;k%3?box(x,2+R()*1.1,z,rr(.5,3),rr(.06,.2),rr(.4,1.8),R()*3,rr(-.5,.5),[0x5b3a28,0x4d443a,0x3a3632][k%3]):box(x,2.2+R(),z,rr(2,5),.16,.16,R()*3,rr(-.3,.3),0x6a4a34);}
   /* anteparas ao fundo das praças, para a vista não atravessar o casco */
-  BH.filter(x=>s>0?x>-10:x<-50).forEach((x,i)=>{const N=8,H=[1.7,5,9,13,BHTOP[BH.indexOf(x)]],r=H.map(y=>{const q=[];for(let j=0;j<=N;j++)q.push(vt(x,y,(j/N*2-1)*Math.max(.3,hb(x,y)-.2),j%2?0x54483c:0x473c32,.75+.4*R()));return q;});for(let a=0;a<4;a++)for(let j=0;j<N;j++)quad(r[a][j],r[a+1][j],r[a][j+1],r[a+1][j+1]);});
+  BH.filter(x=>s>0?x>-10&&x<xE-14:x<-50&&x>xE).forEach((x,i)=>{const N=8,H=[1.7,5,9,13,BHTOP[BH.indexOf(x)]],r=H.map(y=>{const q=[];for(let j=0;j<=N;j++)q.push(vt(x,y,(j/N*2-1)*Math.max(.3,hb(x,y)-.2),j%2?0x54483c:0x473c32,.75+.4*R()));return q;});for(let a=0;a<4;a++)for(let j=0;j<N;j++)quad(r[a][j],r[a+1][j],r[a][j+1],r[a+1][j+1]);});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();const m=new T.Mesh(g,mat);m.frustumCulled=false;m.visible=false;m.userData.noHull=true;root.add(m);return m;};
- WRK.build=()=>{if(WRK.g.B)return;WRK.g.B=build(1,122);WRK.g.S=build(-1,-124);};
+ WRK.build=()=>{if(WRK.g.B)return;WRK.g.B=build(1,122);WRK.g.S=build(-1,-98);};
  /* deslocamento no desenho: mesmas malhas, mesmos materiais */
  const VH='uniform vec4 uWk;uniform mat4 uWf,uWi;varying vec3 vWk;\nfloat wkS(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}\nvec3 wkD(vec3 p){vec3 d=vec3(0.);if(uWk.y>0.){float u=max(0.,p.y-19.),k=1.-wkS(-24.,24.,p.x);d.y-=2.8*wkS(40.,130.,p.x)+u*(.5*k+.05*(1.+sin(p.x*.23)*sin(p.z*.31+p.x*.05)));d.z+=p.z*.06*k*wkS(3.,14.,p.y);}else{float u=max(0.,p.y-11.),k=wkS(-70.,-26.,p.x);d.y-=u*(.36*k+.07*(1.+sin(p.x*.19+1.)*sin(p.z*.27)));d.z+=p.z*.09*k*wkS(2.,12.,p.y)+u*.14*k;}return d*uWk.x;}\n',
   VB='\nvWk=vec3(0.);if(uWk.y!=0.){vWk=(uWi*mvPosition).xyz;if(uWk.x>0.){mvPosition.xyz+=mat3(uWf)*wkD(vWk);gl_Position=projectionMatrix*mvPosition;}}\n',

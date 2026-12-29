@@ -720,3 +720,16 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 - **Documentado:** ar assobiando pelo respiro do pique de vante logo depois da batida (Samuel Hemming, inquérito americano, https://www.titanicinquiry.org/USInq2/AmInq07Hemming01.php, e britânico, https://www.titanicinquiry.org/BOTInq/BOTInq15Hemming01.php). A parte do pique acima do tanque encheu cerca de uma hora depois da batida (relatório britânico, https://www.titanicinquiry.org/BOTInq/BOTReport/botRepGradEff.php). Uma onda levou o desmontável de cima da casa dos oficiais (Harold Bride, https://www.titanicinquiry.org/USInq2/AmInq02Bride05.php). Água descendo pelos ventiladores das caldeiras (Lightoller, https://www.titanicinquiry.org/USInq2/AmInq09Lightoller02.php) e jato de ar e água de volta (https://www.titanicinquiry.org/USInq/AmInq01Lightoller08.php).
 - **Reconstrução:** quantidade e tamanho das bolhas, espuma, força dos esguichos, lugar e hora de cada bolsa de ar, objetos que se soltam e a coroa de água na queda das chaminés.
 - **Câmera:** a descida até a linha d'água levava cerca de quatro segundos; agora começa enquanto a popa ainda afunda e leva mais de dez.
+
+## Remos dos botes, interior da ruptura e recorte do ginásio (v264)
+
+**Documentado**
+- Bote 1: quatro remos, dois de cada lado. Charles Hendrickson (pergunta 5023) e George Symons (11950-11951), inquérito britânico: https://www.titanicinquiry.org/BOTInq/BOTInq05Hendrickson02.php e https://www.titanicinquiry.org/BOTInq/BOTInq10Symons05.php
+- Bote 8: quatro homens aos remos, dois de cada lado, e uma passageira na cana do leme. Alfred Crawford (17949): https://www.titanicinquiry.org/BOTInq/BOTInq16Crawford01.php
+- Bote 13: seis remos. Frederick Ray: https://www.titanicinquiry.org/USInq2/AmInq09Ray02.php
+- Charles Lightoller estimou 16 remos por bote completo e cerca de cinco por bordo com gente bastante: https://www.titanicinquiry.org/USInq/AmInq01Lightoller05.php ; Harold Lowe contou 14 e jogo e meio de remos: https://www.titanicinquiry.org/USInq/AmInq05Lowe01.php
+- Remos de 13 a 16 pés, pá de cerca de 2,9 x 0,42 pés: artigos de Bob Read sobre os botes de 30 e de 25 pés.
+
+**Reconstrução**
+- Número de remos nos outros botes (quatro ou seis), banco de cada remador, ritmo e amplitude da remada, desenho da forqueta, percurso e distância de cada bote. O tempo do naufrágio é acelerado, por isso os botes se afastam mais depressa do que uma remada real permitiria.
+- Os botes aparecem sem pessoas, como o resto do navio.

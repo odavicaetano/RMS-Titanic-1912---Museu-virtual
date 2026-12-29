@@ -25,9 +25,9 @@ function dsmBorda(alto){const M=botMonte(),C=BOT.C,Ts=botT(alto?34:28),U=alto?[0
  /* escoras de ferro que travavam a borda erguida */
  if(alto)[-.66,-.33,0,.33,.66].forEach(t=>[1,-1].forEach(s=>{const a=dsmS(t,1),b=dsmL(t,1,1);M.tubo([[a[0],a[1]-.04,s*(a[2]-.30)],[(a[0]+b[0])/2,(a[1]+b[1])/2,s*(a[2]-.14)],[b[0],b[1]-.02,s*(b[2]-.05)]],.011,C.fe,0,6,4);}));
  return M.junta();}
-function dsmDentro(){const M=botMonte(),C=BOT.C,y=DSM.D-.06;for(let j=-5;j<=5;j++){const z=j*.205;let t=.97;while(t>.05&&dsmS(t,.93)[2]<Math.abs(z)+.10)t-=.02;M.caixa(0,y,z,t*DSM.L*1.94,.022,.198,C.pe,.7);}
+function dsmDentro(nr){const M=botMonte(),C=BOT.C,y=DSM.D-.06;for(let j=-5;j<=5;j++){const z=j*.205;let t=.97;while(t>.05&&dsmS(t,.93)[2]<Math.abs(z)+.10)t-=.02;M.caixa(0,y,z,t*DSM.L*1.94,.022,.198,C.pe,.7);}
  [-.5,-.17,.17,.5].forEach(t=>{const w=dsmS(t,1)[2]-.10;M.caixa(t*DSM.L,y+.10,0,.20,.035,w*2,C.pi,-1);[-1,0,1].forEach(k=>M.caixa(t*DSM.L,y+.05,k*w*.8,.05,.08,.05,C.pi,0));});
- for(let i=0;i<6;i++){const s=i%2?1:-1,z=s*(.36+Math.floor(i/2)*.09),g=new T.CylinderGeometry(.02,.023,DSM.L*1.25,7);g.rotateZ(PI/2);g.translate((i%3-1)*.2,y+.15,z);M.g(g,C.re,.7);M.caixa((i%4<2?1:-1)*DSM.L*.52+(i%3-1)*.2,y+.15,z,.6,.013,.11,C.re,.7);}return M.junta();}
+ remPilha(M,'d',nr,6);return M.junta();}
 /* capa de lona, baixa, passada por cima da borda dobrada e amarrada por baixo do verdugo */
 function dsmCapa(){const M=botMonte(),n=46,L=[];for(let i=0;i<=n;i++){const t=-1.004+2.008*i/n,a=Math.min(1,Math.abs(t)),q=dsmL(Math.max(-1,Math.min(1,t)),1,0),x=q[0]+(a>=1?Math.sign(t)*.03:0),H=.13*(1-Math.pow(a,4))+.012,o=Math.abs(Math.sin(PI*x/.98)),l=[];
   [[.085,-.155],[.092,-.07],[.074,.0],[.05,.045]].forEach(k=>l.push([x,q[1]+k[1]+(k[1]<-.1?.02*o:0),q[2]+k[0]]));[.22,.48,.74,.93].forEach(u=>l.push([x,q[1]+.045+H*Math.pow(u,.9)-.022*o*Math.sin(PI*u),(q[2]+.05)*(1-u)]));l.push([x,q[1]+.045+H-.01*o,0]);L.push(l.concat(l.slice(0,-1).reverse().map(k=>[k[0],k[1],-k[2]])));}M.grade(L,BOT.C.lo,0);
@@ -60,9 +60,9 @@ TUR.co=0x54432f/* cânhamo muito escuro (TRMA e fotografias) */;
   sup.concat(lin).forEach(m=>{const o=takeComps(m,c=>{const b=c.b,x=(b.min.x+b.max.x)/2;if(!(b.max.x-b.min.x<1.1&&b.max.z-b.min.z>1.6&&b.max.z-b.min.z<2&&b.max.y-b.min.y<.45&&Math.sign(b.min.z)===B.s&&b.min.z>zl-.1&&b.max.z<zh+.1&&Math.abs(x-B.c.x)<3.4&&b.min.y>y0-.45&&b.max.y<y0+.5))return false;if(m.isMesh&&!xs.some(q=>Math.abs(q[2]-x)<.4)){v.set(x,b.min.y,(zl+zh)/2).applyMatrix4(Mi);xs.push([v.x,v.y,x]);}return true;},lixo);if(o)popTira(o);});
   meshes.slice().forEach(o=>{if(!/^EQUIP_/.test(o.name))return;const bb=new T.Box3().setFromObject(o).applyMatrix4(Ri);if(bb.max.x<B.c.x-4||bb.min.x>B.c.x+4)return;const g=o.geometry,a=rootPos(o),ix=g.index;if(!ix)return;const K=[];for(let q=0;q<ix.count;q+=3){const j=ix.getX(q)*3,x=a[j]-B.c.x,y=a[j+1]-y0,z=a[j+2];if(Math.abs(x)<3.2&&y>-.32&&y<.32&&z>zl+.1&&z<zh-.1)continue;K.push(ix.getX(q),ix.getX(q+1),ix.getX(q+2));}if(K.length<ix.count)g.setIndex(K);});
   old.forEach(popTira);const n=B.n,base=xs.length?Math.min(...xs.map(q=>q[1])):-.2;if(xs.length<2){xs.length=0;xs.push([-2.4,base],[2.4,base]);}
-  B.Mt=Mt;poe(dsmCasco(),n,mt,'BOTE_desm',Mt);const dentro=poe(dsmDentro(),n,mt,'BOTE_desm_dentro',Mt),baixo=poe(dsmBorda(0),n,mt,'BOTE_desm_lona',Mt),mc=botMat({transparent:true,roughness:.92});mc.name='bote_capa';B.cov=[poe(dsmCapa(),n,mc,'BOTE_desm_capa',Mt)];
+  B.Mt=Mt;poe(dsmCasco(),n,mt,'BOTE_desm',Mt);const dentro=poe(dsmDentro(i===17||i===19?0:4),n,mt,'BOTE_desm_dentro',Mt),baixo=poe(dsmBorda(0),n,mt,'BOTE_desm_lona',Mt),mc=botMat({transparent:true,roughness:.92});mc.name='bote_capa';B.cov=[poe(dsmCapa(),n,mc,'BOTE_desm_capa',Mt)];
   /* A e B nunca tiveram a lona erguida: o mar os levou do teto */
-  if(i===17||i===19){B.ab=1;B.cg=null;B.wood=null;}else{B.cg=baixo;B.wood=poe(dsmBorda(1),n,mt,'BOTE_desm_alta',Mt);B.wood.visible=false;}
+  if(i===17||i===19){B.ab=1;B.cg=null;B.wood=null;}else{B.cg=baixo;B.wood=poe(dsmBorda(1),n,mt,'BOTE_desm_alta',Mt);B.wood.visible=false;remPrepara(B,'d',i===16?'C':'D');B.rg=poe(remPilha(botMonte(),'d',0,4).junta(),n,mt,'BOTE_remos',Mt);B.rv=true;}
   B.pea=poe(dsmCalco(xs.map(q=>[q[0],q[1]])),bg0,mt,'BOTE_desm_calco',Mt,SHD.mob?70:110);BOT.L.push(i);});
  /* 3. turcos: cabeças hexagonais do modelo dizem onde está cada braço */
  const cb=[],hx=(c,l)=>{const b=c.b,dx=b.max.x-b.min.x,dy=b.max.y-b.min.y,dz=b.max.z-b.min.z,z=Math.abs((b.min.z+b.max.z)/2);if(!(dx>.2&&dx<.32&&dy>.24&&dy<.36&&dz>.15&&dz<.26&&z>12.3&&z<15.8&&b.min.y>29.5&&b.max.y<33.6))return false;if(l){const q=b.getCenter(new T.Vector3());if(!l.some(k=>k.distanceTo(q)<.2))l.push(q);}return true;};
