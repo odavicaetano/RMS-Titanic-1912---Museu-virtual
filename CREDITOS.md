@@ -678,3 +678,14 @@ O bloco preto ao pé da coluna dos oito guindastes era a simplificação, no mod
 - *Corrigido:* nos quatro guindastes de bombordo o modelo trazia a plataforma espelhada, à direita; passou para a esquerda, como no artigo.
 - *Aproximado:* medidas, parafusos, perfis das alavancas, percurso do eletroduto e cor dos punhos. O armário ocupa o lugar e o tamanho do bloco antigo. O piso marrom da plataforma é o do modelo; o guia de modelismo o dá como cinza-escuro, e sem fonte primária ele ficou como estava.
 - *Sem evidência encontrada:* desenho de fábrica do posto e o conteúdo do armário. A fotografia consultada não foi publicada.
+
+## Colisão, ruptura e submersão (v259)
+
+A sequência foi refinada sem trocar o modelo do navio, a fragmentação do iceberg nem a animação da ruptura.
+
+- *Documentado, colisão:* aproximação de frente, guinada tardia para bombordo e raspagem a vante do costado de boreste, sem batida frontal (relatório britânico, https://www.titanicinquiry.org/BOTReport/botRepCollision.php). Hichens relatou cerca de 5° de adernamento para boreste nos primeiros minutos (https://www.titanicinquiry.org/BOTInq/BOTInq03Hichens01.php).
+- *Documentado, fim:* Lightoller descreveu a queda da chaminé de vante junto ao bote, a sucção seguida de um jorro de ar que o soltou, e a popa subindo devagar e descendo cada vez mais depressa (https://www.titanicinquiry.org/BOTInq/BOTInq12Lightoller02.php e https://www.titanicinquiry.org/BOTInq/BOTInq12Lightoller03.php). Joughin falou em forte adernamento para bombordo e em um deslizar, sem grande choque (https://www.titanicinquiry.org/BOTInq/BOTInq06Joughin01.php e https://www.titanicinquiry.org/BOTInq/BOTInq06Joughin03.php).
+- *Em disputa:* quanto a proa guinou antes da batida (dois pontos em cerca de 37 segundos, ou perto de um ponto em 20 a 25 segundos), a inclinação no momento da ruptura e se a popa ficou na vertical ou caiu de volta com grande onda. Lightoller negou a ruptura; os destroços a comprovam.
+- *Aproximado:* adernamento entre os horários relatados (valores da ordem de 10° para bombordo perto das 2h05), ordem e instante da queda das chaminés 2, 3 e 4, tempo de flutuação delas, trajetória dos cabos e movimento de cada metade logo depois da ruptura.
+- *Reconstrução, sem registro que a meça:* tamanho das erupções de água, bolsas de ar, espuma, ondas, duração da espuma e destroços à deriva. Representam ar expulso e água deslocada, nunca fogo.
+- *Referência cinematográfica, não histórica:* a direção de câmera da aproximação e da submersão se inspira em *Titanic* (1997). Nenhum quadro, som ou objeto do filme foi usado.

@@ -520,7 +520,7 @@ const berg=(()=>{let g,colT=null;const IB=window.ICEBERG,BT=new Uint8Array(64*4)
  const tx=new T.DataTexture(BT,64,1,T.RGBAFormat);tx.magFilter=tx.minFilter=T.LinearFilter;tx.wrapS=T.RepeatWrapping;tx.needsUpdate=true;m.userData.bt=tx;
  m.scale.setScalar(45);m.position.set(640,WL,-20);m.visible=false;m.userData.noPick=true;m.userData.col=colT;scene.add(m);return m;})();
 const SEA_H=`
-uniform float uT,uV,uR,uRc,uN,uK,uX,uLz,uBA;uniform sampler2D uHW,uBT,uWk;uniform vec4 uE1,uE2,uB;uniform vec3 uC1,uC2;
+uniform float uT,uV,uR,uRc,uN,uK,uX,uLz,uBA;uniform sampler2D uHW,uBT,uWk;uniform vec4 uE1,uE2,uE3,uF,uG,uB;uniform vec3 uC1,uC2;
 float bergD(vec2 p){vec2 q=p-uB.xy;return length(q)-texture2D(uBT,vec2((atan(q.y,q.x)-uBA)/6.2832+.5,.5)).r*1.5*uB.z;}
 float SG(){return uV<0.?-1.:1.;}
 float hw(float x){float k=clamp((x+135.)/5.,0.,54.);return texture2D(uHW,vec2((k+.5)/55.,.5)).r*16.*smoothstep(138.5,133.,abs(x));}
@@ -544,12 +544,15 @@ float shipH(vec2 p){float A=min(1.3,uV*uV/120.*(uV<0.?3.:1.));if(A<.002)return 0
  h+=A*.5*exp(-pow((az-hw(p.x)-1.5)/3.,2.))*smoothstep(40.,128.,m.x)*fw;
  {float V2=max(abs(uV),2.5),sd=exp(-pow((az-hw(p.x)-1.4)/3.4,2.))*smoothstep(-136.,-122.,m.x)*fw*smoothstep(.05,1.,hw(p.x));h+=A*sd*(.2*sin((134.-m.x)*9.81/(V2*V2)*1.6)+.14*sin((134.-m.x)*.62-uT*2.3+az*.5));}
  h+=kelv(m,134.,A*1.05)+kelv(m,-118.,A*.62);return h;}
-float evH(vec2 p,vec4 e){if(e.z<=0.||e.w<=0.)return 0.;float r=length(p-e.xy),rr=r-7.*e.z;return e.w*exp(-e.z/16.)*smoothstep(0.,.6,e.z)*exp(-pow(rr/8.,2.))*sin(.42*rr);}
+float evH(vec2 p,vec4 e){if(e.z<=0.||e.w<=0.)return 0.;vec2 q=p-e.xy;float r=length(q),a=atan(q.y,q.x),rr=r-7.*e.z+1.9*sin(3.*a+e.x)+1.2*sin(7.*a+2.);/* anel irregular, com um segundo trem mais curto atrás */return e.w*(.74+.26*sin(2.*a+e.x*.3))*exp(-e.z/16.)*smoothstep(0.,.6,e.z)*(exp(-pow(rr/8.,2.))*sin(.42*rr)+.4*exp(-pow((rr+15.)/9.,2.))*sin(.66*rr));}
+/* água revolta onde a popa bate e some: uF = extremos em x, raio e força; uG = idade da espuma, centro em z, cova e fervura */
+float agD(vec2 p){return length(vec2(max(0.,abs(p.x-.5*(uF.x+uF.y))-.5*abs(uF.y-uF.x)),p.y-uG.y));}
+float agH(vec2 p){if(uF.w<=0.)return 0.;float d=agD(p),R=uF.z;if(d>R*2.2)return 0.;float b=sin(p.x*.33+uT*1.9+1.3*sin(p.y*.21-uT*1.1))*sin(p.y*.29-uT*2.3+1.1*sin(p.x*.17+uT*.8));b=b*b*(.65+.35*sin(p.x*.11+p.y*.13+uT*1.3));return uG.w*exp(-d*d/(R*R*.55))*(b*2.4-.35)-uG.z*exp(-d*d/(R*R*.16));}
 float crH(vec2 p,vec3 c){if(c.z<=0.)return 0.;vec2 q=(p-c.xy)/vec2(16.,12.);return c.z*.55*exp(-dot(q,q))*sin(uT*1.6+p.x*.31+p.y*.43);}
-float locH(vec2 p){float h=shipH(p)+evH(p,uE1)+evH(p,uE2)+crH(p,uC1)+crH(p,uC2);if(uB.w>0.){float d=bergD(p);h+=uB.w*.07*exp(-pow(max(d,0.)/9.,2.))*sin(d*.7-uT*.9)*smoothstep(-1.,2.,d);}return h;}
+float locH(vec2 p){float h=shipH(p)+evH(p,uE1)+evH(p,uE2)+evH(p,uE3)+agH(p)+crH(p,uC1)+crH(p,uC2);if(uB.w>0.){float d=bergD(p);h+=uB.w*.07*exp(-pow(max(d,0.)/9.,2.))*sin(d*.7-uT*.9)*smoothstep(-1.,2.,d);}return h;}
 float seaH(vec2 p){return amb(p).x*(1.-.35*min(1.,uN))+locH(p);}
 `;
-const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uRd:{value:0},uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uBA:{value:0},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
+const seaMat=new T.ShaderMaterial({transparent:true,clipping:true,clippingPlanes:CLIP,side:DS,uniforms:{uRd:{value:0},uX:{value:0},uE1:{value:new T.Vector4()},uE2:{value:new T.Vector4()},uE3:{value:new T.Vector4()},uF:{value:new T.Vector4()},uG:{value:new T.Vector4()},uC1:{value:new T.Vector3()},uC2:{value:new T.Vector3()},uT:{value:0},uV:{value:0},uR:{value:0},uRc:{value:0},uN:{value:0},uLz:{value:0},uK:{value:0},uHW:{value:null},uSun:{value:V(160,220,180).normalize()},uCam:{value:V(0,0,0)},uB:{value:new T.Vector4(0,0,1,0)},uBT:{value:berg.userData.bt},uBA:{value:0},uWk:{value:null},uUW:{value:0},uFog:{value:new T.Color(0x0b3a55)}},
 vertexShader:SEA_H+`#include <clipping_planes_pars_vertex>
 varying vec3 vP;void main(){vec3 p=position;gLod=max(4.,4.+.0645*(max(abs(p.x),abs(p.z))-280.));p.y+=seaH(p.xz);vec4 wp=modelMatrix*vec4(p,1.);vP=vec3(position.x,wp.y,position.z);vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
 #include <clipping_planes_vertex>
@@ -567,7 +570,8 @@ vec2 micro(vec2 q,float k0){vec2 g=vec2(0.);if(k0<.004)return g;for(int i=0;i<7;
  vec2 r1=RT*q*.9+vec2(uT*.31,uT*.17),r2=RT*RT*q*2.3-vec2(uT*.23,-uT*.29);g+=(gn(r1)+.5*gn(r2))*.06;return g*k0;}
 void main(){
 #include <clipping_planes_fragment>
- vec2 p=vP.xz;float dist=length(vP-uCam);float gz=max(.12,abs(normalize(uCam-vP).y));gLod=max(.04,dist*.0016/sqrt(gz));float e=clamp(dist*.003,.3,8.);vec3 wa=amb(p);float ah=wa.x;vec2 gs=wa.yz*(1.-.35*min(1.,uN));/* ondas do navio, ondas de choque e iceberg: só perto deles */if((abs(uV)>.05&&abs(p.y)<620.&&p.x<150.&&p.x>-1700.)||(uV<0.)||uE1.z>0.||uE2.z>0.||uC1.z>0.||uC2.z>0.||uB.w>0.){float h0=locH(p);gs+=vec2(locH(p+vec2(e,0.))-h0,locH(p+vec2(0.,e))-h0)/e;}
+if(uUW>.5&&length(vP-uCam)>430.){/* de baixo e de longe só resta a cor da água */gl_FragColor=vec4(uFog,1.);return;}
+ vec2 p=vP.xz;float dist=length(vP-uCam);float gz=max(.12,abs(normalize(uCam-vP).y));gLod=max(.04,dist*.0016/sqrt(gz));float e=clamp(dist*.003,.3,8.);vec3 wa=amb(p);float ah=wa.x;vec2 gs=wa.yz*(1.-.35*min(1.,uN));/* ondas do navio, ondas de choque e iceberg: só perto deles */if((abs(uV)>.05&&abs(p.y)<620.&&p.x<150.&&p.x>-1700.)||(uV<0.)||uE1.z>0.||uE2.z>0.||uE3.z>0.||uF.w>0.||uC1.z>0.||uC2.z>0.||uB.w>0.){float h0=locH(p);gs+=vec2(locH(p+vec2(e,0.))-h0,locH(p+vec2(0.,e))-h0)/e;}
  vec3 n=normalize(vec3(-gs.x,1.,-gs.y));vec2 mp=p+vec2(uX,0.);float nd=smoothstep(700.,40.,dist);vec2 mg=micro(mp,smoothstep(150.,14.,dist/sqrt(gz)));n=normalize(n-vec3(mg.x,0.,mg.y));
  vec3 v=normalize(uCam-vec3(p.x,vP.y,p.y));float fr=.03+.97*pow(1.-max(dot(n,v),0.),5.);
  vec3 R=reflect(-v,n);float ry=clamp(R.y,0.,1.);
@@ -586,8 +590,9 @@ void main(){
  float pa=0.;if(A>.002&&az<130.&&abs(p.x)<330.){pa=smoothstep(.42,.78,fbm(RT*mp*.42+vec2(uT*.35,0.))*.6+nf*.55);float sl=exp(-pow((az-w-bw-2.5)/(3.+(134.-mx)*.03),2.))*smoothstep(134.,100.,mx)*smoothstep(.05,1.2,w);f+=A*.36*sl*smoothstep(.42,.8,fbm(mp*vec2(.5,1.6)+nz));}
  float d=134.-mx,zc=w+.5+d*.13*smoothstep(0.,50.,d);f+=A*.95*exp(-pow((az-zc)/(1.3+d*.07),2.))*exp(-d/100.)*smoothstep(-.5,6.,d)*pa;f+=A*.8*exp(-pow((az-w)/1.9,2.))*smoothstep(-1.,2.,d)*exp(-d/60.)*(.35+pa);
  if(A>.002&&az<60.&&abs(p.x)<200.)f+=A*.45*smoothstep(.8,1.6,shipH(p))*(.3+nf);
- {vec4 E[2];E[0]=uE1;E[1]=uE2;for(int i=0;i<2;i++){vec4 e=E[i];if(e.z>0.&&e.w>0.){float r=length(p-e.xy),rr=r-7.*e.z;f+=e.w*.7*exp(-e.z/9.)*(exp(-pow(rr/4.,2.))*(.25+nf)+exp(-pow(r/(14.+2.*e.z),2.))*smoothstep(.35,.75,nf));}}
-  vec3 C[2];C[0]=uC1;C[1]=uC2;for(int i=0;i<2;i++){vec3 c=C[i];if(c.z>0.){vec2 q=p-c.xy;float ln=length(q),an=atan(q.y,q.x)+uT*.25-ln*.06;vec2 qq=vec2(cos(an),sin(an))*ln;vec2 s2=q/vec2(18.,13.);f+=c.z*exp(-dot(s2,s2))*(.45+fbm(qq*.22+uT*.1));}}}
+ {vec4 E[3];E[0]=uE1;E[1]=uE2;E[2]=uE3;for(int i=0;i<3;i++){vec4 e=E[i];if(e.z>0.&&e.w>0.){float r=length(p-e.xy),rr=r-7.*e.z;f+=e.w*.7*exp(-e.z/9.)*(exp(-pow(rr/4.,2.))*(.25+nf)+exp(-pow(r/(14.+2.*e.z),2.))*smoothstep(.35,.75,nf));}}
+  vec3 C[2];C[0]=uC1;C[1]=uC2;for(int i=0;i<2;i++){vec3 c=C[i];if(c.z>0.){vec2 q=p-c.xy;float ln=length(q),an=atan(q.y,q.x)+uT*.25-ln*.06;vec2 qq=vec2(cos(an),sin(an))*ln;vec2 s2=q/vec2(18.,13.);f+=c.z*exp(-dot(s2,s2))*(.45+fbm(qq*.22+uT*.1));}}
+  if(uF.w>0.){float d=agD(p),R=uF.z;if(d<R*2.){vec2 q=p-vec2(.5*(uF.x+uF.y),uG.y);float w=uT*.1*exp(-d/R)+d*.012,cs=cos(w),sn=sin(w);q=mat2(cs,-sn,sn,cs)*q;float n1=fbm(q*.13+uT*.05),n2=fbm(q*.5+n1*3.-uT*.16),ed=smoothstep(R*1.3,R*.2,d+(n1-.5)*R*1.3),lc=smoothstep(.4+.16*uG.x,.6+.12*uG.x,n2*.66+n1*.34);float st=.5+.5*sin(length(q)*.9-n1*9.+uT*.5);f+=uF.w*ed*mix(.12+1.15*smoothstep(.24,.74,n2+.12*st),1.35*lc*(.65+.5*st),clamp(.25+uG.x,0.,1.));col=mix(col,mix(vec3(.1,.42,.46),vec3(.022,.075,.09),uN),clamp(ed*.6*uF.w,0.,.7));}}}
  float dw=uV<0.?p.x+110.:-110.-p.x;if(dw>0.&&dw<1530.&&az<40.+dw*.95){float pz=p.y-clamp(uK*dw*dw*.5,-dw*.9,dw*.9);az=abs(pz);/* memória da velocidade: cada trecho guarda quanto o navio corria quando passou ali; envelhece e se desfaz com o tempo */
   float R=clamp(abs(uR)/75.,0.,1.),Rc=clamp(uRc/165.,0.,1.),sp=1.7+dw*.05,hs=texture2D(uWk,vec2(clamp(dw/1536.,0.,1.),.5)).r*step(dw,1530.);vec2 q=mp*vec2(.17,.5)+vec2(0.,uT*.05);
   float s3=hs*(exp(-pow((pz-6.4)/sp,2.))+exp(-pow((pz+6.4)/sp,2.)))+hs*max(Rc,.15)*exp(-pow((pz-uRd*min(dw,70.)*.42)/sp,2.));/* o leme desvia o jato da hélice central */float ww=11.+dw*.085,wide=smoothstep(ww,ww*.3,az+4.*(nz-.5))*hs;
