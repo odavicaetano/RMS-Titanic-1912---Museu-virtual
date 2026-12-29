@@ -3,7 +3,7 @@
    móveis grandes, nas mesmas posições e cores, tirados dela por tools/gerar-maquete.mjs. São caixas num desenho só, sem luz, sombra nem textura.
    Longe: versão leve, com um pouco mais do azul do vidro. Perto: a sala de verdade. A troca acontece com folga entre a ida e a volta, para não piscar, e o vidro
    ganha um reflexo curto que cobre a passagem de uma para a outra (nunca mais que VLD.pico). Distâncias em metros, tempos em segundos. */
-const VLD={perto:7.5,longe:9.5,pertoM:4.6,longeM:6,get max(){return SHD.mob?32:60;},get n(){return SHD.mob?4:9;},get cheias(){return SHD.mob?1:3;},troca:.4,azul0:.07,azul1:.2,P:new Map(),I:null,des:0,leves:0,ch:0};
+const VLD={perto:7.5,longe:9.5,pertoM:4.6,longeM:6,get max(){return SHD.mob?32:60;},get n(){return SHD.mob?4:9;},get cheias(){return SHD.mob?1:3;},troca:.4,azul0:.13,azul1:.24,P:new Map(),I:null,des:0,leves:0,ch:0};
 function pxIndice(){if(VLD.I)return VLD.I;const D=window.MAQUETE_DADOS;if(!D||!D.b)return null;const U=new Uint16Array(Uint8Array.from(atob(D.b),c=>c.charCodeAt(0)).buffer),M={};let p=0;for(const id in D.h){M[id]=p;const n=D.h[id].n;p+=n[0]*6+n[1]*4+(n[2]+n[3])*5;}return VLD.I={U,M,H:D.h};}
 /* pede os dados uma vez, com a pessoa já andando; são os mesmos arquivos do mapa */
 function pxPede(){if(VLD.ped)return;VLD.ped=1;const f=()=>{mqCarga(()=>{});misDados(()=>{});};setTimeout(f,900);}

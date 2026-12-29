@@ -15,7 +15,7 @@ const JN={g:new Map(),vid:null,n:0,off:0};
 /* vidro: leve tom azulado, mais presente de viés, com o reflexo do céu e duas faixas de brilho largas e fracas. Nunca passa de 38% de presença: o que está atrás continua legível */
 const VID_V='varying vec3 vW;varying vec3 vN;varying vec3 vL;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
  VID_F='uniform float nt;uniform float uOp;varying vec3 vW;varying vec3 vN;varying vec3 vL;void main(){vec3 v=normalize(vW-cameraPosition);vec3 n=normalize(vN);if(dot(n,v)>0.)n=-n;float g=pow(1.-abs(dot(v,n)),3.);vec3 r=reflect(v,n);float h=smoothstep(-.15,.75,r.y);vec3 ceu=mix(mix(vec3(.80,.88,.93),vec3(.46,.66,.84),h),mix(vec3(.17,.22,.31),vec3(.07,.10,.18),h),nt);vec3 tom=mix(vec3(.55,.74,.88),vec3(.20,.29,.42),nt);float d=(vL.x+vL.z)*.55+vL.y*.8+(v.x+v.z)*.9;float f=smoothstep(.34,.5,fract(d*.31))*(1.-smoothstep(.5,.66,fract(d*.31)));gl_FragColor=vec4(mix(tom,ceu,clamp(.25+g+f*.5,0.,1.)),clamp(uOp*(1.-.25*nt)+g*.2+f*.045*(1.-.6*nt),0.,.38));}';
-function vidroNovo(u){return new T.ShaderMaterial({uniforms:{nt:u&&u.nt||seaViewMat().uniforms.nt,uOp:{value:.07}},transparent:true,depthWrite:false,vertexShader:VID_V,fragmentShader:VID_F});}
+function vidroNovo(u){return new T.ShaderMaterial({uniforms:{nt:u&&u.nt||seaViewMat().uniforms.nt,uOp:{value:.12}},transparent:true,depthWrite:false,vertexShader:VID_V,fragmentShader:VID_F});}
 function jnVidro(){if(JN.vid)return JN.vid;const u=seaViewMat().uniforms;const m=JN.vid=vidroNovo(u);m.name='vidro_vivo';return m;}
 /* piso real do convés no modelo, a partir da cota de planta (mesma conta de mapaPos) */
 const jnPiso=p=>p[1]+(mapaEnd(p[0])?2.75:p[1]>20?2:p[1]>17?1.5:0);

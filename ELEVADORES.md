@@ -63,7 +63,7 @@ Registro em `CVF` (`src/m7c_conves.js`); distâncias e tempos em `VLD` (`src/m7d
 
 - A versão leve é a própria sala em volumes simples (pisos, paredes, forro e móveis, com as cores dela), desenhada de uma vez. Enquanto a sala completa não fica pronta, a leve continua.
 - Troca por fusão entre a versão leve e a completa, na mesma perspectiva (v271).
-- Vidro: tom azulado de 7% de perto a 20% de longe, com reflexo do céu mais forte de viés e duas faixas de brilho fracas. O conjunto nunca passa de 38%, para o interior continuar legível. O mesmo vidro vale nas janelas vistas de dentro.
+- Vidro: tom azulado de 13% de perto a 24% de longe (12% nas janelas vistas de dentro), com reflexo do céu mais forte de viés e duas faixas de brilho fracas. O conjunto nunca passa de 38%, para o interior continuar legível. O mesmo vidro vale nas janelas vistas de dentro.
 - De dentro para fora: a partir de 5 m da janela (2,5 m no celular), as peças do navio com menos de 5 pixels (9 no celular) deixam de ser desenhadas.
 - Salas ligadas: lounge, salão de leitura, sala de fumar da 1ª classe, escadarias de vante e de ré, copa do lounge, verandahs, sala de fumar da 2ª classe e dez camarotes de vante por bordo. O museu tem um camarote desse trecho, e todas as janelas de camarote mostram esse mesmo.
 

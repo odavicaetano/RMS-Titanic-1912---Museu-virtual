@@ -2,12 +2,13 @@
 
 Relatório gerado por `node tools/testar-continuidade.mjs --relatorio` a partir de `assets/models/manifesto.js`, que é lido das próprias salas por `node tools/gerar-manifesto.mjs`.
 
-**Situação das passagens.** *Alinhada*: o outro lado aparece pelo vão, em 3D e na mesma perspectiva, e a travessia não tem corte. *Pendente*: a porta funciona, mas a travessia ainda usa um escurecimento rápido. Os patamares dos elevadores são passagens alinhadas: a grade só dá passagem com o carro parado naquele convés.
+**Situação das passagens.** *Alinhada*: o outro lado aparece pelo vão, em 3D e na mesma perspectiva, e a travessia não tem corte. *Pendente*: a porta funciona, mas a travessia ainda troca de lugar, com uma fusão entre as duas imagens, sem tela preta. Os patamares dos elevadores são passagens alinhadas: a grade só dá passagem com o carro parado naquele convés.
 
 | | Faces de porta |
 |---|---|
-| Alinhada | 346 |
-| Pendente (corte rápido) | 48 |
+| Alinhada | 384 |
+| Descida entre conveses (escada contínua; as paredes em volta mudam por fusão) | 6 |
+| Pendente (fusão) | 4 |
 
 **Como funciona.** As salas continuam montadas cada uma no seu lugar da memória; o que se une é a passagem. Por isso o mapa e a rota mostram as salas na posição que ocupam no navio, com uma ligação pontilhada onde as medidas reduzidas das salas não deixam as duas faces da mesma porta coincidirem.
 
@@ -15,20 +16,7 @@ Relatório gerado por `node tools/testar-continuidade.mjs --relatorio` a partir 
 
 | De | Para | Motivo |
 |---|---|---|
-| Grande Escadaria (1ª classe) | Entrada da 1ª classe (convés B) | os dois lados não têm a mesma parede: patamares e lances em posições diferentes |
-| Lounge da 1ª classe (convés A) | Corredor do convés A (boreste) | porta giratória: a folha gira com o visitante |
-| Lounge da 1ª classe (convés A) | Escadaria de ré da 1ª classe (conveses A, B e C) | porta giratória: a folha gira com o visitante |
-| Salão de fumar da 1ª classe (convés A) | Verandah Café e Palm Court (convés A, bombordo) | porta giratória: a folha gira com o visitante |
-| Sala geral da 3ª classe (convés C, popa) | Máquinas, caldeiras, proa e popa | passa para o trecho contínuo de máquinas, proa e popa, que é desenhado dentro do casco |
-| Sala de fumar da 3ª classe (convés C, popa) | Máquinas, caldeiras, proa e popa | passa para o trecho contínuo de máquinas, proa e popa, que é desenhado dentro do casco |
-| Áreas da tripulação - Scotland Road, refeitório e alojamento | Máquinas, caldeiras, proa e popa | passa para o trecho contínuo de máquinas, proa e popa, que é desenhado dentro do casco |
-| Banhos turcos - sala de repouso (convés F) | Banhos turcos - salas de massagem (convés F) | os dois lados não têm a mesma parede: patamares e lances em posições diferentes |
-| Sala de recepção da 1ª classe (convés D) | Entrada da 1ª classe e comissário (convés C) | os dois lados não têm a mesma parede: patamares e lances em posições diferentes |
-| Corredor da 3ª classe (convés E, ré) | Máquinas, caldeiras, proa e popa | passa para o trecho contínuo de máquinas, proa e popa, que é desenhado dentro do casco |
-| Espaço aberto da 3ª classe (convés D, vante) | Máquinas, caldeiras, proa e popa | passa para o trecho contínuo de máquinas, proa e popa, que é desenhado dentro do casco |
-| Sala dos dínamos principais (a ré da turbina) | Máquinas, caldeiras, proa e popa | passa para o trecho contínuo de máquinas, proa e popa, que é desenhado dentro do casco |
-| Entrada da 1ª classe e comissário (convés C) | Entrada da 1ª classe (convés B) | os dois lados não têm a mesma parede: patamares e lances em posições diferentes |
-| Conveses externos | Máquinas, caldeiras, proa e popa | passa para o trecho contínuo de máquinas, proa e popa, que é desenhado dentro do casco |
+| Conveses externos | Máquinas, caldeiras, proa e popa | a escada da claraboia ocupa, dentro do casco, um lugar diferente do da porta no convés |
 
 ## Janelas, vigias e portalós
 
@@ -69,10 +57,11 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Cabine da 1ª classe | janelas ou vigias | corrigida |
 | Cabine da 2ª classe | janelas ou vigias | corrigida |
 | Porão de carga e espaço aberto da 3ª classe | escotilha nº 2, olhando para cima | corrigida: convés, mastro e guindastes do modelo |
-| Lounge, leitura e fumar da 1ª classe, Grande Escadaria, Verandah, camarotes do convés A | vistos de fora, pelo passeio | corrigida: o interior aparece pelo vidro (no celular, desligado por desempenho) |
+| Lounge, leitura e fumar da 1ª classe, Grande Escadaria, Verandah, camarotes do convés A | vistos de fora, pelo passeio | corrigida: o interior aparece pelo vidro (no celular, uma sala completa por vez; as demais na versão leve) |
 | Lounge, leitura e fumar da 1ª classe | janelas vistas de dentro | restrita: vidro leitoso com chumbo, opaco como projetado no museu |
 | Demais janelas do casco vistas de fora | vigias e janelas dos conveses B a F | pendente: vidro escuro, sem interior desenhado |
-| Portas vistas através de outra porta | segundo nível de profundidade | pendente: o fundo do segundo vão fica escuro até a aproximação |
+| Portas vistas através de outra porta | segundo nível de profundidade | corrigida: a sala seguinte aparece na versão leve; no terceiro nível, a versão leve é fechada |
+| Portas de aço da proa e da popa | convés e interior | corrigida: o outro lado aparece pela porta aberta, com a luz de lá |
 
 ## Ambientes
 
@@ -80,24 +69,24 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 
 | Ambiente | Situação | Passagens alinhadas | Pendentes |
 |---|---|---|---|
-| Grande Escadaria (1ª classe) | Caminhável | 9 | 2 |
-| Lounge da 1ª classe (convés A) | Caminhável | 0 | 2 |
+| Grande Escadaria (1ª classe) | Caminhável | 11 | 0 |
+| Lounge da 1ª classe (convés A) | Caminhável | 2 | 0 |
 | Sala de leitura e escrita (convés A) | Caminhável | 1 | 0 |
-| Salão de fumar da 1ª classe (convés A) | Caminhável | 2 | 1 |
+| Salão de fumar da 1ª classe (convés A) | Caminhável | 3 | 0 |
 | Café Parisien (convés B, boreste) | Caminhável | 2 | 0 |
 | Restaurante à la carte (convés B) | Caminhável | 3 | 0 |
 | Quadra de squash (conveses G e F) | Caminhável | 2 | 0 |
 | Biblioteca da 2ª classe (convés C) | Caminhável | 2 | 0 |
-| Sala geral da 3ª classe (convés C, popa) | Caminhável | 0 | 1 |
-| Sala de fumar da 3ª classe (convés C, popa) | Caminhável | 0 | 1 |
+| Sala geral da 3ª classe (convés C, popa) | Caminhável | 1 | 0 |
+| Sala de fumar da 3ª classe (convés C, popa) | Caminhável | 1 | 0 |
 | Corredores da 1ª classe (convés B) | Caminhável | 21 | 0 |
-| Áreas da tripulação - Scotland Road, refeitório e alojamento | Caminhável | 11 | 6 |
+| Áreas da tripulação - Scotland Road, refeitório e alojamento | Caminhável | 17 | 0 |
 | Piscina (convés F, boreste) | Caminhável | 1 | 0 |
-| Banhos turcos - sala de repouso (convés F) | Caminhável | 2 | 1 |
-| Sala de recepção da 1ª classe (convés D) | Caminhável | 5 | 2 |
+| Banhos turcos - sala de repouso (convés F) | Caminhável | 3 | 0 |
+| Sala de recepção da 1ª classe (convés D) | Caminhável | 7 | 0 |
 | Escadaria da 2ª classe (convés E ao convés dos Botes) | Caminhável | 10 | 0 |
-| Corredor do convés A (boreste) | Caminhável | 2 | 1 |
-| Escadaria de ré da 1ª classe (conveses A, B e C) | Caminhável | 15 | 1 |
+| Corredor do convés A (boreste) | Caminhável | 3 | 0 |
+| Escadaria de ré da 1ª classe (conveses A, B e C) | Caminhável | 16 | 0 |
 | Corredores da 1ª classe (convés C) | Caminhável | 5 | 0 |
 | Escadaria de vante da 1ª classe (conveses D, E e F) | Caminhável | 8 | 0 |
 | Escada secundária da 1ª classe (conveses D e E) | Caminhável | 2 | 0 |
@@ -106,21 +95,21 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Passagem de embarque da 2ª e da 3ª classe (convés E, ré) | Caminhável | 3 | 0 |
 | Passagem de embarque da 3ª classe (convés E, vante) | Caminhável | 7 | 0 |
 | Corredor da 2ª classe (convés E, boreste) | Caminhável | 9 | 0 |
-| Corredor da 3ª classe (convés E, ré) | Caminhável | 8 | 1 |
+| Corredor da 3ª classe (convés E, ré) | Caminhável | 9 | 0 |
 | Corredor da 3ª classe (vante) | Caminhável | 8 | 0 |
 | Corredores de vante da 1ª classe (convés D) | Caminhável | 3 | 0 |
 | Corredor da 1ª classe (convés E, vante, boreste) | Caminhável | 4 | 0 |
 | Escadaria de ré da 2ª classe (conveses B a E) | Caminhável | 4 | 0 |
 | Sala de fumar da 2ª classe (convés B) | Caminhável | 2 | 0 |
-| Verandah Café e Palm Court (convés A, bombordo) | Caminhável | 1 | 1 |
+| Verandah Café e Palm Court (convés A, bombordo) | Caminhável | 2 | 0 |
 | Verandah Café e Palm Court (convés A, boreste) | Caminhável | 1 | 0 |
 | Suíte de luxo com passeio privativo (convés B) | Caminhável | 3 | 0 |
 | Cozinha da 1ª e da 2ª classes (convés D) | Caminhável | 2 | 0 |
-| Espaço aberto da 3ª classe (convés D, vante) | Caminhável | 4 | 2 |
+| Espaço aberto da 3ª classe (convés D, vante) | Caminhável | 6 | 0 |
 | Cabine de oficial (convés dos Botes) | Caminhável | 1 | 0 |
 | Agência dos correios (convés G) | Caminhável | 1 | 0 |
 | Câmaras frigoríficas (porão, ré) | Isolado | 1 | 0 |
-| Sala dos dínamos principais (a ré da turbina) | Caminhável | 1 | 1 |
+| Sala dos dínamos principais (a ré da turbina) | Caminhável | 2 | 0 |
 | Porão postal e de bagagens | Caminhável | 1 | 0 |
 | Porão de carga refrigerada (ré) | Isolado | 1 | 0 |
 | Túnel dos eixos (a ré dos dínamos) | Caminhável | 2 | 0 |
@@ -132,8 +121,8 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Padaria da 3ª classe (convés F) | Isolado | 0 | 0 |
 | Copa do restaurante (convés B) | Caminhável | 2 | 0 |
 | Cozinha do restaurante (convés B) | Caminhável | 1 | 0 |
-| Entrada da 1ª classe e comissário (convés C) | Caminhável | 5 | 4 |
-| Entrada da 1ª classe (convés B) | Caminhável | 6 | 4 |
+| Entrada da 1ª classe e comissário (convés C) | Caminhável | 9 | 0 |
+| Entrada da 1ª classe (convés B) | Caminhável | 10 | 0 |
 | Camarotes de vante da 1ª classe (convés A) | Caminhável | 4 | 0 |
 | Camarote de um leito da 1ª classe | Caminhável | 1 | 0 |
 | Camarote de três leitos da 1ª classe | Caminhável | 1 | 0 |
@@ -164,7 +153,7 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Oficina e depósito dos maquinistas (convés G) | Isolado | 0 | 0 |
 | Banhos elétricos (convés F, bombordo) | Caminhável | 1 | 0 |
 | Banhos turcos - salas temperada, quente e de vapor (convés F) | Caminhável | 1 | 0 |
-| Banhos turcos - salas de massagem (convés F) | Caminhável | 0 | 1 |
+| Banhos turcos - salas de massagem (convés F) | Caminhável | 1 | 0 |
 | Passagens da 3ª classe (convés F, a vante) | Caminhável | 8 | 0 |
 | Passagens da 3ª classe (convés F, a ré da quadra de squash) | Caminhável | 6 | 0 |
 | Barbearia da 1ª classe (convés C) | Caminhável | 1 | 0 |
@@ -187,3 +176,19 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Salão de jantar da 1ª classe | Caminhável | 3 | 0 |
 | Salão de jantar da 2ª classe | Caminhável | 3 | 0 |
 | Salão de jantar da 3ª classe | Caminhável | 2 | 0 |
+
+## Medições da v271
+
+Vãos conferidos por imagem, parados à maior distância possível em linha reta (até 14 m): 331, entre passagens abertas e portas com a folha aberta. Fundo preto em 0 (na v270, 11 dos 102 vãos sem folha). Outras 19 portas não têm espaço para recuo e foram conferidas só na travessia.
+
+Desenho por programa, sem placa de vídeo: os tempos só servem para comparar as duas versões na mesma máquina.
+
+| Ponto | v270 | v271 | v271, tela de celular |
+|---|---|---|---|
+| Corredor do convés C, 14 m da escadaria | 169 chamadas, 273 ms | 167, 270 ms | 111, 246 ms |
+| Corredor do convés D, 14 m da escadaria | 126, 360 ms | 124, 372 ms | 113, 147 ms |
+| Grande Escadaria | 336, 398 ms | 334, 452 ms | 89, 152 ms |
+| Alto da escada da recepção | 323, 306 ms (vão preto) | 357, 386 ms (sala de verdade) | 180, 161 ms |
+| Elevador em viagem | 102, 365 ms | 101, 248 ms | 103, 106 ms |
+
+Não testado em aparelhos reais, nem com rede lenta: a memória, os quadros por segundo e os travamentos em celular continuam por medir.

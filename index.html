@@ -9351,6 +9351,7 @@ function elqCompoe(al,q){if(!ELQ.m){ELQ.m=new T.ShaderMaterial({depthTest:false,
 function ctPiso(x,z,y){if(!COSTURA.on||!S.visit||!S.fp)return null;const s=SETS[S.visit],O=s.O;for(const d of s.doors||[]){const c=ctUsa(d);if(!c||d.leaf&&d.a<=.72)continue;const X=x-O.x-d.p[0],Z=z-O.z-d.p[2],a=X*d.n[0]+Z*d.n[1],l=Math.abs(X*d.n[1]-Z*d.n[0]);if(a>.95||a<(c.nav?-1.3:-.3)||l>c.w/2-.2||Math.abs(y-O.y-d.p[1])>.6)continue;return O.y+d.p[1];}return null;}
 /* cruzou o meio da parede: a mesma posição, agora contada a partir da outra sala */
 function ctPassa(d){const c=ctUsa(d);if(c&&c.nav)return c.cw?cwPassaFora(d):cvPassaFora(d);if(!c||d.leaf&&d.a<=.6)return false;const A=SETS[S.visit],O=A.O,X=F.p.x-O.x-d.p[0],Z=F.p.z-O.z-d.p[2],a=X*d.n[0]+Z*d.n[1],l=Math.abs(X*d.n[1]-Z*d.n[0]);if(a>-COSTURA.TH/2||a<-.6||l>c.w/2||Math.abs(F.p.y-O.y-d.p[1])>1)return false;
+ /* descida entre conveses: a escada é a mesma, mas as paredes em volta passam a ser as de baixo. A última imagem se funde com a nova */if(c.fs&&!c.fs.cima&&!ctPassa.f){fusaoPede(()=>{ctPassa.f=1;try{ctPassa(d);}finally{ctPassa.f=0;}});return true;}
  const id=S.visit,B=SETS[c.id],b=c.b,p=new T.Vector3(F.p.x-O.x,F.p.y-O.y,F.p.z-O.z).applyMatrix4(c.Mi),yaw=F.yaw-c.th,pt=F.pitch,ys=F.ys===undefined?0:F.ys-F.p.y,fov=F.fov,eye=[NEY.x,NEY.z],t=c.o.id,k={...keys};
  /* o que travel() anota antes de trocar */if(id==='corredor'&&CBA_CAB[t]){const L=A.doors.filter(q=>q.t===t);S.cabB={id:t,dm:L.indexOf(d),x:d.p[0],z:d.p[2]+CBA_CAB[t].q*2.1};MAPA_POS[t]=[S.cabB.x,DY.B,1];if(typeof PLT!=='undefined')PLT.tr.delete(t);}else if(CBA_CAB[id]&&t==='corredor')S.cabB=null;
  if(/^cabines/.test(t)){S.cabFrom=/^(corr|esc3[FP]$)/.test(id)?id:null;S.cabDm=Math.max(0,A.doors.filter(q=>q.t===d.t).indexOf(d));}
@@ -9385,7 +9386,7 @@ const JN={g:new Map(),vid:null,n:0,off:0};
 /* vidro: leve tom azulado, mais presente de viés, com o reflexo do céu e duas faixas de brilho largas e fracas. Nunca passa de 38% de presença: o que está atrás continua legível */
 const VID_V='varying vec3 vW;varying vec3 vN;varying vec3 vL;void main(){vL=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
  VID_F='uniform float nt;uniform float uOp;varying vec3 vW;varying vec3 vN;varying vec3 vL;void main(){vec3 v=normalize(vW-cameraPosition);vec3 n=normalize(vN);if(dot(n,v)>0.)n=-n;float g=pow(1.-abs(dot(v,n)),3.);vec3 r=reflect(v,n);float h=smoothstep(-.15,.75,r.y);vec3 ceu=mix(mix(vec3(.80,.88,.93),vec3(.46,.66,.84),h),mix(vec3(.17,.22,.31),vec3(.07,.10,.18),h),nt);vec3 tom=mix(vec3(.55,.74,.88),vec3(.20,.29,.42),nt);float d=(vL.x+vL.z)*.55+vL.y*.8+(v.x+v.z)*.9;float f=smoothstep(.34,.5,fract(d*.31))*(1.-smoothstep(.5,.66,fract(d*.31)));gl_FragColor=vec4(mix(tom,ceu,clamp(.25+g+f*.5,0.,1.)),clamp(uOp*(1.-.25*nt)+g*.2+f*.045*(1.-.6*nt),0.,.38));}';
-function vidroNovo(u){return new T.ShaderMaterial({uniforms:{nt:u&&u.nt||seaViewMat().uniforms.nt,uOp:{value:.07}},transparent:true,depthWrite:false,vertexShader:VID_V,fragmentShader:VID_F});}
+function vidroNovo(u){return new T.ShaderMaterial({uniforms:{nt:u&&u.nt||seaViewMat().uniforms.nt,uOp:{value:.12}},transparent:true,depthWrite:false,vertexShader:VID_V,fragmentShader:VID_F});}
 function jnVidro(){if(JN.vid)return JN.vid;const u=seaViewMat().uniforms;const m=JN.vid=vidroNovo(u);m.name='vidro_vivo';return m;}
 /* piso real do convés no modelo, a partir da cota de planta (mesma conta de mapaPos) */
 const jnPiso=p=>p[1]+(mapaEnd(p[0])?2.75:p[1]>20?2:p[1]>17?1.5:0);
@@ -9493,7 +9494,7 @@ await mntVez();
    móveis grandes, nas mesmas posições e cores, tirados dela por tools/gerar-maquete.mjs. São caixas num desenho só, sem luz, sombra nem textura.
    Longe: versão leve, com um pouco mais do azul do vidro. Perto: a sala de verdade. A troca acontece com folga entre a ida e a volta, para não piscar, e o vidro
    ganha um reflexo curto que cobre a passagem de uma para a outra (nunca mais que VLD.pico). Distâncias em metros, tempos em segundos. */
-const VLD={perto:7.5,longe:9.5,pertoM:4.6,longeM:6,get max(){return SHD.mob?32:60;},get n(){return SHD.mob?4:9;},get cheias(){return SHD.mob?1:3;},troca:.4,azul0:.07,azul1:.2,P:new Map(),I:null,des:0,leves:0,ch:0};
+const VLD={perto:7.5,longe:9.5,pertoM:4.6,longeM:6,get max(){return SHD.mob?32:60;},get n(){return SHD.mob?4:9;},get cheias(){return SHD.mob?1:3;},troca:.4,azul0:.13,azul1:.24,P:new Map(),I:null,des:0,leves:0,ch:0};
 function pxIndice(){if(VLD.I)return VLD.I;const D=window.MAQUETE_DADOS;if(!D||!D.b)return null;const U=new Uint16Array(Uint8Array.from(atob(D.b),c=>c.charCodeAt(0)).buffer),M={};let p=0;for(const id in D.h){M[id]=p;const n=D.h[id].n;p+=n[0]*6+n[1]*4+(n[2]+n[3])*5;}return VLD.I={U,M,H:D.h};}
 /* pede os dados uma vez, com a pessoa já andando; são os mesmos arquivos do mapa */
 function pxPede(){if(VLD.ped)return;VLD.ped=1;const f=()=>{mqCarga(()=>{});misDados(()=>{});};setTimeout(f,900);}
