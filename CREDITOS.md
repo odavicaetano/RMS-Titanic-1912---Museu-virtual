@@ -667,3 +667,14 @@ Os guinchos, cabeços, cabrestantes, guias de roletes, ancorotes e escadinhas do
 - Nenhuma fotografia ou planta consultada foi publicada.
 - *Guindaste da âncora central:* o recorte do poço (reconstrução do museu) deixava a coluna do guindaste cortada no ar e a haste da âncora passava por dentro dela. A coluna agora desce até o fundo do poço, com base parafusada, e a âncora ficou alguns graus de lado para a haste passar rente; o assento da coluna e o ângulo da âncora são reconstrução. O mastro de ré também ganhou flange no convés A.
 - *Uso:* os guinchos do castelo, do tombadilho e dos poços passaram a barrar o visitante a pé. No blueprint, um erro antigo que interrompia o desenho ao chegar perto do convés foi corrigido.
+
+## Posto do operador dos guindastes (v258)
+
+O bloco preto ao pé da coluna dos oito guindastes era a simplificação, no modelo externo, do armário elétrico que ficava na plataforma do operador. Foi trocado pelo armário e pelos comandos.
+
+- *Documentado:* Bob Read, "Operation and Control of Titanic's Electric Cargo Cranes", com fotografia de época legendada (http://titanic-cad-plans.website/wp-content/uploads/2023/06/Crane-article.pdf): plataforma sempre à esquerda de quem olha para a lança; pedestal com a alavanca de giro; freio de giro; alavanca de içamento; pedal do freio principal; descida de emergência com trava, presa à coluna; caixa de fusíveis alta com a chave geral; plaquetas de identificação nas alavancas. O armário claro, com reforço em X e plaqueta oval, foi lido por nós nessa fotografia: o texto não o descreve.
+- *Documentado:* guindastes pintados de branco (TRMA, https://trmaarchive.com/paint).
+- *Referência de modelismo:* a caixa elétrica atrás da coluna e as alavancas pretas (https://www.rivet-counter.com/Tutorial/Alteration_Pages/18Cranes.html).
+- *Corrigido:* nos quatro guindastes de bombordo o modelo trazia a plataforma espelhada, à direita; passou para a esquerda, como no artigo.
+- *Aproximado:* medidas, parafusos, perfis das alavancas, percurso do eletroduto e cor dos punhos. O armário ocupa o lugar e o tamanho do bloco antigo. O piso marrom da plataforma é o do modelo; o guia de modelismo o dá como cinza-escuro, e sem fonte primária ele ficou como estava.
+- *Sem evidência encontrada:* desenho de fábrica do posto e o conteúdo do armário. A fotografia consultada não foi publicada.

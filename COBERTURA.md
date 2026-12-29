@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v257.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v258.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -217,3 +217,7 @@ Vista isométrica dos interiores, sem o casco. Desde a v230 é o próprio modo C
 - Exterior: guinchos de carga e a vapor, cabeços, cabrestantes, guias de roletes, ancorotes e escadinhas dos guindastes refeitos; bases parafusadas em ventiladores, pilares, tripés, mastro de proa, guindastes, volantes e haste da bandeira.
 - Guindaste da âncora assentado no fundo do poço, mastro de ré com flange, guinchos sólidos na caminhada e blueprint completo de perto.
 - Sem evidência encontrada: desenho de fábrica dos cabeços, cabrestantes e guias, e a fixação exata de cada peça ao convés. Detalhes em CREDITOS.md.
+
+### v258
+- Guindastes: o bloco preto do posto do operador virou o armário elétrico claro, com pedestal, alavancas, pedal, descida de emergência e chave geral, nos oito; plataforma dos quatro de bombordo passada para a esquerda da lança.
+- Proposta: medidas, perfis e percurso do eletroduto.
