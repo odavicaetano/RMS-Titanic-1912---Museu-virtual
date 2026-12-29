@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v256.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v257.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -212,3 +212,8 @@ Vista isométrica dos interiores, sem o casco. Desde a v230 é o próprio modo C
 - Exterior: turcos com moitões, desmontáveis refeitos, placas de nome conferidas, poço do leme fechado por dentro, caixas de ventilação sem riscas.
 - Naufrágio: câmera contínua da batida ao fundo, ruptura progressiva, estais das chaminés que arrebentam, gelo no poço de vante e marca no iceberg. O que é documentado e o que é reconstrução está em CREDITOS.md.
 - Sem evidência encontrada: juntas dos respiradores da popa, placas nos desmontáveis, estais das chaminés arrebentando.
+
+### v257
+- Exterior: guinchos de carga e a vapor, cabeços, cabrestantes, guias de roletes, ancorotes e escadinhas dos guindastes refeitos; bases parafusadas em ventiladores, pilares, tripés, mastro de proa, guindastes, volantes e haste da bandeira.
+- Guindaste da âncora assentado no fundo do poço, mastro de ré com flange, guinchos sólidos na caminhada e blueprint completo de perto.
+- Sem evidência encontrada: desenho de fábrica dos cabeços, cabrestantes e guias, e a fixação exata de cada peça ao convés. Detalhes em CREDITOS.md.

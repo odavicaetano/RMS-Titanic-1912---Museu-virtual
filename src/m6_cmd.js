@@ -1471,7 +1471,7 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
   const lip=new T.Mesh(new T.TorusGeometry(.36,.05,8,24),iron);lip.position.copy(p0);lip.lookAt(p0.clone().sub(d));ag.add(lip);const hole=new T.Mesh(new T.CircleGeometry(.33,24),dark);hole.position.copy(p0).addScaledVector(d,.12);hole.lookAt(p0.clone().sub(d));ag.add(hole);}
  /* a abertura fundida da roda, por onde passava o cabo de aço desta âncora (The Shipbuilder, 1911), fica em m6o_cabos.js */
  /* âncora tipo Hall (sem cepo): haste, cabeça com as duas unhas giratórias e palmas, anete e manilha; deitada no poço, cabeça a vante */
- {const A=G();A.position.set(131.0,FY+.2,0);A.rotation.z=-.07;ag.add(A);const am=M(0x141516,{metalness:.35,roughness:.6});
+ {const A=G();A.position.set(130.95,FY+.2,.07);A.rotation.z=-.07;A.rotation.y=.15;/* a haste passa ao lado da coluna do guindaste, que desce até o fundo do poço */ag.add(A);const am=M(0x141516,{metalness:.35,roughness:.6});
   const sh=new T.Mesh(new T.BoxGeometry(4.1,.34,.3),am);sh.position.set(-2.15,.05,0);A.add(sh);
   const cr=new T.Mesh(new T.BoxGeometry(.85,.42,1.15),am);A.add(cr);
   [-1,1].forEach(sg=>{const f=G();f.position.set(-.2,0,sg*.5);f.rotation.y=sg*.5;A.add(f);
@@ -1482,7 +1482,7 @@ function carHorn(){if(!S.snd)return;const a=ac();if(!a)return;const n=performanc
   const sk=new T.Mesh(new T.TorusGeometry(.2,.06,8,18,PI*1.3),am);sk.position.set(-4.85,.05,0);sk.rotation.z=PI/2;A.add(sk);
   A.traverse(o=>{if(o.isMesh)o.userData.noEdge=true;});}
  /* calço de madeira sob a haste, na borda de ré do poço */
- {const c=new T.Mesh(new T.BoxGeometry(.5,.35,.9),deckM);c.position.set(X0+.3,FY+.18,0);ag.add(c);}
+ {const c=new T.Mesh(new T.BoxGeometry(.4,.35,.6),deckM);c.position.set(X0+.27,FY+.18,.84);c.rotation.y=.15;ag.add(c);}
  ag.traverse(o=>{if(o.isMesh)o.userData.noEdge=true;});CMD.ancG=ag;
  /* não cair no poço: bloqueio só na altura do castelo */
  const Wp=WALK.ponte;if(Wp&&Wp.surf){(Wp.surf.blk=Wp.surf.blk||[]).push([X0-.05,X1+.4,-1.85,1.85,24,27.5]);}

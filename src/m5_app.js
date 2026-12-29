@@ -76,9 +76,11 @@ function bergFadeStep(dt){if(!S.gavea)return;const u=berg.userData,tg=S.berg?1:0
  u.fa=tg>u.fa?Math.min(1,u.fa+dt/.75):Math.max(0,u.fa-dt/.75);const e=u.fa*u.fa*(3-2*u.fa);bergFade(e);berg.visible=S.berg||u.fa>.001;}
 /* iceberg visto da gávea: escurece junto com o céu */
 function bergNoite(){const k=S.gavea?S.nf:0;berg.material.color.setScalar(1-.73*k);berg.material.emissiveIntensity=1-.7*k;}
+/* peças repetidas com cor própria não podem dividir o material do blueprint com as sem cor: a three r128 não troca o programa entre elas e o quadro inteiro para de ser desenhado */
+const bpCorM=new Map();function bpCor(m,x){if(!m.isInstancedMesh||!m.instanceColor)return x;let c=bpCorM.get(x);if(!c){c=x.clone();c.clippingPlanes=x.clippingPlanes;bpCorM.set(x,c);}return c;}
 function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S.cut&&!S.ghost&&!conv&&!S.walk&&S.exT===0&&S.ex<.02&&S.tab!=='flood';if(bp&&GL&&!bpLines)bpPrep();if(bp&&!edgesBuilt)buildEdges();
  meshes.forEach(m=>{const it=m.userData.it,hi=!S.pick&&S.sel.indexOf(m.userData.pid)>=0,k=(it.clip?'c':'n')+(hi?'h':''),r=m.userData.real;
-  m.material=(bp&&!m.userData.keep&&it.layer!=='zone')?(m.isSkinnedMesh?(m.userData.bpSk||(m.userData.bpSk=(()=>{const c=new T.MeshBasicMaterial({color:0xbfe4ff,wireframe:true,transparent:true,opacity:.55,skinning:true,depthWrite:false});return c;})())):((m.userData.noEdge&&!hi)?(m.userData.bpMat||BPS[it.clip?'c':'n']):BPF[k])):r;if(m.userData.edge){m.userData.edge.visible=bp;m.userData.edge.material=BPL[k];}
+  m.material=(bp&&!m.userData.keep&&it.layer!=='zone')?(m.isSkinnedMesh?(m.userData.bpSk||(m.userData.bpSk=(()=>{const c=new T.MeshBasicMaterial({color:0xbfe4ff,wireframe:true,transparent:true,opacity:.55,skinning:true,depthWrite:false});return c;})())):bpCor(m,(m.userData.noEdge&&!hi)?(m.userData.bpMat||BPS[it.clip?'c':'n']):BPF[k])):r;if(m.userData.edge){m.userData.edge.visible=bp;m.userData.edge.material=BPL[k];}
   const gh=(S.ghost||conv)&&it.shell&&!bp&&!(conv&&it.deck===S.deck);
   (Array.isArray(r)?r:[r]).forEach(mm=>{if(m.userData.keep)return;if(mm.userData.o0===undefined)mm.userData.o0=[mm.transparent,mm.opacity,mm.depthWrite,mm.emissive?mm.emissive.getHex():0,mm.emissiveIntensity];const o=mm.userData.o0;
    if(gh){mm.transparent=true;mm.opacity=.03;mm.depthWrite=false;}else{mm.transparent=o[0];mm.opacity=o[1];mm.depthWrite=o[2];}

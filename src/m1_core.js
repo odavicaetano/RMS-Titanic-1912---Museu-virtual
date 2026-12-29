@@ -150,7 +150,7 @@ function curadoriaExterior(o){
     material para os quatro guinchos e oito vigias, sem instâncias de parafusos ou luzes dinâmicas. */
  const batch=new Map(),deck=G();deck.name='Detalhes_externos_246';superG.add(deck);new T.Matrix4().copy(superG.matrixWorld).invert().decompose(deck.position,deck.quaternion,deck.scale);
  const mat={
-  green:M(0x3e704e,{roughness:.57,metalness:.08}),black:M(0x272c2b,{roughness:.67,metalness:.13}),
+  green:M(0x1a4326,{roughness:.57,metalness:.08}),black:M(0x272c2b,{roughness:.67,metalness:.13}),
   steel:M(0x5c6662,{roughness:.46,metalness:.55}),
   brass:M(0xb29150,{roughness:.4,metalness:.58}),
   glass:M(0x172c36,{roughness:.21,metalness:.09})};
