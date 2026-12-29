@@ -2,13 +2,12 @@
 
 Relatório gerado por `node tools/testar-continuidade.mjs --relatorio` a partir de `assets/models/manifesto.js`, que é lido das próprias salas por `node tools/gerar-manifesto.mjs`.
 
-**Situação das passagens.** *Alinhada*: o outro lado aparece pelo vão, em 3D e na mesma perspectiva, e a travessia não tem corte. *Pendente*: a porta funciona, mas a travessia ainda usa um escurecimento rápido. *Elevador*: viagem com indicador de andar.
+**Situação das passagens.** *Alinhada*: o outro lado aparece pelo vão, em 3D e na mesma perspectiva, e a travessia não tem corte. *Pendente*: a porta funciona, mas a travessia ainda usa um escurecimento rápido. Os patamares dos elevadores são passagens alinhadas: a grade só dá passagem com o carro parado naquele convés.
 
 | | Faces de porta |
 |---|---|
-| Alinhada | 310 |
+| Alinhada | 346 |
 | Pendente (corte rápido) | 48 |
-| Elevador | 22 |
 
 **Como funciona.** As salas continuam montadas cada uma no seu lugar da memória; o que se une é a passagem. Por isso o mapa e a rota mostram as salas na posição que ocupam no navio, com uma ligação pontilhada onde as medidas reduzidas das salas não deixam as duas faces da mesma porta coincidirem.
 
@@ -81,7 +80,7 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 
 | Ambiente | Situação | Passagens alinhadas | Pendentes |
 |---|---|---|---|
-| Grande Escadaria (1ª classe) | Caminhável | 6 | 2 |
+| Grande Escadaria (1ª classe) | Caminhável | 9 | 2 |
 | Lounge da 1ª classe (convés A) | Caminhável | 0 | 2 |
 | Sala de leitura e escrita (convés A) | Caminhável | 1 | 0 |
 | Salão de fumar da 1ª classe (convés A) | Caminhável | 2 | 1 |
@@ -95,12 +94,12 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Áreas da tripulação - Scotland Road, refeitório e alojamento | Caminhável | 11 | 6 |
 | Piscina (convés F, boreste) | Caminhável | 1 | 0 |
 | Banhos turcos - sala de repouso (convés F) | Caminhável | 2 | 1 |
-| Sala de recepção da 1ª classe (convés D) | Caminhável | 2 | 2 |
-| Escadaria da 2ª classe (convés E ao convés dos Botes) | Caminhável | 5 | 0 |
+| Sala de recepção da 1ª classe (convés D) | Caminhável | 5 | 2 |
+| Escadaria da 2ª classe (convés E ao convés dos Botes) | Caminhável | 10 | 0 |
 | Corredor do convés A (boreste) | Caminhável | 2 | 1 |
 | Escadaria de ré da 1ª classe (conveses A, B e C) | Caminhável | 15 | 1 |
 | Corredores da 1ª classe (convés C) | Caminhável | 5 | 0 |
-| Escadaria de vante da 1ª classe (conveses D, E e F) | Caminhável | 7 | 0 |
+| Escadaria de vante da 1ª classe (conveses D, E e F) | Caminhável | 8 | 0 |
 | Escada secundária da 1ª classe (conveses D e E) | Caminhável | 2 | 0 |
 | Escada da quadra de squash (conveses E, F e G) | Caminhável | 5 | 0 |
 | Escada da 3ª classe (Scotland Road ao salão de jantar) | Caminhável | 2 | 0 |
@@ -133,8 +132,8 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Padaria da 3ª classe (convés F) | Isolado | 0 | 0 |
 | Copa do restaurante (convés B) | Caminhável | 2 | 0 |
 | Cozinha do restaurante (convés B) | Caminhável | 1 | 0 |
-| Entrada da 1ª classe e comissário (convés C) | Caminhável | 2 | 4 |
-| Entrada da 1ª classe (convés B) | Caminhável | 3 | 4 |
+| Entrada da 1ª classe e comissário (convés C) | Caminhável | 5 | 4 |
+| Entrada da 1ª classe (convés B) | Caminhável | 6 | 4 |
 | Camarotes de vante da 1ª classe (convés A) | Caminhável | 4 | 0 |
 | Camarote de um leito da 1ª classe | Caminhável | 1 | 0 |
 | Camarote de três leitos da 1ª classe | Caminhável | 1 | 0 |
@@ -180,6 +179,8 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Banheiro da suíte de luxo (convés B) | Caminhável | 1 | 0 |
 | Segundo quarto da suíte de luxo (convés B) | Caminhável | 2 | 0 |
 | Banheiro da suíte de luxo (convés B) | Caminhável | 1 | 0 |
+| Elevadores da 1ª classe | Caminhável | 13 | 0 |
+| Elevador da 2ª classe | Caminhável | 5 | 0 |
 | Cabine da 1ª classe | Exemplo | 1 | 0 |
 | Cabine da 2ª classe | Exemplo | 1 | 0 |
 | Cabine da 3ª classe | Exemplo | 1 | 0 |

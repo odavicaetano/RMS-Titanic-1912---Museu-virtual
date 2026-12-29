@@ -813,3 +813,20 @@ Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: plan
 
 **Defeitos corrigidos**
 - Vão preto atrás das portas; passeio parado e sem perspectiva nas janelas; cópia simplificada do convés e céu próprio sobre a escotilha de carga.
+
+## Elevadores, máquinas, monta-cargas e vidraças progressivas (v270)
+
+Lista por equipamento, medidas, distâncias e medições: ELEVADORES.md.
+
+**Documentado**
+- Número, classe e paradas dos elevadores: relatório britânico de 1912, https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php
+- Motores, monta-cargas, botões, mostradores e tubos acústicos: The Shipbuilder, 1911, https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-07-ElectricalEquipment.html
+- Casa de máquinas sobre a entrada da 2ª classe: https://wormstedt.com/RoyMengot/TitanicWreck/STERN/flyover1.html
+
+**Reconstrução**
+- Interior das casas de máquinas e dos poços, halls dos conveses E e F, grades da 2ª classe, lugar de cada monta-cargas e níveis do correio. As imagens de referência enviadas serviram só de estudo; nenhuma entrou como textura.
+
+**Defeitos corrigidos**
+- Viagem de elevador fingida, com indicador na tela; cabines paradas atrás das grades; grade de elevador no convés A da 2ª classe, onde não havia saída.
+- Fundo preto que ainda aparecia nas passagens sem porta da v269, embora o relatório já as desse como alinhadas: a sala de verdade estava desenhada, mas o fundo pintado a cobria.
+- Vidraças escuras do lounge, da sala de fumar, da escadaria de ré e dos camarotes de vante, vistas do passeio.

@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v269.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v270.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -16,7 +16,7 @@ Inventário dos espaços do Titanic no museu, conferido no código e comparado c
 | Espaço | Situação | Fonte | Observação |
 |---|---|---|---|
 | Ponte, casa do leme, sala de cartas, comandante, oficiais, Marconi | Pronto | A | |
-| Entrada da 1ª classe e Grande Escadaria, três elevadores | Pronto | A | elevadores de A a E, não chegam aos Botes |
+| Entrada da 1ª classe e Grande Escadaria, três elevadores | Pronto | A | elevadores de A a E, não chegam aos Botes; v270: carros, poços e máquinas em funcionamento (ELEVADORES.md) |
 | Ginásio, entrada da 2ª classe | Pronto | A | |
 | Leitura, lounge, salão de fumar, Verandah Café, escadaria de ré | Pronto | A | v223: as duas salas do Verandah Café abrem para a ponta de ré do passeio do convés A |
 | Escadas de ferro da tripulação, a ré, entre o convés A e os Botes | Pronto | relatório britânico, botes | v223: sobem e descem nos dois bordos. Lacuna: nenhuma fonte mostra portão ou trecho móvel na balaustrada; nada foi inventado |
