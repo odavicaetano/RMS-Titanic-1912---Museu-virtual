@@ -630,6 +630,8 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 
 ## Botes salva-vidas (v254)
 
+*Seção substituída em parte pela v261, no fim deste arquivo: cores, linhas do casco, calços, cintas, placas e amarração da capa foram corrigidos.*
+
 Os 14 botes de 30 pés e os 2 de emergência, de 25 pés, foram modelados de novo.
 
 - **Madeiras e construção (documentado):** casco trincado de pinho amarelo, quilha e cavernas de olmo, rodas de proa e de popa de carvalho, bancos de pinho resinoso com joelhos de ferro galvanizado, tanques de cobre, cabo de salvamento em volta da borda e calços de madeira articulados: relatório britânico de 1912 (https://www.titanicinquiry.org/BOTInq/BOTReport/botRepLSApp.php). Bitolas das peças, borda de olmo, verdugo de pinho resinoso e quatro bancos: Bob Read, "The Structure and Function of Titanic's 30 ft. Main Lifeboats" (https://titanic-cad-plans.website/wp-content/uploads/2024/10/30-ft.-lifeboat-article.pdf).
@@ -693,3 +695,15 @@ A sequência foi refinada sem trocar o modelo do navio, a fragmentação do iceb
 ## Bases dos botes (v260)
 
 Retiradas as sapatas brancas dos calços do modelo antigo. Elas ficavam no mesmo plano do convés e piscavam sob oito dos botes. Os calços de madeira da v254 não mudaram.
+
+## Botes salva-vidas, correção histórica (v261)
+
+Corrige erros das versões v254 a v260. Fontes lidas por inteiro desta vez: planta do bote de 30 pés (https://titanic-cad-plans.website/wp-content/uploads/2024/08/Lifeboat30onehalfscale.pdf), planta do bote de 25 pés (https://titanic-cad-plans.website/wp-content/uploads/2024/08/Lifeboat25onehalfscale.pdf) e os artigos sobre os botes de 30 pés (https://titanic-cad-plans.website/wp-content/uploads/2024/10/30-ft.-lifeboat-article.pdf) e de emergência (https://titanic-cad-plans.website/wp-content/uploads/2023/06/25-ft.-boats-article.pdf), todos de Bob Read. Nenhuma imagem dessas fontes foi copiada para o museu.
+
+- **O que estava errado:** calços e bancos em tom de madeira, sem fonte; quilha curva; 12 fiadas nos botes de 30 pés; capa amarrada em ziguezague; cabo de salvamento claro; cintas de corda abraçando o casco dos botes de emergência; moitões em madeira crua.
+- **Documentado (plantas e artigos):** casco branco, interior cor de pedra, fiada da borda e verdugo marrom-escuros, mastros e remos em madeira natural. Comprimento, boca, pontal, tosamento, quilha reta, 14 fiadas por lado e onze alças do cabo de salvamento no bote de 30 pés. Bancos corridos dos dois lados, com os tanques de ar atrás da antepara, quatro bancos de remador, apoios de pé, estrado e ganchos. Nos botes de emergência, dois cabos cruzados em X, das cabeças dos turcos ao costado abaixo das janelas do convés A, e um terceiro no meio, com o bote apoiado numa defensa de madeira.
+- **Lido em fotografia dos botes no convés do Titanic (artigo de 30 pés, figura 7):** calço claro, no mesmo tom do casco e dos turcos; corrente clara com esticador escuro; capa com a barra em ondas e amarração curta por fora da borda; cabos escuros; moitões claros. A fotografia é em preto e branco e nenhum texto consultado diz a cor do calço: o branco é a leitura mais provável, não uma certeza.
+- **Desenho da TRMA (https://www.trmaarchive.com/db/db-02/br-db-2-lb.html):** perfil do meio calço, com prancha de base e peça de cima articulada.
+- **Placas:** seguem a planta e o artigo de Read: "S.S. TITANIC" no lado de fora e "LIVERPOOL" no de dentro, a vante e a ré, com galhardete embaixo, número na ponta e chapa redonda de lotação na proa, por dentro. É uma leitura diferente da usada na v255, baseada no lote da Christie's (nome dos dois lados da proa). As fontes não concordam entre si.
+- **Reconstrução:** lugar e espessura dos calços, ferragens miúdas, posição das cintas de corrente, número de alças e de fiadas do bote de 25 pés, texto da chapa redonda do bote de 25 pés (medidas do relatório britânico, em pés e décimos), posição exata dos olhais no costado, arrumação dos remos, do mastro e da vela.
+- Também saíram pedaços dos botes de emergência antigos que estavam na malha da superestrutura, escondidos dentro do casco anterior.

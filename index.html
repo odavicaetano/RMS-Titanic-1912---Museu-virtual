@@ -16692,21 +16692,30 @@ void main(){vec2 q=(gl_PointCoord-.5)*2.;q.y=-q.y;vec2 e=vec2(dot(q,vC.xy),dot(q
 
 await mntVez();
 /* ================= BOTES SALVA-VIDAS =================
-   14 botes de 30 pés e 2 botes de emergência de 25 pés, refeitos tábua a tábua.
-   Documentado: casco trincado (clinker) de pinho amarelo com pregos de cobre, quilha e cavernas de olmo a cada 9 pol., rodas de proa e de popa de carvalho, bancos de pinho resinoso
-   com joelhos de ferro galvanizado, tanques de ar de cobre, cabo de salvamento em volta da borda, calços de madeira articulados (inquérito britânico, 1912); bitolas das peças, quatro
-   bancos e cintas de corrente do lado de dentro (Bob Read, "30 ft. Main Lifeboats"); só um meio calço, do lado de dentro, com a parte de cima articulada (TRMA); botes de emergência sempre
-   pendurados nas talhas e presos contra a amurada por três cintas de corda (Bob Read, "25 ft. Emergency Boats"). Cores: TRMA. Por fora a tinta branca cobria a madeira; ela aparece
-   na borda, por dentro e nos calços.
-   Placas: "S.S. TITANIC" nos dois lados da proa, letras pretas em fundo branco (placa do bote nº 4, National Museums Liverpool); com ela, LIVERPOOL a boreste e o galhardete da companhia
-   a bombordo (Christie's, lote 1722489; Antiques Trade Gazette, 2018). Nada documentado na popa.
-   Reconstrução: forma exata das balizas, 12 fiadas por bordo, lugar dos calços, das cintas e das placas, percurso das cintas, amarração da capa, remos e mastro guardados. */
-const BOT={C:{br:0xe9e8e2,bo:0x6a4326,pe:0xc3ad86,pi:0xb38a5e,ol:0x9b7a52,ca:0x8d6b45,lo:0xddd5c2,cn:0xb9a47c,fe:0x6d7072,co:0xa5633f,re:0xcfae78,cl:0xa57f55},
- P30:{L:4.55,B:1.36,D:1.10,R:.21,f:12},P25:{L:3.83,B:1.02,D:.86,R:.17,f:10},L:[]};
+   14 botes de 30 pés e 2 botes de emergência de 25 pés.
+   Linhas, fiadas e arranjo: plantas de Bob Read para os botes de 30 e de 25 pés (2014), com os artigos "The Structure and Function of Titanic's 30 ft. Main Lifeboats" e "... 25 ft. Emergency
+   Boats". As balizas abaixo foram medidas nessas plantas; o desenho não foi copiado. Materiais: inquérito britânico (1912).
+   Fotografias consultadas nesses artigos: os botes sobre o convés do Titanic (calço claro como o casco, corrente clara com esticador escuro, capa amarrada por fora da fiada da borda, cabos
+   escuros, moitões claros) e os botes em Nova York (bancos corridos, rodas brancas, borda escura).
+   Cores: casco branco, interior cor de pedra, fiada da borda e verdugo em marrom-escuro de mastro, mastros e remos em madeira natural (planta de Read).
+   Reconstrução: espessura, número e lugar dos calços ao longo do bote, ferragens miúdas, número de alças do bote de 25 pés, arrumação dos remos. */
+const BOT={C:{br:0xe9e8e2,bo:0x54341f,pe:0xc6b48f,pi:0xb38a5e,ol:0x9b7a52,ca:0x8d6b45,lo:0xddd5c2,cn:0x54483a,fe:0x74787a,co:0xa5633f,re:0xcfae78,cl:0xe4e3dc,co2:0xb4b7b5,pt:0x2b2b2c},
+ P30:{L:4.572,B:1.372,D:1.219,R:.366,K:.127,f:14,al:11,yb:1.036,wb:.33,xo:2.68,bc:[-1.68,-.56,.56,1.68],xm:3.86,sg:.24,cap:0},
+ P25:{L:3.84,B:1.083,D:.914,R:.295,K:.115,f:12,al:11,yb:.735,wb:.28,xo:2.30,bc:[-1.33,-.36,.60,1.57],xm:3.30,sg:.18,cap:1},L:[]};
+/* balizas medidas na planta (estações 8 a 1, de 2 em 2 pés): x/L, meia boca, altura do tosamento, e dois expoentes que ajustam o contorno às linhas d'água A a F */
+const BOTL=[[0,1,0,4,.3],[.1333,.996,.003,3.95,.34],[.2667,.978,.02,3.8,.4],[.4,.935,.083,3.6,.5],[.5333,.836,.233,3.4,.62],[.6667,.704,.433,3,.7],[.8,.5,.667,2.7,.78],[.9333,.178,.892,2.8,.76],[.97,.0,.97,2.8,.76]],_botC=new Map();
+function botL(a,k){let i=0;while(i<BOTL.length-2&&a>BOTL[i+1][0])i++;const A=BOTL[i],B=BOTL[i+1],h=B[0]-A[0],u=Math.min(1,(a-A[0])/h),P=i?BOTL[i-1]:null,N=i<BOTL.length-2?BOTL[i+2]:null,d=(B[k]-A[k])/h,m0=P?(d+(A[k]-P[k])/(A[0]-P[0]))/2:0,m1=N?(d+(N[k]-B[k])/(N[0]-B[0]))/2:d,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*A[k]+(u3-2*u2+u)*h*m0+(3*u2-2*u3)*B[k]+(u3-u2)*h*m1;}
+/* contorno de uma baliza, com o comprimento de arco: as fiadas têm todas a mesma largura naquele ponto */
+function botCurva(p,a){const key=p.f*1e6+Math.round(a*4000);let c=_botC.get(key);if(c)return c;a=Math.round(a*4000)/4000*.97;const W=Math.max(.0,p.B*botL(a,1)-.032),H=p.D+p.R*botL(a,2),n=botL(a,3),q=botL(a,4),N=56,E=new Float32Array(N+1),S=new Float32Array(N+1),Z=new Float32Array(N+1);
+ for(let i=0;i<=N;i++){const u=i/N,e=u*u*(1.6-.6*u);E[i]=e;Z[i]=.032+W*Math.pow(1-Math.pow(1-e,n),q);if(i)S[i]=S[i-1]+Math.hypot(Z[i]-Z[i-1],(e-E[i-1])*H);}
+ c={H,E,S,Z,N,g:S[N]};_botC.set(key,c);return c;}
 /* ponto da baliza: t de -1 (ré) a 1 (vante), v de 0 (quilha) a 1 (borda), e = afastamento para fora */
-function botS(p,t,v,e=0){const f=(t,v)=>{const a=Math.min(1,Math.abs(t)),w=p.B*Math.pow(Math.max(0,1-Math.pow(a,2.5)),.62),k=.06+.10*a*a*a*a,g=p.D+p.R*Math.pow(a,2.2),h=v*PI/2;return[t*(p.L-.42*Math.pow(1-v,2.6)),k+(g-k)*Math.pow(1-Math.cos(h),1-.2*a),.028+w*Math.pow(Math.sin(h),.5+.75*a*a*a)];};
- const q=f(t,v);if(!e)return q;const d=.012,k=Math.max(-.95,Math.min(.95,t)),A=f(k+d,v),Q=f(k,v),v1=Math.min(1,v+.02),v0=Math.max(.004,v1-.04),B=f(k,v1),C=f(k,v0),U=[A[0]-Q[0],A[1]-Q[1],A[2]-Q[2]],W=[B[0]-C[0],B[1]-C[1],B[2]-C[2]];
+function botS(p,t,v,e=0){const f=(t,v)=>{const c=botCurva(p,Math.min(1,Math.abs(t))),s=Math.max(0,Math.min(1,v))*c.g;let i=0,j=c.N;while(j-i>1){const m=(i+j)>>1;if(c.S[m]<=s)i=m;else j=m;}const u=(s-c.S[i])/Math.max(1e-6,c.S[j]-c.S[i]),h=c.E[i]+(c.E[j]-c.E[i])*u;return[t*(p.L-.135-.19*(1-h)),p.K+c.H*h,c.Z[i]+(c.Z[j]-c.Z[i])*u];};
+ const q=f(t,v);if(!e)return q;const d=.012,k=Math.max(-.95,Math.min(.95,t)),A=f(k+d,v),Q=f(k-d,v),v1=Math.min(1,v+.03),v0=Math.max(0,v1-.06),B=f(k,v1),C=f(k,v0),U=[A[0]-Q[0],A[1]-Q[1],A[2]-Q[2]],W=[B[0]-C[0],B[1]-C[1],B[2]-C[2]];
  let n=[U[1]*W[2]-U[2]*W[1],U[2]*W[0]-U[0]*W[2],U[0]*W[1]-U[1]*W[0]];const l=Math.hypot(...n)||1,s=n[2]<0?-1:1;return[q[0]+n[0]/l*s*e,q[1]+n[1]/l*s*e,q[2]+n[2]/l*s*e];}
+const botG=(p,t)=>botCurva(p,Math.min(1,Math.abs(t))).g;
+/* extrusão simétrica de um perfil (x,y) com meia espessura h */
+function botPerfil(P,h){const s=new T.Shape();P.forEach((q,i)=>i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));const g=new T.ExtrudeGeometry(s,{depth:h*2,bevelEnabled:false,steps:1});g.translate(0,0,-h);return g;}
 const botT=(n)=>{const L=[];for(let i=-n;i<=n;i++){const u=Math.abs(i)/n;L.push(Math.sign(i)*(1-Math.pow(1-u,1.45)));}return L;};
 /* v da baliza na altura y (para bancos e tabuado) */
 function botV(p,t,y){let a=0,b=1;for(let i=0;i<22;i++){const m=(a+b)/2;if(botS(p,t,m)[1]<y)a=m;else b=m;}return(a+b)/2;}
@@ -16729,67 +16738,84 @@ varying float vW;varying vec3 vL;float bh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031
   .replace('#include <color_fragment>',`#include <color_fragment>
 {float aw=abs(vW);if(aw>.01){float d=length(fwidth(vL)),k=smoothstep(.03,.004,d);vec2 q=vW>0.?vec2(vL.x,vL.y+vL.z*.7):vec2(vL.z,vL.y+vL.x*.7);float g=bn(vec2(q.x*1.7,q.y*46.)+bn(q*vec2(.9,5.))*3.),f=bn(vec2(q.x*7.,q.y*170.));diffuseColor.rgb*=1.+aw*(.34*(g-.55)*mix(.35,1.,k)+.20*(f-.5)*k);}}`);};return m;}
 
-function botCasco(p){const M=botMonte(),C=BOT.C,Ts=botT(17),n=p.f,ee=t=>.021*(1-Math.pow(Math.abs(t),9))+.001,up=Ts.map(()=>[0,1,0]);
- /* fiadas trincadas: a borda de baixo de cada tábua cobre a de cima da anterior */
- for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n,cor=k===n-1?C.bo:C.br,w=k===n-1?.8:0;M.grade(Ts.map(t=>[botS(p,t,Math.max(.004,a),k?ee(t):.004),botS(p,t,b,.002)]),cor,w,1);if(k)M.grade(Ts.map(t=>[botS(p,t,a,.002),botS(p,t,a,ee(t))]),cor,w,1);}
- /* quilha e rodas: um só contorno, da popa à proa */
- const K=[],N=[],U=[];[1,.86,.7,.54,.4,.27,.15,.06].forEach(v=>K.push(botS(p,-1,v)));for(let i=-8;i<=8;i++)K.push(botS(p,i/8*.9,0));[.06,.15,.27,.4,.54,.7,.86,1].forEach(v=>K.push(botS(p,1,v)));K.forEach((q,i)=>{const A=K[Math.max(0,i-1)],B=K[Math.min(K.length-1,i+1)],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;N.push([0,0,1]);U.push([dy/l,-dx/l,0]);q[2]=0;});M.regua(K.map((q,i)=>[q[0]+U[i][0]*.012,q[1]+U[i][1]*.012,0]),N,U,.036,.062,C.br,0);
- [K[0],K[K.length-1]].forEach(q=>M.caixa(q[0]+Math.sign(q[0])*.02,q[1]+.03,0,.10,.075,.066,C.bo,.8));
- /* borda (olmo) e verdugo (pinho resinoso) */
- const nn=(v,o)=>Ts.map(t=>{const a=botS(p,t,v),b=botS(p,t,v,1);const d=[b[0]-a[0],0,b[2]-a[2]],l=Math.hypot(d[0],d[2])||1;return[d[0]/l,0,d[2]/l];}),Nb=nn(1);
- M.regua(Ts.map((t,i)=>{const q=botS(p,t,1);return[q[0]-Nb[i][0]*.012,q[1]+.012,Math.max(.005,q[2]-Nb[i][2]*.012)];}),Nb,up,.044,.020,C.bo,1,1);
- const vr=1-1/n;M.regua(Ts.map(t=>botS(p,t,vr,.024)),nn(vr),up,.019,.019,C.bo,1,1);
+function botCasco(p){const M=botMonte(),C=BOT.C,Ts=botT(19),n=p.f,ee=t=>.018*(1-Math.pow(Math.abs(t),9))+.001,up=Ts.map(()=>[0,1,0]);
+ /* fiadas trincadas: a borda de baixo de cada tábua cobre a de cima da anterior; a última é a fiada da borda, de olmo */
+ for(let k=0;k<n;k++){const a=k/n,b=(k+1)/n,cor=k===n-1?C.bo:C.br,w=k===n-1?.6:0;M.grade(Ts.map(t=>[botS(p,t,a,k?ee(t):.002),botS(p,t,b,.002)]),cor,w,1);if(k)M.grade(Ts.map(t=>[botS(p,t,a,.002),botS(p,t,a,ee(t))]),cor,w,1);}
+ /* quilha reta, cadaste de pé quadrado a ré e roda de proa com o pé arredondado; cabeças acima da borda */
+ const L=p.L,yt=p.K+p.D+p.R,ix=.165,P=[[-L,yt+.075],[-L+.2,0]],r=.30;for(let i=0;i<=7;i++){const w=i/7*PI/2;P.push([L-.20-r+Math.sin(w)*r+.02*i/7,r-Math.cos(w)*r]);}P.push([L,yt+.075],[L-.075,yt+.075],[L-ix,yt-.01],[L-ix-.19,p.K+.02],[-L+ix+.19,p.K+.02],[-L+ix,yt-.01],[-L+.075,yt+.075]);M.g(botPerfil(P,.026),C.br,0);
+ [-1,1].forEach(s=>{const Q=[[L+.004,yt+.02],[L+.004,yt+.10],[L-.03,yt+.112],[L-.085,yt+.07],[L-.13,yt+.02]].map(q=>[q[0]*s,q[1]]);M.g(botPerfil(Q,.036),C.bo,.6);});
+ /* sobreborda e verdugo */
+ const nn=v=>Ts.map(t=>{const a=botS(p,t,v),b=botS(p,t,v,1);const d=[b[0]-a[0],0,b[2]-a[2]],l=Math.hypot(d[0],d[2])||1;return[d[0]/l,0,d[2]/l];}),Nb=nn(1);
+ M.regua(Ts.map((t,i)=>{const q=botS(p,t,1);return[q[0]-Nb[i][0]*.012,q[1]+.008,Math.max(.005,q[2]-Nb[i][2]*.012)];}),Nb,up,.036,.016,C.bo,.7,1);
+ const vr=1-1/n;M.regua(Ts.map(t=>botS(p,t,vr,.022)),nn(vr),up,.019,.019,C.bo,.7,1);
  return M.junta();}
-/* cabo de salvamento em alças, com presilhas; e o anel de cada presilha */
-function botCabo(p){const M=botMonte(),v=1-1/p.f-.012,m=Math.round(p.L*2/.74),X=[];for(let i=0;i<=m;i++)X.push(-.93+1.86*i/m);[1,-1].forEach(s=>{for(let i=0;i<m;i++){const Q=[];for(let j=0;j<=6;j++){const u=j/6,t=X[i]+(X[i+1]-X[i])*u,q=botS(p,t,v-(.155*4*u*(1-u)),.036);Q.push([q[0],q[1],q[2]*s]);}M.tubo(Q,.0115,BOT.C.cn,0,4,8);}
-  X.forEach(t=>{const q=botS(p,t,v,.034);M.caixa(q[0],q[1],q[2]*s,.03,.036,.03,BOT.C.fe,0);});});return M.junta();}
-function botDentro(p){const M=botMonte(),C=BOT.C,Ts=botT(13),gr=p===BOT.P30;
- M.grade(Ts.map(t=>[.004,.1,.22,.36,.5,.65,.8,.97].map(v=>botS(p,t*.985,v,-.018))),C.pe,.35,1);
+/* cabo de salvamento: onze alças presas sob o verdugo */
+function botCabo(p){const M=botMonte(),v=1-1/p.f,m=p.al,X=[];for(let i=0;i<=m;i++)X.push(-.895+1.79*i/m)/* começa depois das chapas de nome */;[1,-1].forEach(s=>{for(let i=0;i<m;i++){const Q=[];for(let j=0;j<=8;j++){const u=j/8,t=X[i]+(X[i+1]-X[i])*u,q=botS(p,t,v-(.022+p.sg*4*u*(1-u))/botG(p,t),.030);Q.push([q[0],q[1],q[2]*s]);}M.tubo(Q,.0105,BOT.C.cn,0,4,10);}
+  X.forEach(t=>{const q=botS(p,t,v-.022/botG(p,t),.028);M.caixa(q[0],q[1],q[2]*s,.022,.034,.028,BOT.C.fe,0);});});return M.junta();}
+function botDentro(p){const M=botMonte(),C=BOT.C,Ts=botT(13),gr=p===BOT.P30,yb=p.K+p.yb,hw=(t,y,e)=>botS(p,t,botV(p,t,y),e)[2],wi=x=>p.B-p.wb-.05-.235*p.B*Math.pow(x/p.xo,2),tx=x=>x/(p.L-.16);
+ M.grade(Ts.map(t=>[0,.1,.22,.36,.5,.65,.8,.985].map(v=>botS(p,t*.985,v,-.016))),C.pe,0,1);
  /* cavernas de olmo a cada 9 polegadas */
- const nc=Math.floor(p.L*.93/.2286);for(let i=-nc;i<=nc;i++){const t=i*.2286/p.L,P=[0,.14,.32,.52,.74,.97].map(v=>botS(p,t,Math.max(.01,v),-.030)),N=P.map(()=>[1,0,0]),U=P.map((q,j)=>{const a=P[Math.max(0,j-1)],b=P[Math.min(5,j+1)],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dy,dz)||1;return[0,dz/l,-dy/l];});M.regua(P,N,U,.022,.012,C.pe,.35,1);}
- /* sobrequilha, dormente e tabuado do fundo */
- M.caixa(0,.115,0,p.L*1.62,.085,.12,C.pi,.8);const up=Ts.map(()=>[0,1,0]),sd=Ts.map(()=>[0,0,1]);M.regua(Ts.map(t=>botS(p,t*.96,.93,-.055)),sd,up,.026,.028,C.ol,.8,1);
- const yf=.19;for(let j=0;j<5;j++){const z=.10+j*.155,L_=[-1,1].map(s=>{let t=.9;while(t>0&&botS(p,t,botV(p,t,yf))[2]<z+.10)t-=.02;return s*t*p.L*.97;});if(L_[1]>.4)[1,-1].forEach(s=>M.caixa(0,yf,z*s,L_[1]-L_[0],.022,.14,C.pe,.7));}
- /* quatro bancos de pinho resinoso com joelhos de ferro, bancos das pontas e apoios de pé */
- const yb=p.D-.24,hz=t=>botS(p,t,botV(p,t,yb),-.045)[2];[-.51,-.17,.17,.51].forEach(t=>{const w=hz(t);M.caixa(t*p.L,yb,0,.216,.045,w*2,C.pi,-1);[1,-1].forEach(s=>[-.075,.075].forEach(d=>{M.caixa(t*p.L+d,yb+.10,s*(w-.02),.032,.17,.012,C.fe,0);M.caixa(t*p.L+d,yb+.028,s*(w-.10),.032,.010,.16,C.fe,0);}));if(gr)M.caixa((t-.12)*p.L,yf+.05,0,.06,.05,hz(t-.12)*1.2,C.pi,-.8);});
- [1,-1].forEach(s=>{const t0=.70,t1=.93,y=yb+.06;for(let i=0;i<5;i++){const t=t0+(t1-t0)*(i+.5)/5;M.caixa(s*t*p.L,y,0,(t1-t0)*p.L/5-.008,.03,Math.max(.03,(hz(Math.min(.97,t+(t1-t0)/10))-.02)*2),C.pi,-1);}
-  /* tanque de ar de cobre sob o banco da ponta */
-  const R=[],x=s*t0*p.L+s*.03;for(let i=0;i<=6;i++){const v=botV(p,t0,y-.03)*i/6,q=botS(p,t0,Math.max(.01,v),-.04);R.push([[x,q[1],q[2]],[x,q[1],-q[2]]]);}M.grade(R,C.co,0);});
- /* remos, mastro e vela no saco */
- const yr=yb+.05;for(let i=0;i<(gr?8:6);i++){const s=i%2?1:-1,z=s*(.30+Math.floor(i/2)*.085),q=i%4<2?1:-1,l=p.L*.98;const g=new T.CylinderGeometry(.021,.024,l,7);g.rotateZ(PI/2);g.translate(0,yr,z);M.g(g,C.re,.7);M.caixa(q*l*.44,yr,z,.62,.014,.115,C.re,.7);}
- {const g=new T.CylinderGeometry(.036,.05,p.L*1.05,10);g.rotateZ(PI/2);g.translate(0,yr+.03,.02);M.g(g,C.pi,.7);const h=new T.CylinderGeometry(.075,.085,p.L*.62,10);h.rotateZ(PI/2);h.translate(.1,yr+.06,-.13);M.g(h,C.lo,0);}
+ const nc=Math.floor(p.L*.92/.2286);for(let i=-nc;i<=nc;i++){const t=tx(i*.2286),P=[0,.14,.32,.52,.74,.985].map(v=>botS(p,t,Math.max(.01,v),-.027)),N=P.map(()=>[1,0,0]),U=P.map((q,j)=>{const a=P[Math.max(0,j-1)],b=P[Math.min(5,j+1)],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dy,dz)||1;return[0,dz/l,-dy/l];});M.regua(P,N,U,.022,.011,C.pe,0,1);}
+ /* sobrequilha e estrado de ripas */
+ M.caixa(0,p.K+.075,0,p.L*1.62,.089,.127,C.pe,0);for(let j=0;j<5;j++){const z=.12+j*.15;if(z<wi(0)-.06){const y=p.K+.105+.17*z*z;let e=p.xo*.98;while(e>.3&&hw(tx(e),y-.02,-.05)<z+.07)e-=.05;[1,-1].forEach(s=>M.caixa(0,y,z*s,e*2,.018,.10,C.pe,0,-s*.2*z));}}
+ /* bancos corridos dos dois lados, com os tanques de ar atrás da antepara, e os estrados das pontas */
+ const X=[];for(let i=0;i<=14;i++)X.push(-p.xo+2*p.xo*i/14);M.grade(X.map(x=>[[x,yb,wi(x)],[x,yb,hw(tx(x),yb,-.02)]]),C.pe,0,1);M.grade(X.map(x=>[[x,yb-.035,wi(x)],[x,yb,wi(x)]]),C.pe,0,1);
+ const chao=(x,z)=>{let y=p.K+.02;while(y<yb-.05&&hw(tx(x),y,-.05)<z+.03)y+=.02;return y+.02;};M.grade(X.map(x=>{const z=wi(x)-.02;return[[x,chao(x,z),z],[x,yb-.03,z]];}),C.pe,0,1);
+ [1,-1].forEach(s=>{const E=[];for(let i=0;i<=8;i++){const x=s*(p.xo+(p.L*.955-p.xo)*i/8),w=Math.max(.01,hw(tx(x),yb,-.02)-.01);E.push([[x,yb,w],[x,yb,0],[x,yb,-w]]);}M.grade(E,C.pe,0);
+  const x=s*p.xo,w0=wi(p.xo),R=[];for(let i=0;i<=6;i++){const z=w0*(1-i/3);R.push([[x,chao(x,Math.abs(z)),z],[x,yb,z]]);}M.grade(R,C.pe,0);M.caixa(s*(p.xo+.02),yb-.016,0,.05,.034,w0*2,C.pe,0);});
+ /* quatro bancos de remador, joelhos de ferro e apoios de pé */
+ p.bc.forEach(x=>{const w=hw(tx(x),yb-.05,-.03);M.caixa(x,yb-.024,0,.216,.044,Math.min(w,wi(x)+.05)*2,C.pe,0);[1,-1].forEach(s=>(gr?[-.09,.09]:[0]).forEach(d=>{const z=hw(tx(x+d),yb+.02,-.03);M.caixa(x+d,yb+.006,s*(z-.13),.030,.012,.27,C.fe,0);M.caixa(x+d,yb+.085,s*(z-.012),.030,.17,.012,C.fe,0,s*.05);}));});
+ if(gr)[-2.2,-1.12,0,1.12,2.2].forEach(x=>M.caixa(x,p.K+.45,0,.030,.115,wi(x)*2-.04,C.pe,0));
+ /* aparelho de Murray: haste do fundo até o gancho, em cada ponta */
+ [-1,1].forEach(s=>{const x=s*p.xm;M.tubo([[x,p.K+.08,0],[x,yb,0],[x,yb+.10,0]],.016,C.fe,0,7,4);M.tubo([[x,yb+.08,0],[x+s*.01,yb+.17,0],[x+s*.05,yb+.225,0],[x+s*.11,yb+.21,0],[x+s*.135,yb+.15,0]],.017,C.fe,0,7,12);M.caixa(x,yb+.10,0,.05,.11,.075,C.fe,0);});
+ /* remos de 13 e 15 pés, mastro, verga e vela no saco pintado */
+ const yr=yb+.03;for(let i=0;i<(gr?8:6);i++){const s=i%2?1:-1,z=s*(.30+Math.floor(i/2)*.10),q=i%4<2?1:-1,l=i<2?3.96:4.57;const g=new T.CylinderGeometry(.021,.025,l,7);g.rotateZ(PI/2);g.translate(0,yr,z);M.g(g,C.re,.7);M.caixa(q*(l/2-.44),yr,z,.88,.016,.125,C.re,.7);}
+ {const l=Math.min(6.1,p.L*1.5),g=new T.CylinderGeometry(.045,.066,l,10);g.rotateZ(PI/2);g.translate(0,yr+.05,.10);M.g(g,C.pi,.7);const v=new T.CylinderGeometry(.03,.042,3.9,8);v.rotateZ(PI/2);v.translate(-.2,yr+.03,-.02);M.g(v,C.pi,.7);const h=new T.CylinderGeometry(.10,.10,2.9,12);h.rotateZ(PI/2);h.translate(.2,yr+.08,-.16);M.g(h,C.lo,0);}
  return M.junta();}
-/* capa de lona sobre a cumeeira, com a amarração em zigue-zague */
-function botCapa(p){const M=botMonte(),n=54,L=[];for(let i=0;i<=n;i++){const t=-1.004+2.008*i/n,a=Math.min(1,Math.abs(t)),q=botS(p,Math.max(-1,Math.min(1,t)),1),x=q[0]+(a>=1?Math.sign(t)*.03:0),H=.25*(1-Math.pow(a,5))+.015,ond=Math.abs(Math.sin(PI*x/.915)),l=[];
-  [[.050,-.075],[.052,-.02],[.046,.036]].forEach(k=>l.push([x,q[1]+k[1]+(k[1]<-.05?.016*ond:0),q[2]+k[0]]));[.2,.45,.72,.93].forEach(u=>l.push([x,q[1]+.036+H*Math.pow(u,.92)-.028*ond*Math.sin(PI*u),(q[2]+.046)*(1-u)]));l.push([x,q[1]+.036+H-.012*ond,0]);const r=l.slice(0,-1).reverse().map(k=>[k[0],k[1],-k[2]]);L.push(l.concat(r));}M.grade(L,BOT.C.lo,0);
- [1,-1].forEach(s=>{const m=Math.round(p.L*2/.23),Q=[];for(let i=0;i<=m;i++){const t=-.95+1.9*i/m,q=i%2?botS(p,t,1-1.35/p.f,.03):(k=>[k[0],k[1]-.062,k[2]+.055])(botS(p,t,1));Q.push([q[0],q[1],q[2]*s]);}for(let i=0;i<m;i++){const a=new T.Vector3(...Q[i]),b=new T.Vector3(...Q[i+1]);M.g(new T.TubeGeometry(new T.LineCurve3(a,b),1,.0065,3,false),BOT.C.cn,0);}});return M.junta();}
-/* placas de latão com o nome e o porto, e o número do bote */
-const botTx=(()=>{let t=null;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';['S.S.TITANIC','LIVERPOOL'].forEach((s,i)=>{const g=x.createLinearGradient(0,i*96,0,i*96+96);g.addColorStop(0,'#d9b765');g.addColorStop(.5,'#b98f3e');g.addColorStop(1,'#94692a');x.fillStyle=g;x.fillRect(0,i*96,768,96);x.fillStyle='#eeebe1';x.fillRect(12,i*96+12,744,72);x.fillStyle='#8a6a34';[[26,26],[742,26],[26,70],[742,70]].forEach(q=>{x.beginPath();x.arc(q[0],i*96+q[1],5,0,7);x.fill();});x.fillStyle='#1b1712';x.font='700 58px Georgia,"Times New Roman",serif';const w=660/s.length;[...s].forEach((l,k)=>x.fillText(l,54+w*(k+.5),i*96+51));});
-  /* galhardete da companhia: vermelho, bífido, com a estrela branca */
-  x.fillStyle='#a3712c';x.beginPath();x.moveTo(776,6);x.lineTo(1016,42);x.lineTo(956,92);x.lineTo(1016,142);x.lineTo(776,184);x.closePath();x.fill();x.fillStyle='#a5201f';x.beginPath();x.moveTo(784,16);x.lineTo(994,48);x.lineTo(942,92);x.lineTo(994,136);x.lineTo(784,174);x.closePath();x.fill();x.fillStyle='#f3f0e6';x.beginPath();for(let k=0;k<10;k++){const r=k%2?19:47,w=-PI/2+k*PI/5;x.lineTo(858+Math.cos(w)*r,96+Math.sin(w)*r);}x.closePath();x.fill();
-  for(let n=1;n<=16;n++){const a=(n-1)%8,b=Math.floor((n-1)/8);x.fillStyle='#1c1b19';x.font='700 128px Georgia,"Times New Roman",serif';x.fillText(n,a*128+64,192+b*160+86,116);}
-  t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t;};})();
-function botPlaca(p,num){const P=[],U=[],I=[],lam=(x0,x1,v0,v1,s,u0,u1,w0,w1)=>{const b=P.length/3,m=5;for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,u=s>0?i/m:1-i/m;[[v0,w0],[v1,w1]].forEach(([v,w])=>{const q=botS(p,x/p.L,v,.030);P.push(q[0],q[1],q[2]*s);U.push(u0+(u1-u0)*u,w);});if(i<m){const a=b+i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}}};
- const h=1/p.f,Y=y=>1-y/512,a=(num-1)%8,b=Math.floor((num-1)/8);[1,-1].forEach(s=>{const v0=1-3.0*h,v1=1-2.3*h;/* nome nos dois lados da proa; ao lado dele, o porto a boreste e o galhardete a bombordo */
-  lam(p.L*.60,p.L*.60+.62,v0,v1,s,0,.75,Y(94),Y(2));if(s>0)lam(p.L*.60-.70,p.L*.60-.08,v0,v1,s,0,.75,Y(190),Y(98));else lam(p.L*.60-.34,p.L*.60-.08,1-3.35*h,v1,s,.755,.995,Y(188),Y(2));const n0=1-5.1*h,n1=1-3.6*h;lam(p.L*.56,p.L*.56+.17,n0,n1,s,a/8+.004,(a+1)/8-.004,Y(192+b*160+156),Y(192+b*160+4));});
+/* capa de lona: cumeeira reta de uma roda à outra, barra em ondas e amarração vertical curta até um cabo sob o verdugo */
+function botCapa(p){const M=botMonte(),ps=.333,m=Math.round(p.L*1.94/ps),n=m*4,L=[],yc=p.K+p.D+p.R+.045,tl=.985,pt=(t,k)=>{const a=Math.abs(t),q=botS(p,t,1),H=Math.max(.055,yc-q[1]),o=Math.abs(Math.sin(k*PI/4)),x=q[0],f=.046*Math.pow(a,5),l=[[x,q[1]-.050+.034*o,q[2]+.034],[x,q[1]-.006,q[2]+.042+f*.4],[x,q[1]+.034+f,q[2]+.034+f*.4]];
+  [.12,.3,.5,.7,.87].forEach(u=>l.push([x,q[1]+.034+f+(H-.03)*(1-Math.pow(1-u,1.45))-.012*Math.sin(PI*u)*(1-a),(q[2]+.034+f*.4)*(1-u)]));l.push([x,q[1]+H+f+.004,0]);return l;};
+ const vol=l=>l.concat(l.slice(0,-1).reverse().map(k=>[k[0],k[1],-k[2]]));for(let i=0;i<=n;i++)L.push(vol(pt(-tl+2*tl*i/n,i)));[0,n].forEach(i=>{const s=i?1:-1;L.splice(i?L.length:0,0,L[i?L.length-1:0].map(q=>[s*(p.L-.085),q[1],q[2]*.8]));});M.grade(L,BOT.C.lo,0);
+ /* costuras das folhas de lona */
+ for(let i=4;i<n;i+=7){const t=-tl+2*tl*i/n,d=.006/p.L;M.grade([t-d,t+d].map(k=>vol(pt(k,i)).slice(2,-2).map(q=>[q[0],q[1]+.004,q[2]*1.002])),0xb3aa95,0);}
+ const vr=1-1/p.f;[1,-1].forEach(s=>{for(let i=0;i<=m;i++){const t=-tl+2*tl*i/m,a=botS(p,t,1,.040),b=botS(p,t,vr,.044),c=botS(p,t,vr-.03,.026);M.tubo([[a[0],a[1]-.035,a[2]*s],[b[0],b[1]+.03,b[2]*s],[b[0],b[1]-.01,b[2]*s],[c[0],c[1],c[2]*s]],.0055,BOT.C.cn,0,4,5);}});return M.junta();}
+/* chapas de identificação: nome do navio no lado de fora, LIVERPOOL no de dentro, a vante e a ré; galhardete na fiada de baixo; chapa redonda de lotação na proa, por dentro; número entre a chapa e a ponta.
+   As letras se inclinam para a ponta do bote e a ponta reta da chapa também olha para ela */
+const botTx=(()=>{let t=null;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';
+  ['S.S. TITANIC','LIVERPOOL'].forEach((s,i)=>[1,-1].forEach((d,j)=>{const y=(i*2+j)*96;x.save();x.translate(384,y+48);x.scale(d,1);x.beginPath();x.moveTo(-332,-44);x.arc(-332,0,44,PI*1.5,PI*.5,true);x.lineTo(362,44);x.quadraticCurveTo(376,44,376,30);x.lineTo(376,-30);x.quadraticCurveTo(376,-44,362,-44);x.closePath();x.fillStyle='#b08a45';x.fill();x.save();x.scale(.975,.80);x.fillStyle='#efece2';x.fill();x.restore();x.fillStyle='#8a6a34';[-344,350].forEach(q=>{x.beginPath();x.arc(q,0,7,0,7);x.fill();});x.restore();
+   x.save();x.translate(384,y+51);x.transform(1,0,-.24*d,1,0,0);x.fillStyle='#171614';x.font='900 66px Arial,Helvetica,sans-serif';const w=[...s].map(l=>x.measureText(l).width),k=(600-w.reduce((a,b)=>a+b,0))/(s.length-1);let q=-300;[...s].forEach((l,e)=>{x.fillText(l,q+w[e]/2,0);q+=w[e]+k;});x.restore();}));
+  /* galhardete: vermelho, bífido, estrela branca, haste marrom */
+  x.fillStyle='#4e3220';x.fillRect(784,8,11,240);x.fillStyle='#a5201f';x.beginPath();x.moveTo(795,14);x.quadraticCurveTo(880,30,1016,44);x.lineTo(948,74);x.lineTo(1008,108);x.quadraticCurveTo(880,112,795,128);x.closePath();x.fill();x.fillStyle='#f3f0e6';x.beginPath();for(let k=0;k<10;k++){const r=k%2?14:35,w=-PI/2+k*PI/5;x.lineTo(858+Math.cos(w)*r,72+Math.sin(w)*r);}x.closePath();x.fill();
+  /* lotação: medidas nominais e pés cúbicos */
+  [['30·0','9·0×4·0','648'],['25·2','7·2×3·0','322']].forEach((s,i)=>{const X=128+i*256,Y=512;x.fillStyle='#b08a45';x.beginPath();x.arc(X,Y,122,0,7);x.fill();x.fillStyle='#efece2';x.beginPath();x.arc(X,Y,112,0,7);x.fill();x.fillStyle='#171614';x.font='700 56px Arial,Helvetica,sans-serif';s.forEach((l,k)=>x.fillText(l,X,Y-62+k*63,206));});
+  for(let n=1;n<=16;n++){const a=(n-1)%8,b=Math.floor((n-1)/8);x.fillStyle='#171614';x.font='900 128px Arial,Helvetica,sans-serif';x.fillText(n,a*128+64,704+b*160+84,116);}
+  t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t;};})();
+/* fora: lado (sinal de z) voltado para o mar */
+function botPlaca(p,num,fora){const P=[],U=[],I=[],q1=1/1024,lam=(x0,x1,y0,y1,s,u0,u1,w0,w1)=>{const b=P.length/3,m=4;for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,u=s>0?i/m:1-i/m,t=Math.max(-1,Math.min(1,x/(p.L-.15))),vt=1-1/p.f,g=botG(p,t);[[y1,w1],[y0,w0]].forEach(([y,w])=>{const q=botS(p,t,vt-y/g,.026);P.push(q[0],q[1],q[2]*s);U.push(u0+(u1-u0)*u,1-w*q1);});if(i<m){const a=b+i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}}},a=(num-1)%8,b=Math.floor((num-1)/8),k=p.L/4.572;
+ [1,-1].forEach(s=>[1,-1].forEach(e=>{const xc=e*(p.L-.42*k),R=e*s>0?0:1,li=((s===fora?0:2)+R)*96;/* y: distância abaixo do verdugo, em metros */
+  lam(xc-.16,xc+.16,.030,.070,s,0,.75,li+2,li+94);const ux=e*s,f0=779/1024,f1=1020/1024,fx=xc-.02;/* haste sempre a vante */s>0?lam(fx-.13,fx+.09,.085,.30,s,f1,f0,4,252):lam(fx-.13,fx+.09,.085,.30,s,f0,f1,4,252);
+  const xn=e*(p.L-.225*k);lam(xn-.028,xn+.028,.018,.088,s,a/8+.004,(a+1)/8-.004,704+b*160+4,704+b*160+156);if(s!==fora&&e>0)lam(xc-.095,xc+.095,.36,.55,s,p.cap*.25+.001,p.cap*.25+.249,385,639);}));
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere();return g;}
-/* meio calço do lado de dentro (si), com a parte de cima articulada, e cintas de corrente com gato de escape. vao: da quilha ao convés */
-function botCalco(p,si,vao){const M=botMonte(),C=BOT.C,base=-vao;[-2.02,2.02].forEach(x=>{const t=x/p.L,E=[];for(let i=0;i<=22;i++){const q=botS(p,t,i/22*.62,.034);E.push([q[2],q[1]-.004]);}const kb=E[0][1]-.105,cx=.70,at=E.filter(q=>q[0]<=cx),de=E.filter(q=>q[0]>cx),yc=at[at.length-1][1],poe=(S,w)=>{const s=new T.Shape();S.forEach((q,i)=>i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));const g=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1,steps:1});/* perfil (z,y) -> navio */g.applyMatrix4(new T.Matrix4().set(0,0,1,x-w/2, 0,1,0,0, si,0,0,0, 0,0,0,1));g.computeVertexNormals();return g;};
-   /* parte fixa: passa por baixo da quilha, com o rebaixo dela */
-   M.g(poe([[-.16,base],[1.02,base],[1.02,base+.10],[cx,yc-.012],...at.slice().reverse().filter(q=>q[0]>.05),[.05,kb],[-.05,kb],[-.05,.045],[-.16,.05]],.13),C.cl,-1);
-   /* parte de cima, que tomba para o bote sair */
-   const f=de[de.length-1];M.g(poe([[cx+.012,yc+.004],...de,[f[0]+.10,f[1]+.02],[f[0]+.12,f[1]-.10],[1.09,base+.115],[1.04,base+.115]],.105),C.cl,-1);
-   [-.072,.072].forEach(d=>{M.caixa(x+d,base+.11,si*1.03,.012,.17,.055,C.fe,0);});{const g=new T.CylinderGeometry(.017,.017,.19,8);g.rotateZ(PI/2);g.translate(x,base+.115,si*1.045);M.g(g,C.fe,0);}
-   /* cinta: garra na borda, corrente, gato de escape e olhal no convés */
-   const xg=x+Math.sign(x)*.42,q=botS(p,xg/p.L,1),zb=q[2],A=[xg,q[1]-.02,zb+.072],B=[xg,base+.05,zb+.30];M.tubo([[xg,q[1]-.03,si*(zb-.075)],[xg,q[1]+.05,si*(zb-.07)],[xg,q[1]+.062,si*(zb+.02)],[xg,q[1]+.03,si*(zb+.066)],[xg,q[1]-.05,si*(zb+.074)]],.013,C.fe,0,6,14);
-   const d=[0,B[1]-A[1],si*(B[2]-A[2])],l=Math.hypot(...d),u=d.map(k=>k/l),em=k=>[xg,A[1]+u[1]*k,si*A[2]+u[2]*k],ps=.052,esc=l-.30;let i=0;for(let k=.05;k<esc-.02;k+=ps,i++)M.elo(em(k),u,1.55,.0215,.0068,i&1,C.fe);
-   M.elo(em(esc+.03),u,1,.036,.009,0,C.fe);M.tubo([em(esc+.04),em(esc+.10),em(esc+.19)],.012,C.fe,0,6,4);M.elo(em(esc+.12),u,.5,.030,.008,1,C.fe);M.elo(em(esc+.235),u,1.25,.034,.010,0,C.fe);
-   M.caixa(xg,base+.008,si*(zb+.305),.11,.016,.11,C.fe,0);M.elo([xg,base+.036,si*(zb+.302)],[0,1,0],1,.028,.009,1,C.fe);});return M.junta();}
-/* botes de emergência: três cintas de corda, da amurada, por baixo e por fora do casco, por cima da borda e de volta; za: distância até a amurada, yt: altura do corrimão dela */
-function botCordas(p,si,za,yt){const M=botMonte(),C=BOT.C;[-.44,0,.44].forEach(t=>{const x=t*p.L,Q=[[za+.02,yt-.62],[za-.25,-.16],[.30,-.055]],b=[];for(let i=1;i<=9;i++){const q=botS(p,t,i/9,i===9?.058:.046);b.push([-q[2],q[1]]);}const g=botS(p,t,1);Q.push(...b,[-g[2]+.02,g[1]+.062],[-.3,g[1]+.05],[.3,g[1]+.05],[g[2]-.02,g[1]+.062],[g[2]+.06,g[1]+.02],[za+.015,yt+.035]);const P=Q.map(q=>[x,q[1],si*q[0]]);M.tubo(P,.020,C.cn,0,7,54);
-   /* esteira de lona onde a corda dobra na borda, e gato de escape no corrimão */
-   M.tubo([[x,g[1]-.16,-si*(g[2]+.060)],[x,g[1]+.0,-si*(g[2]+.066)],[x,g[1]+.064,-si*(g[2]-.01)],[x,g[1]+.052,-si*(g[2]-.16)]],.034,C.lo,0,8,12);
-   M.caixa(x,yt-.62,si*(za+.012),.10,.12,.02,C.fe,0);M.elo([x,yt-.60,si*(za-.01)],[0,1,0],1.1,.034,.010,1,C.fe);M.tubo([[x,yt+.03,si*(za-.03)],[x,yt+.045,si*(za+.10)],[x,yt+.03,si*(za+.20)]],.014,C.fe,0,6,6);M.elo([x,yt+.036,si*(za-.02)],[0,0,1],1.1,.038,.010,0,C.fe);M.caixa(x,yt+.012,si*(za+.21),.09,.022,.07,C.fe,0);});return M.junta();}
+/* meio calço do lado de dentro (si), pintado de branco: prancha de base, onde a quilha assenta, e peça de cima articulada, que acompanha o fundo e termina num bico. vao: da quilha ao convés.
+   Cinta: garra na borda, corrente clara e, junto ao convés, esticador escuro no olhal */
+function botCalco(p,si,vao){const M=botMonte(),C=BOT.C,b=-vao,poe=(S,w,x)=>{const s=new T.Shape();S.forEach((q,i)=>i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));const g=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1,steps:1});g.applyMatrix4(new T.Matrix4().set(0,0,1,x-w/2, 0,1,0,0, si,0,0,0, 0,0,0,1));g.computeVertexNormals();return g;};
+ [-2.40,2.40].forEach(x=>{const t=x/(p.L-.16),E=[];for(let i=2;i<=40;i++){const q=botS(p,t,i/40*.62,.026);if(q[2]>.05)E.push([q[2],q[1]-.004]);}let j=E.findIndex((q,i)=>i>3&&(q[1]-E[i-1][1])>1.15*(q[0]-E[i-1][0]));if(j<0)j=E.length-1;const F=E.slice(0,j+1),f=F[j],zi=f[0]+.13;
+  M.g(poe([[-.16,b],[zi+.12,b],[zi+.12,b+vao*.55],[zi+.06,-.008],[-.12,-.008],[-.16,b+vao*.55]],.16,x),C.cl,0);
+  /* bico arredondado e costas em S, como na fotografia */
+  M.g(poe([[.05,.004],...F,[f[0]+.022,f[1]+.030],[f[0]+.055,f[1]+.036],[f[0]+.085,f[1]+.012],[f[0]+.090,f[1]-.035],[f[0]+.062,f[1]-.10],[f[0]+.050,f[1]*.52],[f[0]+.070,f[1]*.28],[zi,.004]],.12,x),C.cl,0);
+  [-.040,.040].forEach(d=>{M.caixa(x+d,-.004,si*(zi+.012),.034,.10,.012,C.fe,0);});{const g=new T.CylinderGeometry(.013,.013,.13,8);g.rotateZ(PI/2);g.translate(x,0,si*(zi+.022));M.g(g,C.fe,0);}
+  const xg=Math.sign(x)*3.20,tg=xg/(p.L-.16),q=botS(p,tg,1),zb=q[2],y=q[1];M.tubo([[xg,y-.02,si*(zb-.075)],[xg,y+.060,si*(zb-.05)],[xg,y+.066,si*(zb+.02)],[xg,y+.03,si*(zb+.066)],[xg,y-.05,si*(zb+.076)]],.012,C.co2,0,6,14);
+  const A=[xg,y-.03,zb+.076],B=[xg,b+.05,zb+.31],d=[0,B[1]-A[1],si*(B[2]-A[2])],l=Math.hypot(...d),u=d.map(k=>k/l),em=k=>[xg,A[1]+u[1]*k,si*A[2]+u[2]*k],ps=.050,esc=l-.40;let i=0;for(let k=.04;k<esc-.01;k+=ps,i++)M.elo(em(k),u,1.5,.0215,.0070,i&1,C.co2);
+  M.elo(em(esc+.02),u,1.5,.026,.009,0,C.pt);[-1,1].forEach(s=>{const c=em(esc+.13);M.caixa(c[0]+s*.026,c[1],c[2],.012,.17,.022,C.pt,0,Math.atan2(-u[2],-u[1]));});[.05,.21].forEach(k=>{const c=em(esc+k);M.caixa(c[0],c[1],c[2],.066,.024,.034,C.pt,0,Math.atan2(-u[2],-u[1]));});M.tubo([em(esc+.05),em(esc+.30)],.011,C.pt,0,6,2);M.elo(em(esc+.335),u,1.35,.032,.011,1,C.pt);
+  M.caixa(xg,b+.006,si*(zb+.315),.12,.014,.12,C.pt,0);M.elo([xg,b+.036,si*(zb+.312)],[0,1,0],1,.028,.010,0,C.pt);});return M.junta();}
+/* botes de emergência: dois cabos cruzados em X, do olhal da cabeça de cada turco até olhais no costado, logo abaixo das janelas do convés A, com gato de segurança pouco acima da borda; um terceiro,
+   no meio, desce de um grampo na borda; defensa de madeira sob o corrimão da amurada. Coordenadas do navio. hd: cabeças; zc(x,y): costado */
+function botCordas(B,p,hd,zc){const M=botMonte(),C=BOT.C,s=B.s,v=new T.Vector3(),bo=(x,vv,e)=>{const q=botS(p,x/(p.L-.16),vv,e);v.set(q[0],q[1],q[2]*s).applyMatrix4(B.Mt);return[v.x,v.y,v.z];},cx=B.c.x,ye=26.95,olho=x=>{const z=s*zc(x,ye);M.caixa(x,ye,z+s*.012,.13,.11,.024,C.fe,0);M.elo([x,ye+.02,z+s*.045],[0,1,0],1.1,.032,.010,1,C.fe);return[x,ye+.05,z+s*.05];};
+ hd.forEach(h=>{const e=h.e,a=[h.x-e*.03,h.y-.16,h.z],g=bo(e*1.83,1,.045),K=[a,[a[0]+(g[0]-a[0])*.5,a[1]+(g[1]-a[1])*.5,a[2]+(g[2]-a[2])*.5],g,bo(e*1.52,.80,.036),bo(e*1.22,.62,.036),bo(e*.90,.46,.036),olho(cx-e*2.70)];
+  /* cada cabo passa um pouco por fora do outro no cruzamento */const f=K[5],o=K[6];K.splice(6,0,[f[0]+(o[0]-f[0])*.3,f[1]+(o[1]-f[1])*.3,f[2]+(o[2]-f[2])*.3+s*(e>0?.035:0)]);for(let i=0;i<K.length-1;i++)M.g(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(...K[i]),new T.Vector3(...K[i+1])),1,.0145,6,false),C.cn,0);
+  const d=[g[0]-a[0],g[1]-a[1],g[2]-a[2]],l=Math.hypot(...d),u=d.map(k=>k/l),em=k=>g.map((q,i)=>q-u[i]*k);M.elo(em(.36),u,1.4,.034,.010,0,C.fe);M.tubo([em(.33),em(.27),em(.20)],.015,C.fe,0,6,3);M.elo(em(.16),u,1.4,.030,.010,1,C.fe);});
+ const g=bo(0,1,.040),K=[g,bo(0,.80,.034),bo(0,.62,.034),bo(0,.47,.034),olho(cx)];for(let i=0;i<4;i++)M.g(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(...K[i]),new T.Vector3(...K[i+1])),1,.0145,6,false),C.cn,0);const t=bo(0,1,-.02);M.tubo([[t[0],t[1]-.06,t[2]-s*.02],[t[0],t[1]+.035,t[2]-s*.02],[g[0],g[1]+.035,g[2]],[g[0],g[1]-.08,g[2]]],.014,C.fe,0,6,10);
+ const w=botS(p,0,1)[2];v.set(0,p.K+p.D,-w*s).applyMatrix4(B.Mt);M.caixa(cx,v.y-.03,s*(Math.abs(v.z)-.035-.028),3.4,.13,.05,C.ca,.8);return M.junta();}
 
 (function(){if(!GL||!BTS||/rawboats/.test(location.search))return;try{const t0=performance.now();root.updateMatrixWorld(true);const Ri=new T.Matrix4().copy(root.matrixWorld).invert(),mt=botMat(),mp=new T.MeshStandardMaterial({map:botTx(),alphaTest:.45,roughness:.5,metalness:0,side:DS,clippingPlanes:CLIP,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),bg0=BTS.L[0].p0,GE={},ge=(k,f)=>GE[k]||(GE[k]=f());mp.name='bote_placas';
  const poe=(g,ref,par,m,nome,Mt,longe,lin)=>{const o=new T.Mesh(g,m);o.name=nome;o.userData=Object.assign({},ref,{edge:null,real:m,noEdge:true});delete o.userData.suave;if(longe)o.userData.longe=longe;new T.Matrix4().copy(par.matrixWorld).invert().multiply(root.matrixWorld).multiply(Mt).decompose(o.position,o.quaternion,o.scale);o.castShadow=o.receiveShadow=true;par.add(o);o.updateMatrixWorld(true);meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);
@@ -16800,16 +16826,18 @@ function botCordas(p,si,za,yt){const M=botMonte(),C=BOT.C;[-.44,0,.44].forEach(t
  BTS.L.forEach((B,i)=>{if(!B||i>13)return;const s=B.s,fx=new T.Group();velhos.forEach(m=>{const o=takeComps(m,c=>{const b=c.b,z0=Math.min(Math.abs(b.min.z),Math.abs(b.max.z)),z1=Math.max(Math.abs(b.min.z),Math.abs(b.max.z));if(!(Math.sign(b.min.z)===s&&z0>11.55&&z1<13.8&&b.min.x>B.c.x-3.3&&b.max.x<B.c.x+3.3&&b.max.y<B.c.y))return false;if(m.isMesh)deck[i]=Math.min(deck[i]===undefined?99:deck[i],b.min.y);return true;},fx);if(o)popTira(o);});});
  /* sapatas brancas dos calços antigos, que estavam na malha da superestrutura e no mesmo plano do tabuado: as duas superfícies disputavam a tela e piscavam */
  {const fx=new T.Group(),sup=root.getObjectByName('G_super'),L=[];if(sup)sup.traverse(m=>{if(m.isMesh&&m.geometry&&/^(material$|edge_color)/.test((m.userData.real||m.material).name))L.push(m);});BOT.sap=0;
-  L.forEach(m=>{const o=takeComps(m,c=>{const b=c.b,z0=Math.min(Math.abs(b.min.z),Math.abs(b.max.z)),z1=Math.max(Math.abs(b.min.z),Math.abs(b.max.z));if(b.min.z*b.max.z<0||z0<11.6||z1>13.7||z1-z0<1.5||b.max.y-b.min.y>.25||b.max.x-b.min.x>1.2)return false;const x=(b.min.x+b.max.x)/2,ok=BTS.L.some((B,i)=>B&&i<14&&B.s===Math.sign(b.min.z)&&Math.abs(Math.abs(x-B.c.x)-2.43)<.25&&b.max.y<B.c.y);if(ok)BOT.sap++;return ok;},fx);if(o)popTira(o);});}
+  /* restos dos botes de emergência antigos na mesma malha: ficavam escondidos dentro do casco anterior, mais gordo */
+  BOT.cut=0;if(sup)sup.traverse(m=>{if(!m.isMesh||!m.geometry||!/^(material$|edge_color|Wood_Cherry|Color_002)/.test((m.userData.real||m.material).name))return;const o=takeComps(m,c=>{const b=c.b,x=(b.min.x+b.max.x)/2,z=(b.min.z+b.max.z)/2,y=(b.min.y+b.max.y)/2,ok=[14,15].some(i=>{const B=BTS.L[i];return B&&Math.sign(z)===B.s&&Math.abs(x-B.c.x)<4.1&&Math.abs(z-B.c.z)<1.0&&b.min.y>30.38&&y<31.9&&b.max.x-b.min.x<9&&b.max.z-b.min.z<2.4;});if(ok)BOT.cut++;return ok;},fx);if(o)popTira(o);});
+ L.forEach(m=>{const o=takeComps(m,c=>{const b=c.b,z0=Math.min(Math.abs(b.min.z),Math.abs(b.max.z)),z1=Math.max(Math.abs(b.min.z),Math.abs(b.max.z));if(b.min.z*b.max.z<0||z0<11.6||z1>13.7||z1-z0<1.5||b.max.y-b.min.y>.25||b.max.x-b.min.x>1.2)return false;const x=(b.min.x+b.max.x)/2,ok=BTS.L.some((B,i)=>B&&i<14&&B.s===Math.sign(b.min.z)&&Math.abs(Math.abs(x-B.c.x)-2.43)<.25&&b.max.y<B.c.y);if(ok)BOT.sap++;return ok;},fx);if(o)popTira(o);});}
  BTS.L.forEach((B,i)=>{if(!B||i>15)return;const cut=i>13,p=cut?BOT.P25:BOT.P30,k=cut?'e':'b',num=cut?(i===14?2:1):(i%2?i+2:i+4),old=[];let ref=null;B.n.traverse(o=>{if((o.isMesh||o.isLineSegments)&&o.geometry)old.push(o);});old.forEach(o=>{if(o.isMesh&&o.userData.pid&&!ref)ref=o.userData;});if(!ref)return;
   /* assento: fundo do casco antigo e inclinação do convés naquele ponto */
   let y0=99,A=[0,-1],Z=[0,-1],zl=99,zh=-99;old.forEach(o=>{if(!o.isMesh||(o.userData.real||o.material).name!=='material'||o.geometry.attributes.position.count<300)return;const a=rootPos(o),ix=o.geometry.index;const c=ix?ix.count:a.length/3;for(let q=0;q<c;q++){const j=(ix?ix.getX(q):q)*3,x=a[j]-B.c.x,y=a[j+1];if(Math.abs(x)<1.2)y0=Math.min(y0,y);if(x<-3.2&&y>A[1])A=[x,y];if(x>3.2&&y>Z[1])Z=[x,y];zl=Math.min(zl,a[j+2]);zh=Math.max(zh,a[j+2]);}});
   if(y0>90)return;const inc=(A[1]>0&&Z[1]>0)?Math.atan2(Z[1]-A[1],Z[0]-A[0]):0,zc=(zl+zh)/2,Mt=new T.Matrix4().makeTranslation(B.c.x,y0,zc).multiply(new T.Matrix4().makeRotationZ(Math.abs(inc)<.05?inc:0)),si=-B.s;
   old.forEach(popTira);const n=B.n;B.Mt=Mt;
-  poe(ge(k+'casco',()=>botCasco(p)),ref,n,mt,'BOTE_casco',Mt,0,ge(k+'lin',()=>linhas(p)));poe(ge(k+'cabo',()=>botCabo(p)),ref,n,mt,'BOTE_cabo',Mt,SHD.mob?60:95);poe(botPlaca(p,num),ref,n,mp,'BOTE_placa',Mt,45);
+  poe(ge(k+'casco',()=>botCasco(p)),ref,n,mt,'BOTE_casco',Mt,0,ge(k+'lin',()=>linhas(p)));poe(ge(k+'cabo',()=>botCabo(p)),ref,n,mt,'BOTE_cabo',Mt,SHD.mob?60:95);poe(botPlaca(p,num,B.s),ref,n,mp,'BOTE_placa',Mt,45);
   const den=poe(ge(k+'dentro',()=>botDentro(p)),ref,n,mt,'BOTE_dentro',Mt,cut?150:0);
-  if(cut){B.wood=null;B.cov=[];const zb=Math.abs(14.36-Math.abs(zc));B.pea=poe(ge('cordas'+si,()=>botCordas(p,si,zb,30.35-y0)),ref,bg0,mt,'BOTE_cintas',Mt,85);}
-  else{B.wood=den;den.visible=false;const mc=botMat({transparent:true,roughness:.92});mc.name='bote_capa';B.cov=[poe(ge('capa',()=>botCapa(p)),ref,n,mc,'BOTE_capa',Mt,0)];B.pea=poe(botCalco(p,si,Math.max(.08,Math.min(.4,y0-(deck[i]===undefined?y0-.18:deck[i])))),ref,bg0,mt,'BOTE_calco',Mt,SHD.mob?55:85);}
+  if(cut){B.wood=null;B.cov=[];B.ref=ref;/* as cintas são postas em m6zb_turcos, que acha as cabeças dos turcos */}
+  else{B.wood=den;den.visible=false;const mc=botMat({transparent:true,roughness:.92});mc.name='bote_capa';B.cov=[poe(ge('capa',()=>botCapa(p)),ref,n,mc,'BOTE_capa',Mt,0)];B.pea=poe(botCalco(p,si,Math.max(.10,Math.min(.4,y0-(deck[i]===undefined?y0-.18:deck[i])))),ref,bg0,mt,'BOTE_calco',Mt,SHD.mob?55:85);}
   BOT.L.push(i);});
  /* os quatro desmontáveis são refeitos em m6zb_turcos */
  BOT.ms=Math.round(performance.now()-t0);CMD.botes=BOT;}catch(e){console.warn('botes',e);}})();
@@ -16851,20 +16879,20 @@ function dsmCapa(){const M=botMonte(),n=46,L=[];for(let i=0;i<=n;i++){const t=-1
  [1,-1].forEach(s=>{const m=34,Q=[];for(let i=0;i<=m;i++){const t=-.94+1.88*i/m,q=i%2?dsmS(t,.80,.022):(k=>[k[0],k[1]-.135,k[2]+.096])(dsmL(t,1,0));Q.push(new T.Vector3(q[0],q[1],q[2]*s));}for(let i=0;i<m;i++)M.g(new T.TubeGeometry(new T.LineCurve3(Q[i],Q[i+1]),1,.0065,3,false),BOT.C.cn,0);});return M.junta();}
 /* dois calços de madeira que acompanham o fundo e duas peias de cabo até olhais no convés. xs: [x, y do convés] de cada calço, no sistema do bote */
 function dsmCalco(xs){const M=botMonte(),C=BOT.C;xs.forEach(([x,b])=>{const E=[];for(let i=0;i<=20;i++){const q=dsmS(x/DSM.L,.02+i/20*.66,.012);E.push([q[2],q[1]-.006]);}const f=E[E.length-1],P=[...E,[f[0]+.10,f[1]+.0],[f[0]+.17,b]],s=new T.Shape();P.concat(P.slice().reverse().map(q=>[-q[0],q[1]])).forEach((q,i)=>i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));
-  const g=new T.ExtrudeGeometry(s,{depth:.13,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1});g.applyMatrix4(new T.Matrix4().set(0,0,1,x-.065,0,1,0,0,1,0,0,0,0,0,0,1));g.computeVertexNormals();M.g(g,C.cl,-1);
+  const g=new T.ExtrudeGeometry(s,{depth:.13,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1});g.applyMatrix4(new T.Matrix4().set(0,0,1,x-.065,0,1,0,0,1,0,0,0,0,0,0,1));g.computeVertexNormals();M.g(g,C.cl,0);
   const xp=x+Math.sign(x)*.34,Q=[],zo=f[0]+.42;Q.push([xp,b+.05,zo]);for(let i=0;i<=3;i++){const q=dsmL(xp/DSM.L,i/3,0);Q.push([xp,q[1]-.02,q[2]+.108]);}const q=dsmL(xp/DSM.L,1,0);Q.push([xp,q[1]+.062,q[2]+.03],[xp,q[1]+.15,q[2]*.55],[xp,q[1]+.198,0]);M.tubo(Q.concat(Q.slice(0,-1).reverse().map(k=>[k[0],k[1],-k[2]])),.0135,C.cn,0,6,50);
   [1,-1].forEach(s=>{M.caixa(xp,b+.008,zo*s,.10,.016,.10,C.fe,0);M.elo([xp,b+.04,zo*s],[0,1,0],1.1,.026,.009,0,C.fe);});});return M.junta();}
 /* moitão de n gornes, centro na origem, eixo das roldanas em z. sg: 1 pendurado (olhal em cima), -1 de baixo (gato para baixo) */
-function turMoitao(M,p,n,sg){const e=.056,W=e*n/2+.008,at=(g,c,w)=>{if(sg<0)g.applyMatrix4(new T.Matrix4().makeRotationZ(PI));g.translate(...p);M.g(g,c,w);},OL=0x8a6238,GU=0x3f3226,FE=0x5d6163;
- for(let i=0;i<=n;i++){const s=new T.Shape(),z=-W+(2*W)*i/n,ex=i===0||i===n,m=18;for(let k=0;k<m;k++){const w=k/m*PI*2,x=.108*Math.cos(w)*(1-.10*Math.sin(w)),y=.168*Math.sin(w)-.004;k?s.lineTo(x,y):s.moveTo(x,y);}const g=new T.ExtrudeGeometry(s,{depth:.007,bevelEnabled:true,bevelThickness:ex?.007:.002,bevelSize:.007,bevelSegments:ex?2:1});g.translate(0,0,z-.0035);at(g,OL,.35);}
+function turMoitao(M,p,n,sg){const e=.056,W=e*n/2+.008,at=(g,c,w)=>{if(sg<0)g.applyMatrix4(new T.Matrix4().makeRotationZ(PI));g.translate(...p);M.g(g,c,w);},OL=0xdad9d2/* olmo pintado de branco: fotografia dos botes no convés */,GU=0x3f3226,FE=0x5d6163;
+ for(let i=0;i<=n;i++){const s=new T.Shape(),z=-W+(2*W)*i/n,ex=i===0||i===n,m=18;for(let k=0;k<m;k++){const w=k/m*PI*2,x=.108*Math.cos(w)*(1-.10*Math.sin(w)),y=.168*Math.sin(w)-.004;k?s.lineTo(x,y):s.moveTo(x,y);}const g=new T.ExtrudeGeometry(s,{depth:.007,bevelEnabled:true,bevelThickness:ex?.007:.002,bevelSize:.007,bevelSegments:ex?2:1});g.translate(0,0,z-.0035);at(g,OL,0);}
  for(let i=0;i<n;i++){const z=-W+(2*W)*(i+.5)/n,g=new T.CylinderGeometry(.074,.074,.034,18);g.rotateX(PI/2);g.translate(0,-.02,z);at(g,GU,0);const r=new T.TorusGeometry(.081,.0135,6,12,PI);r.translate(0,-.02,z);at(r,TUR.co,0);}
  /* calços de cabeça entre as faces, cinta de ferro, pino com porcas */
- [.135,-.142].forEach(y=>{const g=new T.BoxGeometry(.10,.035,W*2);g.translate(0,y,0);at(g,OL,.35);});
+ [.135,-.142].forEach(y=>{const g=new T.BoxGeometry(.10,.035,W*2);g.translate(0,y,0);at(g,OL,0);});
  [-1,1].forEach(s=>{const g=new T.BoxGeometry(.034,.31,.007);g.translate(0,.005,s*(W+.0125));at(g,FE,0);const h=new T.CylinderGeometry(.019,.019,.014,6);h.rotateX(PI/2);h.translate(0,-.02,s*(W+.020));at(h,FE,0);});
  {const g=new T.BoxGeometry(.036,.012,W*2+.032);g.translate(0,.166,0);at(g,FE,0);const o=new T.TorusGeometry(.030,.0105,7,14);o.translate(0,.203,0);at(o,FE,0);}
  if(sg<0){/* gato com o bico fechado por um fio */const P=[[0,.215,0],[0,.262,0],[-.02,.288,0],[-.052,.318,0],[-.045,.362,0],[0,.378,0],[.04,.352,0],[.036,.318,0]].map(q=>new T.Vector3(...q));at(new T.TubeGeometry(new T.CatmullRomCurve3(P),16,.0125,7,false),FE,0);}
  return W;}
-TUR.co=0x9a835a;
+TUR.co=0x54432f/* cânhamo muito escuro (TRMA e fotografias) */;
 (function(){if(!GL||!BTS||!BOT.L.length||/rawboats/.test(location.search))return;try{const t0=performance.now();root.updateMatrixWorld(true);const Ri=new T.Matrix4().copy(root.matrixWorld).invert(),mt=botMat(),bg0=BTS.L[0].p0;let ref=null;bg0.traverse(o=>{if(!ref&&o.isMesh&&o.userData.pid)ref=o;});if(!ref)root.traverse(o=>{if(!ref&&o.isMesh&&o.name==='M_super_5')ref=o;});
  const I=new T.Matrix4(),sup=[],lin=[];root.traverse(o=>{if(!/^M_super/.test(o.name||'')||!o.geometry||!o.geometry.attributes.position||!o.geometry.index)return;if(o.isMesh&&!o.isInstancedMesh)sup.push(o);else if(o.isLineSegments)lin.push(o);});const nm=o=>((o.userData.real||o.material).name)||'';
  const poe=(g,par,m,nome,Mt,longe)=>{const o=new T.Mesh(g,m);o.name=nome;o.userData=Object.assign({},ref.userData,{edge:null,real:m,noEdge:true});delete o.userData.suave;delete o.userData.longe;if(longe)o.userData.longe=longe;new T.Matrix4().copy(par.matrixWorld).invert().multiply(root.matrixWorld).multiply(Mt||I).decompose(o.position,o.quaternion,o.scale);o.castShadow=o.receiveShadow=true;par.add(o);o.updateMatrixWorld(true);meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);return o;};
@@ -16906,7 +16934,7 @@ TUR.co=0x9a835a;
   const g=turJunta(F);atr(g,i=>own[i],1);const m=turMat(botMat());m.name='turco_talha';TUR.top=poe(g,bg0,m,'TURCO_cabecas',null,SHD.mob?90:170);}
  /* moitão de baixo (vai com o bote) e as pernadas da talha em repouso */
  const cabo=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,clippingPlanes:CLIP});cabo.name='turco_cabo';const vv=new T.Vector3();
- BTS.L.forEach((B,i)=>{if(!B||!B.hd||i>15||!B.Mt)return;const out=i>13,p=out?BOT.P25:BOT.P30,Mb=botMonte(),Mr=botMonte();B.lx=[];B.hd.forEach(h=>{const e=h.e,x=out?e*3.62:h.x-B.c.x,t=Math.max(-1,Math.min(1,x/p.L)),q=botS(p,t,1),a=Math.abs(t);vv.set(x,q[1]+(out?.44:.05+.25*(1-Math.pow(a,5))+.40),0).applyMatrix4(B.Mt);const L=[vv.x,vv.y,out?vv.z:h.z];B.lx.push(L);turMoitao(Mb,L,h.n,-1);
+ BTS.L.forEach((B,i)=>{if(!B||!B.hd||i>15||!B.Mt)return;const out=i>13,p=out?BOT.P25:BOT.P30,Mb=botMonte(),Mr=botMonte();B.lx=[];B.hd.forEach(h=>{const e=h.e,x=out?e*3.62:h.x-B.c.x,t=Math.max(-1,Math.min(1,x/p.L)),q=botS(p,t,1),a=Math.abs(t);vv.set(x,out?q[1]+.44:p.K+p.D+p.R+.045+.27,0).applyMatrix4(B.Mt);const L=[vv.x,vv.y,out?vv.z:h.z];B.lx.push(L);turMoitao(Mb,L,h.n,-1);
     /* estropo do gato até a argola do bote; nos botes com capa ele passa pelo ilhós */
     Mb.tubo([[L[0],L[1]-.36,L[2]],[L[0]+e*.004,L[1]-.52,L[2]],[L[0],L[1]-(out?.86:.62),L[2]]],.014,0x5d6163,0,6,4);if(!out){const g=new T.TorusGeometry(.045,.014,6,16);g.rotateX(PI/2);g.translate(L[0],L[1]-.40+.012,L[2]);Mb.g(g,0xb9ad92,0);}
     for(let k=0;k<h.n;k++){const z=-h.W+2*h.W*(k+.5)/h.n;[-1,1].forEach(s=>Mr.tubo([[h.x+s*.081,h.my-.02,h.z+z],[(h.x+L[0])/2+s*.081,(h.my+L[1])/2,(h.z+L[2])/2+z],[L[0]+s*.081,L[1]+.02,L[2]+z]],.0135,TUR.co,0,6,2));}
@@ -16914,6 +16942,7 @@ TUR.co=0x9a835a;
     const zr=h.s*(h.zf-.86),R=[h.ax+e*.0,h.py-.02,zr],g=new T.CylinderGeometry(.075,.075,.036,18);g.rotateZ(PI/2);g.translate(R[0],R[1],R[2]);Mr.g(g,0x3f3226,0);[-1,1].forEach(s=>{const c=new T.CylinderGeometry(.05,.05,.01,14);c.rotateZ(PI/2);c.translate(R[0]+s*.026,R[1],R[2]);Mr.g(c,0x5d6163,0);});
     const A=[h.x+e*.081,h.my-.02,h.z-h.s*h.W*.67],C=[R[0],R[1]+.079,R[2]+h.s*.03];Mr.tubo([A,[(A[0]*.55+C[0]*.45),(A[1]+C[1])/2-.05,(A[2]+C[2])/2],C,[R[0],R[1]+.03,R[2]-h.s*.079],[R[0],R[1]-.30,R[2]-h.s*.085],[R[0],h.py-.92,R[2]-h.s*.07]],.0135,TUR.co,0,6,26);h.rl=R;});
   B.tal=poe(Mr.junta(),bg0,cabo,'TURCO_tirador',null,SHD.mob?90:170);B.tb=poe(Mb.junta(),B.n,mt,'TURCO_moitao',null,SHD.mob?90:170);
+   if(out&&!B.pea){const rc=new T.Raycaster(),alvo=[];['G_super','G_hullS'].forEach(k=>{const g=root.getObjectByName(k);if(g)g.traverse(o=>{if(o.isMesh&&o.geometry&&o.visible)alvo.push(o);});});const zc=(X,Y)=>{const a=new T.Vector3(X,Y,B.s*19).applyMatrix4(root.matrixWorld),d=new T.Vector3(0,0,-B.s).transformDirection(root.matrixWorld);rc.set(a,d);rc.far=8;const h=rc.intersectObjects(alvo,false)[0];return h?19-h.distance:14.36;};B.pea=poe(botCordas(B,p,B.hd,zc),bg0,mt,'BOTE_cintas',null,SHD.mob?70:120);}
   if(out){B.out=Math.abs(B.c.z);const C2=BTS.L[i+2];if(C2&&!C2.ab)C2.hd=B.hd,C2.dep=1;}});
  TUR.ms=Math.round(performance.now()-t0);CMD.turcos=TUR;}catch(e){console.warn('turcos',e);}})();
 function turJunta(F){let n=0,k=0;F.forEach(g=>{n+=g.attributes.position.count;k+=g.index.count;});const g=new T.BufferGeometry(),A=[['position',3],['normal',3],['color',3],['aW',1]],I_=new Uint32Array(k);A.forEach(([a,s])=>{const o=new Float32Array(n*s);let b=0;F.forEach(f=>{o.set(f.attributes[a].array,b*s);b+=f.attributes.position.count;});g.setAttribute(a,new T.BufferAttribute(o,s));});let b=0,j=0;F.forEach(f=>{const x=f.index.array;for(let i=0;i<x.length;i++)I_[j++]=b+x[i];b+=f.attributes.position.count;});g.setIndex(new T.BufferAttribute(I_,1));g.computeBoundingSphere();g.computeBoundingBox();return g;}
