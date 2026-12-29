@@ -23,7 +23,7 @@ function volUm(){const on=(q,c)=>{const e=$(q);return !!e&&e.classList.contains(
  if(MUS.pn&&MUS.pn.classList.contains('open')){musOpen(false);return true;}
  if(MAPA.open){MAPA.set(false);return true;}if(INS.at){insClose();return true;}if(on('#ancP','show')){ancPanel(false);return true;}
  if(S.tab&&S.tab!=='gavea'){const b=$('#sheetB');if(b&&!b.hidden)b.click();else $('#sheetX').click();return true;}
- if(S.mq){mqSai();return true;}
+ if(S.mq){if(MIS.R){MIS.R=null;misPainel();MQ.sujo=1;return true;}if(!MIS.pn.hidden){MIS.pn.hidden=true;misUI();return true;}mqSai();return true;}
  if(ARCO.on){arcoExit();return true;}if(S.strLock){strExit();return true;}if(S.pianoLock){pianoExit();return true;}
  if(QT.fr){qtLeave(false);return true;}if(F.sit){if(!F.sit.up)sitOff();return true;}
  if(S.visit||S.walk||S.gavea||S.lad){if(S.lad||S.gavea||!volSala())cenaDo(mqVolta);return true;}
