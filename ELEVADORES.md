@@ -1,4 +1,4 @@
-# Elevadores, máquinas e monta-cargas (v270)
+# Elevadores, máquinas e monta-cargas (v271)
 
 Tudo abaixo está em 3D e em funcionamento no museu. Os estados são um só por equipamento: sala, poço, casa de máquinas e mapa leem o mesmo controle (`ELV`, em `src/m3x_elevador.js`, e `MC`, em `src/m3xb_monta.js`).
 
@@ -13,6 +13,12 @@ Tudo abaixo está em 3D e em funcionamento no museu. Os estados são um só por 
 - **Velocidade:** 0,51 m/s, com aceleração e parada graduais. De E a A, perto de 25 segundos.
 - **Cada carro tem:** cabine de 1,63 × 1,83 × 2,13 m, com teto de vidro, lâmpada, assento, manípulo e grade sanfonada; dois cabos na cabine e dois no contrapeso; máquina própria com motor, freio de sapatas, parafuso sem-fim e coroa em caixa fechada, tambor com sulcos e polia de desvio.
 - **Giro do tambor:** calculado do deslocamento da cabine, com tambor de 0,30 m de raio.
+
+**Em viagem (v271)**
+- Os conveses que passam pela grade são as próprias salas, na altura e na posição delas em relação ao poço. São desenhados num quadro à parte, com metade da largura e da altura da tela, e suavizados. A cabine, a grade e o poço ficam em resolução cheia.
+- Nos últimos 2,6 m a resolução sobe aos poucos; a 0,5 m do destino já está cheia. No celular, os conveses que só passam usam a versão leve da sala.
+- Ordem de preparo: primeiro o destino, depois os conveses que ainda vão passar. A grade espera o destino ficar montado (no máximo 8 segundos).
+- No poço, a placa de vídeo guarda até 6 salas (3 no celular). Saem primeiro as que ficaram para trás; o estado delas permanece.
 
 **Documentado**
 - Três elevadores na 1ª classe, do convés E ao A, sem chegar aos Botes; na 2ª, um, dos Botes ao F: relatório britânico de 1912, https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php
@@ -56,7 +62,8 @@ Registro em `CVF` (`src/m7c_conves.js`); distâncias e tempos em `VLD` (`src/m7d
 | Troca | 0,4 s | 0,4 s |
 
 - A versão leve é a própria sala em volumes simples (pisos, paredes, forro e móveis, com as cores dela), desenhada de uma vez. Enquanto a sala completa não fica pronta, a leve continua.
-- Tom azulado do vidro: 5% de perto a 20% de longe.
+- Troca por fusão entre a versão leve e a completa, na mesma perspectiva (v271).
+- Vidro: tom azulado de 7% de perto a 20% de longe, com reflexo do céu mais forte de viés e duas faixas de brilho fracas. O conjunto nunca passa de 38%, para o interior continuar legível. O mesmo vidro vale nas janelas vistas de dentro.
 - De dentro para fora: a partir de 5 m da janela (2,5 m no celular), as peças do navio com menos de 5 pixels (9 no celular) deixam de ser desenhadas.
 - Salas ligadas: lounge, salão de leitura, sala de fumar da 1ª classe, escadarias de vante e de ré, copa do lounge, verandahs, sala de fumar da 2ª classe e dez camarotes de vante por bordo. O museu tem um camarote desse trecho, e todas as janelas de camarote mostram esse mesmo.
 

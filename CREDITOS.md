@@ -830,3 +830,21 @@ Lista por equipamento, medidas, distâncias e medições: ELEVADORES.md.
 - Viagem de elevador fingida, com indicador na tela; cabines paradas atrás das grades; grade de elevador no convés A da 2ª classe, onde não havia saída.
 - Fundo preto que ainda aparecia nas passagens sem porta da v269, embora o relatório já as desse como alinhadas: a sala de verdade estava desenhada, mas o fundo pintado a cobria.
 - Vidraças escuras do lounge, da sala de fumar, da escadaria de ré e dos camarotes de vante, vistas do passeio.
+
+## Passagens sem preto, elevador com nitidez progressiva e vidro azulado (v271)
+
+Lista de todas as portas, com fonte, medida e situação: CONEXOES.csv (gerado por tools/gerar-conexoes.mjs). Resumo por ambiente: CONTINUIDADE.md.
+
+**O que é do próprio museu**
+- A versão leve de cada sala é tirada da planta da própria sala (assets/models/maquete.js): pisos, paredes, forro e móveis em volumes simples. Aparece de longe, pelo segundo vão e enquanto a sala completa é montada.
+- Pelas aberturas do piso das entradas dos conveses B e C e da Grande Escadaria se vê o lance do convés de baixo, que já existia. Saíram de vista os degraus de mentira que sumiam no escuro.
+- O interior do casco, a proa e a popa são os mesmos modelos da caminhada, desenhados com a luz de lá.
+
+**Reconstrução**
+- Encontro das salas pela beira do degrau de cima: as salas têm medidas próprias, e só a escada foi alinhada.
+- Verga do vão no alto da escada da recepção, soleiras das passagens.
+- Tom, reflexo e faixas de brilho do vidro.
+
+**Defeitos corrigidos**
+- Corredores com o fundo preto a partir de certa distância; portas de aço, de incêndio e de serviço que abriam para um vão preto; escada da popa que sumia no escuro; porta de vidro da massagem pintada na parede; vão preto no alto da escada da recepção.
+- Escurecimento da tela nas portas giratórias, nas escadas entre conveses e nas passagens para o casco, a proa e a popa.
