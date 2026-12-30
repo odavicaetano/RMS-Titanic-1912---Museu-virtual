@@ -118,7 +118,7 @@ function ctPassa(d){/* os lances entre conveses não têm porta: ver ctLance */c
 function ctTroca(d,c){const A=SETS[S.visit],O=A.O;
  const id=S.visit,B=SETS[c.id],b=c.b,p=new T.Vector3(F.p.x-O.x,F.p.y-O.y,F.p.z-O.z).applyMatrix4(c.Mi),yaw=F.yaw-c.th,pt=F.pitch,ys=F.ys===undefined?0:F.ys-F.p.y,fov=F.fov,eye=[NEY.x,NEY.z],t=c.o.id,k={...keys};
  /* o que travel() anota antes de trocar */if(id==='corredor'&&CBA_CAB[t]){const L=A.doors.filter(q=>q.t===t);S.cabB={id:t,dm:L.indexOf(d),x:d.p[0],z:d.p[2]+CBA_CAB[t].q*2.1};MAPA_POS[t]=[S.cabB.x,DY.B,1];if(typeof PLT!=='undefined')PLT.tr.delete(t);}else if(CBA_CAB[id]&&t==='corredor')S.cabB=null;
- if(/^cabines/.test(t)){S.cabFrom=/^(corr|esc3[FP]$)/.test(id)?id:null;S.cabDm=Math.max(0,A.doors.filter(q=>q.t===d.t).indexOf(d));}
+ if(/^cabines/.test(t)){S.cabFrom=/^(corr|elev2$|esc3[FP]$)/.test(id)?id:null;S.cabDm=Math.max(0,A.doors.filter(q=>q.t===d.t).indexOf(d));}
  const la=d.a,lw=d.leaf&&d.leaf.userData.sv;COSTURA.sw=1;S.swap=1;/* a sala que ficou para trás acabou de ser desenhada: já pode aparecer pelo vão */A.ctq=1;A.ctf=0;const cb=S.cabB;try{visit(t);S.cabB=cb;}finally{COSTURA.sw=0;S.swap=0;}
  S.fp=true;F.p.set(B.O.x+p.x,B.O.y+p.y,B.O.z+p.z);F.ys=F.p.y+ys;F.yaw=yaw;F.pitch=pt;F.fov=fov;F.fovT=fpFov('in');NEY.x=eye[0]*Math.cos(c.th)-eye[1]*Math.sin(c.th);NEY.z=eye[0]*Math.sin(c.th)+eye[1]*Math.cos(c.th);Object.assign(keys,k);S.lastArrivalDoor=b;pLock=false;
  if(b.rev){/* a mesma porta giratória, vista do outro lado: segue no ponto em que estava */b.on=1;b.want=1;b.wr=1.5;b.to=d.to;b.w=d.w;b.leaf.rotation.y=b.w;b.a=Math.max(la||0,.75);}

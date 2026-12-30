@@ -9,6 +9,7 @@ Tudo abaixo está em 3D e em funcionamento no museu. Os estados são um só por 
 | 1A, 1B, 1C | 1ª | `elev1`, logo a vante da Grande Escadaria, x +43, lado a lado | E, D, C, B, A | 11,43 m | três cabines paradas atrás das grades, fundo pintado e viagem com indicador de andar na tela | funcionando, independentes |
 | 2 | 2ª | `elev2`, na escadaria da 2ª classe, x -63 | F, E, D, C, B, Botes | 16,80 m no museu | grades fixas e a mesma viagem fingida; a grade do convés A foi retirada | funcionando |
 
+- **Hall do convés F**. As três portas do elevador de 2ª classe dão acesso ao mesmo modelo de camarote. O visitante retorna pela porta que usou para entrar.
 - **Estados:** parado, abre, aberto, fecha, solta o freio, anda, chega. O carro só parte com as duas grades fechadas; quem está na soleira impede o fechamento; quem está dentro não sai em movimento.
 - **Velocidade:** 0,51 m/s, com aceleração e parada graduais. De E a A, perto de 25 segundos.
 - **Cada carro tem:** cabine de 1,63 × 1,83 × 2,13 m, com teto de vidro, lâmpada, assento, manípulo e grade sanfonada; dois cabos na cabine e dois no contrapeso; máquina própria com motor, freio de sapatas, parafuso sem-fim e coroa em caixa fechada, tambor com sulcos e polia de desvio.
