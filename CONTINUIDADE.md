@@ -6,7 +6,7 @@ Relatório gerado por `node tools/testar-continuidade.mjs --relatorio` a partir 
 
 | | Faces de porta |
 |---|---|
-| Alinhada | 390 |
+| Alinhada | 393 |
 | Delas, lances da Grande Escadaria entre conveses (mesma escada nas duas salas, sem troca visível) | 12 |
 | Pendente (fusão) | 4 |
 
@@ -169,7 +169,7 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Segundo quarto da suíte de luxo (convés B) | Caminhável | 2 | 0 |
 | Banheiro da suíte de luxo (convés B) | Caminhável | 1 | 0 |
 | Elevadores da 1ª classe | Caminhável | 13 | 0 |
-| Elevador da 2ª classe | Caminhável | 5 | 0 |
+| Elevador da 2ª classe | Caminhável | 8 | 0 |
 | Cabine da 1ª classe | Exemplo | 1 | 0 |
 | Cabine da 2ª classe | Exemplo | 1 | 0 |
 | Cabine da 3ª classe | Exemplo | 1 | 0 |

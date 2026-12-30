@@ -129,8 +129,9 @@ function chHole(g,p,dir,r,dep){if(!_hGr)_hGr=new T.MeshBasicMaterial({side:T.Bac
  /* ---- entradas do convés dos Botes: vestíbulos curtos e escuros, porque a sala é outro cenário ---- */
  {const F1=memo('fw',()=>{const S=rr(new T.Shape(),-EW/2-.03,-.03,EW/2+.03,EH+.03,.004);S.holes.push(rr(new T.Path(),-EW/2-.006,-.006,EW/2+.006,EH+.006,.004));return join([[ext(S,.07,-.067)]],()=>.9);});
   EN.forEach(e=>{const s=e.n[0]+e.n[1],y=e.y+ES,al=e.n[0]?[0,1]:[1,0],at=(a,o)=>[e.x+al[0]*a+e.n[0]*o,e.z+al[1]*a+e.n[1]*o],dg=e.d[0]+e.d[1],h=at(-dg*EW/2,.002);
-   setFrame(F1,mS,e.x,y,e.z,Math.atan2(e.n[0],e.n[1]));hang('w',h[0],y,h[1],e.d,e.n,e.op,EW,e.lab,e.out||'Convés dos Botes',{});
-   {const c=at(0,-.03);vaoEsc(ag,c[0],y-.012,c[1],e.n,EW+.03,EH+.03,1.57);}
+   setFrame(F1,mS,e.x,y,e.z,Math.atan2(e.n[0],e.n[1]));const porta=hang('w',h[0],y,h[1],e.d,e.n,e.op,EW,e.lab,e.out||'Convés dos Botes',{});
+   if(EGC.P[e.k])porta.claraboia=e.k;
+   else{const c=at(0,-.03);vaoEsc(ag,c[0],y-.012,c[1],e.n,EW+.03,EH+.03,1.57);}
    const a=at(-.31,-1.35),b=at(.31,.9);Wp.surf.push([Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[1],b[1]),e.y+.02]);const p=at(0,-1.2);Wp.doors.push({p:[p[0],e.y,p[1]],n:e.n,t:e.t,as:'w:ponte:'+e.k});
    const sk=e.sp||e.k;if(!Wp.spots[sk]){const q=at(0,1.7);Wp.spots[sk]=[[q[0],e.y,q[1]],Math.atan2(-e.n[0],-e.n[1])];}});}
  /* Verandah Café: folhas que correm para trás da parede, uma sala de cada bordo */

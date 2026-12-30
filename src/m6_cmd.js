@@ -129,9 +129,9 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
   const g=G();g.position.copy(toSup(V(52.02,29.205,s*6.95)));g.rotation.set(0,s>0?0:PI,s*.0172);h.add(g);sitAdd(g,0,0,0,0,2,.455,.3);const o=rfAdd(g,L,fnMat());o.castShadow=o.receiveShadow=true;regD(h);});
  const WO=[],zD=-3.95;/* zD: eixo do corredor dos oficiais */
  [-1,1].forEach(s=>{const zi=s*3.4,zo=s*6.85,zd=s>0?5.3:zD,X0=64.4,X1=68.97,lo=Math.min(zi,zo),hi=Math.max(zi,zo),w=.05,iz=zi+s*w/2,oz=zo-s*w/2,zx=s>0?6.94:6.92,L=[];
-  {const b=slab(X0,X1,Y0-.02,Y0,lo,hi,mF.clone());b.material.map=cmdLino.clone();b.material.map.needsUpdate=true;b.material.map.repeat.set(2.5,1.9);}slab(X0,X1,YC,YC+.03,lo,hi,mCl);for(let x=X0+.6;x<X1;x+=1.1)L.push([fnB(.09,.075,hi-lo),cqP,x,YC-.0375,(lo+hi)/2],[fnB(.05,.022,hi-lo),fnDark(cqP,.93),x,YC-.086,(lo+hi)/2]);
+  {const b=slab(X0,X1,Y0-.02,Y0+.004,lo,hi,mF.clone());b.material.map=cmdLino.clone();b.material.map.needsUpdate=true;b.material.map.repeat.set(2.5,1.9);}slab(X0,X1,YC,YC+.03,lo,hi,mCl);for(let x=X0+.6;x<X1;x+=1.1)L.push([fnB(.09,.075,hi-lo),cqP,x,YC-.0375,(lo+hi)/2],[fnB(.05,.022,hi-lo),fnDark(cqP,.93),x,YC-.086,(lo+hi)/2]);
   const V1=[66.36,66.94,30.74,31.8],V2=[67.71,68.29,30.77,31.83],VG={s:65.335,y:31.48,r:.175},zf=s>0?[5.815,6.395]:[-6.38,-5.8];
-  cqWall('x',iz,w,X0,X1,Y0,YC,[[68.2,68.92,Y0,31.43]],mP,rg);cqWall('x',oz,w,X0,X1,Y0,YC,[V1,V2,VG],mP,rg);cqWall('z',X1-w/2,w,lo,hi,Y0,YC,[[zf[0],zf[1],30.8,31.85]],mP,rg);cqWall('z',X0+w/2,w,lo,hi,Y0,YC,[[zd-.45,zd+.45,Y0,31.62]],mP,rg);
+  cqWall('x',iz,w,X0,X1,Y0,YC,[[68.2,68.92,Y0,31.43]],mP,rg);cqWall('x',oz,w,X0,X1,Y0,YC,[V1,V2,VG],mP,rg);cqWall('z',X1-w/2,w,lo+w,hi-w,Y0,YC,[[zf[0],zf[1],30.8,31.85]],mP,rg);cqWall('z',X0+w/2,w,lo+w,hi-w,Y0,YC,[[zd-.45,zd+.45,Y0,31.62]],mP,rg);
   /* janelas do próprio casco: guarnição, peitoril e forro do vão até a chapa externa */
   [V1,V2].forEach(v=>{cqCase(L,'x',oz-s*w/2,-s,v[0],v[1],v[2],v[3],cqM,{sill:1});cqLine(L,'x',oz-s*w/2,s*zx,v[0],v[1],v[2],v[3],cqP);});cqCase(L,'z',X1-w,-1,zf[0],zf[1],30.8,31.85,cqM,{sill:1});cqLine(L,'z',X1-w,69.01,zf[0],zf[1],30.8,31.85,cqP);
   L.push([new T.TorusGeometry(.185,.018,10,36),cqB,VG.s,VG.y,oz-s*(w/2+.004)],[new T.CylinderGeometry(.176,.176,.13,28,1,true),cqP,VG.s,VG.y,s*(6.8+.06),PI/2]);WO.push([VG.s,VG.y,s*zx]);
@@ -195,7 +195,7 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
  /* o teto da casa dos oficiais desce para a ré (31,75 m sobre a Marconi): o corredor e a estação ficam abaixo dele */
  const YK=31.66;
  {/* na planta, as cabines ficam do lado de fora, com janela para o convés, e o corredor corre por dentro, junto ao tronco da chaminé */
-  const z0=zD-.55,z1=zD+.55,xa=41.4,xb=64.4,L=[],DX=[52.6,55.6,58.6,61.6],dh=Y0+2.03;{const b=slab(xa,xb,Y0-.02,Y0,z0,z1,mF.clone());b.material.map=cmdLino.clone();b.material.map.needsUpdate=true;b.material.map.repeat.set(12.8,.61);}slab(xa,xb,YK,YK+.03,z0,z1,mCl);
+  const z0=zD-.55,z1=zD+.55,xa=41.4,xb=64.4,L=[],DX=[52.6,55.6,58.6,61.6],dh=Y0+2.03;{const b=slab(xa,xb,Y0-.02,Y0+.004,z0,z1,mF.clone());b.material.map=cmdLino.clone();b.material.map.needsUpdate=true;b.material.map.repeat.set(12.8,.61);}slab(xa,xb,YK,YK+.03,z0,z1,mCl);
   cqWall('x',z0-.025,.05,xa,xb,Y0,YK,DX.map(x=>[x-.4,x+.4,Y0,dh]),mP,rg);cqWall('x',z1+.025,.05,50,xb,Y0,YK,[],mP,rg);
   /* antepara de ré: porta para a entrada da 1ª classe (Grande Escadaria), como no relatório de 1912 */cqWall('z',xa+.025,.05,z0,z1,Y0,YK,[[zD-.41,zD+.41,Y0,Y0+2.02]],mP,rg);cqCase(L,'z',xa+.05,1,zD-.41,zD+.41,Y0,Y0+2.02,cqM,{w:.05});
   /* rodapé de mogno, corrimão baixo do lado da chaminé, rodateto e nervuras do forro */
@@ -257,8 +257,8 @@ await(async function(){if(!GL)return;const sup=items.find(i=>i.id==='superestrut
   if(!n)sup.o.remove(h);else{const L=[],x0=65.7,x1=68.02,z0=.55,z1=3.03,yc=31.785,w=.05,d0=.63,d1=1.39,hd=31.43;
    [.24,1.62].forEach(y=>[-1,1].forEach(q=>rfAdd(h,[[fnC(.006,.006,.08,10),cqB,q*.022,y,-.002]],fnMat())));regD(h);
    CMD.doors.push({h,a:0,open:-1.45,c:V(68.09,Y0,1.01),lab:'Camarote do prático',n:[1,0],lp:'Camarote do prático',lm:'Casa do leme',lat:.7});
-   {const b=slab(x0,68.1,Y0-.02,Y0,z0,z1,mF.clone());b.material.map=cmdLino.clone();b.material.map.needsUpdate=true;b.material.map.repeat.set(1.9,2.2);}slab(x0,x1,yc,yc+.03,z0,z1,mCl);
-   cqWall('z',x1-w/2,w,z0,z1,Y0,yc,[[d0,d1,Y0,hd]],mP,rg);cqWall('z',x0+w/2,w,z0,z1,Y0,yc,[[.7,1.12,Y0+1.12,Y0+1.74]],mP,rg);cqWall('x',z0+w/2,w,x0,x1,Y0,yc,[],mP,rg);cqWall('x',z1-w/2,w,x0,x1,Y0,yc,[],mP,rg);
+   {const b=slab(x0,68.1,Y0-.02,Y0+.004,z0,z1,mF.clone());b.material.map=cmdLino.clone();b.material.map.needsUpdate=true;b.material.map.repeat.set(1.9,2.2);}slab(x0,x1,yc,yc+.03,z0,z1,mCl);
+   cqWall('z',x1-w/2,w,z0,z1,Y0,yc,[[d0,d1,Y0,hd]],mP,rg);cqWall('z',x0+w/2,w,z0,z1,Y0,yc,[[.7,1.12,Y0+1.12,Y0+1.74]],mP,rg);cqWall('x',z0+w/2,w,x0+w,x1-w,Y0,yc,[],mP,rg);cqWall('x',z1-w/2,w,x0+w,x1-w,Y0,yc,[],mP,rg);
    cqCase(L,'z',x1-w,-1,d0,d1,Y0,hd,cqM,{w:.05});
    const bar=(ax,f,d,a,b)=>[[Y0+.06,.12,.016,cqM],[Y0+.128,.016,.024,cqM],[yc-.025,.05,.028,cqP]].forEach(q=>{if(b-a<.03)return;L.push(ax==='x'?[fnB(b-a,q[1],q[2]),q[3],(a+b)/2,q[0],f+d*q[2]/2]:[fnB(q[2],q[1],b-a),q[3],f+d*q[2]/2,q[0],(a+b)/2]);});
    bar('x',z0+w,1,x0+w,x1-w);bar('x',z1-w,-1,x0+w,x1-w);bar('z',x0+w,1,z0+w,z1-w);bar('z',x1-w,-1,z0+w,d0-.05);bar('z',x1-w,-1,d1+.05,z1-w);
