@@ -303,7 +303,7 @@ mkRoom('corredor','Corredor da 1ª classe (convés B)',26,2.5,1.9,whiteT,carpetP
    conveses D a G, à vante; aqui estão reunidos ao longo do corredor para a visita. Disposição e medidas aproximadas. */
 /* Scotland Road na extensão do navio: cadastro das portas; o corredor é montado em m3zp_scotland.js. a sala está girada em relação ao navio: x da sala = 4 - x do navio, e +z é o lado do casco de bombordo.
    Quem anda para a proa vai para -x e tem o casco à esquerda, como na planta de 1911. f: portas fechadas dos alojamentos (casco) e das caixas das caldeiras (dentro), lidas nela */
-const SCO={x0:-74,x1:91.5,/* vãos das duas escadas dos camareiros da 3ª classe: m3zz_servf.js */cam3:30.6,cam4:-10.4,wt:[37,58,75.4],/* desvio ao lado da casa das máquinas: m3zx_maqref.js */dv:{a:37,b:58,d:3.6},p:{travE:{x:74,z:-1.26},maqE:{x:38.4,z:2.34},esc3:{x:0,z:-1.26},escEF:{x:-32,z:-1.26},escCam:{x:34,z:-1.26},/* portas dos poços das escadas de fuga: m2e_fuga.js */...Object.fromEntries(FUG.map(q=>[q.k,{x:4-q.xd,z:-1.26}]))},
+const SCO={x0:-74,x1:91.5,/* vãos das duas escadas dos camareiros da 3ª classe: m3zz_servf.js */cam3:30.6,cam4:-10.4,wt:[37,58,75.4],/* desvio ao lado da casa das máquinas: m3zx_maqref.js */dv:{a:37,b:58,d:3.6},p:{travE:{x:74,z:-1.26},maqE:{x:38.4,z:2.34},esc3:{x:0,z:-1.26},escEF:{x:-32,z:-1.26},escCam:{x:23.4,z:-1.26},/* portas dos poços das escadas de fuga: m2e_fuga.js */...Object.fromEntries(FUG.map(q=>[q.k,{x:4-q.xd,z:-1.26}]))},
  f:{casco:[-53.7,-50.75,-43.6,-34.95,-30.1,-24.9,-2.18,11.44,62.8],dentro:[-9],dormG:-15.1},luz:null};
 SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojamento',ph:'Titanic Scotland Road crew',c:[0,1.2,1.5],r:20,spawn:[-10.5,0,0,-PI/2],build(g){
  const H=2.45,paint=km(0xcfc8b6),steel=M(0x8d918e,{metalness:.5,roughness:.5}),pipeR=M(0x7a3a2a,{metalness:.3,roughness:.6}),iron=km(0x3a3d40),wd=km(0x8a5a32);
@@ -329,7 +329,7 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
 /* montagem em etapas: a sala continua sendo montada na mesma ordem, mas quem a prepara de longe pode fazer uma etapa por quadro, sem travar a imagem */
 function etapas(s,b,fn){const E=(b&&b.et||[g=>b.call(s,g)]).concat(fn),f=g=>{for(const e of E)e(g);};f.et=E;return f;}
 {const wrap=(id,fn)=>{const s=SETS[id];s.build=etapas(s,s.build,g=>fn(g,s));};
- wrap('escadaria',(g,s)=>{crPass(g,s,-6.5,0,9,0,-1,'corrA',{fl:carpetP,c:CROK,w:1.4,h:2.3,L:12});addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'w:ponte:esc_b');addDoor(g,s,-8,3.2,6.5,1,0,'w:ponte:esc_e');addDoor(g,s,8,3.2,5.65,-1,0,'w:ponte:ofc');
+ wrap('escadaria',(g,s)=>{/* o corredor de boreste sai para a ré, rumo ao salão */crPass(g,s,-8,0,6.5,1,0,'corrA',{fl:carpetP,c:CROK,w:1.4,h:2.3,L:12});addDoor(g,s,5.5,0,9,0,-1,'corredor');/* saídas no convés dos Botes, cada uma no seu bordo: +x é a proa e +z é boreste. Boreste dá para boreste, bombordo para bombordo, e o corredor dos oficiais sai para vante, a bombordo */addDoor(g,s,-6.3,3.2,9,0,-1,'w:ponte:esc_b');addDoor(g,s,-8,3.2,-6.5,1,0,'w:ponte:esc_e');addDoor(g,s,8,3.2,-5.65,-1,0,'w:ponte:ofc');
   npStairLifts(g);});
  if(!GL)wrap('ponte',(g,s)=>{addDoor(g,s,-5.84,0,2.6,1,0,'capitao');addDoor(g,s,-5.95,0,-8,1,0,'radio');addDoor(g,s,-5.95,0,8,1,0,'escadaria');});
  wrap('radio',(g,s)=>{addDoor(g,s,-.9,0,1.5,0,-1,'ponte');

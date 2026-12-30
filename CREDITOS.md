@@ -897,3 +897,29 @@ Lista de todas as portas, com fonte, medida e situação: CONEXOES.csv (gerado p
 - Painel de navegação que abria ao tocar no timão e na bússola; X do menu da caminhada fora do centro no computador; botão "Ver por fora" quebrado em duas linhas.
 - Rolo de cabo que entrava no canto da caixa branca; mar que aparecia dentro do casco no modo Corte.
 - Sala que ficava sem preparo ao passear pelos conveses depois de visitar muitos ambientes.
+
+## Posição dos ambientes, desempenho e instrumentos de governo (v274)
+
+**Documentado**
+- Ponte: roda de madeira na linha de centro, com pedestal pintado de branco, e bitácula Kelvin com capuz de latão, abertura oval voltada para o timoneiro, vigias pequenas no colarinho, esferas em suportes laterais, portinhola na coluna e base com moldura em corda, vistas em fotografia do Olympic: *The Instruments and Equipment of Titanic's Navigating Bridge*, https://titanic-cad-plans.website/wp-content/uploads/2024/11/The-Instruments-and-Equipment-of-Titanics-Navigating-Bridge.pdf
+- Bússola padrão numa plataforma entre a 2ª e a 3ª chaminés, com espelho azimutal: https://trmaarchive.com/articles/tech/TechFeatureNov2005.htm e https://glts.org/articles/brown/compass.html
+- Rosa seca de Kelvin (papel vazado, aro de alumínio, fios de seda, oito agulhas), esferas de ferro doce, ímãs no corpo de madeira e luz por baixo da cuba: bitáculas do Royal Museums Greenwich, https://www.rmg.co.uk/collections/objects/rmgc-object-7116 e https://www.rmg.co.uk/collections/objects/rmgc-object-253061
+
+**Erro histórico corrigido**
+- A rosa que vinha dentro da bússola padrão, no modelo 3D, trazia o nome "Kelvin Hughes Division", posterior a 1912. Foi trocada pelo desenho da rosa seca feito para o museu.
+
+**Reconstrução**
+- Medidas miúdas, número de parafusos, dobradiças e borboletas das bitáculas. As fotografias são do Olympic ou de exemplares de museu, não do Titanic.
+- Casa do leme: mesma bitácula da ponte, por falta de fotografia próxima.
+- Popa: rosa leve, pela menção de The Shipbuilder (1911) trazida na encomenda deste trabalho; o texto original não pôde ser aberto para conferência. Sem a moldura em corda, por não haver foto que a mostre ali.
+- Cores das esferas (vermelha e verde): as do modelo. As fotografias em preto e branco não permitem confirmar.
+- Luz mais quente na bússola padrão à noite: as fontes falam em lampiões a óleo; o tom é estimado.
+
+**Sem confirmação**
+- Tampa articulada na bússola padrão: nenhuma fonte encontrada a descreve. Nada se abre; a leitura é pela fresta que o capuz já tinha.
+- Posição exata de cada ambiente: as plantas dão a ordem e o lado; os números usados são do museu.
+
+**Defeitos corrigidos**
+- Ambientes deslocados, espelhados ou para fora do casco; portas em lado incoerente com a sala vizinha.
+- Portas da Grande Escadaria que travavam a saída ao convés; vão na soleira; chapa atravessada na escada externa; vigia com quadrado claro; aro sobre a porta e círculo pontilhado no teto da Sala de cartas.
+- Parada de mais de um segundo na primeira saída ao convés; texturas que se acumulavam na memória durante o passeio.

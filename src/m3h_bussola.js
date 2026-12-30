@@ -103,7 +103,8 @@ function kelvinEstrutura(f){const p=[],d=[],zc=.01,xc=7.545,UP=V(0,1,0),
 let _kS=null;
 /* pontos atingidos por um raio que desce em (x,z) a partir da altura y, do mais alto para o mais baixo; far em unidades do mundo */
 function kelvinDown(K,x,y,z,far,dbl){const W=_kS||(_kS={r:new T.Ray(),a:V(),b:V(),c:V(),p:V()}),_kR=W.r,_kA=W.a,_kB=W.b,_kC=W.c,_kP=W.p,P=K.P,hs=[];_kR.origin.set(x,y,z);_kR.direction.set(0,-1,0);
- for(let i=0,t=0;i<P.length;i+=9,t++){if(x<Math.min(P[i],P[i+3],P[i+6])||x>Math.max(P[i],P[i+3],P[i+6])||z<Math.min(P[i+2],P[i+5],P[i+8])||z>Math.max(P[i+2],P[i+5],P[i+8]))continue;
+ /* triângulos separados em faixas de 25 cm: cada raio testa só a faixa por onde passa */if(!K.B){K.B=new Map();for(let i=0,t=0;i<P.length;i+=9,t++){const a=Math.floor(Math.min(P[i],P[i+3],P[i+6])*4),b=Math.floor(Math.max(P[i],P[i+3],P[i+6])*4);for(let q=a;q<=b;q++){let l=K.B.get(q);if(!l)K.B.set(q,l=[]);l.push(t);}}}
+ for(const t of K.B.get(Math.floor(x*4))||[]){const i=t*9;if(x<Math.min(P[i],P[i+3],P[i+6])||x>Math.max(P[i],P[i+3],P[i+6])||z<Math.min(P[i+2],P[i+5],P[i+8])||z>Math.max(P[i+2],P[i+5],P[i+8]))continue;
   _kA.set(P[i],P[i+1],P[i+2]);_kB.set(P[i+3],P[i+4],P[i+5]);_kC.set(P[i+6],P[i+7],P[i+8]);const sd=dbl?T.DoubleSide:K.Sd[t];
   const h=sd===T.BackSide?_kR.intersectTriangle(_kC,_kB,_kA,true,_kP):_kR.intersectTriangle(_kA,_kB,_kC,sd!==T.DoubleSide,_kP);if(!h)continue;
   const d=(y-h.y)*K.s;if(d<0||d>far)continue;hs.push({y:h.y,o:K.O[t]});}
@@ -320,7 +321,7 @@ function kelvinOpen(){
  if(!kelvinNear())return;
  if(!KELVIN.dialog){KELVIN.sight=45;KELVIN.dialog=kelvinDialog();}
  window.__joyEnd?.();
- if(!KELVIN.dialog.open){if(!KELVIN.ida&&KELVIN.alid&&kelvinHere()&&!obsCalmo()&&!S.tab&&!OBS.m){KELVIN.ida=1;klvChega(()=>{kelvinOpen();KELVIN.ida=0;});return;}KELVIN.ida=0;kelvinPrende();KELVIN.dialog.showModal();kv3Abre();}
+ if(!KELVIN.dialog.open){if(!KELVIN.ida&&KELVIN.alid&&!S.tab&&ainAbreK()){if(!KELVIN.dito){KELVIN.dito=1;setTimeout(()=>{if(OBS.m)flash('Toque na rosa para medir azimutes');},1700);}return;}if(!KELVIN.ida&&KELVIN.alid&&kelvinHere()&&!obsCalmo()&&!S.tab&&!OBS.m){KELVIN.ida=1;klvChega(()=>{kelvinOpen();KELVIN.ida=0;});return;}KELVIN.ida=0;kelvinPrende();KELVIN.dialog.showModal();kv3Abre();}
  KELVIN.sensGo();
  kelvinRead();
 }

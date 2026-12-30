@@ -53,7 +53,7 @@ function dkSerie(g,k,c,list){const im=new T.InstancedMesh(dkGeo(k,c,c),fnMat(),l
 /* pedido do visitante; r: distância até a porta na hora do toque */
 function dkToca(d,r){d.want=1;d.fecha=0;d.wr=Math.max(5,(r||0)+1.5);}
 /* alvo da folha: 1 aberta, 0 fechada. A distância só serve para fechar, nunca para abrir */
-function dkAlvo(d,r,dy,now){if(d.want&&(dy>1.2||r>(d.wr||5)||(d.fecha&&now>d.fecha)))d.want=d.fecha=0;return d.want?1:0;}
+function dkAlvo(d,r,dy,now){/* a porta não se fecha sozinha sobre quem ainda está no vão */if(d.fecha&&now>d.fecha&&r<1.5&&dy<=1.2)d.fecha=now+700;if(d.want&&(dy>1.2||r>(d.wr||5)||(d.fecha&&now>d.fecha)))d.want=d.fecha=0;return d.want?1:0;}
 /* ao entrar num ambiente, tudo começa fechado */
 function dkZera(L){(L||[]).forEach(d=>{if(!d.leaf)return;d.want=d.on=d.fecha=0;d.a=0;if(!d.rev)dkMove(d,0);});}
 function dkZeraNavio(){CMD.doors.forEach(d=>{if(!d.h)return;d.a=0;d.force=false;d.fecha=0;d.h.rotation.y=0;});[CMD.aloj,CMD.holdDoor].forEach(d=>{if(d){d.want=0;d.a=0;}});}

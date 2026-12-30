@@ -7,7 +7,7 @@
    Só se desenha o pedaço da tela que as janelas ocupam, e nada do que está do lado de cá da chapa. */
 const JN_C={cafe:[13.8],tripulacao:[-13.84],piscina:[13.88],suite:[-13.83],dormG:[-13.86],pasD:[-13.63],acoug:[-13.67],padD:[-13.74],refMaq:[-13.75],copa1:[-13.81,13.83],hosp2:[13.75],hosp3:[13.7],hosp4:[13.81],hospI:[13.64],cirurg:[13.6],cam3:[-13.74],cam4:[-13.86],roupa:[-13.86],suiteq1:[-13.83],suiteq2:[-13.83],cabines_1:[-13.86],cabines_2:[13.62],recepcao:[-13.88,13.88],travE:[-13.3,13.3],travF:[-13.27,13.27]};/* as três últimas: portalós de embarque */
 const jnPortalo=u=>!!(u.uB&&u.uH&&u.uX&&u.uO);
-const JN_H=(()=>{const Q=PI/2;return{escadaria:[[38.6,30.35,8.75,[0,-1],PI],[38.6,30.35,-8.75,[0,1],PI]],palm:[[-62,27.2,-10.7,[0,-1],0],[-66.95,27.4,-5.99,[-1,0],0]],palmB:[[-62,27.2,10.75,[0,1],0],[-66.95,27.4,6.19,[-1,0],0]],
+const JN_H=(()=>{const Q=PI/2;return{escadaria:[[36,30.35,8.75,[0,1],0],[36,30.35,-8.75,[0,-1],0]],palm:[[-62,27.2,-10.7,[0,-1],0],[-66.95,27.4,-5.99,[-1,0],0]],palmB:[[-62,27.2,10.75,[0,1],0],[-66.95,27.4,6.19,[-1,0],0]],
  camA1:[[56,27.2,9.6,[0,1],0]],camA3:[[43.9,27.2,9.6,[0,1],0]],copaL:[[-21,27.2,6.05,[0,1],0]],oficial:[[58.6,31.15,-7.4,[-1,0],-Q]]};})();
 /* convés B: a altura vem das janelas do próprio casco (centro a 24,6 m), porque o pé-direito das salas é maior que o do modelo */
 const JN_Y={cafe:24.6,suite:24.6,suiteq1:24.6,suiteq2:24.6,cabines_1:24.6};

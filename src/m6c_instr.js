@@ -11,6 +11,7 @@ function insInit(){const sup=items.find(i=>i.id==='superestrutura');if(!GL||!sup
  const at=(x,y,z)=>{const g=G(),q=gr(x);q.add(g);g.position.copy(q.worldToLocal(root.localToWorld(V(x,y,z))));g.updateMatrixWorld(true);return g;};
  const cut=(g,bs)=>{let n=0;ms.forEach(m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld));if(!bs.some(q=>b.intersectsBox(q)))return;if(takeComps(m,c=>bs.some(q=>q.containsBox(c.b)),g))n++;});return n;};
  const w=at(-118.2,27.37,.01);if(cut(w,[new T.Box3(V(-118.27,26.75,-.64),V(-118.13,27.99,.66))]))INS.wheel=w;
+ ainSepara(at,cut);ainSeparaK(at,cut);
  [-1,1].forEach(s=>{const g=at(-117.56,27.565,s*1.57),z=(a,b)=>s>0?[a,b]:[-b,-a],a=z(1.33,1.44),b=z(1.69,1.81);if(cut(g,[new T.Box3(V(-117.7,27.5,a[0]),V(-117.42,28,a[1])),new T.Box3(V(-117.7,27.5,b[0]),V(-117.42,28,b[1]))]))INS.tel.push({o:g,s});});
  /* rosa dos ventos: 32 pontos e graus, desenhada uma vez para as três bitáculas */
  const tx=ctex(256,256,(c,W)=>{c.fillStyle='#f4efdf';c.fillRect(0,0,W,W);c.translate(W/2,W/2);for(let d=0;d<360;d+=5){c.save();c.rotate(d*PI/180);c.fillStyle='#1b1a18';c.fillRect(-.8,-124,1.6,d%10?6:11);c.restore();}

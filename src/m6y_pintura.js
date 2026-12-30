@@ -99,7 +99,7 @@ function ptEquip(L){const B=new Map(),st={pecas:0,rebites:0,portas:0},s=new T.Ve
     if(!g){const A=f.p[e],D=f.p[(e+1)%3],L_=Math.hypot(D[0]-A[0],D[1]-A[1],D[2]-A[2])||1,u=[0,1,2].map(j=>(D[j]-A[j])/L_),v=[f.n[1]*u[2]-f.n[2]*u[1],f.n[2]*u[0]-f.n[0]*u[2],f.n[0]*u[1]-f.n[1]*u[0]];let c=0;[.2,.5,.8].forEach(k=>{if(dentro([0,1,2].map(j=>A[j]+(D[j]-A[j])*k-v[j]*.012),f.n,.74,.035,Vz||(Vz=Fs.concat(vizinhas(cb,cb)))))c++;});if(c>1)return;}
     l.forEach(([h,k])=>vivas.push([h,h.p[k],h.p[(k+1)%3]]));});
    if(vivas.length>420)return;
-   vivas.forEach(([f,A,D])=>{const L_=Math.hypot(D[0]-A[0],D[1]-A[1],D[2]-A[2]);if(L_<.05)return;const u=[0,1,2].map(j=>(D[j]-A[j])/L_),n=f.n,v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];if(A[1]<cb.min.y+.02&&D[1]<cb.min.y+.02&&n[1]<-.5)return;
+   vivas.forEach(([f,A,D])=>{const L_=Math.hypot(D[0]-A[0],D[1]-A[1],D[2]-A[2]);if(L_<.05)return;const u=[0,1,2].map(j=>(D[j]-A[j])/L_),n=f.n,v=[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]];if(A[1]<cb.min.y+.02&&D[1]<cb.min.y+.02&&n[1]<-.5)return;/* peças do teto da casa do comando: a base do modelo desce um pouco abaixo da chapa do teto. A cantoneira e os rebites só existem do teto para cima, senão ficam soltos dentro das salas */if(cb.min.y>31&&A[1]<32.1&&D[1]<32.1&&cb.min.x>41&&cb.max.x<69.2&&Math.abs(cc.z)<7.2)return;
      const W=.07,H=.007,M_=[0,1,2].map(j=>(A[j]+D[j])/2);if(!dentro(mais(M_,v,W+.05),n))return;fez=true;
      const a0=mais(A,n,H),d0=mais(D,n,H),d1=mais(D,v,W,n,H),a1=mais(A,v,W,n,H);quad([a0,d0,d1,a1],n);quad([a1,d1,mais(D,v,W+.016,n,.002),mais(A,v,W+.016,n,.002)],n,.6);
      const ps=.15,c=Math.max(L_<.1?0:1,Math.round(L_/ps));for(let i=0;i<c;i++){const k=(i+.5)*L_/c;reb(mais(A,u,k,v,W*.55,n,H),n,u,v,.0135);}});

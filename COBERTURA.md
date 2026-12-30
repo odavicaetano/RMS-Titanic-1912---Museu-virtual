@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v273.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v274.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -232,3 +232,12 @@ Vista isométrica dos interiores, sem o casco. Desde a v230 é o próprio modo C
 - Ponte, casa do leme e ponte de atracação: timões que se giram com a mão e bitáculas com a bússola em 3D. Navegar refeito em sete assuntos.
 - Proposta: máquinas dos guindastes, interior das bitáculas, limites de giro, piso de chapa dentro das bases.
 - Sem evidência encontrada: função da caixa branca rebitada do tombadilho, piso interno das bases dos guindastes, desvio próprio de cada bússola.
+
+### v274
+- Um só sistema de coordenadas: a posição de 107 ambientes foi recalculada a partir das portas que os ligam e do contorno do casco. Passagens que coincidem até 1 m: de 23 para 71, em 150 medidas. `tools/testar-posicoes.mjs` confere isso e também se as salas com janela para o mar encostam no costado.
+- Ainda desencontradas em mais de 5 m: 24 passagens (a maior, 12,3 m, entre a recepção e a escada do convés F). A causa são salas e corredores montados mais curtos que os do navio. Corrigir pede refazer o comprimento desses corredores.
+- Quatro passagens ainda mudam a orientação de quem passa; os motivos estão no próprio teste.
+- Fora do contorno do casco: escada da 3ª classe no convés F (3,5 m) e túnel do eixo (2,7 m). Nas outras salas o excesso não passa de 0,6 m.
+- Desempenho: programas da placa de vídeo pedidos antes da primeira saída ao convés; texturas de salas já esquecidas passam a ser liberadas.
+- Ponte, casa do leme, popa e bússola padrão: acabamento comum, com leitura pela abertura do capuz.
+- Sem evidência encontrada: tampa articulada na bússola padrão; aparência de perto da bitácula da popa.
