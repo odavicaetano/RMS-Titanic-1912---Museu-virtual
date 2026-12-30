@@ -52,4 +52,4 @@ SETS.camA1.surf=[[-1.22,.62,-.5,.4,0]];SETS.camA3.surf=[[-.5,1,-1.1,.8,0],[-.6,1
 SETS.camA.spB={z_camA:SETS.camA.spawn,_:SETS.camA.spawn};
 SETS.camA.O=V(560,-3200,0);SETS.camA1.O=V(720,-3200,0);SETS.camA3.O=V(800,-3200,0);
 /* os dois acessos, na antepara de vante da entrada, ao lado dos elevadores. O de bombordo fica entre dois pilares da sala, um pouco mais para fora que o de boreste */
-{const s=SETS.escadaria;s.build=etapas(s,s.build,g=>[-7.07,5.5].forEach(z=>crPass(g,s,8,0,z,-1,0,'camA',{fl:carpetP,c:CROK,w:1.3,h:2.25,L:12})));}
+{const s=SETS.escadaria;s.build=etapas(s,s.build,g=>[-7.07,5.5].forEach(z=>crPass(g,s,-8,0,-z,1,0,'camA',{fl:carpetP,c:CROK,w:1.3,h:2.25,L:12})));}

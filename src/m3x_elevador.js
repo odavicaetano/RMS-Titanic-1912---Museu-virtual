@@ -135,9 +135,9 @@ let _elF=null;const elFundoM=()=>_elF||(_elF=new T.MeshBasicMaterial({color:0x6e
 /* tira do grupo o que imitava a cabine: caixas pretas e o desenho pintado */
 function elLimpa(g){const R_=[];g.traverse(o=>{if(o.isMesh&&_rcCb&&o.material===_rcCb)R_.push(o);});R_.forEach(o=>o.parent.remove(o));}
 const elFolhas=(g,p)=>{let P=null;g.traverse(o=>{if(!P&&o.isMesh&&o.userData.leaves&&p(o))P=o;});return a=>P&&P.userData.leaves(a);};
-enrich('escadaria',(g,s)=>{if(DOOR_PLAIN)return;s.g0=g;const D=EL_BAY.elev1.map(z=>({p:[6.76,0,z],n:[-1,0],f:elFolhas(g,o=>Math.abs(o.position.z-z)<.1&&o.position.y<2)}));elLiga('escadaria','elev1',D);
- const bl=s.surf.blk,k=bl.findIndex(b=>b[0]===6.45&&b[2]===-3.4);if(k>=0)bl.splice(k,1);bl.push([6.42,8.1,-3.4,3.4,2.4,5.4]);[[-3.4,-2.98],[-1.82,-.58],[.58,1.82],[2.98,3.4]].forEach(q=>bl.push([6.45,8.1,q[0],q[1],-.6,2.3]));EL_BAY.elev1.forEach((z,i)=>{const r=[6.42,8.1,z-.62,z+.62,-.6,2.3];bl.push(r);ELV.G.push({L:elLift('elev1',i),k:4,a:-1,f:a=>{r[4]=a>.86?1e9:-.6;}});});
- [-3.4,-1.2,1.2].forEach((z,i)=>tqSpot(g,6.45,1.32,z,.16,.85,.34,()=>{const u=F.p.z-s.O.z,j=i&&Math.abs(EL_BAY.elev1[i-1]-u)<Math.abs(EL_BAY.elev1[i]-u)?i-1:i;elChama(elLift('elev1',j),4);}));});
+enrich('escadaria',(g,s)=>{if(DOOR_PLAIN)return;s.g0=g;const D=EL_BAY.elev1.map(z=>({p:[-7.26,0,-z],n:[1,0],f:elFolhas(g,o=>Math.abs(o.position.z-z)<.1&&o.position.y<2)}));elLiga('escadaria','elev1',D);
+ const bl=s.surf.blk;bl.push([-8.6,-6.92,-3.4,3.4,2.4,5.4]);[[-3.4,-2.98],[-1.82,-.58],[.58,1.82],[2.98,3.4]].forEach(q=>bl.push([-8.6,-6.95,q[0],q[1],-.6,2.3]));EL_BAY.elev1.forEach((z,i)=>{const r=[-8.6,-6.92,-z-.62,-z+.62,-.6,2.3];bl.push(r);ELV.G.push({L:elLift('elev1',i),k:4,a:-1,f:a=>{r[4]=a>.86?1e9:-.6;}});});
+ [-3.4,-1.2,1.2].forEach((z,i)=>tqSpot(g,-6.95,1.32,-z,.16,.85,.34,()=>{const u=s.O.z-F.p.z,j=i&&Math.abs(EL_BAY.elev1[i-1]-u)<Math.abs(EL_BAY.elev1[i]-u)?i-1:i;elChama(elLift('elev1',j),4);}));});
 /* recepção e entradas dos conveses C e B: as três grades em arco */
 ['recepcao','entC','entB'].forEach(id=>enrich(id,(g,s)=>{s.g0=g;g.updateMatrixWorld(true);const D=s.doors.filter(d=>d.t==='lift');s.doors=s.doors.filter(d=>d.t!=='lift');elLimpa(g);const v=new T.Vector3(),pr=[];g.traverse(o=>{if(o.isMesh&&o.userData.leaves){o.getWorldPosition(v);g.worldToLocal(v);pr.push([o,v.x,v.z]);}});
  /* placa escura que fechava o vão */const cx=[];g.traverse(o=>{if(o.isMesh&&o.material===km(0x2b241c))cx.push(o);});cx.forEach(o=>o.parent.remove(o));

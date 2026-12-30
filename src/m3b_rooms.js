@@ -329,7 +329,7 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
 /* montagem em etapas: a sala continua sendo montada na mesma ordem, mas quem a prepara de longe pode fazer uma etapa por quadro, sem travar a imagem */
 function etapas(s,b,fn){const E=(b&&b.et||[g=>b.call(s,g)]).concat(fn),f=g=>{for(const e of E)e(g);};f.et=E;return f;}
 {const wrap=(id,fn)=>{const s=SETS[id];s.build=etapas(s,s.build,g=>fn(g,s));};
- wrap('escadaria',(g,s)=>{/* o corredor de boreste sai para a ré, rumo ao salão */crPass(g,s,-8,0,6.5,1,0,'corrA',{fl:carpetP,c:CROK,w:1.4,h:2.3,L:12});addDoor(g,s,5.5,0,9,0,-1,'corredor');/* saídas no convés dos Botes, cada uma no seu bordo: +x é a proa e +z é boreste. Boreste dá para boreste, bombordo para bombordo, e o corredor dos oficiais sai para vante, a bombordo */addDoor(g,s,-6.3,3.2,9,0,-1,'w:ponte:esc_b');addDoor(g,s,-8,3.2,-6.5,1,0,'w:ponte:esc_e');addDoor(g,s,8,3.2,-5.65,-1,0,'w:ponte:ofc');
+ wrap('escadaria',(g,s)=>{/* na sala, +x é a ré e +z é bombordo: a escada sobe para a proa, como nos outros conveses. O corredor de boreste sai para a ré, rumo ao salão */crPass(g,s,8,0,-6.5,-1,0,'corrA',{fl:carpetP,c:CROK,w:1.4,h:2.3,L:12});addDoor(g,s,5.5,0,9,0,-1,'corredor');/* saídas no convés dos Botes, cada uma no seu bordo. Boreste dá para boreste, bombordo para bombordo, e o corredor dos oficiais sai para vante, a bombordo */addDoor(g,s,3.53,3.2,-9,0,1,'w:ponte:esc_b');addDoor(g,s,8,3.2,6.5,-1,0,'w:ponte:esc_e');addDoor(g,s,-8,3.2,5.65,1,0,'w:ponte:ofc');
   npStairLifts(g);});
  if(!GL)wrap('ponte',(g,s)=>{addDoor(g,s,-5.84,0,2.6,1,0,'capitao');addDoor(g,s,-5.95,0,-8,1,0,'radio');addDoor(g,s,-5.95,0,8,1,0,'escadaria');});
  wrap('radio',(g,s)=>{addDoor(g,s,-.9,0,1.5,0,-1,'ponte');

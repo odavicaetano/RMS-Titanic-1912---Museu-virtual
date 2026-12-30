@@ -507,7 +507,7 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
 - Entrada da 1ª classe no convés B (v210). Fonte, só consultada: planta do convés B da revista The Shipbuilder, 1911, Plate 4a, na reprodução de GG Archives. Completa a nota da v170, em que a escada passava do C direto para o A.
   - *Confirmado:* o vestíbulo com o letreiro "first class entrance", a escadaria no meio, três elevadores e corredores a ré e a vante nos dois bordos.
   - *Aproximado:* o tamanho e o desenho da escada, que repetem os da entrada do convés C deste museu.
-  - *Simplificado:* os elevadores ficam a bombordo, como nos outros andares do museu; na planta ficam atrás da escada. O corredor do convés B sai agora deste vestíbulo; a porta que o ligava direto ao convés A continua no lugar, fechada, porque esse atalho entre dois conveses não existia.
+  - *Simplificado (até a v275):* os elevadores ficavam a bombordo; desde a v276 ficam atrás da escada, como na planta. O corredor do convés B sai agora deste vestíbulo; a porta que o ligava direto ao convés A continua no lugar, fechada, porque esse atalho entre dois conveses não existia.
   - *Corrigido:* o mapa do museu marcava o corredor do convés B a vante da escadaria; ele sai dela para a ré.
   - *Reconstrução:* painéis, piso, luzes e folha da porta do corredor.
   - *Sem evidência:* móveis neste andar; nenhum foi colocado. As aberturas para o costado que aparecem na planta não puderam ser identificadas e não foram desenhadas.
@@ -521,7 +521,7 @@ FluidR3_GM (Frank Wen), renderizadas pela coleção MIDI.js Soundfonts, seleçã
   - *Confirmado:* entre as escadarias, um corredor de cada bordo e quatro travessas; a vante, dois corredores, três travessas e becos que saem para o costado; os cantos em que abrem os camarotes junto do casco.
   - *Aproximado:* medidas e lugar exato das portas. Os corredores têm cerca de 1,2 m no desenho e foram feitos com 1,5 m; travessas e becos, com 0,9 a 1 m.
   - *Trocado:* o corredor único de 26 m do museu deu lugar a estes, com as mesmas saídas para o camarote, a suíte, a escada dos camareiros e as duas escadarias. A porta que fechava a ponta de vante saiu, porque a planta mostra o corredor aberto para o vestíbulo.
-  - *Simplificado:* o vão de vante a bombordo aparece escuro, porque no museu os elevadores ficam naquele lado.
+  - *Simplificado:* o vão de vante a bombordo aparece escuro, porque no museu os elevadores ficavam naquele lado (até a v275).
   - *Reconstrução:* folhas das portas, painéis, tapete e luzes.
   - *Sem evidência:* portas dos banheiros e das salas do centro, que não se leem e não foram desenhadas.
 - Corredores de vante de boreste dos conveses D e E (v213). Fonte, só consultada: plantas da revista The Shipbuilder, 1911, Plates 4c e 4d, na reprodução de GG Archives.
@@ -950,3 +950,21 @@ Fonte principal, só consultada na tela e não reproduzida: plantas dos conveses
 
 **Defeitos corrigidos**
 - Escada da quadra dentro da quadra; escada do convés F dentro da recepção; paredes curvas da proa e da popa que passavam da chapa; claridade errada na primeira sala visitada.
+
+## v276 - Grande Escadaria em uma só peça
+
+Fonte consultada na tela e não reproduzida: plantas dos conveses A, B, C e D da revista *The Shipbuilder*, 1911, na reprodução de GG Archives (endereços nas seções anteriores).
+
+**Lido nas plantas**
+- A escada ocupa o mesmo lugar em todos os conveses, com o lance central e dois laterais.
+- Os três elevadores ficam a vante da escada, atrás dela. No convés D, a recepção continua por trás da escada.
+
+**Aproximado**
+- Medidas comuns a todos os andares: degrau de 50 cm, lance central com 5 m de largura, laterais com 1,3 m. Vêm da escada do convés A que o museu já tinha.
+- Altura entre os conveses, com diferença de até 40 cm para as cotas usadas no mapa.
+
+**Reconstrução**
+- Número de degraus, abertura do piso sobre o lance de baixo, corrimãos, revestimento e luz do espaço dos elevadores.
+
+**Mantido como estava**
+- Relógio, querubim, cúpula, balaustradas e móveis do convés A, na mesma posição em relação à escada.

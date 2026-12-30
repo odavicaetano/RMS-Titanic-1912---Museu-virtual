@@ -162,7 +162,7 @@ SETS.esc3.surf.blk=[[-1.14,-.96,-1.6,2.2],[.96,1.14,-1.6,2.2]];DSTY.esc3={t:door
 ['corrA','escRe','corrC','escEF','escSq','esc3','escDE'].forEach((id,i)=>{SETS[id].O=V(-400+i*160,-1800,0);});
 Object.assign(DLBL,{corrA:'Corredor do convés A',escRe:'Escadaria de ré',corrC:'Corredores do convés C',escEF:'Escadaria de vante (conveses D, E e F)',escSq:'Escada da quadra de squash',escDE:'Escada para o convés E',corrD:'Corredor do convés D (vante)',corrE:'Corredor do convés E (vante)',correio:'Agência dos correios',malas:'Porão postal e de bagagens (órlope)',esc3:'Escada para o salão da 3ª classe','w:ponte:re_b':'Passeio do convés A','w:caldeiras:entrada3':'Entrada da 3ª classe (popa)','w:caldeiras:entG3':'Entrada da 3ª classe (popa)','w:caldeiras:entF3':'Entrada da 3ª classe (popa)'});
 /* recepção: arco para o vestíbulo atrás da escadaria (dali saem o lance para o convés E e a passagem de vante) e topo de boreste para o convés C */
-enrich('recepcao',(g,s)=>{crPass(g,s,-9,0,-4.55,1,0,'escEF',{fl:linoT,w:1.3});s.doors.filter(d=>d.t==='escadaria'&&d.p[2]>0).forEach(d=>d.t='corrC');});
+enrich('recepcao',(g,s)=>{crPass(g,s,-9,0,-5.16,1,0,'escEF',{fl:linoT,w:1.3});});
 /* quadra: porta no piso (convés G), do lado esquerdo da parede do fundo para quem está dentro da quadra, e na galeria (convés F) */
 enrich('squash',(g,s)=>{addDoor(g,s,4.6,0,-2.25,-1,0,'escSq');addDoor(g,s,(4.6+SQG.x)/2,SQG.y,3.05,0,-1,'escSq');});
 SETS.squash.surf.push([4.95,SQG.x-.32,-2.73,2.73,SQG.y]);

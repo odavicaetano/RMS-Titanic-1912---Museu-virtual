@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v275.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v276.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -232,6 +232,14 @@ Vista isométrica dos interiores, sem o casco. Desde a v230 é o próprio modo C
 - Ponte, casa do leme e ponte de atracação: timões que se giram com a mão e bitáculas com a bússola em 3D. Navegar refeito em sete assuntos.
 - Proposta: máquinas dos guindastes, interior das bitáculas, limites de giro, piso de chapa dentro das bases.
 - Sem evidência encontrada: função da caixa branca rebitada do tombadilho, piso interno das bases dos guindastes, desvio próprio de cada bússola.
+
+### v276
+- Grande Escadaria: uma só escada do convés D ao A, com a mesma planta e no mesmo prumo em todos os andares. O lance central sobe para vante até o patamar e os dois laterais voltam para a ré. No convés A a sala estava virada ao contrário dos outros andares; foi girada, com corredores, camarotes e saídas para o convés recolocados no bordo certo.
+- Descer ou subir não troca mais de ambiente à vista: os pisos são abertos sobre a escada, e cada convés aparece do outro. A passagem acontece quando os olhos cruzam a altura do piso. O desencontro dos lances entre A e B caiu de 6 m para zero.
+- Elevadores da 1ª classe: nos quatro conveses ficam a vante, atrás da escada, em linha com o poço, como na planta de 1911. Na recepção o trecho por trás da escada passou a existir.
+- Os outros pontos em aberto da v275 continuam: corredor de vante da 3ª classe com o espaço aberto (8,5 m), Scotland Road com a travessa de embarque de ré (5,2 m) e quatro passagens que mudam a orientação de quem passa. Saída da galeria da escadaria para o convés dos Botes: 5 m, porque a sala é mais comprida que a casinha do modelo.
+- Altura entre conveses: no museu são 2,9 m entre C, B e A e 3,1 m entre D e C; os pisos do mapa diferem até 0,4 m disso.
+- Desempenho medido só em computador, com tela de celular simulada; nenhum teste em aparelho real.
 
 ### v275
 - Passagens que coincidem até 1 m: de 71 para 97, em 150. Desencontros acima de 5 m: de 24 para 4. O maior caiu de 12,3 m para 8,5 m.

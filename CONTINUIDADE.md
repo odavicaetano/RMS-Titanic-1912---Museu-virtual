@@ -6,8 +6,8 @@ Relatório gerado por `node tools/testar-continuidade.mjs --relatorio` a partir 
 
 | | Faces de porta |
 |---|---|
-| Alinhada | 384 |
-| Descida entre conveses (escada contínua; as paredes em volta mudam por fusão) | 6 |
+| Alinhada | 390 |
+| Delas, lances da Grande Escadaria entre conveses (mesma escada nas duas salas, sem troca visível) | 12 |
 | Pendente (fusão) | 4 |
 
 **Como funciona.** As salas continuam montadas cada uma no seu lugar da memória; o que se une é a passagem. Por isso o mapa e a rota mostram as salas na posição que ocupam no navio, com uma ligação pontilhada onde as medidas reduzidas das salas não deixam as duas faces da mesma porta coincidirem.

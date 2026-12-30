@@ -4,26 +4,32 @@
    cofre do navio na sala do comissário. Não se conhece fotografia destas salas no Titanic: balcão, porta, medidas e móveis são reconstrução.
    A escadaria repete neste andar o desenho das outras: lance central que sobe para vante, dois laterais que voltam para a ré, e a descida ao convés D ao lado.
    x aponta para a proa e z para boreste. */
-const COM={H:2.9,n:8,xf:-.6,xl:1.8,xe:3,c:1.35,s0:1.5,s1:2.7,zw:2.78,X:4.9,Z:6.4,zo:10,xp:.45,xs:-1.6,yt:5.5,/* balcão e porta */b0:-4,b1:-1.55,d0:-.85,d1:.05};
+const COM={H:2.9,xf:-2.975,xl:1.525,xe:3.525,zw:4.34,X:5.725,Z:6.4,zo:10,xp:.45,/* balcão e porta */b0:-4,b1:-1.55,d0:-.85,d1:.05};
 Object.assign(DLBL,{entC:'Entrada da 1ª classe (convés C)'});
-/* a escada desta entrada, igual nos conveses B e C: lance central e laterais que sobem até "cima", descida ao lado até "baixo" */
-function entEsc(g,s,L,oak,cima,baixo){const {H,n,xf,xl,xe,c,s0,s1,zw,xs,yt}=COM,cm=crM().ceil;
- /* escada acima: lance central fechado por baixo e os dois laterais */
- {const ym=H/2,o={solid:1,c:SCK,r:SCD,str:SCD},M=0x94897a;crFlight(L,xf,0,xl,ym,0,c*2,n,Object.assign({nose:0xb8924a},o));[-1,1].forEach(q=>{crFlight(L,xl,ym,xf,H,q*(s0+s1)/2,s1-s0,n,{c:SCK,r:SCD,str:SCD,so:SCP,nose:0xb8924a});L.push([fnB(xl-xf,.04,s0-c),SCD,(xf+xl)/2,ym-.3,q*(s0+c)/2],[fnB(xl-xf,.05,s0-c+.04),SCK,(xf+xl)/2,-.022,q*(s0+c)/2]);});
- L.push([fnB(xe-xl,H/2-.06,s0*2),SCD,(xl+xe)/2,(H/2-.06)/2,0],[fnB(xe-xl,.08,zw*2),SCK,(xl+xe)/2,ym-.04,0]);
- balustrade([[xf,0,-1.42,xl,ym,-1.42],[xf,0,1.42,xl,ym,1.42],[xl,ym,-1.42,xf,H,-1.42],[xl,ym,1.42,xf,H,1.42],[xl,ym,-2.65,xf,H,-2.65],[xl,ym,2.65,xf,H,2.65],[xl,ym,-2.65,xe-.1,ym,-2.65],[xl,ym,2.65,xe-.1,ym,2.65],[xf,H,-1.42,xf,H,1.42],/* guarda da descida, no piso */[xf,0,-2.76,xe-.05,0,-2.76],[xf,0,2.76,xe-.05,0,2.76]],g,oak,[]);
- L.push([fnB(.05,1.9,2.3),SCK,xe-.02,ym+1.35,0],[fnB(.03,1.6,2),SCP,xe-.05,ym+1.35,0]);}
- /* descida ao convés D: degraus e paredes que perdem luz com a profundidade */
- [-1,1].forEach(q=>{const zc=q*(s0+s1)/2,w=s1-s0+.06,ri=H/2/n,ru=(xl-xf)/n,sh=(k,y)=>new T.Color(k).multiplyScalar(Math.max(.05,1+y/1.9)).getHex();for(let i=0;i<n;i++){const y=-(i+1)*ri,x=xf+(i+.5)*ru;L.push([fnB(ru+.03,.04,w),sh(SCK,y),x,y-.02,zc],[fnB(.02,ri,w),sh(SCD,y),x-ru/2,y+ri/2,zc],[fnB(.03,.012,w),sh(0xb8924a,y),x-ru/2+.02,y+.004,zc]);}
-  L.push([fnB(xe-xl,.04,w),sh(SCK,-H/2),(xl+xe)/2,-H/2-.02,zc]);for(let k=0;k<5;k++){const y=-.17-k*.34;[s0-.02,s1+.07].forEach(z=>L.push([fnB(xe-xf,.345,.03),sh(SCP,y),(xf+xe)/2,y,q*z]));L.push([fnB(.03,.345,w+.1),sh(SCP,y),xe-.02,y,zc]);}
-  L.push([hrGeo(V(xf+.1,.86,q*(s1-.02)),V(xl,.86-H/2,q*(s1-.02)),'b'),sh(SCK,-.3)]);s.doors.push({p:[xf+.35,0,zc],n:[-1,0],t:baixo});});
- /* alto do poço: fim dos lances no convés B e a passagem para a escada de cima */
- [-1,1].forEach(q=>crSide(g,L,oakT,SCK,xs,q*zw,xe,q*zw,H,yt-H,[0,-q]));crSide(g,L,oakT,SCK,xs,-zw,xs,zw,H,yt-H,[1,0],[[zw-2.1,.6],[zw+2.1,.6]]);crWall(g,oakT,xe,-zw,xe,zw,0,yt,[-1,0]);crFlat(g,xs,xe,-zw,zw,yt,cm,-1);crFlat(g,xs,xf,-zw,zw,H,linoT,1);
- L.push([fnB(.1,.195,zw*2),SCK,xf-.05,H-.1025,0]);[-1,1].forEach(q=>{L.push([fnB(xe-xf,.195,.1),SCK,(xf+xe)/2,H-.1025,q*(zw+.05)]);crPass(g,s,xs,H,q*2.1,1,0,cima,{fl:linoT,tx:oakT,c:SCK,w:1.1,h:2.1,L:6});});}
-SETS.entC={n:'Entrada da 1ª classe e comissário (convés C)',ph:'Olympic Titanic C deck entrance purser office',c:[0,1.4,2],r:13,spawn:[-3.9,0,-1.6,-PI/2-.5],surf:[],build(g){const {H,n,xf,xl,xe,c,s0,s1,zw,X,Z,zo,xp,xs,yt,b0,b1,d0,d1}=COM,s=SETS.entC,L=[],ch=H-.14,cm=crM().ceil,oak=triMat(woodGrainT('#5c3414',1,1),.55,{roughness:.48,metalness:.04,color:0x94664a});s.doors=[];
+/* guarda da abertura do piso e a ponta de cima dos corrimãos do convés de baixo. Cada peça que atravessa o piso existe nas duas salas, no mesmo lugar: por isso não há emenda à vista. h = meia altura do lance de baixo */
+/* espessura do piso em volta da abertura, y = altura do piso; igual vista de cima e de baixo */
+function geBorda(L,x0,q,y,e){e=e||.19;const {s0,s1,dc,d2,zm}=GE,X=d=>x0+q*d,p=(a,b,h,z)=>L.push([fnB(Math.abs(b-a),e,h),SCK,(X(a)+X(b))/2,y-.005-e/2,z]);p(dc-.1,dc,s0*2,0);p(d2,d2+.1,s1*2+.2,0);[-1,1].forEach(k=>{p(-.1,0,s1-s0+.2,k*zm);p(0,d2,.1,k*(s1+.05));p(0,dc,.1,k*(s0-.05));});}
+function geGuarda(g,oak,x0,q,h,par){{const L=[];geBorda(L,x0,q,0,par?.02:0);rfAdd(g,L,crM().ok);}const X=d=>x0+q*d,S=[];[-1,1].forEach(k=>{const a=k*(GE.s0+.04),b=k*(GE.s1-.04);S.push([X(GE.d1),-h,a,x0,0,a],[x0,0,a,X(GE.dc),0,a],[x0,0,b,X(GE.d2-.12),0,b]);if(par)rod(V(X(GE.d1),-h+.9,k*4.29),V(x0,.9,k*4.29),.03,.03,oak,g,6);else S.push([X(GE.d1),-h,b,x0,0,b]);});balustrade(S,g,oak,[]);}
+/* a escada desta entrada, igual nos conveses B e C e na mesma planta da do convés A (GE, em m3_sets.js): lance central que sobe para vante até o patamar e dois laterais que voltam para a ré.
+   A abertura do forro mostra o andar de cima; a do piso, o de baixo */
+function entEsc(g,s,L,oak,cima,baixo){const {H,xf,xl,xe,zw}=COM,{n,c,s0,s1,dc,zm}=GE,ym=H/2,xc=xf+dc,w=s1-s0,o={c:SCK,r:SCD,str:SCD,so:SCP,nose:0xb8924a};
+ crFlight(L,xf,0,xc,ym*4/n,0,c*2,4,Object.assign({solid:1},o));crFlight(L,xc,ym*4/n,xl,ym,0,c*2,n-4,o);[-1,1].forEach(q=>crFlight(L,xl,ym,xf,H,q*zm,w,n,o));
+ L.push([fnB(xe-xl,.08,s1*2),SCK,(xl+xe)/2,ym-.04,0],[fnB(xe-xl,.13,s1*2),SCD,(xl+xe)/2,ym-.145,0]);
+ /* parede de vante do patamar; do outro lado, o espaço dos elevadores */
+ crWall(g,oakT,xe,-zw,xe,zw,0,H,[-1,0]);crSide(g,L,oakT,SCK,xe+.1,-zw,xe+.1,zw,0,H-.14,[1,0]);[-1,1].forEach(q=>L.push([fnB(.12,H-.01,.04),SCK,xe+.05,(H-.01)/2,q*zw]));L.push([fnB(.05,1.2,2.6),SCK,xe-.02,ym+.76,0],[fnB(.03,1,2.36),SCP,xe-.05,ym+.76,0]);
+ /* borda do piso de cima em volta da abertura */
+ geBorda(L,xf,1,H);
+ {const S=[];[-1,1].forEach(q=>{const e=q*(c-.06),a=q*(s0+.04),b=q*(s1-.04);S.push([xf,0,e,xl,ym,e],[xl,ym,e,xl,ym,a],[xl,ym,a,xf,H,a],[xl,ym,b,xf,H,b],[xl,ym,b,xe-.12,ym,b]);});balustrade(S,g,oak,[]);}
+ geGuarda(g,oak,xf,1,baixo==='recepcao'?1.548:ym,baixo==='recepcao');
+ [-1,1].forEach(q=>{s.doors.push({p:[xf,0,q*zm],n:[-1,0],t:baixo});s.doors.push({p:[xf,H,q*zm],n:[1,0],t:cima});});}
+/* piso ou forro do saguão, com a abertura da escada */
+function entChao(g,y,t,u){const {xf,xe,X,Z}=COM,{s0,s1,dc}=GE;crFlat(g,-X,xf,-Z,Z,y,t,u);[-1,1].forEach(q=>crFlat(g,xf,X,q>0?s1:-Z,q>0?Z:-s1,y,t,u));crFlat(g,xf,xf+dc,-s0,s0,y,t,u);crFlat(g,xe,X,-s1,s1,y,t,u);}
+/* os três elevadores, a vante da escada, no lugar do poço */
+function entElev(g,s){const {X}=COM,q=G(),t={doors:[]};q.position.set(X,0,0);q.rotation.y=PI;g.add(q);[-2.4,0,2.4].forEach(z=>{rcLiftGate(q,t,0,z);s.doors.push({p:[X,0,-z],n:[-1,0],t:'lift'});});q.traverse(o=>{if(o.isMesh&&o.material===km(0xe9e4d6))o.material=km(0x5a3317);});}
+SETS.entC={n:'Entrada da 1ª classe e comissário (convés C)',ph:'Olympic Titanic C deck entrance purser office',c:[0,1.4,2],r:13,spawn:[-3.9,0,-1.6,-PI/2-.5],surf:[],build(g){const {H,X,Z,zo,xp,b0,b1,d0,d1}=COM,s=SETS.entC,L=[],ch=H-.14,cm=crM().ceil,oak=triMat(woodGrainT('#5c3414',1,1),.55,{roughness:.48,metalness:.04,color:0x94664a});s.doors=[];
  /* saguão */
- crFlat(g,-X,xf,-Z,Z,0,linoT,1);[-1,1].forEach(q=>crFlat(g,xf,X,q>0?zw:-Z,q>0?Z:-zw,0,linoT,1));crFlat(g,-X,xf,-Z,Z,ch,cm,-1);[-1,1].forEach(q=>crFlat(g,xf,X,q>0?zw:-Z,q>0?Z:-zw,ch,cm,-1));
- crSide(g,L,oakT,SCK,-X,-Z,-X,Z,0,ch,[1,0],[[Z-4.6,.65],[Z+4.6,.65]]);crSide(g,L,oakT,SCK,-X,-Z,X,-Z,0,ch,[0,1]);[-1,1].forEach(q=>{crSide(g,L,oakT,SCK,xe,q*zw,X,q*zw,0,ch,[0,q]);crSide(g,L,oakT,SCK,X,q*zw,X,q*Z,0,ch,[-1,0],q<0?[[4.5-zw,1.42]]:[]);});
+ entChao(g,0,linoT,1);entChao(g,ch,cm,-1);
+ crSide(g,L,oakT,SCK,-X,-Z,-X,Z,0,ch,[1,0],[[Z-4.6,.65],[Z+4.6,.65]]);crSide(g,L,oakT,SCK,-X,-Z,X,-Z,0,ch,[0,1]);crSide(g,L,oakT,SCK,X,-Z,X,Z,0,ch,[-1,0],[-2.4,0,2.4].map(z=>[z+Z,.52]));
  /* parede do escritório: balcão e porta; a mesma por dentro */
  const W_=(z,nz,tx,tc)=>{const sg=(a,b,y0,y1)=>crWall(g,tx,a,z,b,z,y0,y1-y0,[0,nz]);sg(-X,b0,0,ch);sg(b0,b1,0,1.02);sg(b0,b1,2.12,ch);sg(b1,d0,0,ch);sg(d0,d1,2.12,ch);sg(d1,X,0,ch);[[-X,d0],[d1,X]].forEach(p=>L.push([fnB(p[1]-p[0],.15,.022),tc,(p[0]+p[1])/2,.075,z+nz*.011]));[[-X,b0],[b1,d0],[d1,X]].forEach(p=>L.push([fnB(p[1]-p[0],.02,.034),tc,(p[0]+p[1])/2,.955,z+nz*.017]));L.push([fnB(X*2,.09,.04),tc,0,ch-.045,z+nz*.02]);};W_(Z,-1,oakT,SCK);W_(Z+.12,1,whiteT,CRW);
  [[b0,1.02,2.12],[b1,1.02,2.12],[d0,0,2.12],[d1,0,2.12]].forEach(p=>L.push([fnB(.04,p[2]-p[1],.2),SCD,p[0],(p[1]+p[2])/2,Z+.06]));[[b0,b1],[d0,d1]].forEach(p=>L.push([fnB(p[1]-p[0]+.04,.04,.2),SCD,(p[0]+p[1])/2,2.12,Z+.06]));
@@ -32,8 +38,7 @@ SETS.entC={n:'Entrada da 1ª classe e comissário (convés C)',ph:'Olympic Titan
  L.push([fnB(b1-b0+.16,.045,.62),SCP,(b0+b1)/2,1.045,Z+.03],[fnB(b1-b0+.2,.02,.66),SCK,(b0+b1)/2,1.015,Z+.03]);[0,1,2].forEach(i=>{const w=(b1-b0)/3,x=b0+w*(i+.5);lgPanel(L,x,.55,Z-.012,PI,w-.14,.66,SCP);});[b0+.05,b1-.05].forEach(x=>L.push([fnPad(.07,.2,.2,.02),SCD,x,.9,Z-.1]));
  /* passagens: os dois corredores do convés C */
  [-1,1].forEach(q=>crPass(g,s,-X,0,q*4.6,1,0,'corrC',{fl:carpetP,L:11,c:SCK}));
- /* elevadores, a bombordo, na mesma linha dos do convés D */
- {const q=G(),t={doors:[]};q.position.set(X,0,0);q.rotation.y=PI;g.add(q);[3.6,4.5,5.4].forEach(z=>{rcLiftGate(q,t,0,z);s.doors.push({p:[X,0,-z],n:[-1,0],t:'lift'});});q.traverse(o=>{if(o.isMesh&&o.material===km(0xe9e4d6))o.material=km(0x5a3317);});}
+ entElev(g,s);
  entEsc(g,s,L,oak,'entB','recepcao');
  /* ---- as duas salas ---- */
  const L2=[],wt=0xefe7d2;crFlat(g,-X,X,Z,zo,0.004,linoT,1);crFlat(g,-X,X,Z,zo,ch,cm,-1);crSide(g,L2,whiteT,CRW,-X,zo,X,zo,0,ch,[0,-1]);crSide(g,L2,whiteT,CRW,-X,Z+.12,-X,zo,0,ch,[1,0]);crSide(g,L2,whiteT,CRW,X,Z+.12,X,zo,0,ch,[-1,0]);
@@ -41,7 +46,7 @@ SETS.entC={n:'Entrada da 1ª classe e comissário (convés C)',ph:'Olympic Titan
  /* porta do escritório, aberta para dentro contra a parede */
  {const D=[],x=d1+.5,z=Z+.18;D.push([fnB(.88,2.08,.04),SCK,0,0,0]);[[-.21,.62,.34,.62],[.21,.62,.34,.62],[-.21,-.16,.34,.72],[.21,-.16,.34,.72],[-.21,-.8,.34,.36],[.21,-.8,.34,.36]].forEach(p=>D.push([fnPad(p[2],p[3],.014,.006),SCP,p[0],p[1],.026]));D.push([fnC(.03,.034,.012,18),0xc09a50,.37,-.02,.028,PI/2],[new T.SphereGeometry(.027,14,10),0xc09a50,.37,-.02,.07],[fnC(.01,.01,.04,10),0xc09a50,.37,-.02,.045,PI/2]);const a=[];npAt(a,D,x,1.05,z+.03,.06);L2.push(...a);}
  {const Lm=[];comMov(g,Lm,s);rfAdd(g,Lm,fnMat());}rfAdd(g,L,crM().ok);rfAdd(g,L2,crM().wd);
- stTulip(g,[[-2.9,ch-.02,-4.2],[-2.9,ch-.02,0],[-2.9,ch-.02,4.6],[2,ch-.02,-4.7],[2,ch-.02,4.7],[-2.4,ch-.02,8.3],[2.7,ch-.02,8.3]]);crLight(g,-2.9,ch-.6,0,.85,12);crLight(g,1.6,ch-.6,-4.7,.4,8);crLight(g,1.6,ch-.6,4.7,.4,8);crLight(g,-2.4,ch-.5,8.2,.75,8);crLight(g,2.7,ch-.5,8.2,.7,8);crLight(g,.6,yt-.4,0,.6,9);palm(g,-4.45,-5.95);sofa(g,-1.6,-5.95,0,0x2f5a3a,2.2);armch(g,.3,-5.85,-.15,0x2f5a3a);}};
+ stTulip(g,[[-4.3,ch-.02,-4.2],[-4.3,ch-.02,0],[-4.3,ch-.02,4.6],[.6,ch-.02,-5.35],[.6,ch-.02,5.35],[4.6,ch-.02,0],[-2.4,ch-.02,8.3],[2.7,ch-.02,8.3]]);crLight(g,-4.3,ch-.6,0,.85,12);crLight(g,.6,ch-.6,-5.3,.4,8);crLight(g,.6,ch-.6,5.3,.4,8);crLight(g,-2.4,ch-.5,8.2,.75,8);crLight(g,2.7,ch-.5,8.2,.7,8);crLight(g,2.2,2.5,0,.6,9);crLight(g,4.6,ch-.6,0,.45,7);palm(g,-4.45,-5.95);sofa(g,-1.6,-5.95,0,0x2f5a3a,2.2);armch(g,.3,-5.85,-.15,0x2f5a3a);}};
 /* móveis das duas salas */
 function comMov(g,L,s){const {Z,zo,X,xp,b0,b1}=COM,md=0x5a2c18,mc=fnDark(md,1.3),br=0xc09a50,wt=0xefe7d2,pp=[0xefe7d2,0xe3d8bd,0xf4efe2],yb=1.068,M=[];
  /* no balcão: livro de registro aberto, penas, mata-borrão, campainha e formulários de mensagem */
@@ -70,8 +75,7 @@ function comMov(g,L,s){const {Z,zo,X,xp,b0,b1}=COM,md=0x5a2c18,mc=fnDark(md,1.3)
  {const x=xp+.065,z=9.45;L.push([fnB(.02,.7,.62),mc,x,1.55,z],[fnB(.03,.04,.7),md,x+.005,1.92,z],[fnB(.03,.04,.7),md,x+.005,1.18,z]);for(let j=0;j<4;j++)for(let i=0;i<6;i++){const zz=z-.25+i*.1,y=1.82-j*.16;M.push([fnC(.003,.003,.03,6),br,x+.022,y,zz,0,0,PI/2]);if((i*3+j*5)%7)M.push([new T.TorusGeometry(.012,.0028,6,16),0xb4b8b8,x+.03,y-.015,zz,0,PI/2],[fnB(.004,.045,.007),0xb4b8b8,x+.03,y-.048,zz]);}}
  rfAdd(g,M,czMet());{const x=-3.42,y=2.38,z=zo;rfAdd(g,[[fnC(.19,.2,.05,40),md,x,y,z-.025,PI/2],[new T.TorusGeometry(.165,.012,10,44),br,x,y,z-.052]],fnMat());const k=new T.Mesh(new T.CircleGeometry(.162,40),new T.MeshStandardMaterial({roughness:.5,map:ctex(256,256,(c,w)=>{c.fillStyle='#f4eedd';c.fillRect(0,0,w,w);c.translate(w/2,w/2);c.strokeStyle='#2a1c10';c.lineWidth=3;c.beginPath();c.arc(0,0,118,0,7);c.stroke();c.fillStyle='#2a1c10';c.font='600 27px Georgia';c.textAlign='center';c.textBaseline='middle';['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'].forEach((t,i)=>{c.save();c.rotate(i*PI/6);c.fillText(t,0,-94);c.restore();});})}));k.position.set(x,y,z-.053);k.rotation.y=PI;g.add(k);clkAdd(g,x,y,z-.057,PI,.15,'entC');}
  dtShade(g,null,null,[[2.35,8.55,1.9,1.1],[X-.42,9.1,1,1.5],[-3.9,8.25,.9,1.4],[-1.6,-5.9,2.3,.8,0,32]]);}
-{const {H,n,xf,xl,xe,c,s0,s1,zw,X,Z,zo,xp,xs,d0,d1}=COM,Q=SETS.entC.surf,m=.32;Q.push([-X+m,xf+.02,-Z+m,Z-m,0],[xf-.05,X-m,-Z+m,-zw-.24,0],[xf-.05,X-m,zw+.24,Z-m,0],Object.assign([xf,xl,-c+.2,c-.2,crStep(xf,0,xl,H/2,n)],{up:1}),[xl-.02,xe-.3,-s1+.2,s1-.2,H/2]);
- [-1,1].forEach(q=>{const a=q>0?s0+.18:-s1+.18,b=q>0?s1-.18:-s0-.18;Q.push(Object.assign([xf,xl,a,b,crStep(xl,H/2,xf,H,n)],{up:1}),[xs+.3,xf+.02,a,b,H],[xf,xf+.55,a,b,crStep(xf,0,xl,-H/2,n)]);});
+{const {H,xf,xe,X,Z,zo,xp,d0,d1}=COM,Q=SETS.entC.surf,m=.32;Q.push([-X+m,xf+.02,-Z+m,Z-m,0],[xf-.05,X-m,-Z+m,-4.54,0],[xf-.05,X-m,4.54,Z-m,0],[xe+.4,X-m,-4.6,4.6,0],...geLances(xf,1,H,0),...geDesce(xf,1,3.096));
  /* porta do escritório, sala de informações, passagem e sala do comissário */
  Q.push([d0+.25,d1-.25,Z-m-.1,Z+.6,0],[-X+m,xp-.36,Z+.42,zo-m,0],[xp-.45,xp+.45,8.13,8.57,0],[xp+.36,X-m,Z+.42,zo-m,0]);
  SETS.entC.surf.blk=[[-4.6,-1.1,zo-.8,zo],[-4.3,-2.95,7.6,8.9],[X-1.05,X,8.35,9.85],[1.4,3.3,7.4,9.75],[.6,2.1,zo-.62,zo],[-2.8,-.45,-6.4,-5.4],[-.1,.7,-6.4,-5.4],[-4.85,-4.05,-6.4,-5.55]];}
@@ -81,19 +85,17 @@ DSTY.entC={t:doorT,f:0x6e4a2a,m:0};
 /* ligações por andar: os corredores do C e os dois topos da escada do D chegam aqui; a descida do convés A também */
 /* ================= ENTRADA DA 1ª CLASSE NO CONVÉS B =================
    Planta do convés B da revista The Shipbuilder, 1911 (Plate 4a), na reprodução de GG Archives, só consultada: vestíbulo com o letreiro "first class entrance" em volta da Grande Escadaria,
-   três elevadores atrás dela e corredores de camarotes a ré e a vante, nos dois bordos. A escada, os elevadores e o tamanho repetem os da entrada do convés C. Simplificações: os elevadores ficam a bombordo,
-   como nos outros andares do museu, e não atrás da escada; o vão de vante, a bombordo, cairia neles e não foi aberto. Nenhum móvel: nenhuma fonte consultada mostra este andar mobiliado. */
+   três elevadores atrás dela e corredores de camarotes a ré e a vante, nos dois bordos. A escada, os elevadores e o tamanho repetem os da entrada do convés C. O vão de vante, a bombordo, não foi aberto. Nenhum móvel: nenhuma fonte consultada mostra este andar mobiliado. */
 Object.assign(DLBL,{entB:'Entrada da 1ª classe (convés B)'});
-SETS.entB={n:'Entrada da 1ª classe (convés B)',ph:'Olympic Titanic grand staircase B deck',c:[0,1.4,0],r:12,spawn:[-3.9,0,-1.6,-PI/2-.5],surf:[],build(g){const {H,xf,xe,zw,X,Z}=COM,s=SETS.entB,L=[],ch=H-.14,cm=crM().ceil,oak=triMat(woodGrainT('#5c3414',1,1),.55,{roughness:.48,metalness:.04,color:0x94664a});s.doors=[];
- [[0,linoT,1],[ch,cm,-1]].forEach(([y,t,u])=>{crFlat(g,-X,xf,-Z,Z,y,t,u);[-1,1].forEach(q=>crFlat(g,xf,X,q>0?zw:-Z,q>0?Z:-zw,y,t,u));});
- crSide(g,L,oakT,SCK,-X,-Z,-X,Z,0,ch,[1,0],[[Z-4.6,.65],[Z+4.6,.65]]);[-1,1].forEach(q=>{crSide(g,L,oakT,SCK,-X,q*Z,X,q*Z,0,ch,[0,-q]);crSide(g,L,oakT,SCK,xe,q*zw,X,q*zw,0,ch,[0,q]);crSide(g,L,oakT,SCK,X,q*zw,X,q*Z,0,ch,[-1,0],[[4.5-zw,q<0?1.42:.65]]);});
+SETS.entB={n:'Entrada da 1ª classe (convés B)',ph:'Olympic Titanic grand staircase B deck',c:[0,1.4,0],r:12,spawn:[-3.9,0,-1.6,-PI/2-.5],surf:[],build(g){const {H,X,Z}=COM,s=SETS.entB,L=[],ch=H-.14,cm=crM().ceil,oak=triMat(woodGrainT('#5c3414',1,1),.55,{roughness:.48,metalness:.04,color:0x94664a});s.doors=[];
+ entChao(g,0,linoT,1);entChao(g,ch,cm,-1);
+ crSide(g,L,oakT,SCK,-X,-Z,-X,Z,0,ch,[1,0],[[Z-4.6,.65],[Z+4.6,.65]]);[-1,1].forEach(q=>{crSide(g,L,oakT,SCK,-X,q*Z,X,q*Z,0,ch,[0,-q]);});crSide(g,L,oakT,SCK,X,-Z,X,Z,0,ch,[-1,0],[...[-2.4,0,2.4].map(z=>[z+Z,.52]),[4.5+Z,.65]]);
  /* corredores: os dois de ré e o de vante, a boreste */
  [1,-1].forEach(q=>crPass(g,s,-X,0,q*4.6,1,0,'corredor',{fl:carpetP,L:9,c:SCK}));crPass(g,s,X,0,4.5,-1,0,'corrBv',{fl:carpetP,L:9,c:SCK});
- {const q=G(),t={doors:[]};q.position.set(X,0,0);q.rotation.y=PI;g.add(q);[3.6,4.5,5.4].forEach(z=>{rcLiftGate(q,t,0,z);s.doors.push({p:[X,0,-z],n:[-1,0],t:'lift'});});q.traverse(o=>{if(o.isMesh&&o.material===km(0xe9e4d6))o.material=km(0x5a3317);});}
+ entElev(g,s);
  entEsc(g,s,L,oak,'escadaria','entC');rfAdd(g,L,crM().ok);
- stTulip(g,[[-2.9,ch-.02,-4.2],[-2.9,ch-.02,0],[-2.9,ch-.02,4.6],[2,ch-.02,-4.7],[2,ch-.02,4.7]]);crLight(g,-2.9,ch-.6,0,.85,12);crLight(g,1.6,ch-.6,-4.7,.4,8);crLight(g,1.6,ch-.6,4.7,.4,8);crLight(g,.6,COM.yt-.4,0,.6,9);}};
-SETS.entB.surf=SETS.entC.surf.slice(0,11);SETS.entB.O=V(1360,-5000,0);SETS.entB.spB={_:SETS.entB.spawn};DSTY.entB=DSTY.entC;
+ stTulip(g,[[-4.3,ch-.02,-4.2],[-4.3,ch-.02,0],[-4.3,ch-.02,4.6],[.6,ch-.02,-5.35],[.6,ch-.02,5.35],[4.6,ch-.02,0]]);crLight(g,-4.3,ch-.6,0,.85,12);crLight(g,.6,ch-.6,-5.3,.4,8);crLight(g,.6,ch-.6,5.3,.4,8);crLight(g,2.2,2.5,0,.6,9);crLight(g,4.6,ch-.6,0,.45,7);}};
+SETS.entB.surf=[...SETS.entC.surf.slice(0,8),...geDesce(COM.xf,1,COM.H)];SETS.entB.O=V(1360,-5000,0);SETS.entB.spB={_:SETS.entB.spawn};DSTY.entB=DSTY.entC;
 /* o corredor do convés B sai deste vestíbulo; a porta que o ligava direto ao convés A continua no lugar, fechada */
 enrich('escadaria',(g,s)=>{s.doors=s.doors.filter(d=>d.t!=='corredor');});
-enrich('recepcao',(g,s)=>s.doors.forEach(d=>{if(d.t==='escadaria'||d.t==='corrC')d.t='entC';}));
-enrich('escadaria',(g,s)=>s.doors.forEach(d=>{if(d.t==='recepcao')d.t='entB';}));
+

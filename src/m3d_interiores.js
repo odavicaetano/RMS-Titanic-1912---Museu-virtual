@@ -46,7 +46,7 @@ enrich('jantar',g=>{
    uma tapeçaria. A continuação para o convés E (lance mais estreito) não é reconstruída aqui.
    Sistema de eixos desta cena: x = −9 antepara de vante, x = +9 antepara de ré (salão de jantar); z = ±6 costados.
    Poço da escada: x −9…−5,2, z ±3,3, aberto até o forro do convés C (y 6,2). ---- */
-const RC={rise:.172,run:.29,n:9,foot:-5.2,land:-7.8,yL:1.548,yC:3.1,cw:1.45,sz0:1.95,sz1:3.25,well:3.3,top:6.2};
+const RC={rise:.172,run:.5,n:9,foot:-2.5,land:-7,yL:1.548,yC:3.096,cw:2.5,sz0:2.96,sz1:4.28,well:4.34};
 /* pintura em perspectiva (trompe-l'oeil) da Grande Escadaria continuando para cima, na parede do topo dos lances:
    só indica a subida; ilustração do museu, não fotografia nem reconstrução exata */
 function rcStairArt(){return ctex(768,512,(c,W,H)=>{const vx=W/2,vy=H*.30;
@@ -130,9 +130,9 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
   c.strokeStyle='#8a5a3c';c.lineWidth=2;c.beginPath();c.moveTo(W/2,14);c.lineTo(W-14,H/2);c.lineTo(W/2,H-14);c.lineTo(14,H/2);c.closePath();c.stroke();}),1.4).position.y=.002;
  /* forro em painéis: inteiro à ré do poço, e só nas faixas laterais acima do poço da escada */
  strapCeil(g,9-R.foot,d,(R.foot+9)/2,h-.02,0);
- strapCeil(g,R.foot+9,d/2-R.well,(-9+R.foot)/2,h-.02,(R.well+d/2)/2);strapCeil(g,R.foot+9,d/2-R.well,(-9+R.foot)/2,h-.02,-(R.well+d/2)/2);
+ strapCeil(g,R.foot+9,d/2-R.well,(-9+R.foot)/2,h-.02,(R.well+d/2)/2);strapCeil(g,R.foot+9,d/2-R.well,(-9+R.foot)/2,h-.02,-(R.well+d/2)/2);strapCeil(g,GE.dc,R.sz0*2,R.foot-GE.dc/2,h-.02,0);
  /* tapetes sob os grupos de poltronas */
- [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach(p=>floorOver(g,2.8,2.4,p[0],p[1],carpetG,1.6));
+ [[-.75,-3.9],[-.75,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach(p=>floorOver(g,2.8,2.4,p[0],p[1],carpetG,1.6));
  [-6,-2,2,6].forEach(x=>{win(g,x,1.8,d/2-.03,PI,1.3,1.8);win(g,x,1.8,-d/2+.03,0,1.3,1.8);});
  /* ---- escadaria ---- */
  const oak=triMat(woodGrainT('#80552f',1,1),.55,{roughness:.48,metalness:.04}),oakD=triMat(woodGrainT('#65401f',1,1),.55,{roughness:.48,metalness:.04}),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
@@ -146,24 +146,18 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
   /* vão entre o lance central e o lateral: fechado por baixo, como na escada real */
   for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.sz0-R.cw),oakD,R.foot-R.run*(i+.5),hh/2,sd*(R.cw+R.sz0)/2);}
  });
- /* faixa do convés C ao topo dos lances laterais (x −5,2…−4,2) */
- pc(g,bx(1,.06,R.well*2),km(0x5a2e26),R.foot+.5,R.yC-.034,0);
- /* paredes do poço da escada (painéis brancos), abertas até o forro do convés C */
- [-1,1].forEach(sd=>{wall(9+R.foot,R.top,wallM,(-9+R.foot)/2,R.top/2,sd*R.well,0,g);wall(1,R.top-R.yC,wallM,R.foot+.5,R.yC+(R.top-R.yC)/2,sd*R.well,0,g);});
- wall(R.well*2,R.top-h,wallM,-9+.01,h+(R.top-h)/2,0,PI/2,g);
- wall(R.well*2,R.top-R.yC,wallM,R.foot+1,R.yC+(R.top-R.yC)/2,0,-PI/2,g);
- {const c=new T.Mesh(new T.PlaneGeometry(9+R.foot+1,R.well*2),M(0xf2eee2));c.rotation.x=PI/2;c.position.set((-9+R.foot+1)/2,R.top,0);g.add(c);}
+ /* paredes de painéis brancos dos dois lados da escada, até o forro; por cima abre-se o convés C (m3zt_comis.js) */
+ [-1,1].forEach(sd=>wall(9+R.foot,h,wallM,(-9+R.foot)/2,h/2,sd*R.well,0,g));
  /* borda do piso do convés C vista de baixo (viga) */
  pc(g,bx(.25,.3,R.well*2),km(0xeeeae0),R.foot+.12,h-.158,0);
  /* balaustradas de ferro forjado com corrimão de carvalho */
  balustrade([[R.foot,0,-R.cw-.04,R.land,R.yL,-R.cw-.04],[R.foot,0,R.cw+.04,R.land,R.yL,R.cw+.04],
   [R.land,R.yL,-R.sz0+.04,R.foot,R.yC,-R.sz0+.04],[R.land,R.yL,R.sz0-.04,R.foot,R.yC,R.sz0-.04],
-  [R.land,R.yL,-R.cw-.04,R.land,R.yL,-R.sz0+.04],[R.land,R.yL,R.cw+.04,R.land,R.yL,R.sz0-.04],
-  [R.foot+.04,R.yC,-R.sz0+.04,R.foot+.04,R.yC,R.sz0-.04]],g,oakD);
+  [R.land,R.yL,-R.cw-.04,R.land,R.yL,-R.sz0+.04],[R.land,R.yL,R.cw+.04,R.land,R.yL,R.sz0-.04]],g,oakD);
  /* corrimão encostado nas paredes externas dos lances laterais */
  [-1,1].forEach(sd=>rod(V(R.land,R.yL+.9,sd*(R.well-.05)),V(R.foot,R.yC+.9,sd*(R.well-.05)),.03,.03,oakD,g,6));
  /* colunas decorativas nos cantos do poço e no meio da sala */
- [[-4.9,-3.55],[-4.9,3.55],[2.6,-2.3],[2.6,2.3]].forEach(p=>colm(g,p[0],p[1],h,0xeeeae0));
+ [[-2.3,-4.45],[-2.3,4.45],[2.6,-2.3],[2.6,2.3]].forEach(p=>colm(g,p[0],p[1],h,0xeeeae0));
  /* candelabro de 21 lâmpadas no pé da escadaria */
  rcCandelabra(g,R.foot+.15,-R.cw-.35);
  /* tapeçaria em frente à escada (desenho estilizado, sem fotografia) */
@@ -171,63 +165,27 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
   pc(g,bx(.05,1.98,2.42),km(0x5a3a1c),w/2-.06,1.75,-1.9);
   pc(g,bx(.05,.06,2.5),km(0xc9a24a),w/2-.05,2.72,-1.9);}
  /* sem placas explicativas no cenário (curadoria v73): a transição e o que não foi reconstruído ficam na ficha e nos créditos */
- /* As duas saídas do patamar C já ligam à Grande Escadaria. Representa só o vão escurecido, sem renderizar a sala seguinte.
-    Se a antepara não puder ser recortada pelo construtor, usa-se a mesma penumbra rasa no plano da passagem. */
- [-1,1].forEach(sd=>{const x=R.foot+1,z=sd*2.55,y=R.yC,w=1.18,h=2.22,ry=-PI/2,open=holeWall(g,x,y,z,ry,w/2,0,h);
-  const m=open?pzTunel(w+.018,h+.012,.86,-.012):pzVao(w,h);m.position.set(open?x:x-.015,open?y:y+h/2,z);m.rotation.y=ry;m.userData.door='escadaria';g.add(m);});
  /* poltronas de vime, sofás, mesinhas e palmeiras */
- [[-2.3,-3.9],[-2.3,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach((p,i)=>grp(g,p[0],p[1],4,i%2?WICK:0xb79a68,MAHc,1.0));
+ [[-.75,-3.9],[-.75,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach((p,i)=>grp(g,p[0],p[1],4,i%2?WICK:0xb79a68,MAHc,1.0));
  [[-1.5,-d/2+.5,0],[-1.5,d/2-.5,PI],[4.6,-d/2+.5,0],[4.6,d/2-.5,PI]].forEach(p=>sofa(g,p[0],p[1],p[2],GRN,2));
- [[8.3,-5.3],[-4.3,5.4],[-4.3,-5.4]].forEach(p=>palm(g,p[0],p[1]));
- [-3.2,1.2,5.6].forEach(x=>lamp(x,h-.1,0,g,.9,16));lamp(-7,R.top-.1,0,g,.8,12);lamp(-7.2,h-.1,4.7,g,.5,8);lamp(-7.2,h-.1,-4.7,g,.4,8);},
+ [[8.3,-5.3],[3.15,5.45],[3.15,-5.45]].forEach(p=>palm(g,p[0],p[1]));
+ [-3.2,1.2,5.6].forEach(x=>lamp(x,h-.1,0,g,.9,16));crLight(g,-5.6,2.75,0,.7,10);lamp(-6,h-.1,5.15,g,.5,8);lamp(-6,h-.1,-5.15,g,.4,8);rcFundo(g,this);},
  /* piso: o poço da escada fica fora do piso plano; lance central e lances laterais degrau a degrau (17,2 cm), patamar contínuo
     e faixa do convés C no topo */
- surf:[[-5.2,8.6,-5.6,5.6,0],[-8.6,-5.2,-5.6,-3.45,0],[-8.6,-5.2,3.45,5.6,0],
-  [-7.8,-5.2,-1.4,1.4,p=>RC.rise*Math.max(1,Math.min(RC.n,Math.floor((RC.foot-p.x)/RC.run)+1))],
-  [-8.85,-7.8,-3.15,3.15,RC.yL],
-  [-7.8,-5.2,1.98,3.15,p=>RC.yL+RC.rise*Math.max(1,Math.min(RC.n,Math.floor((p.x-RC.land)/RC.run)+1))],
-  [-7.8,-5.2,-3.15,-1.98,p=>RC.yL+RC.rise*Math.max(1,Math.min(RC.n,Math.floor((p.x-RC.land)/RC.run)+1))],
-  [-5.2,-4.35,-3.15,-1.98,RC.yC],[-5.2,-4.35,1.98,3.15,RC.yC]]};
+ surf:[[-2.5,8.6,-5.6,5.6,0],[-8.6,-2.5,-5.6,-4.62,0],[-8.6,-2.5,4.62,5.6,0],...geLances(-2.5,-1,3.096,0),/* passagem a bombordo e o espaço dos elevadores, atrás da escada */[-9.6,-8.5,4.72,5.5,0],[-10.85,-9.32,-2.62,5.5,0]]};
+/* o espaço dos elevadores, a vante da escada: a planta de 1911 mostra a recepção seguindo por trás dela. Entra-se por bombordo. A boreste começa a escada para os conveses E e F (m3m0_planta.js) */
+function rcFundo(g,s){const a=-11.2,b=-9,z0=-3,z1=5.9,h=2.75,L=[];holeWall(g,b,0,5.1,PI/2,.72,0,2.4);crFlat(g,a,b,z0,z1,.003,linoT,1);crFlat(g,a,b,z0,z1,h,crM().ceil,-1);crSide(g,L,whiteT,CRW,a,z0,a,z1,0,h,[1,0],[-2.4,0,2.4].map(z=>[z-z0,.52]));crSide(g,L,whiteT,CRW,a,z0,b,z0,0,h,[0,1]);crSide(g,L,whiteT,CRW,a,z1,b,z1,0,h,[0,-1]);[[z0,4.38],[5.82,z1]].forEach(r=>crSide(g,L,whiteT,CRW,b-.12,r[0],b-.12,r[1],0,h,[-1,0]));crWall(g,whiteT,b-.12,4.38,b-.12,5.82,2.4,h-2.4,[-1,0]);[4.38,5.82].forEach(z=>L.push([fnB(.18,2.4,.03),CRW,b-.06,1.2,z],[fnB(.05,2.46,.1),CRW,b+.03,1.23,z+(z>5?.05:-.05)]));L.push([fnB(.18,.03,1.44),CRW,b-.06,2.4,5.1],[fnB(.05,.12,1.64),CRW,b+.03,2.46,5.1]);rfAdd(g,L,crM().wd);stTulip(g,[[-10.1,h-.02,0],[-10.1,h-.02,4]]);crLight(g,-10.1,h-.5,1.6,.8,9);}
 /* portas: salão de jantar à ré (duas, ladeando a tapeçaria), elevadores à vante (três) e, no topo dos lances laterais, a transição
    para a cena da Grande Escadaria - sem porta na parede: a passagem fica no próprio convés C */
 /* uma só porta para o salão de jantar, ao lado da tapeçaria (antes havia duas portas lado a lado na mesma parede); o arranjo exato da divisória não está documentado */
-enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,2.2,-1,0,'jantar');[3.75,4.65,5.55].forEach(z=>rcLiftGate(g,s,-9,z));
- [-1,1].forEach(sd=>s.doors.push({p:[-4.4,2.9,sd*2.55],n:[-1,0],t:'escadaria'}));});
+enrich('recepcao',(g,s)=>{addDoor(g,s,9,0,2.2,-1,0,'jantar');[-2.4,0,2.4].forEach(z=>rcLiftGate(g,s,-11.2,z));
+ [-1,1].forEach(q=>s.doors.push({p:[RC.foot,RC.yC,q*GE.zm],n:[-1,0],t:'entC'}));});
 {const i=Object.keys(SETS).indexOf('recepcao');SETS.recepcao.O=V((i%6)*160-400,-600-Math.floor(i/6)*200,0);}
 DLBL.recepcao='Sala de recepção';
 /* ---- Grande Escadaria: as três grades de elevador (nos dois níveis) levam ao painel do elevador, e os poços ficam bloqueados
    (antes só a grade do meio funcionava e dava para atravessar as outras). Abertura no piso, ao lado dos lances, com a escada
    que desce aos conveses inferiores: transição do museu para a sala de recepção do convés D. ---- */
-enrich('escadaria',(g,s)=>{
- (s.surf.blk=s.surf.blk||[]).push([6.45,8.1,-3.4,3.4]);
- const oak=km(0x6a4220),dark=M(0x120c08,{roughness:1});
- [-1,1].forEach(sd=>{const zc=sd*3.62,x0=-.6,x1=.9,hw=.66,N=17,RI=.178,RU=.27,XE=x1-N*RU-1.3,YB=-N*RI;
-  /* lance que desce em direção à proa e continua por baixo do piso; cor escurece com a profundidade (luz que se perde no poço) */
-  const shade=(c,y)=>{const k=Math.max(.06,1+y/3.4);return new T.Color(c).multiplyScalar(k);};
-  const trM=y=>M(shade(0xa77a46,y),{roughness:.4}),riM=y=>M(shade(0x6a4220,y),{roughness:.55}),mbM=y=>M(shade(0xe6e0d2,y),{roughness:.3}),brM=y=>new T.MeshStandardMaterial({color:shade(0xc9a447,y),metalness:.8,roughness:.32});
-  for(let i=0;i<N;i++){const y=-(i+1)*RI,x=x1-(i+.5)*RU;pc(g,bx(RU,.05,hw*2-.06),trM(y),x,y-.025,zc);pc(g,bx(RU+.01,.012,hw*2-.05),mbM(y),x-.005,y+.006,zc);
-   pc(g,bx(.03,.016,hw*2-.04),brM(y),x+RU/2-.03,y+.014,zc);pc(g,bx(.025,RI,hw*2-.06),riM(y),x+RU/2,y+RI/2,zc);}
-  pc(g,bx(1.3,.05,hw*2-.06),trM(YB),x1-N*RU-.65,YB-.025,zc);
-  /* paredes do poço revestidas de carvalho em painéis, também escurecendo; teto inclinado acompanhando o lance */
-  const pnl=y=>{const m=new T.MeshStandardMaterial({map:tx(oakH,2,1),roughness:.6});m.color=shade(0xffffff,y);return m;};
-  for(let k=0;k<4;k++){const ya=-k*1.0,yb=ya-1.0,ym=(ya+yb)/2;[-1,1].forEach(w=>pc(g,bx(x1-XE,k?1:.994,.04),pnl(ym),(x1+XE)/2,k?ym:ym-.003,zc+w*hw));pc(g,bx(.04,1.0,hw*2),pnl(ym),XE,ym,zc);}
-  pc(g,bx(.04,.9,hw*2),pnl(-.45),x1,-.45,zc);
-  /* corrimãos de carvalho inclinados nos dois lados, com balaústres de ferro e pontos de latão */
-  [-1,1].forEach(w=>{const z=zc+w*(hw-.07),L=Math.hypot(N*RU,N*RI),a=Math.atan2(N*RI,N*RU);
-   const hr=new T.Mesh(new T.BoxGeometry(L,.06,.07),M(0x6a4220,{roughness:.45}));hr.position.set(x1-N*RU/2,-N*RI/2+.88,z);hr.rotation.z=a;g.add(hr);
-   for(let i=0;i<N;i+=2){const y=-(i+1)*RI,x=x1-(i+.5)*RU;const b=new T.Mesh(new T.CylinderGeometry(.012,.012,.86,6),M(shade(0x1e1c1a,y),{metalness:.5,roughness:.5}));b.position.set(x,y+.43,z);g.add(b);
-    const k=new T.Mesh(new T.SphereGeometry(.022,8,6),brM(y));k.position.set(x,y+.58,z);g.add(k);}});
-  /* arandela no meio da descida: só o brilho (sem luz própria) */
-  {const y=-1.55,x=x1-8.7*RU;const ar=new T.Mesh(new T.SphereGeometry(.07,12,8),new T.MeshStandardMaterial({color:0xfff2d8,emissive:0xffd9a0,emissiveIntensity:.9}));ar.position.set(x,y+1.1,zc-sd*(hw-.08));g.add(ar);
-   const bk=new T.Mesh(new T.CylinderGeometry(.012,.012,.12,6),brM(0));bk.rotation.x=PI/2;bk.position.set(x,y+1.1,zc-sd*(hw-.02));g.add(bk);}
-  /* fundo: o lance some na penumbra de um patamar, com um véu escuro em degradê em vez de parede chapada */
-  {const cv=document.createElement('canvas');cv.width=8;cv.height=64;const c=cv.getContext('2d');
-   const vt=new T.CanvasTexture(cv);const gm=c.createLinearGradient(0,0,0,64);gm.addColorStop(0,'rgba(0,0,0,0)');gm.addColorStop(1,'rgba(0,0,0,1)');c.clearRect(0,0,8,64);c.fillStyle=gm;c.fillRect(0,0,8,64);vt.needsUpdate=true;
-   for(let k=0;k<3;k++){const v=new T.Mesh(new T.PlaneGeometry(hw*2,3.6),new T.MeshBasicMaterial({map:vt,transparent:true,depthWrite:false,side:DS,opacity:.55+k*.2}));v.rotation.y=PI/2;v.rotation.x=0;v.position.set(x1-N*RU*(.62+k*.17),-1.6,zc);v.rotation.z=0;g.add(v);}}
-  pc(g,bx(x1-XE,.04,hw*2),M(0x050403),(x1+XE)/2,YB-.06,zc);
-  /* balaustrada em três lados; a ré fica aberta, por onde se desce */
-  balustrade([[x0,0,zc-hw,x1,0,zc-hw],[x0,0,zc+hw,x1,0,zc+hw],[x0,0,zc-hw,x0,0,zc+hw]],g,km(0x4e2f16));
-  s.doors.push({p:[.55,0,zc],n:[1,0],t:'recepcao'});});});
+enrich('escadaria',(g,s)=>{s.surf.blk=s.surf.blk||[];geGuarda(g,triMat(woodGrainT('#a4743f',1,1),.55,{roughness:.42,metalness:.04,color:0x4c2e16}),1,-1,1.45);[-1,1].forEach(q=>s.doors.push({p:[1,0,q*GE.zm],n:[1,0],t:'entB'}));});
 /* o salão de jantar ganha uma porta de volta para a recepção */
 enrich('jantar',(g,s)=>addDoor(g,s,-7,0,2.5,1,0,'recepcao'));
 /* ---- lounge da 1ª classe (convés A, estilo Luís XV): lustre central de bronze e a estatueta de Ártemis (Diana de Versalhes) sobre a lareira ---- */
