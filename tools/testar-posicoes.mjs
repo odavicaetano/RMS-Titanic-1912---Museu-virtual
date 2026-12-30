@@ -4,7 +4,7 @@
 // Uso: node tools/testar-posicoes.mjs [--lista]
 import fs from 'node:fs';import {dirname,join} from 'node:path';import {fileURLToPath} from 'node:url';
 const R=join(dirname(fileURLToPath(import.meta.url)),'..'),w={};new Function('window',fs.readFileSync(join(R,'assets/models/manifesto.js'),'utf8'))(w);
-const {N,A}=w.MANIFESTO,LIM=13,MAX5=24;
+const {N,A}=w.MANIFESTO,LIM=9,MAX5=4;
 /* passagens que ainda mudam a orientação, com o motivo */
 const GIRA={'corr3>caldeiras':'patamar da escada de popa: a escada seguia até o convés G, trecho que não foi montado','travE>tripulacao':'a passagem de embarque cruza a Scotland Road','oficial>ponte':'a cabine fica a 90° do desenho do mapa; porta, janela e travessia já usam a posição girada','tripulacao>caldeiras':'porta de serviço da casa de máquinas, na antepara de vante'};
 const nav=(id,n)=>{const k=N[id]?N[id].m[3]:1;return[k*n[0],k*n[1]];},L=[],V=new Set();
@@ -18,4 +18,7 @@ console.log(`${L.length} passagens: ${L.filter(q=>q.d<=1).length} até 1 m, ${L.
 const e=[];if(novo.length)e.push('orientação trocada: '+novo.map(q=>q.q).join(', '));if(L[0].d>LIM)e.push('desencontro acima de '+LIM+' m: '+L[0].q);if(n5.length>MAX5)e.push(n5.length+' passagens acima de 5 m (limite '+MAX5+')');
 /* sala com janela para o mar fica encostada no costado: a parede de fora não pode estar a mais de 1,6 m da chapa. Recepção e cabines de exemplo têm a janela atendida por outra regra */
 {const t=fs.readFileSync(join(R,'src/m7b_janelas.js'),'utf8').match(/const JN_C=(\{[^}]*\})/)[1],C=new Function('return '+t)();for(const id in C){if(!N[id]||EX.test(id)||id==='recepcao')continue;for(const z of C[id]){const d=Math.abs(z-N[id].b[z>0?3:2]);if(d>1.6)e.push('longe do costado: '+id+' '+d.toFixed(1)+' m');}}}
+/* salas que se curvam com o costado: a curva é calculada para um ponto do navio, que tem de ser o mesmo lugar da sala no mapa (senão a parede fura a chapa ou se afasta dela) */
+{const F=[['src/m3zz_esc3v.js',/\bE3C=\{X:(-?[\d.]+)/,'aberto3'],['src/m3zz_esc3v.js',/\bG3C=\{X:(-?[\d.]+)/,'geral3'],['src/m3zz_esc3v.js',/\bFM3C=\{X:(-?[\d.]+)/,'fumar3'],['src/m3zz_esc3f.js',/csCurva\(g,\{X:(-?[\d.]+)/,'esc3F'],['src/m3zo_servico.js',/\btunel:\{X:(-?[\d.]+)/,'tunel'],['src/m3zo_servico.js',/\btunelr:\{X:(-?[\d.]+)/,'tunelr'],['src/m3zz_prov.js',/enrich\('adega',g=>csCurva\(g,\{X:(-?[\d.]+)/,'adega'],['src/m3zz_prov.js',/enrich\('mercea',g=>csCurva\(g,\{X:(-?[\d.]+)/,'mercea']];
+F.forEach(([a,r,id])=>{const m=fs.readFileSync(join(R,a),'utf8').match(r);if(!m)e.push('curva do casco não encontrada: '+id);else if(Math.abs(m[1]-N[id].m[0])>.3)e.push('curva do casco fora do lugar da sala: '+id+' '+(m[1]-N[id].m[0]).toFixed(1)+' m');});}
 if(e.length){console.error('FALHOU: '+e.join('; '));process.exit(1);}console.log('ok');

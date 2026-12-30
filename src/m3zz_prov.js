@@ -31,7 +31,7 @@ SETS.provis={n:'Depósito de provisões (convés G e órlope)',ph:'Titanic provi
  /* portas isoladas, fechadas */const F=[[-5.77,p.z0,0],[-2.08,p.z0,0],[1.42,p.z0,0],[-6.5,p.z1,PI],[-.85,p.z1,PI],[5.77,p.z1,PI],[p.ba,-9.35,Q],[p.la,3.25,Q],[p.la,6.7,Q]].map(q=>[q[0]+Math.sin(q[2])*.012,q[1]+Math.cos(q[2])*.012,q[2]]);dkSerie(g,'frio',DKFR,F.map(q=>[q[0],H,q[1],q[2]]));
  F.forEach(([x,z,r])=>{const A=[];[[-.5,1.06,.1,2.14],[.5,1.06,.1,2.14],[0,2.15,1.1,.1]].forEach(q=>A.push([fnB(q[2],q[3],.07),fr,q[0],q[1],.02]));npAt(A,[[fnC(.034,.034,.02,20),ir,0,0,.01,Q],[fnC(.02,.02,.05,16),br,0,0,.03,Q],[fnB(.3,.034,.016),br,-.13,0,.052],[new T.SphereGeometry(.026,14,10),br,-.29,0,.052],[fnB(.13,.05,.018),ir,.07,0,.03]],.32,1.3,.077,0);npAt(P,A,x,H,z,r);});
  /* portas comuns: sorvete, máquina de gelo e farinha */{const q=G(),A=[];q.position.y=H;g.add(q);cmaPortas(q,A,[[p.la,-12.15,Q],[6.6,p.bz2,PI],[p.lb,-10.9,-Q]],'quatro',0xd8d2c2,0xbdb8a8);rfAdd(q,A,fnMat());}
- addDoor(g,s,p.la,H,9.85,1,0,'frig');
+ addDoor(g,s,p.la,H,8.25,1,0,'frig');
  /* ---- escada ---- */
  const zc=(p.bz0+p.bz1)/2,wS=p.bz1-p.bz0;crFlight(M_,p.xf,0,p.bs,H,zc,wS-.1,14,{c:0x9a7447,r:0xc9c4b4,solid:1,nose:0xb8924a});crWall(g,SVFORRO,p.bs,p.bz0,p.oe,p.bz0,0,H,[0,1]);crWall(g,SVFORRO,p.bs,p.bz1,p.u[1],p.bz1,0,H,[0,-1]);P.push([fnB(.07,H-ho+.02,wS),c,p.la+.02,(H+ho)/2,zc]);
  const cor=(a,b)=>M_.push([hrGeo(a,b,'b'),0x9a7447]);cor(V(p.xf,.93,p.bz0+.075),V(p.bs,H+.93,p.bz0+.075));cor(V(p.u[1],.93+(p.xf-p.u[1])/(p.xf-p.bs)*H,p.bz1-.075),V(p.bs,H+.93,p.bz1-.075));

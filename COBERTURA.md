@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v274.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v275.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -233,11 +233,19 @@ Vista isométrica dos interiores, sem o casco. Desde a v230 é o próprio modo C
 - Proposta: máquinas dos guindastes, interior das bitáculas, limites de giro, piso de chapa dentro das bases.
 - Sem evidência encontrada: função da caixa branca rebitada do tombadilho, piso interno das bases dos guindastes, desvio próprio de cada bússola.
 
+### v275
+- Passagens que coincidem até 1 m: de 71 para 97, em 150. Desencontros acima de 5 m: de 24 para 4. O maior caiu de 12,3 m para 8,5 m.
+- Refeitos no comprimento e no lugar: escada da 1ª classe entre os conveses D, E e F; salões de jantar da 1ª, da 2ª e da 3ª classe, de costado a costado; escada da quadra de squash, que ocupava o espaço da própria quadra; corredor do convés A; corredor da 2ª classe no convés E; passagem da escadaria de ré ao Café Parisien. Câmara frigorífica, correio e copa da 3ª classe mudaram de lugar.
+- Salas da proa e da popa: a curva do costado estava calculada para o ponto antigo de cada sala e passava até 1,3 m da chapa. Agora usa o mesmo ponto do mapa, e o teste acusa se voltarem a divergir. O maior excesso medido nas paredes é de 0,4 m.
+- Luz: a primeira sala visitada ficava clara demais por cerca de 2,5 s (defeito da v274). Corrigido.
+- Continuam desencontradas: corredor de vante da 3ª classe com o espaço aberto (8,5 m; a escotilha e a escada vizinha não deixam largura para um corredor); os dois lances entre os conveses A e B da Grande Escadaria (6 m, porque o lance troca de bordo); Scotland Road com a travessa de embarque de ré (5,2 m).
+- Quatro passagens ainda mudam a orientação de quem passa, como na v274.
+
 ### v274
 - Um só sistema de coordenadas: a posição de 107 ambientes foi recalculada a partir das portas que os ligam e do contorno do casco. Passagens que coincidem até 1 m: de 23 para 71, em 150 medidas. `tools/testar-posicoes.mjs` confere isso e também se as salas com janela para o mar encostam no costado.
-- Ainda desencontradas em mais de 5 m: 24 passagens (a maior, 12,3 m, entre a recepção e a escada do convés F). A causa são salas e corredores montados mais curtos que os do navio. Corrigir pede refazer o comprimento desses corredores.
+- (Resolvido em grande parte na v275.) Ainda desencontradas em mais de 5 m: 24 passagens (a maior, 12,3 m, entre a recepção e a escada do convés F). A causa são salas e corredores montados mais curtos que os do navio. Corrigir pede refazer o comprimento desses corredores.
 - Quatro passagens ainda mudam a orientação de quem passa; os motivos estão no próprio teste.
-- Fora do contorno do casco: escada da 3ª classe no convés F (3,5 m) e túnel do eixo (2,7 m). Nas outras salas o excesso não passa de 0,6 m.
+- Fora do contorno do casco: escada da 3ª classe no convés F (3,5 m) e túnel do eixo (2,7 m). (Corrigido na v275: esses números vinham da área de piso, antes da curva do costado, e não das paredes.)
 - Desempenho: programas da placa de vídeo pedidos antes da primeira saída ao convés; texturas de salas já esquecidas passam a ser liberadas.
 - Ponte, casa do leme, popa e bússola padrão: acabamento comum, com leitura pela abertura do capuz.
 - Sem evidência encontrada: tampa articulada na bússola padrão; aparência de perto da bitácula da popa.

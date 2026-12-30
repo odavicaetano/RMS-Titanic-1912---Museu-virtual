@@ -57,7 +57,7 @@ enrich('aberto3',(g,s)=>{const {zc,w,f0,f1,r0,r1,C,E,hC,hE,n,cx,ex,rx,dC,dE}=E3V
 /* passagem de embarque de vante: um vão de cada lado para o pé das escadas de ré */
 enrich('travF',(g,s)=>[-1,1].forEach(q=>crPass(g,s,EMX.a,0,q*5.7,-1,0,'aberto3',{w:1.3,h:2.1,tx:pine3T,fl:linoT})));
 /* O espaço ia de bordo a bordo: bancos dos músicos também acompanham o costado, mantendo os instrumentos rígidos e interativos. */
-const E3C={X:89.75,y0:DY.D+2.75,half:8,z0:6.6,z1:7.05,h:2.6,lados:[-1,1],fora:o=>o===QT.g||FK&&o===FK.g||o.userData.csNao};
+const E3C={X:91.95,y0:DY.D+2.75,half:8,z0:6.6,z1:7.05,h:2.6,lados:[-1,1],fora:o=>o===QT.g||FK&&o===FK.g||o.userData.csNao};
 /* Mesmo deslocamento e ângulo dos demais bancos, mas aplicado ao conjunto rígido completo.
    Câmara, alvos de toque e animações continuam no referencial dos instrumentos. */
 function e3MusAlign(o,x,z){const side=Math.sign(z),y=.43,hw=X=>csMeia(E3C.X+X,E3C.y0+y),a=-Math.atan(side*(hw(x+.4)-hw(x-.4))/.8),D=side*(hw(x)-E3C.half),c=Math.cos(a),sn=Math.sin(a);
@@ -72,5 +72,5 @@ enrich('aberto3',(g,s)=>{csCurva(g,E3C);
 });csPisos(SETS.aberto3.surf,E3C,-9.65,9.65,7.6,.85);
 SETS.aberto3.spB={z_e3v:[9.3,0,3.2,2.35],_:SETS.aberto3.spawn};
 /* popa, convés C: a sala geral (boreste) e a de fumar (bombordo) iam do eixo do navio até o costado, que se fecha para ré */
-const G3C={X:-111,y0:DY.C+2.75,cl:-4.5,half:9,z0:7.95,z1:8.3,h:2.6,lados:[1]},FM3C={X:-110,y0:DY.C+2.75,cl:4,half:8,z0:6.85,z1:7.25,h:2.6,lados:[-1]};
+const G3C={X:-108.9,y0:DY.C+2.75,cl:-4.5,half:9,z0:7.95,z1:8.3,h:2.6,lados:[1]},FM3C={X:-107.9,y0:DY.C+2.75,cl:4,half:8,z0:6.85,z1:7.25,h:2.6,lados:[-1]};
 enrich('geral3',g=>csCurva(g,G3C));enrich('fumar3',g=>csCurva(g,FM3C));

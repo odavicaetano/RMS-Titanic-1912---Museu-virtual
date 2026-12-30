@@ -49,7 +49,7 @@ mkRoom('cargafr','Porão de carga refrigerada (ré)',11,2.6,7.6,SVFORRO,pineT,(g
  rfAdd(g,L,p3Mat());rfAdd(g,D,p3Mat());lampCage(-2.6,h-.22,0,g,.8,10);lampCage(2.6,h-.22,0,g,.8,10);addDoor(g,SETS.cargafr,w/2,0,0,-1,0,'provis');
  SETS.cargafr.surf.blk=[[-5.2,4.0,-3.8,-1.5],[-5.2,4.0,1.5,3.8],[-3.75,-3.45,-.15,.15],[-.15,.15,-.15,.15],[3.45,3.75,-.15,.15]];},[],'Titanic refrigerated cargo hold');SETS.cargafr.spawn=[2.6,0,.6,PI/2];
 /* ---- túnel dos eixos: dois compartimentos, com os três eixos ---- */
-const TNL={e:{},LX:7.95,LZ:-2.66,/* escada de cada compartimento */p:{tunel:[7.95,-2.66],tunelr:[2.2,-1.4]},/* cada compartimento no casco: o piso fica logo abaixo dos eixos */q:{tunel:{X:-95.9,k:-1,y0:2.7,x0:-8.2,x1:8.2,h:4.5,lim:5.2},tunelr:{X:-109.3,k:-1,y0:2.7,x0:-5.2,x1:5.2,h:4.5,lim:5.2}}};
+const TNL={e:{},LX:7.95,LZ:-2.66,/* escada de cada compartimento */p:{tunel:[7.95,-2.66],tunelr:[2.2,-1.4]},/* cada compartimento no casco: o piso fica logo abaixo dos eixos */q:{tunel:{X:-93.9,k:-1,y0:2.7,x0:-8.2,x1:8.2,h:4.5,lim:5.2},tunelr:{X:-106.8,k:-1,y0:2.7,x0:-5.2,x1:5.2,h:4.5,lim:5.2}}};
 /* escada de mão com a boca no teto */
 function tnEsc(g,L,X,Z,h,fn){const st=0x8d9296;[-.26,.26].forEach(e=>L.push([fnB(.05,h-.1,.05),st,X,(h-.1)/2,Z+e]));for(let i=0;i<13;i++)L.push([fnC(.014,.014,.54,8),st,X,.3+i*.32,Z,PI/2]);[1.3,2.8,4.1].forEach(y=>[-.26,.26].forEach(e=>L.push([fnB(.28,.03,.03),st,X+.14,y,Z+e])));
  L.push([fnB(.8,.3,.05),0xc9c6ba,X-.12,h-.15,Z-.42],[fnB(.8,.3,.05),0xc9c6ba,X-.12,h-.15,Z+.42],[fnB(.05,.3,.88),0xc9c6ba,X-.52,h-.15,Z]);const LP=[[fnB(.76,.01,.8),0x050607,X-.12,h-.012,Z]];rfAdd(g,LP,p3Mat()).userData.vlFora=1;tqSpot(g,X-.05,2.2,Z,.5,4.3,.8,fn);}

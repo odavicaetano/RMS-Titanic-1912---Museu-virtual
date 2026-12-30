@@ -26,8 +26,10 @@ function p3Corr(id,name,ph,o){const {L:len,w,h}=o,a=len/2,s=SETS[id]={n:name,ph,
 let _p3M=null;function p3Mat(){if(_p3M)return _p3M;_p3M=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,emissive:0x2f2c29,side:DS});mtrHook(_p3M,'totalEmissiveRadiance*=diffuseColor.rgb;');return _p3M;}
 function p3Bag(L,x,z,ry,w,h,d,c,y){npAt(L,npBag(w,h,d,c),x,y||0,z,ry);}
 DLBL.volta='Corredor';
+/* o corredor segue a boreste, como a travessa de embarque; a dobra até a escadaria de ré, que fica na linha de centro, é reconstrução */
+const CR2={x:.3,w:1.2,z0:-.95,z1:-8.6,h:2.4,tx:whiteT,fl:carpetB,D:[{q:-1,z:-7.5,t:'escAr2'}]};
 p3Corr('corr2','Corredor da 2ª classe (convés E, boreste)','Titanic second class corridor stateroom',{L:18,w:1.9,h:2.4,tx:whiteT,fl:carpetB,doors:[[-6,-1],[-2,-1],[2,-1],[6,-1],[-4,1],[0,1],[4,1]],
- ends:{E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'travE',{w:1.3,h:2.1,fl:linoT}),W:(g,s,x)=>addDoor(g,s,x,0,0,1,0,'escAr2')}});
+ ends:{E:(g,s,x)=>crPass(g,s,x,0,0,-1,0,'travE',{w:1.3,h:2.1,fl:linoT})},pas:[[CR2.x,-1,(g,s)=>crRamo(g,s,CR2)]]}).surf.push(crRamoS(CR2));
 p3Corr('corr3','Corredor da 3ª classe (convés E, ré)','Titanic third class corridor cabin',{L:18,w:2,h:2.4,tx:pine3T,fl:redFlT,c:0xe6e2d6,st3:1,doors:[[-6,-1],[-2,-1],[2,-1],[6,-1],[-4,1],[0,1],[4,1]],
  ends:{E:(g,s,x)=>addDoor(g,s,x,0,0,-1,0,'tripulacao'),W:(g,s,x)=>crPass(g,s,x,0,0,1,0,'w:caldeiras:popaE',{w:1.3,h:2.1,tx:pine3T,fl:redFlT,st:1})}});
 p3Corr('corr3v','Corredor da 3ª classe (vante)','Titanic third class corridor cabin',{L:13,w:2,h:2.4,tx:pine3T,fl:linoT,c:0xe6e2d6,st3:1,spawn:[-5,0,0,-PI/2],doors:[[-3.4,-1],[.4,-1],[4.2,-1],[-1.5,1],[2.3,1],[5.7,-1,'aberto3']],

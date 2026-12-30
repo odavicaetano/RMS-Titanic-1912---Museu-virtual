@@ -923,3 +923,30 @@ Lista de todas as portas, com fonte, medida e situação: CONEXOES.csv (gerado p
 - Ambientes deslocados, espelhados ou para fora do casco; portas em lado incoerente com a sala vizinha.
 - Portas da Grande Escadaria que travavam a saída ao convés; vão na soleira; chapa atravessada na escada externa; vigia com quadrado claro; aro sobre a porta e círculo pontilhado no teto da Sala de cartas.
 - Parada de mais de um segundo na primeira saída ao convés; texturas que se acumulavam na memória durante o passeio.
+
+## Salões de jantar, escadas e corredores no comprimento do navio (v275)
+
+Fonte principal, só consultada na tela e não reproduzida: plantas dos conveses D e E da revista *The Shipbuilder*, 1911 (Plates 4c e 4d), na reprodução de GG Archives: https://www.ggarchives.com/CVimages/OT/Titanic/TheShipbuilder/1911-Midsummer/Plate4c-DeckPlansForSaloonDeckD.jpg e https://www.ggarchives.com/CVimages/OT/Titanic/TheShipbuilder/1911-Midsummer/Plate4d-DeckPlansForUpperDeckE.jpg
+
+**Lido nas plantas**
+- Salão da 1ª classe de costado a costado, com as caixas das caldeiras entrando pelo meio das duas pontas.
+- A recepção continua por trás da Grande Escadaria e dos elevadores até a passagem de vante; os lances para os conveses E e F ficam junto dos elevadores.
+
+**Lido em depoimento**
+- A escada da quadra de squash desce do convés E, passa pela quadra e segue até o correio e as bagagens, a boreste da quadra: Joseph Wheat, inquérito britânico, https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat01.php
+
+**Aproximado**
+- Comprimento de cada salão: vai da porta do vizinho de ré à do vizinho de vante. O da 1ª classe ficou com 31,5 m; o do navio tinha perto de 35 m.
+- Correio: cerca de 4 m a vante do ponto usado antes, para não ocupar o espaço da quadra.
+- Caixa das caldeiras de vante do salão da 1ª classe: deslocada para boreste, para a porta sair no lugar que tem na recepção.
+- O lance do convés D ao E desce a boreste dos elevadores. Na planta fica a bombordo, por baixo da Grande Escadaria, onde a recepção do museu não deixa altura livre.
+
+**Reconstrução**
+- Distribuição das mesas, colunas e luminárias dos três salões, com os móveis e acabamentos que o museu já usava. Há menos lugares que no navio.
+- Medidas, sentido dos lances e portas da escada da quadra; dobras do corredor do convés A, do corredor da 2ª classe no convés E e da passagem até o Café Parisien.
+
+**Não montado**
+- Os nichos do salão da 1ª classe e a antepara que dividia em dois o salão da 3ª.
+
+**Defeitos corrigidos**
+- Escada da quadra dentro da quadra; escada do convés F dentro da recepção; paredes curvas da proa e da popa que passavam da chapa; claridade errada na primeira sala visitada.

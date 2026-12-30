@@ -23,13 +23,13 @@ function cebLado(g,s,C){const {x0,x1,z,w,h,ze,b,fl:pf,an=[],pi,bc,sd:sa=[],vao=[
  sa.forEach(([x,e,t])=>{fl(x-.6,x+.6,e,zi);sd(x-.6,e,x-.6,zi,[1,0]);sd(x+.6,e,x+.6,zi,[-1,0]);crWall(g,whiteT,x-.6,e,x+.6,e,0,h,[0,1]);L.push([fnB(1.2,.05,.06),CRW,x,h-.025,zi]);crPass(g,s,x,0,e,0,1,t,{fl:linoT,w:1,h:2.1,D:3});});
  tr.forEach(t=>{const a=t.x-t.w/2,c=t.x+t.w/2;fl(a,c,0,zi);sd(a,0,a,zi,[1,0],(t.r||[]).map(e=>[e,.56]));(t.r||[]).forEach(e=>D.push([a,e,Q]));sd(c,0,c,zi,[-1,0],t.v.map(e=>[e,.56]));t.v.forEach(e=>D.push([c,e,-Q]));T_.push([t.x,h-.02,zi*.55]);});
  for(let x=x0+3;x<x1;x+=6.2)T_.push([x,h-.02,z]);stTulip(g,T_);luz.forEach(x=>crLight(g,x,h-.5,z,.75,15));cmaPortas(g,L,D);rfAdd(g,L,crM().wd);}
-const CEP=[8.35,11.25],CEB={x0:-25.2,x1:40.2,z:6.4,w:1.2,h:2.4,ze:13.1,b:.9,fl:linoT,an:[10.3,30.5],sd:[[32,4.5,'escEF']],vao:[-22,-1.8,5.1],re:null,va:'corrE',luz:[-20,-7,6,19,33],
+const CEP=[8.35,11.25],CEB={x0:-25.2,x1:40.2,z:6.4,w:1.2,h:2.4,ze:13.1,b:.9,fl:linoT,an:[10.3,30.5],sd:[[32,5,'escEF']],vao:[-22,-1.8,5.1],re:null,va:'corrE',luz:[-20,-7,6,19,33],
  pi:[-24.3,-19,-16,-13,-10.2,-7.3,2.1,12,14.9,17.9,21,24,34.2,37.3],bc:[[-22,[11.25],CEP],[-13.9,CEP,[]],[-7.5,CEP,CEP],[.8,CEP,CEP],[8.9,CEP,CEP],[17,CEP,CEP],[25.4,CEP,CEP],[33.4,CEP,[]]]};
 Object.assign(DLBL,{corrE1:'Corredor de boreste do convés E'});
 SETS.corrE1={n:'Corredor de boreste do convés E (1ª e 2ª classe)',ph:'Titanic E deck corridor starboard',spawn:[29.4,0,CEB.z,PI/2]};cebCorr('corrE1',CEB);
 SETS.corrE1.O=V(1360,-5200,0);SETS.corrE1.spB={_:SETS.corrE1.spawn};DSTY.corrE1=DSTY.corrE;
 /* trecho de vante do convés E: continua o de cima até a antepara da 3ª classe. As duas escadas de dentro: a que vem do D e a da quadra de squash, cada uma num ponto em que a planta desenha degraus */
-SETS.corrE.spawn=[42,0,6.4,-PI/2];cebCorr('corrE',{x0:40.2,x1:77,z:6.4,w:1.2,h:2.4,ze:13.1,b:.9,fl:linoT,sd:[[69.1,4.5,'escDE'],[71.9,4.5,'escSq']],vao:[45.1,67.4],re:'corrE1',va:'',cab:60.2,luz:[44,56,68,75],
+SETS.corrE.spawn=[42,0,6.4,-PI/2];cebCorr('corrE',{x0:40.2,x1:77,z:6.4,w:1.2,h:2.4,ze:13.1,b:.9,fl:linoT,sd:[[69.1,4.5,'escDE'],[71.9,5.62,'escSq']],vao:[45.1,67.4],re:'corrE1',va:'',cab:60.2,luz:[44,56,68,75],
  pi:[48.5,51.1,54.1,57.1,60.2],bc:[[41.6,CEP,CEP],[49.2,CEP,CEP],[57.3,CEP,CEP],[65.5,CEP,CEP],[73.9,CEP,CEP]]});
 /* convés D, a vante da escadaria: o corredor de boreste até a travessa que cruza o navio */
 SETS.corrD.spawn=[49.5,0,6.2,-PI/2];cebCorr('corrD',{x0:47.7,x1:77,z:6.2,w:1.3,h:2.45,ze:12.6,b:.9,fl:carpetP,sd:[[71.6,4.2,'escDE']],vao:[50.2,69.6],re:'escEF',va:'',cab:61.3,luz:[51,62,73],tr:[{x:48.6,w:1.6,v:[]},{x:76.4,w:1,v:[1.6,4.6]}],
@@ -39,4 +39,4 @@ SETS.corrD.spawn=[49.5,0,6.2,-PI/2];cebCorr('corrD',{x0:47.7,x1:77,z:6.2,w:1.3,h
   pi:[-67.5,-64.3,-61.2,-58],bc:[[-76.4,[7.5],[8.25,11.1]],[-68.2,[8.25,11.1],[8.25,11.1]],[-60,[8.25,11.1],[8.25,11.1]],[-51.7,[8.25,11.1],[8.25,11.1]]]}});
 SETS.corrD.n='Corredores de vante da 1ª classe (convés D)';DLBL.corrD='Corredores do convés D (vante)';
 /* saída da escadaria no convés E, para boreste */
-enrich('escEF',(g,s)=>crPass(g,s,3.35,2.5,1.5,0,-1,'corrE1',{w:1.1,h:2.1,fl:linoT}));
+/* a porta está na planta da escada: m3m0_planta.js */

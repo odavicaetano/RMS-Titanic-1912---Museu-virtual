@@ -3650,10 +3650,10 @@ const catalog={
   "Dos a diez literas de hierro con colchones, mantas y lavabo: sencillas pero cerradas cuando muchos buques usaban dormitorios abiertos. Hombres solos a proa; mujeres y familias a popa.",
   "Dhá go deich leaba bhuinc iarainn le tochtanna, pluideanna agus báisín: simplí ach cábáin iata nuair a bhí suanliosanna oscailte ag go leor long. Fir gan tionlacan chun tosaigh; mná agus teaghlaigh ar deireadh."
  ],
- "Convés D. O maior salão a bordo: mais de 30 m de comprimento, de bordo a bordo, 554 lugares, estilo jacobino pintado de branco. O cenário mostra apenas um trecho.": [
-  "D Deck. Largest saloon aboard: over 30 m long, full width, 554 seats, white-painted Jacobean style. The scene shows only part of it.",
-  "Cubierta D. Mayor salón a bordo: más de 30 m de largo, de banda a banda, 554 plazas, estilo jacobino blanco. El escenario muestra solo un tramo.",
-  "Deic D. An salún is mó ar bord: os cionn 30 m ar fad, leithead iomlán, 554 suíochán, stíl Sheacaibíteach péinteáilte bán. Ní léiríonn an radharc ach cuid de."
+ "Convés D. O maior salão a bordo: mais de 30 m de comprimento, de bordo a bordo, 554 lugares, estilo jacobino pintado de branco. O cenário tem o tamanho do salão, com menos mesas e sem os nichos junto do costado.": [
+  "D Deck. Largest saloon aboard: over 30 m long, full width, 554 seats, white-painted Jacobean style. The scene is full size, with fewer tables and without the alcoves along the sides.",
+  "Cubierta D. Mayor salón a bordo: más de 30 m de largo, de banda a banda, 554 plazas, estilo jacobino blanco. El escenario tiene el tamaño del salón, con menos mesas y sin los nichos junto al costado.",
+  "Deic D. An salún is mó ar bord: os cionn 30 m ar fad, leithead iomlán, 554 suíochán, stíl Sheacaibíteach péinteáilte bán. Tá an radharc ar lánmhéid, le níos lú bord agus gan na cuasa cois na dtaobhanna."
  ],
  "O Titanic em abril de 1912: 269 m, quatro chaminés (a quarta, de ventilação), dois mastros, três hélices.": [
   "Titanic in April 1912: 269 m, four funnels (the fourth for ventilation), two masts, three propellers.",

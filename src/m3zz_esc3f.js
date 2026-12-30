@@ -59,7 +59,7 @@ SETS.esc3F={n:'Escada e beliches abertos da 3ª classe (conveses E, F e G)',ph:'
  [-12.75,-10.9,-8.8,-6.7,-4.6,-2.5].forEach(z=>X(gb-2.2,gb,z-.98,z+.98));[-9.9,-7.4,-4.9].forEach(z=>X(-1.05,1.25,z-.98,z+.98));[[2.4,cl-3.6],[2.4,cl],[2.4,cl+3.4]].forEach(p=>X(p[0]-.3,p[0]+.3,p[1]-.3,p[1]+.3));
  /* embaixo do lance não se passa; o pé dele, a vante, fica livre */X(x0-.2,x1-.35,-w-.2,.2);K[K.length-1][5]=-H+.18;}
 /* os costados do convés G abrem para cima e se curvam como o casco */
-enrich('esc3F',g=>{const {ga,gb,b0,b1,cl,H,h}=E3F,b=x=>b0+(b1-b0)*(x-ga)/(gb-ga);csCurva(g,{X:97.35,y0:DY.F+2.75-H,cl,half:b,z0:x=>b(x)-.75,z1:x=>b(x)-.2,h:H-.2,yb:-H,lados:[-1,1]});});
+enrich('esc3F',g=>{const {ga,gb,b0,b1,cl,H,h}=E3F,b=x=>b0+(b1-b0)*(x-ga)/(gb-ga);csCurva(g,{X:97.27,y0:DY.F+2.75-H,cl,half:b,z0:x=>b(x)-.75,z1:x=>b(x)-.2,h:H-.2,yb:-H,lados:[-1,1]});});
 SETS.esc3F.O=V(1200,-3400,0);SETS.esc3F.spB={z_cabG3:[2.6,-2.5,.2,.9],_:SETS.esc3F.spawn};
 /* no corredor das cabines do convés E, a passagem para esta escada fica na ponta de vante; as malas que estavam ali foram para junto da parede */
 enrich('corr3v',(g,s)=>crPass(g,s,6.5,0,0,-1,0,'esc3F',{w:1.3,h:2.1,tx:pine3T,fl:linoT}));SETS.corr3v.surf.blk=(SETS.corr3v.surf.blk||[]).concat([[3.75,4.75,.36,1]]);

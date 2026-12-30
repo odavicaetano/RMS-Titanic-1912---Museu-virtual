@@ -67,7 +67,7 @@ transmissor:['s','Transmissor de centelha','Rotary spark transmitter','D',[3.6,1
 cab1:['s','Camarote de 1ª classe','First-class stateroom','R',[0,1.2,0],0,'Cama de latão, sofá, guarda-roupa, lavatório de mármore com água corrente, aquecedor elétrico e painéis decorados em estilos de época. As suítes de luxo do convés B tinham ainda sala de estar, banheiro e passeio privativos.'],
 cab2:['s','Cabine de 2ª classe','Second-class cabin','R',[0,1.2,7],0,'Dois a quatro leitos em beliches de mogno, sofá-cama, lavatório dobrável e paredes esmaltadas de branco. Equivalia à primeira classe de muitos navios menores.'],
 cab3:['s','Cabine de 3ª classe','Third-class cabin','R',[0,1.2,12.5],0,'Dois a dez leitos em beliches de ferro, com colchão, cobertor e lavatório - simples, mas com camarotes fechados, quando muitos navios ainda usavam dormitórios abertos. Homens sozinhos ficavam na proa; mulheres e famílias, na popa.'],
-jan1:['s','Salão de jantar da 1ª classe','First-class dining saloon','R',[0,1.2,0],0,'Convés D. O maior salão a bordo: mais de 30 m de comprimento, de bordo a bordo, 554 lugares, estilo jacobino pintado de branco. O cenário mostra apenas um trecho.']
+jan1:['s','Salão de jantar da 1ª classe','First-class dining saloon','R',[0,1.2,0],0,'Convés D. O maior salão a bordo: mais de 30 m de comprimento, de bordo a bordo, 554 lugares, estilo jacobino pintado de branco. O cenário tem o tamanho do salão, com menos mesas e sem os nichos junto do costado.']
 };
 // ambientes por convés: [id, convés, x0, x1, z0, z1, classe, nome, texto, tag, cenário]
 const ZD=[

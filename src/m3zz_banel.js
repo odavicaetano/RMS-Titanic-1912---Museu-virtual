@@ -36,4 +36,4 @@ SETS.banEl={n:'Banhos elétricos (convés F, bombordo)',ph:'Olympic electric bat
 {const {x0,x1,xp,zf,Q,dz,c}=BE,m=.27,F_=SETS.banEl.surf;F_.push([x1+m,xp-m,zf+m,-m,0]);SETS.banEl.surf.blk=[];Q.forEach(([a,b],i)=>{F_.push([x0+m,x1-m,a+m,b-.2,0],[x1-m-.02,x1+m+.02,a+dz-.25,a+dz+.25,0]);SETS.banEl.surf.blk.push([c-1.55,c+(i?1.25:1.65),a,a+(i?1.45:1.35),-.2,1.5],[x1-1.05,x1,a+dz+.3,b,-.2,2]);if(!i)SETS.banEl.surf.blk.push([c-1.7,c-1.3,a+.95,a+1.45,-.2,1]);});}
 SETS.banEl.O=V(1360,-3800,0);SETS.banEl.spB={_:SETS.banEl.spawn};
 /* saída no pé da escadaria, no convés F: os banhos elétricos ficam a bombordo */
-enrich('escEF',(g,s)=>crPass(g,s,-2.9,0,-1.5,0,1,'banEl',{w:1.2,h:2.1,tx:whiteT,fl:linoT}));
+/* a porta da escadaria está na planta dela: m3m0_planta.js */

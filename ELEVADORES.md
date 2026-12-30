@@ -6,7 +6,7 @@ Tudo abaixo está em 3D e em funcionamento no museu. Os estados são um só por 
 
 | ID | Classe | Poço | Paradas | Curso | O que substituiu | Situação |
 |---|---|---|---|---|---|---|
-| 1A, 1B, 1C | 1ª | `elev1`, logo a vante da Grande Escadaria, x +39, lado a lado | E, D, C, B, A | 11,43 m | três cabines paradas atrás das grades, fundo pintado e viagem com indicador de andar na tela | funcionando, independentes |
+| 1A, 1B, 1C | 1ª | `elev1`, logo a vante da Grande Escadaria, x +43, lado a lado | E, D, C, B, A | 11,43 m | três cabines paradas atrás das grades, fundo pintado e viagem com indicador de andar na tela | funcionando, independentes |
 | 2 | 2ª | `elev2`, na escadaria da 2ª classe, x -63 | F, E, D, C, B, Botes | 16,80 m no museu | grades fixas e a mesma viagem fingida; a grade do convés A foi retirada | funcionando |
 
 - **Estados:** parado, abre, aberto, fecha, solta o freio, anda, chega. O carro só parte com as duas grades fechadas; quem está na soleira impede o fechamento; quem está dentro não sai em movimento.
