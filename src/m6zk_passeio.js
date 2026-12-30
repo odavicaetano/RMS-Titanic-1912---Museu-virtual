@@ -12,22 +12,30 @@ const PAS_Z={1:[[2,10.5],[1,9.3],[2,10.5],[29,9.3],[11,8.2],[24,5.2],[4,8.6],[1,
 const PAS_R={1:[[63,64.6,9.29],[60.4,61.9,9.29],[57.9,59.3,9.29],[52.5,53.9,9.29],[48.4,51.4,9.29],[42.7,45.6,9.29],[34.8,37.3,8.24],[6.7,9.8,8.55],[-7.7,-4.7,8.55],[-31.6,-29.2,9.5],[-38.9,-34.8,8.06],[-49.3,-45.7,8.06],[-57.5,-55.6,8.06]],
  '-1':[[63,64.6,9.28],[60.4,61.9,9.28],[57.9,59.3,9.28],[52.5,53.9,9.28],[48.4,51.4,9.28],[42.7,45.6,9.28],[34.8,37.3,8.22],[17.5,19.7,7.74],[9.1,10.8,7.74],[-7.7,-4.7,7.74],[-31.6,-29.2,9.42],[-38.9,-34.8,7.92],[-49.3,-45.7,7.92],[-57.5,-55.6,7.92]]};
 const pasFora=x=>14.07-.000265*Math.pow(Math.min(0,x+25),2),PAS={};
-/* tabuado: pinho claro em tábuas estreitas, com calafeto fino, topos desencontrados e veio, nítido de perto e sem tremular de longe */
+/* tabuado: pinho claro em tábuas estreitas, com calafeto fino, topos desencontrados e veio, nítido de perto e sem tremular de longe.
+   Desde a v273 é o mesmo em todos os conveses descobertos, sem emenda entre o piso do modelo e o do passeio. O que muda de um convés para outro é o que está documentado: pinho amarelo em geral e
+   pinho resinoso, um pouco mais escuro, no castelo, no tombadilho e nos poços (Practical Shipbuilding, 1912, citado pela TRMA); tábuas de 5 polegadas e de 6 nos poços (TRMA, "Deck Planking").
+   Tábua de contorno de teca em volta das ferragens: mesma fonte; a largura dela não foi encontrada e segue a das outras.
+   uPsC: bases redondas [x, z, raio, altura]; dentro delas não há tabuado (a chapa do piso da base fica à vista). uPsQ: caixas e braçolas [x, z, meia medida em x, em z]; uPsY: altura delas */
+const PSC=[],PSQ=[],PSY=[];
 function pasPiso(m){if(m.userData.psp)return;m.userData.psp=1;const pv=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
- m.onBeforeCompile=(s,r)=>{if(pv)pv.call(m,s,r);s.uniforms.uPsI=LVZ.inv;
-  s.vertexShader='uniform mat4 uPsI;varying vec3 vPs;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPs=(uPsI*modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader=`varying vec3 vPs;
+ m.onBeforeCompile=(s,r)=>{if(pv)pv.call(m,s,r);s.uniforms.uPsI=LVZ.inv;s.uniforms.uPsC={value:PSC};s.uniforms.uPsQ={value:PSQ};s.uniforms.uPsY={value:PSY};
+  s.vertexShader='uniform mat4 uPsI;varying vec3 vPs;varying float vPn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPs=(uPsI*modelMatrix*vec4(transformed,1.)).xyz;vPn=normalize(mat3(uPsI)*(mat3(modelMatrix)*normal)).y;');
+  s.fragmentShader=`varying vec3 vPs;varying float vPn;uniform vec4 uPsC[12];uniform vec4 uPsQ[8];uniform float uPsY[8];
 float psH(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
 float psN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(psH(i),psH(i+vec2(1.,0.)),f.x),mix(psH(i+vec2(0.,1.)),psH(i+vec2(1.,1.)),f.x),f.y);}
 `+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-{float px=vPs.x,pz=abs(vPs.z),pa=25.57+.000115*(px+24.)*(px+24.);bool A=abs(vPs.y-pa)<.32&&px>-67.9&&px<77.,B=(vPs.y>23.75&&vPs.y<24.1&&px>68.3&&px<80.&&pz>8.9)||(vPs.y>22.85&&vPs.y<23.6&&pz>8.25&&pz<13.6&&((px>18.35&&px<43.6)||(px>-59.3&&px<-35.)))||vPs.y>22.85&&vPs.y<23.3&&px>-72.7&&px<-59.6&&pz>8.,C=vPs.y>20.&&vPs.y<20.62&&px>-81.4&&px<-60.5&&pz>7.4;
-if(A||B||C){const float W=.127,L=7.3;float v=vPs.z/W,id=floor(v),fv=fract(v),wv=fwidth(v);float sh=mod(id,4.)*.25+.06*psH(vec2(id,3.)),u=px/L+sh,iu=floor(u),fu=fract(u),wu=fwidth(u);
- float lod=1.-smoothstep(.25,.9,wv),t=psH(vec2(id,iu));vec3 c=vec3(.53,.40,.245)*mix(1.,.86+.26*t,lod);c=mix(c,c*vec3(1.05,.95,.82),lod*step(.8,psH(vec2(iu,id+7.))));
+{float px=vPs.x,pz=abs(vPs.z),pa=25.57+.000115*(px+24.)*(px+24.);bool A=abs(vPs.y-pa)<.32&&px>-67.9&&px<77.,PO=vPs.y<22.6&&(px>77.||px<-81.4),RS=PO||((px>93.||px<-88.)&&vPs.y<25.6);float cb=9.,rq=9.;
+for(int i=0;i<12;i++){vec4 k=uPsC[i];if(k.z>0.&&abs(vPs.y-k.w)<.9){float d=length(vPs.xz-k.xy)-k.z;if(d<-.02)discard;cb=min(cb,d);}}
+for(int i=0;i<8;i++){vec4 k=uPsQ[i];if(k.z>0.&&abs(vPs.y-uPsY[i])<.9){vec2 q=abs(vPs.xz-k.xy)-k.zw;rq=min(rq,max(q.x,q.y));}}
+if(abs(vPn)>.7){float W=PO?.1524:.127,L=7.3;float v=vPs.z/W,id=floor(v),fv=fract(v),wv=fwidth(v);float sh=mod(id,4.)*.25+.06*psH(vec2(id,3.)),u=px/L+sh,iu=floor(u),fu=fract(u),wu=fwidth(u);
+ float lod=1.-smoothstep(.25,.9,wv),t=psH(vec2(id,iu));vec3 c=(RS?vec3(.49,.355,.205):vec3(.53,.40,.245))*mix(1.,.86+.26*t,lod);c=mix(c,c*vec3(1.05,.95,.82),lod*step(.8,psH(vec2(iu,id+7.))));
  float nd=1.-smoothstep(.12,.7,fwidth(vPs.z*95.)),g=psN(vec2(px*1.7+t*31.,vPs.z*95.+t*9.))*.6+psN(vec2(px*6.,vPs.z*240.))*.4;c*=1.+nd*(g-.5)*.26;c*=.93+.14*psN(vec2(px*.35,pz*.8));
- float e=.026,jz=1.-smoothstep(e-wv*.6,e+wv*.9,min(fv,1.-fv)),ju=1.-smoothstep(.0005,.0005+wu*1.2,min(fu,1.-fu));jz=mix(min(jz,1.),2.*e,smoothstep(.35,1.2,wv));c*=1.-.80*max(jz,ju*lod*.9);
+ float e=.026,jz=1.-smoothstep(e-wv*.6,e+wv*.9,min(fv,1.-fv)),ju=(1.-smoothstep(.0005,.0005+wu*1.2,min(fu,1.-fu)))*min(1.,.0024/max(wu,1e-5));jz=mix(min(jz,1.),2.*e,smoothstep(.35,1.2,wv));c*=1.-.80*max(jz,ju*lod*.9);
  if(A&&px<65.7){float zo=14.07-.000265*pow(min(0.,px+25.),2.)-pz,w=fwidth(pz);c=mix(c,vec3(.33,.205,.105)*(.9+.2*psN(vec2(px*2.,pz*60.))),1.-smoothstep(.52-w,.52+w,zo));c=mix(c,vec3(.018),1.-smoothstep(.30-w,.30+w,zo));}
+ float mg=min(cb,rq),mw=fwidth(mg);if(mg<.6&&mg>-.1){vec3 tk=vec3(.33,.205,.105)*(.88+.24*psN(vec2(px*9.,pz*9.)));c=mix(tk,c,smoothstep(.17-mw,.17+mw,mg));c*=1.-.8*(1.-smoothstep(.004,.004+mw*1.2,abs(mg-.17)))*lod;}
  diffuseColor.rgb=c;}}`);};
- m.customProgramCacheKey=()=>pk+'psp';}
+ m.customProgramCacheKey=()=>pk+'psp3';}
 /* claridade que sobe do tabuado e do mar: sem ela a tinta branca do teto fica cinza-escura. E as fiadas de rebites das chapas */
 function pasTeto(m){if(m.userData.pst)return;m.userData.pst=1;const pv=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey():'';
  m.onBeforeCompile=(s,r)=>{if(pv)pv.call(m,s,r);s.uniforms.uPtI=LVZ.inv;s.uniforms.uPtK=LVZ.k;
@@ -88,5 +96,5 @@ reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.,.955,.88)*dn*.36*(1.-.2
   const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0,side:DS,clippingPlanes:CLIP});lvzPiso(m);pasTeto(m);{const pv=m.onBeforeCompile,pk=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{pv.call(m,s,r);s.vertexShader='attribute float aSol;varying float vSolD;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSolD=aSol;');s.fragmentShader='varying float vSolD;\n'+s.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.directDiffuse*=vSolD;reflectedLight.directSpecular*=vSolD;');};m.customProgramCacheKey=()=>pk+'sol';}const o=new T.Mesh(g,m);o.name=nome;o.userData=Object.assign({},ref.userData,{edge:null,real:m,noEdge:true});delete o.userData.suave;o.userData.longe=SHD.mob?110:170;ref.parent.add(o);o.updateMatrixWorld(true);meshes.push(o);const id=o.userData.pid;if(id&&byPart[id])byPart[id].push(o);o.receiveShadow=true;o.castShadow=false;return o;};
  PAS.o=mk(P,N,C,I,'PASSEIO_estrutura');PAS.tri=I.length/3;
  /* demais coberturas, em duas malhas (proa e popa) */{const K={cx,tb,qd,BR,BV,CB,CV:CB.concat(0),E,X0},z=()=>{P.length=N.length=C.length=I.length=S1.length=0;};z();cobProa(K);COB.p=mk(P,N,C,I,'COBERTURA_proa');COB.tri=I.length/3;z();cobPopa(K);COB.r=mk(P,N,C,I,'COBERTURA_popa');COB.tri+=I.length/3;CMD.coberturas=COB;}
- /* tinta do teto e tabuado */const it=items.find(i=>i.id==='superestrutura');meshes.forEach(m=>{const r=m.userData.real||m.material;(Array.isArray(r)?r:[r]).forEach(q=>{if(!q||!q.isMeshStandardMaterial)return;if(q.name==='edge_color215175120255')pasTeto(q);if(q.name==='material_34')pasPiso(q);});});
+ /* tinta do teto e tabuado */GDX_D.forEach(d=>PSC.push(new T.Vector4(d[0],d[1],GDX.R,d[2])));while(PSC.length<12)PSC.push(new T.Vector4());[[-100.63,10.27,.49,.77,23.7],[-100.63,-10.25,.49,.77,23.7]].forEach(q=>{PSQ.push(new T.Vector4(...q.slice(0,4)));PSY.push(q[4]);});while(PSQ.length<8){PSQ.push(new T.Vector4());PSY.push(0);}pasPiso(mWoodD);const it=items.find(i=>i.id==='superestrutura');meshes.forEach(m=>{const r=m.userData.real||m.material;(Array.isArray(r)?r:[r]).forEach(q=>{if(!q||!q.isMeshStandardMaterial)return;if(q.name==='edge_color215175120255')pasTeto(q);if(q.name==='material_34')pasPiso(q);});});
  CMD.passeio=PAS;}catch(e){console.warn('passeio',e);}})();

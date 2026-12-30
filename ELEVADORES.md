@@ -77,3 +77,7 @@ Medição no mesmo ponto do convés A, por quadro, com desenho por programa (sem
 | Ao se afastar | 678, 2,29 mi, 1,38 s | 768, 2,39 mi, 1,70 s |
 
 **Ainda falta:** as vigias e janelas do casco nos conveses B a F, vistas de fora, continuam com vidro escuro.
+
+## Conferência na v273
+
+Casa de máquinas da 2ª classe conferida com a cabine em movimento: cabine e contrapeso andam a mesma distância em sentidos opostos, o giro do tambor corresponde ao cabo e o motor gira 31 vezes por volta do tambor. Nada foi refeito.

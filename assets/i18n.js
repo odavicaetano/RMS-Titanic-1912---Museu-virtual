@@ -6441,7 +6441,51 @@ const catalog={
  "Use o controle à esquerda para se mover.": ["Use the control on the left to move.","Usa el control de la izquierda para moverte.","Úsáid an rialtán ar chlé chun bogadh."],
  "Arraste o dedo para movimentar a câmera.": ["Drag your finger to move the camera.","Desliza el dedo para mover la cámara.","Tarraing do mhéar chun an ceamara a bhogadh."],
  "Use as setas para andar": ["Use the arrow keys to walk","Use las flechas para caminar","Úsáid na saigheada chun siúl"],
- "Corredor dos oficiais": ["Officers’ corridor","Pasillo de los oficiales","Pasáiste na n-oifigeach"]
+ "Corredor dos oficiais": ["Officers’ corridor","Pasillo de los oficiales","Pasáiste na n-oifigeach"],
+ "Guindaste elétrico": ["Electric crane","Grúa eléctrica","Crann tógála leictreach"],
+ "Girar para a esquerda": ["Turn left","Girar a la izquierda","Cas ar chlé"],
+ "Girar para a direita": ["Turn right","Girar a la derecha","Cas ar dheis"],
+ "Subir o gancho": ["Raise the hook","Subir el gancho","Ardaigh an crúca"],
+ "Descer o gancho": ["Lower the hook","Bajar el gancho","Ísligh an crúca"],
+ "Exterior": ["Exterior","Exterior","Taobh amuigh"],
+ "Interior": ["Interior","Interior","Taobh istigh"],
+ "Gancho": ["Hook","Gancho","Crúca"],
+ "Parado": ["Stopped","Parada","Stoptha"],
+ "Girando": ["Turning","Girando","Ag casadh"],
+ "Girando e içando": ["Turning and hoisting","Girando e izando","Ag casadh agus ag ardú"],
+ "Subindo o gancho": ["Raising the hook","Subiendo el gancho","Ag ardú an chrúca"],
+ "Descendo o gancho": ["Lowering the hook","Bajando el gancho","Ag ísliú an chrúca"],
+ "Erguendo a lança": ["Raising the jib","Levantando la pluma","Ag ardú an chrainn"],
+ "Operação do guindaste": ["Crane operation","Manejo de la grúa","Oibriú an chrainn tógála"],
+ "Câmera": ["Camera","Cámara","Ceamara"],
+ "Bússola do passadiço": ["Bridge compass","Compás del puente","Compás an droichid"],
+ "Bússola da casa do leme": ["Wheelhouse compass","Compás de la timonera","Compás theach na stiúrach"],
+ "Bússola da ponte de atracação": ["Docking bridge compass","Compás del puente de atraque","Compás an droichid dugála"],
+ "Rumo magnético": ["Magnetic heading","Rumbo magnético","Treo maighnéadach"],
+ "Rumo verdadeiro": ["True heading","Rumbo verdadero","Fíorthreo"],
+ "Rumo e direção": ["Heading and direction","Rumbo y dirección","Cúrsa agus treo"],
+ "Timão e leme": ["Wheel and rudder","Rueda y timón","Roth agus stiúir"],
+ "Propulsão e velocidade": ["Propulsion and speed","Propulsión y velocidad","Tiomáint agus luas"],
+ "Instrumentos de navegação": ["Navigation instruments","Instrumentos de navegación","Ionstraimí loingseoireachta"],
+ "Visualizações externas": ["Outside views","Vistas exteriores","Radhairc ón taobh amuigh"],
+ "Informações históricas e técnicas": ["Historical and technical notes","Información histórica y técnica","Eolas stairiúil agus teicniúil"],
+ "magnético": ["magnetic","magnético","maighnéadach"],
+ "giro por minuto": ["turn per minute","giro por minuto","casadh sa nóiméad"],
+ "Bombordo": ["Port","Babor","Clébhord"],
+ "Boreste": ["Starboard","Estribor","Deasbhord"],
+ "central, da turbina": ["centre, turbine","central, de la turbina","lár, tuirbín"],
+ "nós": ["knots","nudos","muirmhíle"],
+ "timão e telégrafos, a pé": ["wheel and telegraphs, on foot","rueda y telégrafos, a pie","roth agus teileagraif, de shiúl"],
+ "Ir": ["Go","Ir","Téigh"],
+ "dentro da bitácula": ["inside the binnacle","dentro de la bitácora","istigh sa bhinneacal"],
+ "Bússola padrão": ["Standard compass","Compás magistral","Compás caighdeánach"],
+ "Kelvin, no alto do navio": ["Kelvin, at the top of the ship","Kelvin, en lo alto del barco","Kelvin, ar bharr na loinge"],
+ "proa, por fora": ["bow, from outside","proa, por fuera","tosach, ón taobh amuigh"],
+ "Hélices e leme": ["Propellers and rudder","Hélices y timón","Liáin agus stiúir"],
+ "popa, por fora": ["stern, from outside","popa, por fuera","deireadh, ón taobh amuigh"],
+ "frente do navio, por fora": ["front of the ship, from outside","frente del barco, por fuera","tosach na loinge, ón taobh amuigh"],
+ "O rumo magnético é o que as bússolas de bordo mostram. A diferença para o verdadeiro, de 24° para oeste, é a declinação estimada para abril de 1912.": ["The magnetic heading is what the ship’s compasses show. The difference from true, 24° west, is the variation estimated for April 1912.","El rumbo magnético es el que muestran los compases de a bordo. La diferencia con el verdadero, de 24° al oeste, es la declinación estimada para abril de 1912.","Is é an treo maighnéadach a thaispeánann compáis na loinge. Is é an difríocht ón bhfíorthreo, 24° siar, an diall a mheastar d’Aibreán 1912."],
+ "Os dois hélices laterais eram movidos pelas máquinas alternativas; o central, pela turbina, só avante. Rotações estimadas pela simulação.": ["The two wing propellers were driven by the reciprocating engines; the centre one by the turbine, ahead only. Revolutions are estimated by the simulation.","Las dos hélices laterales eran movidas por las máquinas alternativas; la central, por la turbina, solo avante. Revoluciones estimadas por la simulación.","Thiomáin na hinnill chómhalartacha an dá lián taoibh; thiomáin an tuirbín an lián láir, chun tosaigh amháin. Is meastachán ón insamhladh iad na casaí."]
 };
 const codes=['en','es','ga'], supported=['pt',...codes];
 function auto(){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(_){}
@@ -6474,6 +6518,7 @@ function tr(v){if(typeof v!=='string'||ix<0||!v.trim())return v;const k=v.trim()
  if(!t&&k.startsWith('Ponte: ordem “')){const m=k.match(/^Ponte: ordem “(.+)” enviada\. Aguardando a casa de máquinas…$/);if(m)t=tr('Ponte: ordem')+' “'+tr(m[1])+'” '+tr('enviada. Aguardando a casa de máquinas…');}
  if(!t&&k.startsWith('Ordem confirmada: “')){const m=k.match(/^Ordem confirmada: “(.+?)” \((.+?)\)\. Os maquinistas ajustam as válvulas\.(.*)$/);if(m)t=tr('Ordem confirmada')+': “'+tr(m[1])+'” ('+m[2]+'). '+tr('Os maquinistas ajustam as válvulas.')+(m[3]?' '+tr(m[3].trim()):'');}
  if(!t&&/^\d+° a (boreste|bombordo)$/.test(k))t=k.replace(/ a (boreste|bombordo)$/,(_,v)=>' '+tr(v));
+ if(!t&&k.startsWith('Leme: '))t=({en:'Rudder: ',es:'Timón: ',ga:'Stiúir: '})[lang]+tr(k.slice(6));
  if(!t&&k.startsWith('Telégrafo: ')){const m=k.match(/^Telégrafo: (.*?) - (.*)$/);if(m)t=({en:'Telegraph',es:'Telégrafo',ga:'Teileagraf'})[lang]+': '+m[1]+' · '+tr(m[2]);}
  if(!t&&/^\d+ (anos?|mes(?:es)?)$/.test(k)){const m=k.match(/^(\d+) (.+)$/),n=+m[1],month=m[2].startsWith('m');t=lang==='en'?n+' '+(month?(n===1?'month':'months'):(n===1?'year':'years')):lang==='es'?n+' '+(month?(n===1?'mes':'meses'):(n===1?'año':'años')):n+' '+(month?(n===1?'mhí':'mí'):(n===1?'bhliain':'bliana'));}
  if(!t&&/^\+\d+ resultados - refine a busca$/.test(k))t=k.replace('resultados - refine a busca',({en:'results - refine your search',es:'resultados - afina la búsqueda',ga:'toradh - cúngaigh an cuardach'})[lang]);

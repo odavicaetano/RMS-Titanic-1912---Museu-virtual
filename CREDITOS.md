@@ -869,3 +869,31 @@ Lista de todas as portas, com fonte, medida e situação: CONEXOES.csv (gerado p
 
 **Defeitos corrigidos**
 - Parada de alguns segundos ao abrir a primeira sala pelo menu; paradas ao compilar materiais nas portas; tela preta entre ambientes abertos pelo menu, agora azul.
+
+## Madeira externa, guindastes em operação, timões, bitáculas e menu Navegar (v273)
+
+**Documentado**
+- Tábuas de 5 polegadas (12,7 cm) nos conveses e de 6 polegadas (15,2 cm) nos poços; pinho-amarelo na maior parte, pinho-resina nos poços, no castelo de proa e no tombadilho, e teca nas tábuas de contorno: Titanic Research and Modeling Association, https://trmaarchive.com/articles/planking/Deck%20Planking.htm e https://trmaarchive.com/paint . As larguras são afirmação do autor do artigo, sem fonte primária citada.
+- Guindastes elétricos da Stothert & Pitt: alcance da lança, altura, curso do gancho, potência dos motores de içar e de girar, 160 pés por minuto (2 1/2 t) e 200 pés por minuto (1 1/2 t) com carga cheia, giro de 500 pés por minuto na ponta: The Shipbuilder, 1911, https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-07-ElectricalEquipment.html . Placa do fabricante: https://trmaarchive.com/finds/cranes/crane_plate.shtml
+- Roda e bitácula na ponte de atracação, com roda de teca envernizada e instrumentos de latão: https://trmaarchive.com/paint . Bitáculas de madeira com luz a óleo por dentro: https://www.wikipedia.com/wiki/Titanic_navigation_bridge
+
+**Conferência do piso dos guindastes**
+- O piso amarelo de tábuas dentro da base era defeito: o tabuado do convés aparecia por baixo da máquina. Nenhuma fonte encontrada mostra o piso de dentro. Ele passou a chapa de aço, por ser o provável numa base de aço sobre o convés. É dedução, não registro.
+
+**Reconstrução**
+- Dentro dos guindastes: lugar dos motores, engrenagens, tambor, freio, coroa de giro e alavancas. Seguem guindastes elétricos do mesmo tipo e época. As peças giram na proporção do movimento do gancho e da lança.
+- Limites de giro e de descida do gancho: medidos no modelo, para a lança não atravessar chaminés, cabos, mastros e casarias. No navio dependeriam da manobra. A lança fica fixa durante a operação, porque não se achou prova do ajuste de alcance em serviço.
+- Dentro das bitáculas: cuba, suspensão, linha de fé, pino e vidro. Nenhuma foto encontrada mostra o interior das do Titanic. O domo de latão é o que já existia.
+- Um só valor de rumo para todas as bússolas. O magnético é o verdadeiro mais 24°, declinação estimada para abril de 1912. No navio, cada bússola tinha o seu próprio desvio, que não é conhecido.
+- As duas rodas de vante andam juntas; ao usar a da popa, elas voltam a meio, e o contrário também. É simplificação do museu.
+- Juntas, comprimento das tábuas e cor da calafetagem: aproximação.
+
+**Sem confirmação**
+- A caixa branca rebitada ao lado dos guindastes da popa: nenhuma planta ou foto consultada diz o que era. Continua fechada, na forma e no lugar do modelo, sem função nem interior inventados.
+
+**Defeitos corrigidos**
+- Emendas tracejadas e tons diferentes do tabuado entre os trechos do convés.
+- 61 peças de convés (guinchos, cabeços, grades) presas por engano ao corpo de um guindaste: giravam com ele.
+- Painel de navegação que abria ao tocar no timão e na bússola; X do menu da caminhada fora do centro no computador; botão "Ver por fora" quebrado em duas linhas.
+- Rolo de cabo que entrava no canto da caixa branca; mar que aparecia dentro do casco no modo Corte.
+- Sala que ficava sem preparo ao passear pelos conveses depois de visitar muitos ambientes.

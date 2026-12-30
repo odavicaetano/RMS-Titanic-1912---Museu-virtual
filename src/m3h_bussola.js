@@ -320,13 +320,13 @@ function kelvinOpen(){
  if(!kelvinNear())return;
  if(!KELVIN.dialog){KELVIN.sight=45;KELVIN.dialog=kelvinDialog();}
  window.__joyEnd?.();
- if(!KELVIN.dialog.open){kelvinPrende();KELVIN.dialog.showModal();kv3Abre();}
+ if(!KELVIN.dialog.open){if(!KELVIN.ida&&KELVIN.alid&&kelvinHere()&&!obsCalmo()&&!S.tab&&!OBS.m){KELVIN.ida=1;klvChega(()=>{kelvinOpen();KELVIN.ida=0;});return;}KELVIN.ida=0;kelvinPrende();KELVIN.dialog.showModal();kv3Abre();}
  KELVIN.sensGo();
  kelvinRead();
 }
 /* a vista do navio fica guardada e parada enquanto a bússola está aberta, e volta igual ao fechar */
 function kelvinPrende(){if(V360.on)v360Sai();for(const k in keys)keys[k]=false;ptr.clear();tween=null;KELVIN.vista={p:F.p.clone(),yaw:F.yaw,pitch:F.pitch,ys:F.ys,fov:F.fovT,fl:F.followLadder,gir:GIR.on};GIR.on=0;KELVIN.rr=1;}
-function kelvinSolta(){kv3Livre();const v=KELVIN.vista;KELVIN.vista=null;if(!v||!S.fp||S.walk!=='ponte')return;F.p.copy(v.p);F.yaw=v.yaw;F.pitch=v.pitch;F.ys=v.ys;F.fovT=v.fov;F.followLadder=v.fl;ptr.clear();if(v.gir){GIR.on=1;GIR.s=GIR.h=null;}}
+function kelvinSolta(){kv3Livre();if(OBS.m)obsVolta(1);const v=KELVIN.vista;KELVIN.vista=null;if(!v||!S.fp||S.walk!=='ponte')return;F.p.copy(v.p);F.yaw=v.yaw;F.pitch=v.pitch;F.ys=v.ys;F.fovT=v.fov;F.followLadder=v.fl;ptr.clear();if(v.gir){GIR.on=1;GIR.s=GIR.h=null;}}
 /* a mira e a alidade seguem o alvo com uma mola curta pelo caminho mais curto (sem dar a volta por 360°) e continuam do ponto em que estão quando o alvo muda no meio do giro */
 function kelvinAimGo(){
  const k=KELVIN;if(k.shown===undefined){k.shown=k.sight;k.av=0;}

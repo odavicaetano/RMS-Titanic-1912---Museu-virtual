@@ -1,6 +1,6 @@
 # Cobertura do navio
 
-Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v272.
+Inventário dos espaços do Titanic no museu, conferido no código e comparado com o relatório britânico de 1912. Serve também de ponto de retomada da reconstrução integral. Atualizado na v273.
 
 **Situação:** *Pronto* = visitável a pé e no convés certo. *Parcial* = existe, mas resumido, encurtado ou sem alguma ligação documentada. *Falta* = documentado e ainda não construído. *Sem prova* = nenhuma fonte consultada confirma; não se constrói.
 
@@ -226,3 +226,9 @@ Vista isométrica dos interiores, sem o casco. Desde a v230 é o próprio modo C
 - Naufrágio: aproximação e guinada com inércia, adernamento gradual, metades com movimento contínuo depois da ruptura, chaminés que giram na base, caem, flutuam, enchem e afundam, e água da popa refeita (jatos, névoa, bolhas, espuma, ondas e destroços à deriva).
 - Desempenho: peças da batida e da ruptura preparadas ao abrir a aba; a cor da água deixou de repintar a página a cada quadro.
 - Proposta: tamanho e duração da reação da água, e os movimentos entre os instantes relatados.
+
+### v273
+- Exterior: tabuado de todos os conveses com largura, madeira e contorno de cada área; oito guindastes em operação, com máquina de içar e de girar por dentro e três câmeras.
+- Ponte, casa do leme e ponte de atracação: timões que se giram com a mão e bitáculas com a bússola em 3D. Navegar refeito em sete assuntos.
+- Proposta: máquinas dos guindastes, interior das bitáculas, limites de giro, piso de chapa dentro das bases.
+- Sem evidência encontrada: função da caixa branca rebitada do tombadilho, piso interno das bases dos guindastes, desvio próprio de cada bússola.

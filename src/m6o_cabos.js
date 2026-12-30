@@ -39,7 +39,7 @@ const CBO={n:0};
    if(m){s.b=[bx_,m.y,0];s.g=s.L*.006;const d=V(m.e.b[0]-m.e.a[0],m.e.b[1]-m.e.a[1],0).normalize();giro([[fnC(.034,.034,.13,10),ESC,0,0,0],[new T.TorusGeometry(.036,.01,6,14),FER,0,-.04,0,PI/2]],[bx_,m.y,0],d);
     tubo(s,.0125,CAN,14,6,.16/s.L);const D=dir();F.push([fnC(.05,.055,.016,14),FER,ax,ay+.006,az],[new T.TorusGeometry(.036,.0095,6,16),FER,ax,ay+.045,az]);
     /* volta de fiel: duas voltas no olhal, dois cotes e o chicote */const v=[];[0,1].forEach(i=>v.push([new T.TorusGeometry(.026,.012,6,14),CAN,.012-.024*i,.078,0,0,PI/2]));for(let i=0;i<4;i++)v.push([new T.TorusGeometry(.02,.0115,6,14),CAN,0,.125+i*.023+(i>1?.02:0),0,PI/2+(i%2?.16:-.16)]);giro(v,[ax,ay,az],D);
-    const sz=az>0?-1:az<0?1:1,cx=ax-.06,cz=az+sz*.42;F.push([npTube([[ax+D.x*.2,ay+.2,az+D.z*.2],[ax-.02,ay+.12,az+sz*.08],[ax-.05,ay+.02,az+sz*.16],[cx,ay+.014,cz-sz*.19]],.0115,14,6),CAN]);
+    const sz=az>0?-1:az<0?1:1,cz=az+sz*.42;let cx=ax-.06;/* no tombadilho, a sobra fica ao lado da caixa de chapa, sem entrar nela */if(Math.abs(cx+100.63)<.72&&Math.abs(Math.abs(cz)-10.26)<1)cx=-100.63+(cx<-100.63?-.74:.74);F.push([npTube([[ax+D.x*.2,ay+.2,az+D.z*.2],[ax-.02,ay+.12,az+sz*.08],[ax-.05,ay+.02,az+sz*.16],[cx,ay+.014,cz-sz*.19]],.0115,14,6),CAN]);
     for(let k=0;k<5;k++)F.push([new T.TorusGeometry(.19-.026*k,.0125,6,30),CAN,cx,ay+.014,cz,PI/2]);for(let k=0;k<2;k++)F.push([new T.TorusGeometry(.18-.03*k,.0125,6,30),CAN,cx+.008,ay+.036,cz-.006,PI/2]);return;}}
   const fio=bx_>-52&&bx_<62&&!mast(bx_),r=s.L>40&&est.includes(s)?.021:fio?.018:.024;if(fio)s.g=s.L*.003;
   /* na roda de proa, os dois estais prendem num pino que atravessa a peça de topo, uma chapa de cada lado */
