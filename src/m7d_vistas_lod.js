@@ -4,7 +4,7 @@
 const VLD={P:new Map(),I:null,des:0,leves:0};
 function pxIndice(){if(VLD.I)return VLD.I;const D=window.MAQUETE_DADOS;if(!D||!D.b)return null;const U=new Uint16Array(Uint8Array.from(atob(D.b),c=>c.charCodeAt(0)).buffer),M={};let p=0;for(const id in D.h){M[id]=p;const n=D.h[id].n;p+=n[0]*6+n[1]*4+(n[2]+n[3])*5;}return VLD.I={U,M,H:D.h};}
 /* pede os dados uma vez, com a pessoa já andando; são os mesmos arquivos do mapa */
-function pxPede(){if(VLD.ped)return;VLD.ped=1;const f=()=>{mqCarga(()=>{});misDados(()=>{});};setTimeout(f,900);}
+function pxPede(){if(VLD.ped)return;VLD.ped=1;misDados(()=>{});mqCarga(()=>{});}
 /* sala leve, nas medidas da própria sala. Cada face tem um tom fixo, para os volumes se lerem sem luz */
 let _pxG=null,_pxM=null,_pxS=null;function pxSala(id){id=/^(cabines|jantar)$/.test(id)?id+'_1':id;let r=VLD.P.get(id);if(r!==undefined)return r;const X=pxIndice();if(!X)return null;const h=X.H[id],s=SETS[id];if(!h||!s||!s.O){VLD.P.set(id,null);return null;}
  if(!_pxG){_pxG=new T.BoxGeometry(1,1,1);_pxG.translate(.5,.5,.5);const n=_pxG.attributes.normal,c=new Float32Array(n.count*3);for(let i=0;i<n.count;i++){const k=n.getY(i)>.5?.96:n.getY(i)<-.5?.9:Math.abs(n.getX(i))>.5?.72:.84;c[i*3]=c[i*3+1]=c[i*3+2]=k;}_pxG.setAttribute('color',new T.BufferAttribute(c,3));_pxM=new T.MeshBasicMaterial({vertexColors:true});}
@@ -23,8 +23,8 @@ let _pxG=null,_pxM=null,_pxS=null;function pxSala(id){id=/^(cabines|jantar)$/.te
  k.scale.set(q[1]-q[0]+.1,(EL_TOP[id]||lv[top]+2.7)-lv[0]+.08,q[3]-q[2]+.1);k.position.set(q[0]-.05,lv[0]-.08,q[2]-.05);k.frustumCulled=false;k.raycast=()=>{};g.add(k);}
  g.position.copy(s.O);g.visible=false;g.userData.leve=A.length;setsG.add(g);r={g,n:A.length};VLD.P.set(id,r);return r;}
 /* porta cuja vizinha ainda não foi montada: a posição vem do inventário de portas, e pelo vão aparece a versão leve */
-function pxPar(id,d,o){if(d.pxp!==undefined&&d.pxp.k===o.id+'/'+o.dm)return d.pxp.c;if(!window.MANIFESTO||!pxIndice())return null;const A=window.MANIFESTO.A,L=A.filter(a=>a.de===o.id&&a.t===o.de&&a.st!=='elevador'),b=L[o.dm]||L[0];let c=null;const va=ctVao(SETS[id],d);if(b&&va&&pxSala(o.id)){const fs=ctFosso(id,d),e=d.el||fs?0:COSTURA.TH,th=ctRot([-d.n[0],-d.n[1]])-ctRot(b.n),M=new T.Matrix4().makeRotationY(th),p=new T.Vector3(...b.lo).applyMatrix4(M);M.setPosition(d.p[0]-d.n[0]*e-p.x,d.p[1]-p.y,d.p[2]-d.n[1]*e-p.z);c={id:o.id,o,leve:1,ok:true,fs,th,M,Mi:M.clone().invert(),w:Math.min(va.w,1.6),h:va.h,ta:va.t,tb:[],b:{p:b.lo,n:b.n,el:d.el}};}
- d.pxp={k:o.id+'/'+o.dm,c};return c;}
+function pxPar(id,d,o){if(!o)return null;if(d.pxp!==undefined&&d.pxp.k===o.id+'/'+o.dm)return d.pxp.c;if(!window.MANIFESTO||!vistaTem(o.id))return null;const A=window.MANIFESTO.A,L=A.filter(a=>a.de===o.id&&a.t===o.de&&(d.el||a.st!=='elevador')),b=L[o.dm]||L[0];let c=null;const va=ctVao(SETS[id],d);if(b&&va){const fs=ctFosso(id,d),e=d.el||fs?0:COSTURA.TH,th=ctRot([-d.n[0],-d.n[1]])-ctRot(b.n),M=new T.Matrix4().makeRotationY(th),p=new T.Vector3(...b.lo).applyMatrix4(M);M.setPosition(d.p[0]-d.n[0]*e-p.x,d.p[1]-p.y,d.p[2]-d.n[1]*e-p.z);c={id:o.id,o,leve:1,ok:true,fs,th,M,Mi:M.clone().invert(),w:Math.min(va.w,b.v?.[0]||va.w),h:Math.min(va.h,b.v?.[1]||va.h),ta:va.t,tb:[],b:{p:b.lo,n:b.n,el:d.el}};}
+ if(c)d.pxp={k:o.id+'/'+o.dm,c};return c;}
 /* versão leve em parte transparente: primeiro só a profundidade, depois a cor, para os volumes não se somarem */
 function pxDissolve(op,prof,cor){const M=[_pxM,_pxS].filter(Boolean);try{M.forEach(m=>m.colorWrite=false);if(!prof())return false;M.forEach(m=>{m.colorWrite=true;m.transparent=true;m.opacity=op;});return cor();}finally{M.forEach(m=>{m.colorWrite=true;m.transparent=false;m.opacity=1;});}}
 /* ---- vidraças vistas do convés ----

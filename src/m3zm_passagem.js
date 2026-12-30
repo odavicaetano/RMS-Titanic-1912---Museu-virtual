@@ -75,7 +75,7 @@ function pzPouso(s,d){if(!s||!d)return;if(!d.po){const O=s.O||Z0,y=O.y+d.p[1],pi
    Cada sala ganha, na primeira visita, um mapa visto de cima do que existe na altura dos olhos: paredes, colunas, armários, cortinas. Ele sai da própria geometria, então vale para
    qualquer sala, móvel ou parede que venha depois, sem medida escrita à mão. É montado aos poucos (alguns milésimos por quadro) e consultado a cada passo: o que deixaria os olhos a menos
    de PZ_O de uma superfície não acontece. Quem já está perto demais sempre pode se afastar. Folhas de porta e peças que se mexem ficam de fora: as portas têm a sua regra. */
-const PZ_C=.05,PZ_H=.12,PZ_O=.15;
+const PZ_C=.05,PZ_H=.12,PZ_O=.18;
 /* lo e hi: faixa de alturas acima do piso; mg: folga em volta. A planta do minimapa pede as suas (m6t_planta.js) */
 function pzMapa(s,lo=1.4,hi=1.8,mg=.3){const O=s.O;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;s.surf.forEach(q=>{x0=Math.min(x0,q[0]);x1=Math.max(x1,q[1]);z0=Math.min(z0,q[2]);z1=Math.max(z1,q[3]);if(typeof q[4]!=='function'){const y=q[4]||0;y0=Math.min(y0,y);y1=Math.max(y1,y);return;}for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const y=q[4]({x:q[0]+(q[1]-q[0])*i/4,z:q[2]+(q[3]-q[2])*j/4});if(y===y&&y!==null){y0=Math.min(y0,y);y1=Math.max(y1,y);}}});
  x0-=mg;z0-=mg;x1+=mg;z1+=mg;y0+=lo;y1+=hi;const nx=Math.ceil((x1-x0)/PZ_C),nz=Math.ceil((z1-z0)/PZ_C),ny=Math.ceil((y1-y0)/PZ_H),w=Math.ceil(ny/32),L=[],fora=new Set();(s.doors||[]).forEach(d=>{if(d.leaf){d.leaf.traverse(o=>fora.add(o));if(d.leaf.userData.par)d.leaf.userData.par.traverse(o=>fora.add(o));}});
@@ -92,10 +92,10 @@ function pzMonta(m,ms){const T0=performance.now(),A=V(0,0,0),B=V(0,0,0),C=V(0,0,
   m.i++;m.t=m.k=0;if(performance.now()-T0>ms)return;}
  m.ok=true;m.L=null;}
 /* folga, em metros, entre os olhos de quem está em (x, y, z) da sala e a superfície mais próxima (no máximo 0,2) */
-function pzFolga(m,x,y,z){const X=(x-m.x0)/PZ_C,Z=(z-m.z0)/PZ_C,a=Math.max(0,Math.floor((y+1.53-m.y0)/PZ_H)),b=Math.min(m.ny-1,Math.floor((y+1.71-m.y0)/PZ_H));let d=.2;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const ix=Math.floor(X)+i,iz=Math.floor(Z)+j;if(ix<0||iz<0||ix>=m.nx||iz>=m.nz)continue;let h=0;for(let k=a;k<=b;k++)if(m.B[(iz*m.nx+ix)*m.w+(k>>5)]>>>(k&31)&1){h=1;break;}if(h)d=Math.min(d,Math.hypot(ix+.5-X,iz+.5-Z)*PZ_C);}return d;}
+function pzFolga(m,x,y,z){const X=(x-m.x0)/PZ_C,Z=(z-m.z0)/PZ_C,a=Math.max(0,Math.floor((y+1.46-m.y0)/PZ_H)),b=Math.min(m.ny-1,Math.floor((y+1.77-m.y0)/PZ_H));let d=.2;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const ix=Math.floor(X)+i,iz=Math.floor(Z)+j;if(ix<0||iz<0||ix>=m.nx||iz>=m.nz)continue;let h=0;for(let k=a;k<=b;k++)if(m.B[(iz*m.nx+ix)*m.w+(k>>5)]>>>(k&31)&1){h=1;break;}if(h)d=Math.min(d,Math.hypot(ix+.5-X,iz+.5-Z)*PZ_C);}return d;}
 /* o passo de F.p até (x, z) deixaria a câmera dentro de alguma coisa? O vão das portas fica livre */
 function pzCega(x,z,y){if(!S.visit||F.sit||F.eye<1.5)return false;const s=SETS[S.visit];if(!s||!s.g||!s.surf)return false;const m=s.pzm||(s.pzm=pzMapa(s));if(!m.ok)return false;const O=s.O,X=x-O.x,Z=z-O.z;if(m.B===null)return false;
- for(const d of s.doors||[]){const a=X-d.p[0],b=Z-d.p[2];if(Math.abs(a*d.n[0]+b*d.n[1])<.95&&Math.abs(a*d.n[1]-b*d.n[0])<Math.max(.42,(d.pp?.w||.84)/2-.02)&&Math.abs(y-O.y-d.p[1])<1)return false;}
+ for(const d of s.doors||[]){const a=X-d.p[0],b=Z-d.p[2];if(Math.abs(a*d.n[0]+b*d.n[1])<.48&&Math.abs(a*d.n[1]-b*d.n[0])<Math.max(.22,(d.ctp?.w||d.pp?.w||.84)/2-.14)&&Math.abs(y-O.y-d.p[1])<1)return false;}
  const k=pzFolga(m,X,y-O.y,Z);return k<PZ_O&&k<pzFolga(m,F.p.x-O.x,F.p.y-O.y,F.p.z-O.z)-1e-4;}
 /* um pedaço do mapa por quadro, enquanto a sala está aberta */
 function pzQuadro(){if(!S.visit||!S.fp)return;const s=SETS[S.visit];if(!s||!s.g||!s.surf||s.ship)return;const m=s.pzm||(s.pzm=pzMapa(s));if(!m.ok)pzMonta(m,4);}

@@ -135,7 +135,7 @@ SETS.recepcao={n:'Sala de recepção da 1ª classe (convés D)',ph:'Titanic rece
  [[-.75,-3.9],[-.75,3.9],[1.8,-3.9],[1.8,3.9],[5.9,-3.9]].forEach(p=>floorOver(g,2.8,2.4,p[0],p[1],carpetG,1.6));
  [-6,-2,2,6].forEach(x=>{win(g,x,1.8,d/2-.03,PI,1.3,1.8);win(g,x,1.8,-d/2+.03,0,1.3,1.8);});
  /* ---- escadaria ---- */
- const oak=triMat(woodGrainT('#80552f',1,1),.55,{roughness:.48,metalness:.04}),oakD=triMat(woodGrainT('#65401f',1,1),.55,{roughness:.48,metalness:.04}),pan=km(0xeeeae0),wm=whiteT.clone();wm.needsUpdate=true;
+ const oak=triMat(woodGrainT('#80552f',1,1),.55,{roughness:.48,metalness:.04}),oakD=triMat(woodGrainT('#65401f',1,1),.55,{roughness:.48,metalness:.04}),pan=km(0xeeeae0),wm=whiteT.clone();oak.color.setHex(0x5a3317);oakD.color.setHex(0x5a3317);wm.needsUpdate=true;
  const wallM=new T.MeshStandardMaterial({map:wm,side:DS,roughness:.7});wm.repeat.set(3.2,4);
  /* lance central: 9 degraus de 17,2 cm, do piso (x −5,2) até o patamar (x −7,8), largura 2,9 m */
  for(let i=0;i<R.n;i++){const hh=R.rise*(i+1);pc(g,bx(R.run,hh,R.cw*2),oak,R.foot-R.run*(i+.5),hh/2,0);pc(g,bx(R.run+.02,.012,R.cw*2+.02),oakD,R.foot-R.run*(i+.5)+.01,hh+.006,0);}

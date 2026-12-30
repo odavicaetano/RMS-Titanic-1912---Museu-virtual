@@ -114,7 +114,7 @@ function applyLook(){const bp=S.bp,conv=S.mode==='conveses';S.closed=GL&&!bp&&!S
  else if(S.gavea){w.innerHTML='Gávea do mastro de proa';w.classList.add('show');}
  else if(S.walk){S.where=S.walk==='ponte'?navZone(F.p.x,F.p.y,F.p.z):null;w.innerHTML=(S.walk==='ponte'?S.where:S.walk==='maquinas'?'Casa de máquinas':(typeof calZone==='function'?calZone():'Salas de caldeiras'));w.classList.add('show');}else w.classList.remove('show');
  if(kelvinHere())kelvinButton(w);
- if(S.fp){/* ao ar livre a vista alcança centenas de metros: plano próximo um pouco mais longe, para sobrar precisão de profundidade */cam.near=S.pianoLock&&PNO.corte?PNO.corte:S.walk==='ponte'&&!S.visit?.12:.07;cam.updateProjectionMatrix();}if(S.tab==='sink'&&sk.bow)sinkApply();}
+ if(S.fp){/* ao ar livre a vista alcança centenas de metros: plano próximo um pouco mais longe, para sobrar precisão de profundidade */cam.near=S.pianoLock&&PNO.corte?PNO.corte:S.walk==='ponte'&&!S.visit?.085:.045;cam.updateProjectionMatrix();}if(S.tab==='sink'&&sk.bow)sinkApply();}
 
 /* ================= CÂMERA ================= */
 const C={t:V(45,24,0),th:1.27,ph:1.47,r:400};let tween=null;
@@ -302,7 +302,7 @@ function fpMove(dt){if(document.body.classList.contains('v360'))return;if(NG.g||
   portals();navLinks();if(S.where!==navZone(F.p.x,F.p.y,F.p.z))applyLook();return;}
  if(fogAssist(dx,dz,dt,f)){portals();return;}
  /* passos de até 10 cm: nenhuma parede fina (porta estanque fechada, monte de carvão) é atravessada num quadro lento */
- const nS=S.walk?Math.max(1,Math.ceil(Math.hypot(dx,dz)/.1)):1;dx/=nS;dz/=nS;
+ const nS=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.065));dx/=nS;dz/=nS;
  for(let i=0;i<nS;i++){if(S.walk&&dkBarra(F.p.x,F.p.z,F.p.x+dx,F.p.z+dz,F.p.y))break;let y=pzY(F.p.x+dx,F.p.z+dz);if(y!==null){F.p.x+=dx;F.p.z+=dz;F.p.y=y;continue;}
   if(S.visit){const q=ctBatente(dx,dz);if(q&&(y=pzY(F.p.x+q[0],F.p.z+q[1]))!==null){F.p.x+=q[0];F.p.z+=q[1];F.p.y=y;continue;}}
   y=pzY(F.p.x+dx,F.p.z);if(y!==null){F.p.x+=dx;F.p.y=y;continue;}y=pzY(F.p.x,F.p.z+dz);if(y!==null){F.p.z+=dz;F.p.y=y;continue;}

@@ -492,7 +492,10 @@ body.naufragio #nfX{display:inline-flex;align-items:center;gap:7px;margin:6px 10
 /* Bússola padrão */
 #lookKelvin{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:7px;min-height:42px;cursor:pointer}
 #kelvin{position:fixed;top:0;left:0;right:0;bottom:0;margin:auto;border:1px solid rgba(217,179,106,.34);border-radius:26px;color:#f4eee1;width:min(620px,94vw,calc(94vh - 118px));max-width:96vw;max-height:96vh;padding:14px 18px 16px;background:radial-gradient(ellipse 80% 62% at 50% 46%,#1d3040 0%,#101d2a 70%,#0c1620 100%);box-shadow:0 24px 70px rgba(2,6,12,.6);text-align:center;overscroll-behavior:contain}
-#kelvin::backdrop{background:rgba(5,12,19,.5)}
+#kelvin::backdrop{background:rgba(12,8,4,.68)}
+#kelvin[open]{border:0;background:transparent;box-shadow:none;text-shadow:0 1px 4px #000}
+#kelvin.gl .kv3{clip-path:circle(46% at center)}
+#busP[data-kelvin="1"]{background:transparent;border:0;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 5px #000}
 #kelvin .kv3{display:none}#kelvin.gl .kv3{display:block;border-radius:0;left:-3%;top:-3%;width:106%;height:106%}#kelvin.gl .kvc,#kelvin.gl .kvIndex,#kelvin.gl .kvAim svg,#kelvin.gl .kvRim:before,#kelvin.gl .kvRim:after{display:none}#kelvin.gl .kvRim{background:none;box-shadow:none}
 #kelvin header{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #kelvin h2{margin:0;text-align:left;font:600 20px/1.1 Barlow,system-ui,sans-serif}
