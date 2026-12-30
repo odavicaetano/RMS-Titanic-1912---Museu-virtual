@@ -22,7 +22,7 @@ function cgSky(){const m=new T.ShaderMaterial({uniforms:{n:CG.uN},side:T.BackSid
  'if(y<0.){day=vec3(.36,.47,.53);ng=vec3(.03,.042,.07);}float q=floor(a*70.),lx=fract(a*70.)-.5,ly=y-.012-.012*h(vec2(q,2.)),on=step(.62,h(vec2(q,5.)));ng+=on*vec3(1.,.72,.36)*(smoothstep(.0045,.0008,length(vec2(lx*.0143,ly)))+step(y,0.)*step(-.11,y)*smoothstep(.2,.0,abs(lx))*.22*(1.+y*9.));gl_FragColor=vec4(mix(day,ng,n),1.);}'});const o=new T.Mesh(new T.SphereGeometry(60,40,24),m);o.renderOrder=-5;o.raycast=()=>{};CG.sky=m;return o;}
 /* o convés de verdade em volta da escotilha: as peças do próprio navio do museu (mastro, enxárcias, castelo de proa, frente da superestrutura, bases e guindastes) são copiadas
    uma vez para esta cena, na posição real em relação à escotilha nº 2, com a luz da noite já calculada em cada face. Só o que aparece pelo vão: o piso do poço fica de fora */
-const CGS={dx:92.525-2.775,dy:21.5-2.72,ax:82.21,az:7.21};
+const CGS={dx:93.22-2.775,dy:21.5-2.72,ax:82.21,az:7.21};
 function cgShade(P,C){const n=P.length/9,Q=new Float32Array(P.length),Z=new Float32Array(P.length),a=V(0,0,0),b=V(0,0,0),c=V(0,0,0),o=V(0,0,0),w=V(0,0,0),hx=HTC.h2.x,lin=R.outputEncoding===T.sRGBEncoding,k=new T.Color();
  for(let i=0;i<n;i++){const j=i*9;a.set(P[j],P[j+1],P[j+2]);b.set(P[j+3],P[j+4],P[j+5]).sub(a);c.set(P[j+6],P[j+7],P[j+8]).sub(a);o.crossVectors(b,c).normalize();w.set(hx-a.x,2.9-a.y,-a.z);if(o.dot(w)<0)o.negate();
   const d2=w.lengthSq(),lk=Math.max(0,o.dot(w.normalize())),mo=Math.max(0,o.x*.45+o.y*.8+o.z*.4),h=1.5*lk/(1+d2/26);k.setHex(C[i]);if(lin)k.convertSRGBToLinear();const e=C[i]===0xffc987;

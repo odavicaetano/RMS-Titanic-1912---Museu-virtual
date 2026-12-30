@@ -2,7 +2,7 @@
 /* ===== MÓDULO 3d - acabamentos dos interiores públicos e das cabines (revisão de 2026) =====
    Acrescenta detalhes aos cenários já existentes (sem refazê-los) e cria a sala de recepção do convés D.
    Tudo aqui é reconstrução aproximada; as fontes e o que é suposição estão em CREDITOS.md. */
-function enrich(id,fn){const s=SETS[id];if(!s)return;const b=s.build;s.build=g=>{b(g);fn(g,s);};}
+function enrich(id,fn){const s=SETS[id];if(!s)return;s.build=etapas(s,s.build,g=>fn(g,s));}
 /* forro em gesso com nervuras geométricas (estilo jacobino), visto só de baixo */
 function strapCeil(g,w,d,x,y,z){const t=ctex(256,256,(c,W,H)=>{c.fillStyle='#f4f1e8';c.fillRect(0,0,W,H);c.strokeStyle='#d9d3c3';c.lineWidth=10;c.strokeRect(0,0,W,H);
   c.lineWidth=6;c.beginPath();c.moveTo(W/2,0);c.lineTo(W,H/2);c.lineTo(W/2,H);c.lineTo(0,H/2);c.closePath();c.stroke();c.beginPath();c.arc(W/2,H/2,46,0,PI*2);c.stroke();

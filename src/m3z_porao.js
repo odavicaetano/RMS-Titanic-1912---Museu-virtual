@@ -3,8 +3,9 @@
    convés, escada de ferro contínua até o piso e as tampas de tábuas sobre vigas removíveis. Por cima, com a escotilha aberta, vê-se o navio de verdade do museu
    (mastro de vante, enxárcias, castelo de proa e o guindaste), o mesmo grupo de m3w_carga.js.
    Toque na escotilha: as tampas correm, o guindaste gira, o cabo desce com um caixote amarrado e o deixa no porão; no toque seguinte ele é içado de volta.
+   Eixo e comprimento medidos na escotilha do casco do modelo (braçola de x = 90,8 a 95,65); largura de 6,10 m, do estudo de Bob Read (20 pés).
    Reconstrução: chapeamento, bitolas e luminárias do poço, e o uso deste guindaste nesta escotilha. Nada mexe na câmera. */
-const POC={g:null,uD:{value:0},k:0,down:false,on:false,deck:null,job:null,c:{x:93.2,a:2.15,b:2.7,y0:5.6,y1:22.62},lv:[8.2,10.5,13.2,15.9,18.6,21.35],tz:1.72,H:29.18,cg:{}};
+const POC={g:null,uD:{value:0},k:0,down:false,on:false,deck:null,job:null,c:{x:93.22,a:2.3,b:3.05,y0:5.6,y1:22.62},lv:[8.2,10.5,13.2,15.9,18.6,21.35],tz:1.72,H:29.18,cg:{}};
 /* claridade gravada nos vértices: cor = lâmpadas do poço; cday = luz do dia que desce pela boca aberta */
 function pocBake(ge,lamps){const {x,b,y0,y1}=POC.c,P=ge.attributes.position,N=ge.attributes.normal,C=ge.attributes.color,D=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){const px=P.getX(i),py=P.getY(i),pz=P.getZ(i),nx=N.getX(i),ny=N.getY(i),nz=N.getZ(i);let a=.075+(py<y0+1.2?.12*(1-(py-y0)/1.2):0);lamps.forEach(l=>{const dx=l[0]-px,dy=l[1]-py,dz=l[2]-pz,d=Math.sqrt(dx*dx+dy*dy+dz*dz)+.01;a+=.95*(.25+.75*Math.max(0,(nx*dx+ny*dy+nz*dz)/d))/(1+d*d*.62);});a=Math.min(1,a);
   const t=Math.max(0,Math.min(1.05,(py-y0)/(y1-y0))),dl=(.10+.86*Math.pow(t,1.6))*(ny<-.3?.42:ny>.3?1.15:.72+.2*Math.max(0,nx*.5+nz*.4));const r=C.getX(i),g=C.getY(i),u=C.getZ(i);D[i*3]=r*dl*.95;D[i*3+1]=g*dl*.99;D[i*3+2]=u*dl*1.04;C.setXYZ(i,r*a,g*a*.9,u*a*.74);}

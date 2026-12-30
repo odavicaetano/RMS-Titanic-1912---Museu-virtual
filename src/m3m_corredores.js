@@ -19,7 +19,7 @@ function crFlat(g,x0,x1,z0,z1,y,m,up){if(x1-x0<.02||z1-z0<.02)return;const o=new
 function crWall(g,tx,x0,z0,x1,z1,y,h,n){const w=Math.hypot(x1-x0,z1-z0);if(w<.02)return;return wall(w,h,mT(tx,Math.max(.5,w/1.2),h/1.6),(x0+x1)/2,y+h/2,(z0+z1)/2,Math.atan2(n[0],n[1]),g);}
 /* passagem aberta, sem folha: vão com guarnição e a continuação do corredor à vista; o visitante atravessa andando */
 /* Penumbra preta nas passagens entre cenários, com luz só junto ao batente. */
-const PRF=.0035;
+const PRF=.16;/* fundo das passagens: luz difusa e quente, nunca preto */
 function crPass(g,s,x,y,z,nx,nz,t,o){o=Object.assign({w:1.3,h:2.2,L:2.6,tx:whiteT,fl:linoT,c:CRW,rec:1},o||{});const ry=Math.atan2(nx,nz),hw=o.w/2;holeWall(g,x,y,z,ry,hw,0,o.h);const d=G();d.position.set(x,y,z);d.rotation.y=ry;g.add(d);
  /* Paredes, piso e forro convergem para a mesma penumbra; não deixam retângulos ou frestas entre as superfícies. */
  const D=o.D||Math.max(o.L,3.2);d.userData.pass=[hw,o.h,D,o.dn?1:0,t];const fd=(tx,u,v,P)=>{const m=new T.MeshBasicMaterial({map:tx.isTexture?mT(tx,u,v).map:null,vertexColors:true,side:DS,fog:false,toneMapped:false}),ge=new T.BufferGeometry(),A=[],U=[],C=[],I=[],N=12;for(let i=0;i<=N;i++){const t=i/N,k=PRF+(o.shade??(o.dn?.35:.69))*Math.pow(1-t,2.35);P(-t*D).forEach((p,j)=>{A.push(p[0],p[1],p[2]);U.push(t,j);C.push(k,k*.96,k*.91);});}for(let i=0;i<N;i++){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}ge.setAttribute('position',new T.Float32BufferAttribute(A,3));ge.setAttribute('uv',new T.Float32BufferAttribute(U,2));ge.setAttribute('color',new T.Float32BufferAttribute(C,3));ge.setIndex(I);const f=new T.Mesh(ge,m);f.userData.penumbra=1;f.userData.vlFora=1;d.add(f);};

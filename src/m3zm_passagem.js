@@ -48,12 +48,12 @@ function pzVeus(dt){if(!S.fp||S.lad){if(PZ_VE.size)[...PZ_VE.keys()].forEach(h=>
 /* Penumbra estática compartilhada. Sem câmera auxiliar, alvo de renderização, textura por sala ou luz adicional.
    O vão raso tem uma textura única; o vão profundo tem cinco superfícies numa única malha, sem face na boca. */
 let PZ_VAO_M=null,PZ_TUN_M=null;
-function pzVao(w,h){if(!PZ_VAO_M){const t=ctex(128,256,(c,W,H)=>{c.fillStyle='#040405';c.fillRect(0,0,W,H);
+function pzVao(w,h){if(!PZ_VAO_M){const t=ctex(128,256,(c,W,H)=>{c.fillStyle='#8c8474';c.fillRect(0,0,W,H);
   [[0,0,W*.34,0],[W,0,W*.66,0],[0,0,0,H*.32],[0,H,0,H*.62]].forEach((q,i)=>{const g=c.createLinearGradient(...q);g.addColorStop(0,i===3?'rgba(67,62,55,.48)':'rgba(48,46,43,.38)');g.addColorStop(.45,'rgba(24,23,22,.18)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);});
  });t.wrapS=t.wrapT=T.ClampToEdgeWrapping;PZ_VAO_M=new T.MeshBasicMaterial({fog:false,map:t,side:T.DoubleSide,toneMapped:false});}
  const m=new T.Mesh(new T.PlaneGeometry(w,h),PZ_VAO_M);m.userData.penumbra=1;return m;}
 function pzTunel(w,h,D,z0=-.16){
- const hw=w/2,y0=.002,N=12,P=[],C=[],I=[],f=.0035,gr=t=>f+.16*Math.pow(Math.max(0,1-t),2.45);
+ const hw=w/2,y0=.002,N=12,P=[],C=[],I=[],f=.16,gr=t=>f+.16*Math.pow(Math.max(0,1-t),2.45);
  const v=(p,t)=>{const k=gr(t);P.push(...p);C.push(k,k*.96,k*.91);};
  const quad=(a,b,c,d)=>{I.push(a,b,c,a,c,d);};
  const strips=[z=>[[-hw,y0,z],[-hw,h,z]],z=>[[hw,h,z],[hw,y0,z]],z=>[[-hw,y0,z],[hw,y0,z]],z=>[[hw,h,z],[-hw,h,z]]];

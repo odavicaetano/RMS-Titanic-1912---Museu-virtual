@@ -326,7 +326,9 @@ SETS.tripulacao={n:'Áreas da tripulação - Scotland Road, refeitório e alojam
  rfAdd(g,npRack([],3.02,1.72,3.8,PI/2,1.1,[{coat:{t:'paleto',c:0x2f343c,s:1}},{hat:'boina',c:0x33302c,tilt:-.1},{coat:{t:'camisa',c:0x5a6470,s:2}}]),p3Mat());lampCage(6,H,3.9,g,.5,8);},
  surf:[[SCO.x0+.4,SCO.x1-.4,-1.0,1.0,0],[-6.45,-5.55,.9,1.7,0],[5.55,6.45,.9,1.7,0],[-8.6,-3.4,1.6,6.0,0],[3.4,8.6,1.6,6.0,0]]};
 /* portas nos cenários já existentes + banco de elevadores em movimento na Grande Escadaria */
-{const wrap=(id,fn)=>{const b=SETS[id].build;SETS[id].build=g=>{b(g);fn(g,SETS[id]);};};
+/* montagem em etapas: a sala continua sendo montada na mesma ordem, mas quem a prepara de longe pode fazer uma etapa por quadro, sem travar a imagem */
+function etapas(s,b,fn){const E=(b&&b.et||[g=>b.call(s,g)]).concat(fn),f=g=>{for(const e of E)e(g);};f.et=E;return f;}
+{const wrap=(id,fn)=>{const s=SETS[id];s.build=etapas(s,s.build,g=>fn(g,s));};
  wrap('escadaria',(g,s)=>{crPass(g,s,-6.5,0,9,0,-1,'corrA',{fl:carpetP,c:CROK,w:1.4,h:2.3,L:12});addDoor(g,s,5.5,0,9,0,-1,'corredor');addDoor(g,s,6.3,3.2,-9,0,1,'w:ponte:esc_b');addDoor(g,s,-8,3.2,6.5,1,0,'w:ponte:esc_e');addDoor(g,s,8,3.2,5.65,-1,0,'w:ponte:ofc');
   npStairLifts(g);});
  if(!GL)wrap('ponte',(g,s)=>{addDoor(g,s,-5.84,0,2.6,1,0,'capitao');addDoor(g,s,-5.95,0,-8,1,0,'radio');addDoor(g,s,-5.95,0,8,1,0,'escadaria');});

@@ -311,7 +311,7 @@ figure.hist{margin:12px 0 0;border:1px solid var(--line2);background:rgba(0,0,0,
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:0}#fade.cena{background:radial-gradient(120% 100% at 50% 30%,#0b3550 0%,#05192b 60%,#020a14 100%)}/* escurece só a cena 3D: fica acima do canvas e abaixo do menu */#fade.on{opacity:1}#fade.cena{transition:opacity .6s ease-in-out}#fade.cena.on{transition:opacity .32s ease-in-out}#cenaT{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:0;color:#dcebf5;font:500 15px Barlow,system-ui,sans-serif;text-align:center;width:min(300px,80vw);opacity:0;transition:opacity .3s;pointer-events:none}#cenaT.on{opacity:1}
 /* espera de transição: a tela escurece por inteiro e clareia quando o cenário fica pronto, sem indicador de carregamento */
 #wait{position:absolute;inset:0;z-index:0;display:none;align-items:center;justify-content:center;background:radial-gradient(120% 100% at 50% 30%,#0b3550 0%,#05192b 60%,#020a14 100%);opacity:0;pointer-events:none}
-#wait.porta:not(.err){background:#000}
+#wait.porta:not(.err){background:radial-gradient(120% 100% at 50% 30%,#2a5876 0%,#1d4059 60%,#152f43 100%)}
 #wait.arm,#wait.out,#wait.err{display:flex}
 #wait.arm{animation:waitIn .16s ease-out both}
 #wait.out{animation:waitOut .35s ease-in both}

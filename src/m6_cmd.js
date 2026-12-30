@@ -907,7 +907,7 @@ function cmdPort(p,x,y,s,hw,rimM){const k=(hw(x+.2)-hw(x-.2))/.4,c=G();c.positio
  [-1,1].forEach(s=>{const fl=grid(32,6,(u,v)=>{const x=X0+(X1-X0)*u;return [x,FY+.01,s*(TUN+(hw(x,FY)-TUN)*v)];},woodD,p=>[p[0]/2,p[2]/2]);fl.material=woodD;});
  woodD.map=plankT;
  /* teto: chapa do convés de cima e vaus a cada 0,91 m, com a boca da escotilha aberta no prumo da escotilha nº 2 do poço de vante do modelo (x 90,7 a 95,7) */
- const XH0=91.05,XH1=95.35,ZH=2.7;
+ const XH0=POC.c.x-POC.c.a,XH1=POC.c.x+POC.c.a,ZH=POC.c.b;
  [[X0,XH0,-1,1],[XH1,X1,-1,1]].forEach(q=>grid(16,8,(u,v)=>{const x=q[0]+(q[1]-q[0])*u,h=hw(x,YC);return [x,YC,(v*2-1)*h];},paint));[-1,1].forEach(s=>grid(8,2,(u,v)=>{const x=XH0+(XH1-XH0)*u;return [x,YC,s*(ZH+(hw(x,YC)-ZH)*v)];},paint));
  const ims=(geo,m,list)=>{const im=new T.InstancedMesh(geo,m,list.length),o=new T.Object3D();list.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.rotation.set(q[3]||0,q[4]||0,q[5]||0);o.scale.set(q[6]||1,q[7]||1,q[8]||1);o.updateMatrix();im.setMatrixAt(i,o.matrix);});hg.add(im);return im;};
  const unit=new T.BoxGeometry(1,1,1),beams=[],frames=[],bats=[];

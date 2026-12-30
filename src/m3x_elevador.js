@@ -34,7 +34,27 @@ function elPasso(dt){dt=Math.min(dt,.1);const den=elDentro();let mexe=0;for(cons
   L.y+=m;L.rot-=m/EL_R;mexe=1;if(den===L){F.p.y+=m;if(F.ys!==undefined)F.ys+=m;}}
  else if(L.s==='chega'){L.fr=go(L.fr,1,5);L.t-=dt;mexe=1;/* a grade só abre com o convés de destino montado */if(L.t<=0&&(den!==L||elPronto(L)||L.t<-8)){L.s='abre';elSom(L,'grade');}}}
  elRuido(dt);if(den!==ELV.den||mexe&&(ELV.pt=(ELV.pt||0)+1)%12===0||den&&den.s!==ELV.ds){ELV.den=den;ELV.ds=den&&den.s;elPainel();}
- if(den&&den.y!==undefined&&den.s==='anda'&&F.sit)sitOff();ELV.mx=mexe;elPinta();}
+ if(den&&den.y!==undefined&&den.s==='anda'&&F.sit)sitOff();ELV.mx=mexe;elCam(dt,den);elPinta();}
+/* ---- a câmera no elevador ----
+   Um toque na grade chama o carro; aberta a porta, a pessoa entra andando e se vira para a saída, como quem usa um elevador. Quem entra pelas teclas também é virado para a porta.
+   Qualquer tecla ou arrasto devolve o comando na hora. */
+const _elA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function elLarga(){const c=ELV.cam;if(!c)return;if(c.m==='entra')keys.w=false;ELV.cam=null;}
+addEventListener('keydown',e=>{ELV.quer=null;if(ELV.cam&&/^(Arrow|Key[WASD])/.test(e.code||'')&&!(ELV.cam.m==='vira'&&e.repeat))elLarga();},{capture:true});addEventListener('pointerdown',()=>{ELV.quer=null;elLarga();},{capture:true});
+function elQuer(L,k){ELV.quer={L,k,t:performance.now()};}
+function elCam(dt,den){const now=performance.now();if(!S.fp||!S.visit){if(ELV.cam)elLarga();ELV.quer=null;ELV.sv=S.visit;return;}const O=SETS[S.visit].O;
+ /* chegada pelo menu ou pelo mapa ao hall: um carro já está neste piso e abre a grade, em vez de um poço vazio */
+ if(ELV.sv!==S.visit){ELV.sv=S.visit;const s=SETS[S.visit];if(EL_ST[S.visit]&&!den&&Math.hypot(F.p.x-O.x-s.spawn[0],F.p.z-O.z-s.spawn[2])<.4&&Math.abs(F.p.y-O.y)<.4){const L=elLift(S.visit,EL_BAY[S.visit].length>>1);if(L.s==='parado'&&!L.q.length){L.k=0;L.y=L.st[0][0];L.v=0;L.s='abre';L.t=0;elSom(L,'grade');}}}
+ const q=ELV.quer;if(q&&(now-q.t>45000||keys.w||keys.a||keys.s||keys.d))ELV.quer=null;else if(q&&!ELV.cam&&elAberta(q.L,q.k)){ELV.quer=null;const d=elFrente(q.L,q.k);if(d&&Math.hypot(F.p.x-O.x-d.p[0],F.p.z-O.z-d.p[2])<6&&Math.abs(F.p.y-O.y-d.p[1])<.6)ELV.cam={m:'entra',L:q.L,k:q.k,t:0};}
+ if(den&&den!==ELV.dc&&!ELV.cam)ELV.cam={m:'espera',L:den,t:0};ELV.dc=den;
+ const c=ELV.cam;if(!c)return;c.t+=dt;if(c.yw!==undefined&&Math.abs(_elA(F.yaw-c.yw))>.02&&c.id===S.visit){elLarga();return;}
+ if(c.m==='entra'){if(c.t>12){elLarga();return;}const d=elFrente(c.L,c.k);if(!d){elLarga();return;}let tx,tz;const a=(F.p.x-O.x-d.p[0])*d.n[0]+(F.p.z-O.z-d.p[2])*d.n[1],l=Math.abs((F.p.x-O.x-d.p[0])*d.n[1]-(F.p.z-O.z-d.p[2])*d.n[0]),e=a>.35&&l>.16?.85:-1.15;tx=O.x+d.p[0]+d.n[0]*e;tz=O.z+d.p[2]+d.n[1]*e;
+  if(den===c.L&&F.p.x-O.x>.98){keys.w=false;c.m='espera';c.t=.2;c.yw=undefined;return;}const y=Math.atan2(F.p.x-tx,F.p.z-tz),er=_elA(y-F.yaw);F.yaw+=er*Math.min(1,dt*5);F.pitch+=(0-F.pitch)*Math.min(1,dt*3);keys.w=Math.abs(er)<.5;if(den)den.t=Math.max(den.t,2);}
+ else if(c.m==='espera'){if(den!==c.L){ELV.cam=null;return;}if(!(keys.w||keys.a||keys.s||keys.d)&&c.t>.15||F.p.x-O.x>1.35){c.m='vira';c.t=0;c.y0=F.yaw;c.p0=F.pitch;c.x0=F.p.x;c.z0=F.p.z;c.id=S.visit;}else return;}
+ if(c.m==='vira'){if(den!==c.L){ELV.cam=null;return;}const u=Math.min(1,c.t/1.15),k=elEase(u);F.yaw=c.y0+_elA(PI/2-c.y0)*k;F.pitch=c.p0*(1-k);F.p.x=c.x0+(O.x+1.2-c.x0)*k;F.p.z=c.z0+(O.z+c.L.z-c.z0)*k;if(u>=1){if(keys.w||keys.a||keys.s||keys.d){c.t=1.15;c.yw=F.yaw;return;}ELV.cam=null;return;}}
+ c.yw=F.yaw;c.id=S.visit;}
+/* a porta de um carro, vista da sala em que a pessoa está */
+function elFrente(L,k){if(S.visit===L.set)return{p:[0,L.st[k][0],L.z],n:[-1,0]};return(SETS[S.visit].doors||[]).find(d=>d.el&&d.el.L===L&&d.el.k===k)||null;}
 /* ---- som: só perto do elevador; parado, nada soa ---- */
 function elPerto(L){if(!S.fp||!S.visit)return 0;const s=SETS[S.visit],O=s.O;let r=99;if(S.visit===L.set)r=Math.hypot(F.p.x-O.x-1,F.p.z-O.z-L.z)+.35*Math.abs(F.p.y-O.y-L.y);else for(const d of s.doors||[])if(d.el&&d.el.L===L)r=Math.min(r,1.5+Math.hypot(F.p.x-O.x-d.p[0],F.p.z-O.z-d.p[2])+1.2*Math.abs(L.st[d.el.k][0]-L.y)+2*Math.max(0,Math.abs(F.p.y-O.y-d.p[1])-1));return r>16?0:1/(1+r*r*.09);}
 function tqLonge(L,A){const g=elPerto(L);if(g>.04)tqSnd(A.map(q=>q[0]==='n'?['n',q[1],q[2],q[3]*g,q[4]]:['t',q[1],q[2],q[3],q[4]*g,q[5]]));}
@@ -111,7 +131,7 @@ function elPortas(set){const s=SETS[set];EL_ST[set].forEach((q,k)=>{if(q[1])EL_B
 function elLiga(id,set,D,fl){const s=SETS[id],o=D.map(d=>Object.assign(d,{u:d.p[2]*(d.n[0]<0?1:-1)}));if(set==='elev1')o.sort((a,b)=>a.u-b.u);o.forEach((d,i)=>{const L=set==='elev1'?elLift(set,i):elLift(set,0),k=set==='elev1'?EL_ST.elev1.findIndex(q=>q[1]===id):d.k,w=EL_ST[set][k][3],h=id==='escadaria'?2.32:2.18;
   /* vão: um plano que só marca a profundidade, ligado quando o poço já foi desenhado por trás; longe dele, o fundo escuro do poço */const f=new T.Mesh(new T.PlaneGeometry(w,h),JN.furo||(JN.furo=new T.MeshBasicMaterial({colorWrite:false,side:DS}))),e=new T.Mesh(f.geometry,elFundoM()),ry=ctRot(d.n);[f,e].forEach((m,j)=>{m.position.set(d.p[0]+d.n[0]*.014,d.p[1]+h/2,d.p[2]+d.n[1]*.014);m.rotation.y=ry;m.userData.mv=1;m.userData.noEdge=true;m.raycast=()=>{};s.g0.add(m);if(!j){m.renderOrder=-1000;m.visible=false;}});ELV.F.push(f);
   s.doors.push({p:d.p,n:d.n,t:set,el:{L,k,f},ctv:{w,h,t:[e]}});ELV.G.push({L,k,a:-1,f:d.f});});}
-let _elF=null;const elFundoM=()=>_elF||(_elF=new T.MeshBasicMaterial({color:0x2a2620}));
+let _elF=null;const elFundoM=()=>_elF||(_elF=new T.MeshBasicMaterial({color:0x6e675b}));
 /* tira do grupo o que imitava a cabine: caixas pretas e o desenho pintado */
 function elLimpa(g){const R_=[];g.traverse(o=>{if(o.isMesh&&_rcCb&&o.material===_rcCb)R_.push(o);});R_.forEach(o=>o.parent.remove(o));}
 const elFolhas=(g,p)=>{let P=null;g.traverse(o=>{if(!P&&o.isMesh&&o.userData.leaves&&p(o))P=o;});return a=>P&&P.userData.leaves(a);};
@@ -126,7 +146,7 @@ enrich('escadaria',(g,s)=>{if(DOOR_PLAIN)return;s.g0=g;const D=EL_BAY.elev1.map(
 enrich('escada2',(g,s)=>{s.g0=g;const D=s.doors.filter(d=>d.t==='lift');s.doors=s.doors.filter(d=>d.t!=='lift');const M=[1,2,3,4,null,5];elLiga('escada2','elev2',D.filter(d=>M[Math.round(d.p[1]/E2.H)]).map(d=>{const k=M[Math.round(d.p[1]/E2.H)],q=elGrade(1,2.16);q.rotation.y=PI/2;q.position.set(d.p[0]+.075,d.p[1]+.012,d.p[2]);g.add(q);elBotao(g,d.p[0]+.012,d.p[1]+1.2,d.p[2]+.75,PI/2);tqSpot(g,d.p[0]+.08,d.p[1]+1.2,d.p[2]+.75,.2,.4,.26,()=>elChama(elLift('elev2',0),k));return{p:d.p.slice(),n:d.n,k,f:q.userData.poe};}));});
 /* toque numa grade: na sala, chama; dentro da cabine parada, abre ou fecha */
 function elTap(p){const den=elDentro();if(den){if(den.s==='aberto'){den.t=0;den.q.length||(den.fx=1);den.s='fecha';elSom(den,'grade');}else if(den.s==='parado'){den.s='abre';elSom(den,'grade');}else if(den.s==='fecha')den.s='abre';return;}
- const s=SETS[S.visit];if(!s)return;let b=null,bd=2.6;const v=(L,k,x,y,z)=>{const r=Math.hypot(p.x-s.O.x-x,p.z-s.O.z-z)+Math.abs(p.y-s.O.y-y-1.1)*.7;if(r<bd){bd=r;b=[L,k];}};(s.doors||[]).forEach(d=>d.el&&v(d.el.L,d.el.k,...d.p));if(EL_ST[S.visit])ELV.L.forEach(L=>{if(L.set===S.visit)v(L,0,0,0,L.z);});if(b)elChama(b[0],b[1]);}
+ const s=SETS[S.visit];if(!s)return;let b=null,bd=2.6;const v=(L,k,x,y,z)=>{const r=Math.hypot(p.x-s.O.x-x,p.z-s.O.z-z)+Math.abs(p.y-s.O.y-y-1.1)*.7;if(r<bd){bd=r;b=[L,k];}};(s.doors||[]).forEach(d=>d.el&&v(d.el.L,d.el.k,...d.p));if(EL_ST[S.visit])ELV.L.forEach(L=>{if(L.set===S.visit)v(L,0,0,0,L.z);});if(b){elChama(b[0],b[1]);elQuer(b[0],b[1]);}}
 /* andar contra a grade fechada também chama */
 function elEncosta(d){if(!keys.w||performance.now()<ELV.op2)return;const s=SETS[S.visit],a=(F.p.x-s.O.x-d.p[0])*d.n[0]+(F.p.z-s.O.z-d.p[2])*d.n[1],l=Math.abs((F.p.x-s.O.x-d.p[0])*d.n[1]-(F.p.z-s.O.z-d.p[2])*d.n[0]);if(a<1.15&&a>0&&l<.6&&(-Math.sin(F.yaw)*d.n[0]-Math.cos(F.yaw)*d.n[1])<-.7&&!EL_ST[S.visit]){ELV.op2=performance.now()+1500;elChama(d.el.L,d.el.k);}}
 /* ---- escolha do convés: aparece só dentro da cabine ---- */

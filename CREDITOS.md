@@ -848,3 +848,24 @@ Lista de todas as portas, com fonte, medida e situação: CONEXOES.csv (gerado p
 **Defeitos corrigidos**
 - Corredores com o fundo preto a partir de certa distância; portas de aço, de incêndio e de serviço que abriam para um vão preto; escada da popa que sumia no escuro; porta de vidro da massagem pintada na parede; vão preto no alto da escada da recepção.
 - Escurecimento da tela nas portas giratórias, nas escadas entre conveses e nas passagens para o casco, a proa e a popa.
+
+## Carga por zonas, vidros escuros, elevadores com câmera e escotilha alinhada (v272)
+
+**O que é do próprio museu**
+- Só fica completa a sala em que o visitante está. O outro lado de uma porta fechada é preparado quando a pessoa chega perto dela; por uma passagem aberta aparece antes a versão leve da sala (assets/models/maquete.js).
+- Vidraças vistas dos conveses: vidro escuro, com a versão leve da sala, desfocada, só de perto. O desfoque é efeito do museu, não um vidro documentado.
+- Fundo dos corredores longos: desfoque e véu claro depois dos 14 m. É recurso de imagem; no navio não havia névoa.
+
+**Conferido no modelo do casco**
+- Escotilha nº 2: o centro da braçola do casco fica em x = 93,2 m. O poço, o vão no teto do porão e o espaço aberto da 3ª classe foram postos no mesmo eixo. Comprimento do vão medido no modelo (4,6 m por dentro) e largura do estudo de Bob Read (20 pés, 6,1 m).
+
+**Fontes consultadas para elevadores e poços**
+- Relatório da comissão britânica de 1912, acomodações: https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php
+- Encyclopedia Titanica, acomodações: https://encyclopedia-titanica.org/passenger-accommodation.html
+
+**Reconstrução**
+- Movimento da câmera ao entrar na cabine e virar para a porta; tempo de abertura das grades.
+- Prumo exato dos poços de elevador entre conveses: cada sala tem medidas próprias.
+
+**Defeitos corrigidos**
+- Parada de alguns segundos ao abrir a primeira sala pelo menu; paradas ao compilar materiais nas portas; tela preta entre ambientes abertos pelo menu, agora azul.

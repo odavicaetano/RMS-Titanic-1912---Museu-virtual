@@ -57,7 +57,7 @@ Nenhuma usa foto: todas mostram o navio, o mar e o céu do próprio museu, desen
 | Cabine da 1ª classe | janelas ou vigias | corrigida |
 | Cabine da 2ª classe | janelas ou vigias | corrigida |
 | Porão de carga e espaço aberto da 3ª classe | escotilha nº 2, olhando para cima | corrigida: convés, mastro e guindastes do modelo |
-| Lounge, leitura e fumar da 1ª classe, Grande Escadaria, Verandah, camarotes do convés A | vistos de fora, pelo passeio | corrigida: o interior aparece pelo vidro (no celular, uma sala completa por vez; as demais na versão leve) |
+| Lounge, leitura e fumar da 1ª classe, Grande Escadaria, Verandah, camarotes do convés A | vistos de fora, pelo passeio | vidro escuro com leve transparência (v272): a menos de 7,5 m (4,6 m no celular) aparece a versão leve da sala, desfocada; de mais longe, só o vidro |
 | Lounge, leitura e fumar da 1ª classe | janelas vistas de dentro | restrita: vidro leitoso com chumbo, opaco como projetado no museu |
 | Demais janelas do casco vistas de fora | vigias e janelas dos conveses B a F | pendente: vidro escuro, sem interior desenhado |
 | Portas vistas através de outra porta | segundo nível de profundidade | corrigida: a sala seguinte aparece na versão leve; no terceiro nível, a versão leve é fechada |
